@@ -58,6 +58,11 @@ unit white. For TIFFs intended for exposure recovery, `demosaic infer`
 offers a separate `--linear-headroom auto` setting. [Batch receipts](results/v120-linear-headroom-v1/dng.json) ·
 [Precision comparison](v120-guarded-precision.md) · [TIFF highlight recovery](v120-linear-headroom.md)
 
+The exporter also accepts `--fused-vst` for CUDA inverse-table evaluation
+and `--skip-clipped-context` for camera-calibrated bypass of DINO on
+heavily clipped tiles. Each image's inference record contains the active
+policy and tile count. [Precision and clipped-tile measurements](clipped-context.md).
+
 ## Hot-pixel correction
 
 `--hot-pixels` repairs isolated bright Bayer outliers **before the restoration

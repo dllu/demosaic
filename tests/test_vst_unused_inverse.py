@@ -93,3 +93,33 @@ def test_table_path_avoids_unused_full_canvas_cube_and_dispatches():
     assert bytes_equal(actual, expected)
     assert old.cubed_elements == value.numel() and new.cubed_elements == 0
     assert sum(old.calls.values()) - sum(new.calls.values()) >= 10
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA expectation table inverse")
+@pytest.mark.parametrize("shot,read", [(0.00128, 6.5536e-6), (1e-10, 1e-4), (8e-5, 0.0)])
+def test_fused_table_inverse_keeps_anchor_tail_and_strided_pixels(shot, read):
+    from demosaic.vst import fused_table_inverse
+
+    transform = GeneralizedAnscombe(shot, read).cuda()
+    anchors = transform.expected.float()
+    z = torch.cat(
+        [
+            torch.nextafter(anchors, torch.full_like(anchors, -torch.inf)),
+            anchors,
+            torch.nextafter(anchors, torch.full_like(anchors, torch.inf)),
+            torch.tensor([-7.0, 0.0, 0.01, 30.0, 512.0], device="cuda"),
+        ]
+    )
+    color = z.repeat(3).reshape(1, 3, 8, -1).contiguous(memory_format=torch.channels_last)
+    with torch.inference_mode():
+        for x in (z, color, color[..., ::2]):
+            expected = transform.inverse(x)
+            with fused_table_inverse():
+                actual = transform.inverse(x)
+            assert bytes_equal(actual, expected)
+            assert bytes_equal(transform.inverse(x), expected)
+
+    # An outer inference option must leave the differentiable path available.
+    x = z.detach().requires_grad_()
+    with fused_table_inverse():
+        assert torch.isfinite(torch.autograd.grad(transform.inverse(x).sum(), x)[0]).all()

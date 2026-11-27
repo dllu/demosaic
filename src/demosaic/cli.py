@@ -154,6 +154,17 @@ def parser():
     quality.add_argument("--gaussian-reference", type=Path)
     quality.add_argument("--nonlocal-reference", type=Path)
     quality.add_argument("--device", default="cuda")
+    for command in (infer, benchmark):
+        command.add_argument(
+            "--skip-clipped-context",
+            action="store_true",
+            help="Bypass DINO on broadly clipped tiles when the first two neutral channels clip within 2/3 stop",
+        )
+        command.add_argument(
+            "--fused-vst",
+            action="store_true",
+            help="Fuse the CUDA variance-stabilizing table inverse (requires Triton)",
+        )
     for command in (infer, benchmark, quality):
         command.add_argument(
             "--self-ensemble",
@@ -369,6 +380,8 @@ def main(argv=None):
                 refinement_precision=args.refinement_precision,
                 self_ensemble=args.self_ensemble,
                 guard_highlights=args.guard_highlights,
+                fused_vst=args.fused_vst,
+                skip_clipped_context=args.skip_clipped_context,
             )
         stats["cudnn_autotune"] = backend_policy
         stats["phase_harmonic"] = {"enabled": False}
@@ -486,6 +499,8 @@ def main(argv=None):
             "device": args.device,
             "precision": args.precision,
             "self_ensemble": args.self_ensemble,
+            "fused_vst": args.fused_vst,
+            "skip_clipped_context": args.skip_clipped_context,
         }
         restore_tiled(model, raw[: args.tile, : args.tile], color_indices("RGGB"), **kwargs)
         rgb, stats = restore_tiled(model, raw, color_indices("RGGB"), **kwargs)

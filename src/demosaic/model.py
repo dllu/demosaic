@@ -773,12 +773,18 @@ class JointDemosaic(nn.Module):
         *,
         auxiliary=False,
         normalization_mask=None,
+        use_context=True,
     ):
         batch, phases, height, width = packed.shape
         if phases != 4 or variance.shape != packed.shape:
             raise ValueError("Expected four packed phases and matching variance maps")
         if colors.ndim == 1:
             colors = colors[None].expand(batch, -1)
+        if not use_context and (
+            self.config.restoration_backbone != "pretrained-rgb"
+            or self.config.late_rgb_refinement != "none"
+        ):
+            raise ValueError("Context bypass requires an RGB trunk without late DINO refinement")
         if self.config.restoration_backbone == "packed-isotropic":
             if normalization_mask is not None:
                 raise ValueError("Normalization augmentation requires the pretrained RGB backbone")
@@ -791,7 +797,7 @@ class JointDemosaic(nn.Module):
                 colors,
                 wb,
                 matrix,
-                self.context,
+                self.context if use_context else None,
                 normalization_mask=normalization_mask,
             )
             return (prediction, mosaic(prediction, colors)) if auxiliary else prediction

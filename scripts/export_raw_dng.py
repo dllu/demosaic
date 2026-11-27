@@ -92,6 +92,14 @@ def parser():
         default="float32",
         help="Neural inference precision. CUDA float16 accelerates V120 export.",
     )
+    root.add_argument(
+        "--skip-clipped-context",
+        action="store_true",
+        help="Bypass DINO on heavily clipped positive-noise tiles",
+    )
+    root.add_argument(
+        "--fused-vst", action="store_true", help="Fuse the CUDA table inverse with Triton"
+    )
     root.add_argument("--cudnn-benchmark", action="store_true")
     root.add_argument(
         "--guard-highlights",
@@ -243,6 +251,8 @@ def run(args):
                 refinement_precision="float32",
                 self_ensemble=args.self_ensemble,
                 guard_highlights=args.guard_highlights,
+                fused_vst=args.fused_vst,
+                skip_clipped_context=args.skip_clipped_context,
             )
             del raw
             provenance = {

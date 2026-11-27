@@ -506,6 +506,18 @@ The JSON sidecar records the threshold and FP32 tile count under `highlight_guar
 Use `--precision float32` to reproduce the FP32 reference policy.
 [V120 timing and native comparisons](v120-guarded-precision.md).
 
+For an alternative highlight reconstruction, use `--skip-clipped-context --linear-headroom auto`.
+The DINO bypass requires at least 1/16 of the normalized Bayer tile at or
+above 0.98, stochastic sensor noise, and a median-to-minimum white balance
+gain ratio at most 2^(2/3). With no supplied white balance the camera
+transform uses equal gains. The sidecar records the ratio and bypassed
+tile count. All tiles retain the native-resolution restoration network.
+
+On NVIDIA CUDA, `--fused-vst` evaluates the same expectation-table
+inverse in one kernel. It requires Triton, included in the Linux lockfile.
+Both flags are also available in `benchmark` and the DNG exporter.
+[Measurements, gains and source-level losses](clipped-context.md).
+
 For Corpus 100k on the GB10, use `--precision float16`. Tiled restore on
 the 102 MP GFX frame falls from 287.38 to 53.40 seconds versus IEEE FP32.
 Weak-wire response and the native GFX crops stay visually close to FP32.

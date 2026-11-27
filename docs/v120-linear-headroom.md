@@ -115,6 +115,10 @@ conditioning above. [Dahlia comparison](images/v120-linear-headroom-v1/models-da
 [Corpus dahlia triplet](images/v120-linear-headroom-v1/models-dahlia-triplet.png) ·
 [Corpus robe triplet](images/v120-linear-headroom-v1/models-median-triplet.png)
 
+A subsequent inference policy omits DINO on some broadly clipped tiles.
+With the same Corpus 100k weights this raises the fixed two-stop recovery
+mean to 25.93 dB. [Camera-dependent results and large native contexts](clipped-context.md)
+
 ## Full-frame and standing GFX checks
 
 On cached DSCF3879 ISO6400, auto selects **2.717597** for V120 CUDA FP16,

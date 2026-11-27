@@ -3,6 +3,8 @@
 **Review map updated November 27, 2026.** This page retains checkpoint-specific
 historical boards. Use these reports for the current completed comparisons:
 
+- [Corpus 100k and V120 clipped-tile inference](clipped-context.md#standing-gfx-scenes) preserves the four ordinary standing views. No DSCF3879 tile qualifies for the bypass.
+
 - [V120 linear TIFF headroom](v120-linear-headroom.md#full-frame-and-standing-gfx-checks) preserves bright sign gradients on the two-stop exposure pullback. The four standing ×4 crops look similar across export scales.
 
 - [V120 FP16 and highlight guard](v120-guarded-precision.md#standing-gfx-comparisons) covers the four native full-frame ROIs and the largest precision differences at the neon sign and rail.

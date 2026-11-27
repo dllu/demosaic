@@ -1,0 +1,120 @@
+{
+  "checkpoint": {
+    "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-scaling-v3/checkpoint-recovery-v7/work/artifacts/train/long100k/step100000.pt",
+    "sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760"
+  },
+  "source": {
+    "path": ".cache/gfx-qualitative-20231231/2023-12-31-17-07-56_DSCF3842_7af769eaa6d030dfad426b272c29c286df13c88b.raf",
+    "sha256": "6b62382150df3d336e2847cfda2a83593e6223295d03f4e481c5326aee72ae7e"
+  },
+  "tile_xywh": [
+    1792,
+    2240,
+    512,
+    512
+  ],
+  "scene_roi_xywh": [
+    2032,
+    2256,
+    160,
+    160
+  ],
+  "active_tiles_in_full_grid": 1,
+  "total_tiles": 520,
+  "noise": {
+    "shot": 0.00128,
+    "read": 6.5536e-06
+  },
+  "runs": [
+    {
+      "seconds": 1.1929554580710828,
+      "tile_seconds": 1.1745497998781502,
+      "compute_transfer_seconds": 1.1739540060516447,
+      "blend_seconds": 0.00039638509042561054,
+      "megapixels": 0.262144,
+      "tiles": 1,
+      "tile": 512,
+      "overlap": 64,
+      "tile_grid_alignment": 2,
+      "tile_stride": 448,
+      "batch_size": 4,
+      "self_ensemble": "none",
+      "model_views_per_tile": 1,
+      "clipped_context": null,
+      "fused_vst_inverse": false,
+      "highlight_guard": null,
+      "compute_precision": "float16",
+      "refinement_compute_precision": "float32",
+      "memory_format": "channels_last",
+      "peak_cuda_gb": 0.805418496
+    },
+    {
+      "seconds": 0.37855218118056655,
+      "tile_seconds": 0.37561415787786245,
+      "compute_transfer_seconds": 0.37457897211425006,
+      "blend_seconds": 0.000751409912481904,
+      "megapixels": 0.262144,
+      "tiles": 1,
+      "tile": 512,
+      "overlap": 64,
+      "tile_grid_alignment": 2,
+      "tile_stride": 448,
+      "batch_size": 4,
+      "self_ensemble": "none",
+      "model_views_per_tile": 1,
+      "clipped_context": {
+        "threshold": 0.98,
+        "minimum_fraction": 0.0625,
+        "neutral_clip_ratio": 1.5132449865341187,
+        "maximum_neutral_clip_ratio": 1.5874010519681994,
+        "bypassed_tiles": 1
+      },
+      "fused_vst_inverse": true,
+      "highlight_guard": null,
+      "compute_precision": "float16",
+      "refinement_compute_precision": "float32",
+      "memory_format": "channels_last",
+      "peak_cuda_gb": 0.740406784
+    }
+  ],
+  "display_exposure": 0.25,
+  "headroom": [
+    2.05704665184021,
+    2.0856261253356934
+  ],
+  "board": {
+    "image": {
+      "path": "/home/dllu/proj/demosaic/docs/images/clipped-context-v1/corpus-real-clipped.png",
+      "sha256": "e6e2ad36829a59a64388eed12aaa4ae2e61a280aa3f0d85e02b216c335043b5e"
+    },
+    "panels": [
+      {
+        "name": "Noisy Malvar",
+        "png_xywh": [
+          8,
+          24,
+          160,
+          160
+        ]
+      },
+      {
+        "name": "Native DINO",
+        "png_xywh": [
+          176,
+          24,
+          160,
+          160
+        ]
+      },
+      {
+        "name": "Clipped tile bypass",
+        "png_xywh": [
+          344,
+          24,
+          160,
+          160
+        ]
+      }
+    ]
+  }
+}

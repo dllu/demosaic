@@ -1,0 +1,305 @@
+{
+  "study": "Optional clipped-tile DINO bypass and fused table inversion on NVIDIA GB10",
+  "weights": "original EMA checkpoints",
+  "models": [
+    {
+      "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+      "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+    },
+    {
+      "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-scaling-v3/checkpoint-recovery-v7/work/artifacts/train/long100k/step100000.pt",
+      "sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760"
+    }
+  ],
+  "implementation_base": "a474ac3d",
+  "shipped_rule": {
+    "threshold_normalized_RAW": 0.98,
+    "minimum_fraction": 0.0625,
+    "applies_to": "Positive-noise native tile, 1/16 near-white fraction, supplied valid white balance; when absent the model uses equal gains.",
+    "motivation": "1/16 distinguishes broad clipping from isolated sensor whites. Selected after the sparse pilot and preliminary V120 photo rows. The Corpus 100k transfer has not been examined.",
+    "base_checkpoint": {
+      "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+      "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+    },
+    "corpus_checkpoint": {
+      "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-scaling-v3/checkpoint-recovery-v7/work/artifacts/train/long100k/step100000.pt",
+      "sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760"
+    },
+    "pilot": "96dae1d76b9b75c7ff939a48ac10759a4dca2d312f0d42b22941df182f420dd6",
+    "max_ratio_second_to_first_white_balance_gain": 1.5874010519681994,
+    "additional_criterion": "Permit bypass when neutral saturation of the second camera channel is within two thirds of a stop of the earliest. Based on 128 varied-camera scenes and twelve wide contexts. Confirm on a new disjoint set before recommendation.",
+    "first_128": "3fa8d84826d02e75aa6a62b6fe9f939ebd606fa3ecfb5f414e65b28a78d6b3ba"
+  },
+  "calibration": "initial 427 fixed photos, 12 large contexts, 128 additional two-tile canvas photos. 192 further source-disjoint photos used for transfer.",
+  "backend": {
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cudnn": 92400,
+    "device": "NVIDIA GB10"
+  },
+  "receipts": {
+    "v120.json": {
+      "path": "docs/results/clipped-context-v1/v120.json",
+      "sha256": "d86042628b2cd648aee2d14a35f931fc0874d0ab79c61e8aef88f856f5f76a68"
+    },
+    "corpus.json": {
+      "path": "docs/results/clipped-context-v1/corpus.json",
+      "sha256": "a46881b84b5906cb5170effb82205ab56b7baaf33d4bbe0cb76778331fe8918d"
+    },
+    "v120-native.json": {
+      "path": "docs/results/clipped-context-v1/v120-native.json",
+      "sha256": "5beb071a912db395fb6ab87ba728755ade335e9a01aaf6c83471dd27cbda88ce"
+    },
+    "corpus-native.json": {
+      "path": "docs/results/clipped-context-v1/corpus-native.json",
+      "sha256": "4fc9b13af61d4592a09564d6f917845edf0265942d5ed5e4992c9aca7b117ef2"
+    },
+    "bright-real.json": {
+      "path": "docs/results/clipped-context-v1/bright-real.json",
+      "sha256": "8251c7dc7faef3e01c6bced94e83e8638f88e485e166a19434a79cdd1e25882b"
+    },
+    "outliers.json": {
+      "path": "docs/results/clipped-context-v1/outliers.json",
+      "sha256": "573e1fb608853614e6cdb4e33bb15eaa0119f84267d86598cbe4708b6c92d52c"
+    },
+    "summary.json": {
+      "path": "docs/results/clipped-context-v1/summary.json",
+      "sha256": "4bb772bb0a24d3e38553a040f282fa7a9e7091b7f27cac796d4d0fa489772472"
+    },
+    "outputs.json": {
+      "path": "docs/results/clipped-context-v1/outputs.json",
+      "sha256": "19eaeffda28a1c749b065e3ba94b4469b6ce8d7d0b6d90f84d64150670fd92de"
+    },
+    "fixed-white-balance.json": {
+      "path": "docs/results/clipped-context-v1/fixed-white-balance.json",
+      "sha256": "403ad307909a4c6d028a73b593636b893920d49c85d65169f9a915a305be1416"
+    }
+  },
+  "native_images": [
+    {
+      "path": "docs/images/clipped-context-v1/corpus-dahlia-comparison.png",
+      "sha256": "213bc22a217a1da79a480d97df1748a8d6cbcafefb64e46bf29a51b357ea0d3f"
+    },
+    {
+      "path": "docs/images/clipped-context-v1/corpus-dahlia-triplet.png",
+      "sha256": "5499a679ec346cb7d38a3ded01776c60c89d29785688af72563bcae0acac7df8"
+    },
+    {
+      "path": "docs/images/clipped-context-v1/corpus-main-building-detail.png",
+      "sha256": "5d05cc471eb20c7093c53c755673fbaa59b84e52a4a7ace081743a0a9439ed84"
+    },
+    {
+      "path": "docs/images/clipped-context-v1/corpus-main-chain-link-fence.png",
+      "sha256": "0a2a5e6a5f642774a679fa49ffb4c6288b7b1dca06ae18e5c35415a441253bed"
+    },
+    {
+      "path": "docs/images/clipped-context-v1/corpus-main-foliage.png",
+      "sha256": "8598968f3c5d02ee2a75bf22ef37e965dbfa123fc18847fd426ac55cb04a4b6f"
+    },
+    {
+      "path": "docs/images/clipped-context-v1/corpus-main-overcast-sky.png",
+      "sha256": "9802aeeb740dc34a17d5cc959c3fdc29edf1a5d4511f5ab5ef0403f43d762803"
+    },
+    {
+      "path": "docs/images/clipped-context-v1/corpus-median-comparison.png",
+      "sha256": "d93424f6c8cdaa38fb0987913b713fa3ca54848c3ae7d84d92eba5c5a3910172"
+    },
+    {
+      "path": "docs/images/clipped-context-v1/corpus-median-triplet.png",
+      "sha256": "c3e7b6b0f7c748d9a8ec2b0a70d3c8e0fccffd98ee15ce220597ab2edbbe45dd"
+    },
+    {
+      "path": "docs/images/clipped-context-v1/corpus-mesh-nominal-fine-green-mesh-left.png",
+      "sha256": "65d91327b8b00b4574acef54ae74dfaba830b6d32ba905ec5ca4cda871ea05ca"
+    },
+    {
+      "path": "docs/images/clipped-context-v1/corpus-mesh-nominal-fine-green-mesh-right.png",
+      "sha256": "347a41d189af016abe9e4073bfe99e08bb8988212ea242b4ffade7a4c684e7a2"
+    },
+    {
+      "path": "docs/images/clipped-context-v1/corpus-mesh-profile3879-fine-green-mesh-left.png",
+      "sha256": "9f86b083abc1a1fe5cfd49232235c3178000a348fb7ebd7b4b26054e81a8bb2c"
+    },
+    {
+      "path": "docs/images/clipped-context-v1/corpus-mesh-profile3879-fine-green-mesh-right.png",
+      "sha256": "119882a6cf60a0849e25fe0296fbd1159b014b1d5c4a28fe0bfc218b4531b77e"
+    },
+    {
+      "path": "docs/images/clipped-context-v1/corpus-real-clipped.png",
+      "sha256": "e6e2ad36829a59a64388eed12aaa4ae2e61a280aa3f0d85e02b216c335043b5e"
+    },
+    {
+      "path": "docs/images/clipped-context-v1/transfer-gain-comparison.png",
+      "sha256": "5b3b1eaf966598e140cfeaf9d660905234104521f46dc3802cb4180603377a71"
+    },
+    {
+      "path": "docs/images/clipped-context-v1/transfer-gain-triplet.png",
+      "sha256": "0ad17c43f5e18b46a1a73e5023f8aafe28e3030e593fc8c3dc65aa86afb98edb"
+    },
+    {
+      "path": "docs/images/clipped-context-v1/transfer-loss-comparison.png",
+      "sha256": "fc1465585853af496e2321ca9bd74344909b4fe984188f1c4570c7ce650f9765"
+    },
+    {
+      "path": "docs/images/clipped-context-v1/transfer-loss-triplet.png",
+      "sha256": "1e8a26bd9d3009b6fae50a0027477d678465ffc9df51e1320367ba3b2a8eeb1b"
+    },
+    {
+      "path": "docs/images/clipped-context-v1/v120-dahlia-comparison.png",
+      "sha256": "1aab7c0b0193926ff47b101cd53c32a138132af024c5f000cf30a6dec9d8d3a3"
+    },
+    {
+      "path": "docs/images/clipped-context-v1/v120-dahlia-triplet.png",
+      "sha256": "9ee816ce968c773792538f43ce959911f71de97501e36062660370630fa20c69"
+    },
+    {
+      "path": "docs/images/clipped-context-v1/v120-main-building-detail.png",
+      "sha256": "0c0c08073aef27ff3c9d9eb110a1036556408b90b5c6ea008d2cae054299cd18"
+    },
+    {
+      "path": "docs/images/clipped-context-v1/v120-main-chain-link-fence.png",
+      "sha256": "fb83698597042389c2c21d9de82a1ba9ba77a6e059b02cceeb258ad4dcf43bc5"
+    },
+    {
+      "path": "docs/images/clipped-context-v1/v120-main-foliage.png",
+      "sha256": "54fd5581270d8bb998fdf876674c8e21c93c7c84cc37a664538e74f4684f3a1c"
+    },
+    {
+      "path": "docs/images/clipped-context-v1/v120-main-overcast-sky.png",
+      "sha256": "dd3480b6570196b12c800abb57211d4bc6d483ffa4b3ac143abeb9680ef6526c"
+    },
+    {
+      "path": "docs/images/clipped-context-v1/v120-median-comparison.png",
+      "sha256": "195b733a5fc660da07874bfd607fb8ea12d814374c0a9c6ccf55f86750af4ec0"
+    },
+    {
+      "path": "docs/images/clipped-context-v1/v120-median-triplet.png",
+      "sha256": "07bab64e809e3f892e4cd863ea2366ecb68df7bec07793f1cc6baada5f951a10"
+    },
+    {
+      "path": "docs/images/clipped-context-v1/v120-mesh-nominal-fine-green-mesh-left.png",
+      "sha256": "93af8578fac901db0c5b5e6c1e5f990122bdb636b98dde50585b9eed1587bfe5"
+    },
+    {
+      "path": "docs/images/clipped-context-v1/v120-mesh-nominal-fine-green-mesh-right.png",
+      "sha256": "4f6cecffeed3cfb96ad70a0a57de3dd3a3651733cbc7b9180863ef0cfb8bafa2"
+    },
+    {
+      "path": "docs/images/clipped-context-v1/v120-mesh-profile3879-fine-green-mesh-left.png",
+      "sha256": "96d6008a31bc66075bc2550e6d06a7faea0e94db738d95d851208e437b7fb880"
+    },
+    {
+      "path": "docs/images/clipped-context-v1/v120-mesh-profile3879-fine-green-mesh-right.png",
+      "sha256": "88bf16dc236e36b881bab4efbc2ec1a33ddeb5a0271fd424b678e85973d76bda"
+    },
+    {
+      "path": "docs/images/clipped-context-v1/wide-0-comparison.png",
+      "sha256": "ededde6c35776d584a17f4b47d5db2f620d8cc1b8fd65c40d2a5a9a44e95e146"
+    },
+    {
+      "path": "docs/images/clipped-context-v1/wide-0-triplet.png",
+      "sha256": "d54c920bc41560b6d8330591c802d082f16a256ea039c80bf224a1de4d3668d9"
+    },
+    {
+      "path": "docs/images/clipped-context-v1/wide-3-comparison.png",
+      "sha256": "392930521df9724b1947ea908dc5b50b6d03bb91b268b06fa85dc3d930dfa06d"
+    },
+    {
+      "path": "docs/images/clipped-context-v1/wide-3-triplet.png",
+      "sha256": "64b691d9827ba841f4d7cc2f22bef2395021813e4cb0960746c20598e5f95477"
+    }
+  ],
+  "frozen_evidence": {
+    "path": "docs/results/clipped-context-v1/evidence.tar.xz",
+    "sha256": "f0d0f8b48006b9e6a6923d09caf1ee7e766f2ab986485348cc80a7f5e248f110"
+  },
+  "archive_members": {
+    "v120-precision-split-v1/context_screen.py": "bc9e2d0c2395aa97293ada1d3f0465cda469aff4db5b105eedf6e703c9e03ded",
+    "v120-precision-split-v1/context.json": "96dae1d76b9b75c7ff939a48ac10759a4dca2d312f0d42b22941df182f420dd6",
+    "v120-precision-split-v1/screen_modes.py": "33b00f9144cb887f2899e5a3be20df59fe96d07ee4c2712f10ffd5bb075dcc45",
+    "v120-precision-split-v1/screen.json": "d2e0d29ceff83b1d7145214b2988cd12f577e1aece93cf6bc6b96d2a74ebc675",
+    "v120-precision-split-v1/screen.log": "e9698c428072c283125ac363054166d2d83fdd9cfda5c073c24953638d0ebbd3",
+    "v120-precision-split-v1/screen_replay.py": "6129bfe0213295db409aceee2e63ad7ee2ba0a5b84f9c14cad56ff917234b8d6",
+    "v120-precision-split-v1/screen-replay.log": "673f758c1eabcac8e653cf3b6d99e883e6e760568f64d3c001d5bfef7a1d4774",
+    "v120-precision-split-v1/screen-pass-3.json": "3beb79c8b090867c8b4660cc7ea0a02c83b82faf1f6b3b8a9c1a09b8f35c0d0c",
+    "v120-precision-split-v1/routing.py": "7e4e6750f77a13f937e0d93f777cdb36115746d4efe3955557ddbb36aa11df14",
+    "v120-precision-split-v1/corpus_routing.py": "e80a7d4b79d2abe750cf08e462e84820d4a19d575e8d11f45a6cb00261dd497e",
+    "v120-precision-split-v1/routing.jsonl": "db6ac1373892669faf7286a0148eee43405d06fc181fa608894eb5e0c862e16e",
+    "v120-precision-split-v1/corpus-routing.jsonl": "452fd545ce02c9c22cbb5043dee029897fd4179e1e71e3d0aaab9a03204f6979",
+    "v120-precision-split-v1/routing-rule.json": "241bb48ff0be30efaa52906d04b1556020786ad18931ec16a28c4751b27a6646",
+    "v120-precision-split-v1/white-balance-rule.json": "579c9d7b425d71871d0a66bb7e0588dcc19650afff1c14fc4c4dd6a0cfa89deb",
+    "v120-precision-split-v1/aggregate.py": "18cde879e5ed68e5a6f1d821c8f5ab0ae3c838559c75df3c3ba75260cca255f1",
+    "v120-precision-split-v1/native_views.py": "965c1e0abe3557cf53a3ce588b4b54e6e44fb67e73f78494301adf5f569e60f9",
+    "v120-precision-split-v1/final_native.py": "e91deebccbfb6aaaa9c2c886f9ffaf79b71c1c2b203f034bf83499ac63fe090e",
+    "v120-precision-split-v1/bright_real.py": "7dceb7662f393541d967e347fed3d62b59143360df318b5071ee48c369fa2e60",
+    "v120-precision-split-v1/final_real.py": "029968003dc65d1a34c4809d5f04e84bde06fdc4092e2e7e8e67f1d1c5e28cc5",
+    "v120-precision-split-v1/v120-native.json": "959da1625f1cb093a65169e559949f6ca55da1177d5af297a948ceec33fdc85b",
+    "v120-precision-split-v1/corpus-native.json": "8a57fabd5dfc4ab3914e3c642ece3d6a16db76bd7b25992a49513be56683dcbe",
+    "v120-precision-split-v1/bright-real.json": "d67acc135c44cc8e1ff4253ff89b6dd996d79860caa6558e8594b727885157f3",
+    "v120-precision-split-v1/confirm_plan.py": "d7c852d989ac1ea253b65fe702f355c0fdf9e7174f6bab2a000e0e8b2d2a3ce1",
+    "v120-precision-split-v1/confirm-plan.json": "9389d9e9370744ebd988af51c5678e2587877e60b22b2a01796a1403a84fbc6a",
+    "v120-precision-split-v1/confirm.py": "9b9a32237cca70c6a0b87811f3f92d524dab382f433df87f5b2556a10fd78c05",
+    "v120-precision-split-v1/v120-confirm.json": "b5adf6b4a568a690e779aa8fe499f75ee9e66bd2a7810f5969fc0837fc2b10c5",
+    "v120-precision-split-v1/corpus-confirm.json": "3fa8d84826d02e75aa6a62b6fe9f939ebd606fa3ecfb5f414e65b28a78d6b3ba",
+    "v120-precision-split-v1/transfer_plan.py": "174fb93fdb4e9430a436a7792e25670eaa9ebd7493dc0681952ed70476724e38",
+    "v120-precision-split-v1/transfer-plan.json": "d7e6605c5a5ef37ac9ef8c9a59ed2de09993d86d74a36b035199818e527d3e6b",
+    "v120-precision-split-v1/transfer.py": "f1d3a86d160b17f500f4c5d8d6b411d2118e6a268a7df5efd4b129297b921e15",
+    "v120-precision-split-v1/corpus-transfer.json": "005e9c0172754e22dc3784fe36ae0561561c8ff4e0873b28a0d978df5d96f333",
+    "v120-precision-split-v1/v120-transfer.json": "ae5e25063965788a6ad3c4c92024c62ad1dd06d5284141a3a61eaef1383bd53e",
+    "v120-precision-split-v1/outliers.py": "43c4ff3e4fb6ccf1ccf8f4f2c03037242336f84a124f9dd9ac485fe0ca2997c4",
+    "v120-precision-split-v1/audit_rule.py": "09226ddc01b9db326fafdc6f19a296a6766938d7335036a79046672bb516c5ca",
+    "v120-precision-split-v1/timing.py": "32923ad55bbb6b9356075a0ed164346957362c7f8b348b3167bb7266668afbd4",
+    "v120-precision-split-v1/frame-tile-timing.json": "755e4d72d4a5b981992ddffebe6a9882e37e3ac168ff6e05c37b1ea1b6a6c1de",
+    "v120-precision-split-v1/wide-timing.json": "c5f3fdfda1a20758e878acb6f6e0a76f4e95c192ec5d7f13ba746cf201cd0a9f",
+    "v120-precision-split-v1/final_timing.py": "c2ba2f707c70bfda85add0d551ba9cceef58afd3d4a56f16fdc71cd83375041a",
+    "v120-precision-split-v1/final-wide-timing.json": "5e92b73af4716276a12c04e103e921392c31443dd3f110efa248a5e26b87fd18",
+    "v120-precision-split-v1/summarize_confirm.py": "2ba11cf05581de7757c2f8d3f553345a68670518688729ee4fa74e578129671b",
+    "v120-precision-split-v1/final_summary.py": "962787f961f841070f6d9b84b78a70de1c22152ca69b29308e0d71d2a496f724",
+    "v120-precision-split-v1/probe_inverse.py": "ed4f745f7c794c33e2a290017978e05015649d7c8191aafc12500c0d5d12f434",
+    "v120-precision-split-v1/fused.py": "f723e990e596b9e23251f3dce0afcdd7273c99f96727e32a6c08c6f4e0ddbe36",
+    "v120-precision-split-v1/probe_final.py": "adc8f1f566797a81224f75f1bc2ad557fef7eb25d55c8032627982c2ff83db21",
+    "v120-precision-split-v1/inverse.json": "1286caf64f375c539f7fbe149053fca3ae81cdfe6ea0c532090614c5865381cd",
+    "v120-precision-split-v1/final/inverse.json": "10458d7d8f1cf070a464787ea3662ec9a8cd98fae408440f784579a9b753f15a",
+    "v120-precision-split-v1/verify_outputs.py": "6aec8bb1a7cf6361901c4b7908a9714c6fc5b82b697d2a29965bd21cd672b6cc",
+    "v120-precision-split-v1/final_verify.py": "9ac173c39df3618a2ee11ddd27fd3a9edc0375fa38f6233b86ca4f7d80246aa2",
+    "v120-precision-split-v1/outputs.json": "15a58996b97208fe2d029cb31a545a0b3dfd5ed03aea0305ed4104f31595a4ba",
+    "v120-precision-split-v1/full.json": "5f6390fc8b95957ce4d5ebab6d7489460266222285d2202728cc0fa4d7739990",
+    "v120-precision-split-v1/final-full.json": "b168447a53f8e76a86a06d0dfccc523821ee346a6425b85b10c28ba2e3c5090d",
+    "v120-precision-split-v1/final-dng/export-corpus100k.json": "1c62015b6452dfa70a932b770795ac69cd3676ddd0769dd297e2004b773b45fa",
+    "v120-precision-split-v1/real-pair/DSCF3842.raf.xmp": "2dcdf724b366e00d1e88e4aaca97eccab93eb9e1c42f001ba073c806d58701e3",
+    "v120-precision-split-v1/final-tests.log": "7ee53c3f665ce769402f6eab6f064cb73cc47843c5071b3fe871194ba65f055a",
+    "v120-precision-split-v1/publish.py": "b169f9827a64a942ce63cce4983d8f086960af589343ab71dddc105d0089d958",
+    "v120-precision-split-v1/broad-native/corpus-dahlia-comparison.png": "213bc22a217a1da79a480d97df1748a8d6cbcafefb64e46bf29a51b357ea0d3f",
+    "v120-precision-split-v1/broad-native/corpus-dahlia-triplet.png": "5499a679ec346cb7d38a3ded01776c60c89d29785688af72563bcae0acac7df8",
+    "v120-precision-split-v1/broad-native/corpus-main-building-detail.png": "5d05cc471eb20c7093c53c755673fbaa59b84e52a4a7ace081743a0a9439ed84",
+    "v120-precision-split-v1/broad-native/corpus-main-chain-link-fence.png": "0a2a5e6a5f642774a679fa49ffb4c6288b7b1dca06ae18e5c35415a441253bed",
+    "v120-precision-split-v1/broad-native/corpus-main-foliage.png": "8598968f3c5d02ee2a75bf22ef37e965dbfa123fc18847fd426ac55cb04a4b6f",
+    "v120-precision-split-v1/broad-native/corpus-main-overcast-sky.png": "9802aeeb740dc34a17d5cc959c3fdc29edf1a5d4511f5ab5ef0403f43d762803",
+    "v120-precision-split-v1/broad-native/corpus-median-comparison.png": "d93424f6c8cdaa38fb0987913b713fa3ca54848c3ae7d84d92eba5c5a3910172",
+    "v120-precision-split-v1/broad-native/corpus-median-triplet.png": "c3e7b6b0f7c748d9a8ec2b0a70d3c8e0fccffd98ee15ce220597ab2edbbe45dd",
+    "v120-precision-split-v1/broad-native/corpus-mesh-nominal-fine-green-mesh-left.png": "65d91327b8b00b4574acef54ae74dfaba830b6d32ba905ec5ca4cda871ea05ca",
+    "v120-precision-split-v1/broad-native/corpus-mesh-nominal-fine-green-mesh-right.png": "347a41d189af016abe9e4073bfe99e08bb8988212ea242b4ffade7a4c684e7a2",
+    "v120-precision-split-v1/broad-native/corpus-mesh-profile3879-fine-green-mesh-left.png": "9f86b083abc1a1fe5cfd49232235c3178000a348fb7ebd7b4b26054e81a8bb2c",
+    "v120-precision-split-v1/broad-native/corpus-mesh-profile3879-fine-green-mesh-right.png": "119882a6cf60a0849e25fe0296fbd1159b014b1d5c4a28fe0bfc218b4531b77e",
+    "v120-precision-split-v1/broad-native/corpus-real-clipped.png": "e6e2ad36829a59a64388eed12aaa4ae2e61a280aa3f0d85e02b216c335043b5e",
+    "v120-precision-split-v1/broad-native/v120-dahlia-comparison.png": "1aab7c0b0193926ff47b101cd53c32a138132af024c5f000cf30a6dec9d8d3a3",
+    "v120-precision-split-v1/broad-native/v120-dahlia-triplet.png": "9ee816ce968c773792538f43ce959911f71de97501e36062660370630fa20c69",
+    "v120-precision-split-v1/broad-native/v120-main-building-detail.png": "0c0c08073aef27ff3c9d9eb110a1036556408b90b5c6ea008d2cae054299cd18",
+    "v120-precision-split-v1/broad-native/v120-main-chain-link-fence.png": "fb83698597042389c2c21d9de82a1ba9ba77a6e059b02cceeb258ad4dcf43bc5",
+    "v120-precision-split-v1/broad-native/v120-main-foliage.png": "54fd5581270d8bb998fdf876674c8e21c93c7c84cc37a664538e74f4684f3a1c",
+    "v120-precision-split-v1/broad-native/v120-main-overcast-sky.png": "dd3480b6570196b12c800abb57211d4bc6d483ffa4b3ac143abeb9680ef6526c",
+    "v120-precision-split-v1/broad-native/v120-median-comparison.png": "195b733a5fc660da07874bfd607fb8ea12d814374c0a9c6ccf55f86750af4ec0",
+    "v120-precision-split-v1/broad-native/v120-median-triplet.png": "07bab64e809e3f892e4cd863ea2366ecb68df7bec07793f1cc6baada5f951a10",
+    "v120-precision-split-v1/broad-native/v120-mesh-nominal-fine-green-mesh-left.png": "93af8578fac901db0c5b5e6c1e5f990122bdb636b98dde50585b9eed1587bfe5",
+    "v120-precision-split-v1/broad-native/v120-mesh-nominal-fine-green-mesh-right.png": "4f6cecffeed3cfb96ad70a0a57de3dd3a3651733cbc7b9180863ef0cfb8bafa2",
+    "v120-precision-split-v1/broad-native/v120-mesh-profile3879-fine-green-mesh-left.png": "96d6008a31bc66075bc2550e6d06a7faea0e94db738d95d851208e437b7fb880",
+    "v120-precision-split-v1/broad-native/v120-mesh-profile3879-fine-green-mesh-right.png": "88bf16dc236e36b881bab4efbc2ec1a33ddeb5a0271fd424b678e85973d76bda",
+    "v120-precision-split-v1/broad-native/wide-0-comparison.png": "ededde6c35776d584a17f4b47d5db2f620d8cc1b8fd65c40d2a5a9a44e95e146",
+    "v120-precision-split-v1/broad-native/wide-0-triplet.png": "d54c920bc41560b6d8330591c802d082f16a256ea039c80bf224a1de4d3668d9",
+    "v120-precision-split-v1/broad-native/wide-3-comparison.png": "392930521df9724b1947ea908dc5b50b6d03bb91b268b06fa85dc3d930dfa06d",
+    "v120-precision-split-v1/broad-native/wide-3-triplet.png": "64b691d9827ba841f4d7cc2f22bef2395021813e4cb0960746c20598e5f95477",
+    "v120-precision-nov27/screen.py": "c54ff5fd06b83002aefe6881dac86d9bc6dabda95d5d638b71a81b6a6b207bf8",
+    "v120-precision-nov27/render.py": "5e4800d289e699ff9f681b2d2e5605ba504e98b7d6fc3d12cfd1ad2c6da4f57d"
+  },
+  "screen_scope": "screen-pass-3.json contains all four repeats for eleven selective precision policies and five instrumented forwards. The original one-pass receipt and log are also retained. Timing conclusions for the shipped flags use separate matched measurements."
+}

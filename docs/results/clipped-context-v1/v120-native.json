@@ -1,0 +1,3010 @@
+{
+  "checkpoint": {
+    "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+    "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+  },
+  "small": [
+    {
+      "id": "dahlia",
+      "runs": [
+        {
+          "seconds": 1.1241522140335292,
+          "tile_seconds": 1.1128097078762949,
+          "compute_transfer_seconds": 1.112530635902658,
+          "blend_seconds": 0.0001759359147399664,
+          "megapixels": 0.065536,
+          "tiles": 1,
+          "tile": 256,
+          "overlap": 64,
+          "tile_grid_alignment": 2,
+          "tile_stride": 192,
+          "batch_size": 4,
+          "self_ensemble": "none",
+          "model_views_per_tile": 1,
+          "clipped_context": null,
+          "fused_vst_inverse": false,
+          "highlight_guard": null,
+          "compute_precision": "float16",
+          "refinement_compute_precision": "float32",
+          "memory_format": "channels_last",
+          "peak_cuda_gb": 0.473806336
+        },
+        {
+          "seconds": 0.3772676179651171,
+          "tile_seconds": 0.37445868412032723,
+          "compute_transfer_seconds": 0.3739256430417299,
+          "blend_seconds": 0.00026592006906867027,
+          "megapixels": 0.065536,
+          "tiles": 1,
+          "tile": 256,
+          "overlap": 64,
+          "tile_grid_alignment": 2,
+          "tile_stride": 192,
+          "batch_size": 4,
+          "self_ensemble": "none",
+          "model_views_per_tile": 1,
+          "clipped_context": {
+            "threshold": 0.98,
+            "minimum_fraction": 0.0625,
+            "neutral_clip_ratio": 1.5,
+            "maximum_neutral_clip_ratio": 1.5874010519681994,
+            "bypassed_tiles": 1
+          },
+          "fused_vst_inverse": true,
+          "highlight_guard": null,
+          "compute_precision": "float16",
+          "refinement_compute_precision": "float32",
+          "memory_format": "channels_last",
+          "peak_cuda_gb": 0.457553408
+        }
+      ],
+      "metrics": [
+        {
+          "recovery_dB": 29.518402099609375,
+          "blend_band_MSE": null
+        },
+        {
+          "recovery_dB": 29.58954620361328,
+          "blend_band_MSE": null
+        }
+      ],
+      "board": {
+        "id": "v120-dahlia",
+        "ROI_xywh": [
+          48,
+          48,
+          160,
+          160
+        ],
+        "display_exposure": 0.25,
+        "display_contrast": 1,
+        "ADC_bits": 16,
+        "black_level": 0.03,
+        "source": {
+          "title": "File:Dahlia 'Moonfire' 005.JPG",
+          "page_url": "https://commons.wikimedia.org/wiki/File:Dahlia_'Moonfire'_005.JPG",
+          "original_url": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Dahlia_%27Moonfire%27_005.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "author": "Dominicus Johannes Bergsma",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "attribution": null,
+          "credit": "Own work",
+          "sha1": "08c294851fc8999cb608dc7a5f53d28767620f49",
+          "sha1_hex": "08c294851fc8999cb608dc7a5f53d28767620f49",
+          "download_path": "images/08/c2/08c294851fc8999cb608dc7a5f53d28767620f49.jpg",
+          "width": 2352,
+          "height": 2659,
+          "id": "08c294851fc8999cb608dc7a5f53d28767620f49",
+          "split": "val",
+          "bin_factor": 8,
+          "color_space": "linear-sRGB",
+          "dtype": "uint16",
+          "cache": "/mnt/external/demosaic/commons-v1/images/08/08c294851fc8999cb608dc7a5f53d28767620f49.npy",
+          "shape": [
+            332,
+            294,
+            3
+          ],
+          "cache_sha256": "9cd5ffd905bacb3c0d67738b3e9a427c6bb034fa3b8bdde4e7f32ef747ef2d50"
+        },
+        "source_manifest": {
+          "path": "/mnt/external/demosaic/evaluation/manifests/common-8192-44732-val-v1.jsonl",
+          "sha256": "7cc76f460019582eeec519b332e9f9f53e030bdf579e2f27b915916a741cce0d"
+        },
+        "noise": {
+          "shot": 8e-05,
+          "read": 2.56e-08,
+          "scene_exposure": 4
+        },
+        "CFA": "RGGB",
+        "index": 3,
+        "inputs": {
+          "path": "/home/dllu/proj/demosaic/.cache/experiments/scene-primary-canonical-inputs-v1/full/photo-00664.npz",
+          "sha256": "b260d6efab463cc45c398ca75e3dddc1f1d7c4ee6859dd1b9647aa8ccd580615"
+        },
+        "headroom": [
+          3.011181592941284,
+          2.9859778881073
+        ],
+        "clean": {
+          "path": "/mnt/external/demosaic/V104-dihedral8-full-quality-20261023-v1/full/photo/clean-023.npy",
+          "sha256": "7844b11d142c3180df14cad5db5cfd68fc8585d3cd263be00228351ae83029bd"
+        },
+        "checkpoint": {
+          "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+          "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+        },
+        "board": {
+          "image": {
+            "path": "/home/dllu/proj/demosaic/docs/images/clipped-context-v1/v120-dahlia-comparison.png",
+            "sha256": "1aab7c0b0193926ff47b101cd53c32a138132af024c5f000cf30a6dec9d8d3a3"
+          },
+          "panels": [
+            {
+              "label": "Noisy Malvar",
+              "png_xywh": [
+                8,
+                24,
+                160,
+                160
+              ]
+            },
+            {
+              "label": "Native DINO",
+              "png_xywh": [
+                176,
+                24,
+                160,
+                160
+              ]
+            },
+            {
+              "label": "Clipped tile bypass",
+              "png_xywh": [
+                344,
+                24,
+                160,
+                160
+              ]
+            },
+            {
+              "label": "Pre-clip exact GT",
+              "png_xywh": [
+                512,
+                24,
+                160,
+                160
+              ]
+            }
+          ]
+        },
+        "triplet": {
+          "image": {
+            "path": "/home/dllu/proj/demosaic/docs/images/clipped-context-v1/v120-dahlia-triplet.png",
+            "sha256": "9ee816ce968c773792538f43ce959911f71de97501e36062660370630fa20c69"
+          },
+          "panels": [
+            {
+              "label": "Noisy Malvar",
+              "png_xywh": [
+                8,
+                24,
+                160,
+                160
+              ]
+            },
+            {
+              "label": "Clipped tile bypass",
+              "png_xywh": [
+                176,
+                24,
+                160,
+                160
+              ]
+            },
+            {
+              "label": "Pre-clip exact GT",
+              "png_xywh": [
+                344,
+                24,
+                160,
+                160
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "median",
+      "runs": [
+        {
+          "seconds": 0.0237792048137635,
+          "tile_seconds": 0.018070792080834508,
+          "compute_transfer_seconds": 0.017807624069973826,
+          "blend_seconds": 0.0001843839418143034,
+          "megapixels": 0.065536,
+          "tiles": 1,
+          "tile": 256,
+          "overlap": 64,
+          "tile_grid_alignment": 2,
+          "tile_stride": 192,
+          "batch_size": 4,
+          "self_ensemble": "none",
+          "model_views_per_tile": 1,
+          "clipped_context": null,
+          "fused_vst_inverse": false,
+          "highlight_guard": null,
+          "compute_precision": "float16",
+          "refinement_compute_precision": "float32",
+          "memory_format": "channels_last",
+          "peak_cuda_gb": 0.473806336
+        },
+        {
+          "seconds": 0.01306833396665752,
+          "tile_seconds": 0.010401032166555524,
+          "compute_transfer_seconds": 0.010097687132656574,
+          "blend_seconds": 0.00017340807244181633,
+          "megapixels": 0.065536,
+          "tiles": 1,
+          "tile": 256,
+          "overlap": 64,
+          "tile_grid_alignment": 2,
+          "tile_stride": 192,
+          "batch_size": 4,
+          "self_ensemble": "none",
+          "model_views_per_tile": 1,
+          "clipped_context": {
+            "threshold": 0.98,
+            "minimum_fraction": 0.0625,
+            "neutral_clip_ratio": 1.5,
+            "maximum_neutral_clip_ratio": 1.5874010519681994,
+            "bypassed_tiles": 1
+          },
+          "fused_vst_inverse": true,
+          "highlight_guard": null,
+          "compute_precision": "float16",
+          "refinement_compute_precision": "float32",
+          "memory_format": "channels_last",
+          "peak_cuda_gb": 0.457553408
+        }
+      ],
+      "metrics": [
+        {
+          "recovery_dB": 28.253719329833984,
+          "blend_band_MSE": null
+        },
+        {
+          "recovery_dB": 28.531339645385742,
+          "blend_band_MSE": null
+        }
+      ],
+      "board": {
+        "id": "v120-median",
+        "ROI_xywh": [
+          48,
+          48,
+          160,
+          160
+        ],
+        "display_exposure": 0.25,
+        "display_contrast": 1,
+        "ADC_bits": 16,
+        "black_level": 0.03,
+        "source": {
+          "title": "File:Saint Fran\u00e7ois Xavier Versailles 1753 Joseph Vien Versailles MV9044.jpg",
+          "page_url": "https://commons.wikimedia.org/wiki/File:Saint_Fran%C3%A7ois_Xavier_Versailles_1753_Joseph_Vien_Versailles_MV9044.jpg",
+          "original_url": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Saint_Fran%C3%A7ois_Xavier_Versailles_1753_Joseph_Vien_Versailles_MV9044.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "author": "Joseph-Marie Vien",
+          "license": "CC0",
+          "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "attribution": null,
+          "credit": "Self-photographed, Jebulon, 25 May 2011. R\u00e9f\u00e9rence: RMN",
+          "sha1": "1589408203900e53eb44d632037d95f91adbb7e3",
+          "sha1_hex": "1589408203900e53eb44d632037d95f91adbb7e3",
+          "download_path": "images/15/89/1589408203900e53eb44d632037d95f91adbb7e3.jpg",
+          "width": 2058,
+          "height": 2768,
+          "id": "1589408203900e53eb44d632037d95f91adbb7e3",
+          "split": "val",
+          "bin_factor": 8,
+          "color_space": "linear-sRGB",
+          "dtype": "uint16",
+          "cache": "/mnt/external/demosaic/commons-v1/images/15/1589408203900e53eb44d632037d95f91adbb7e3.npy",
+          "shape": [
+            346,
+            257,
+            3
+          ],
+          "cache_sha256": "653e7e11825322a953a0557f3ff974e4a8a4c9531900bd715ebc7ebbda6de949"
+        },
+        "source_manifest": {
+          "path": "/mnt/external/demosaic/evaluation/manifests/common-8192-44732-val-v1.jsonl",
+          "sha256": "7cc76f460019582eeec519b332e9f9f53e030bdf579e2f27b915916a741cce0d"
+        },
+        "noise": {
+          "shot": 8e-05,
+          "read": 2.56e-08,
+          "scene_exposure": 4
+        },
+        "CFA": "RGGB",
+        "index": 0,
+        "inputs": {
+          "path": "/home/dllu/proj/demosaic/.cache/experiments/scene-primary-canonical-inputs-v1/full/photo-01448.npz",
+          "sha256": "8acbde56b6bc603f4ea7c79591558569a478ae6de97a6cada3c3be5a90c42eef"
+        },
+        "headroom": [
+          1.9973320960998535,
+          2.0801002979278564
+        ],
+        "clean": {
+          "path": "/mnt/external/demosaic/V104-dihedral8-full-quality-20261023-v1/full/photo/clean-051.npy",
+          "sha256": "1d57e18380a71830d07c9a69e262763aca529a6a2027e4ba48c779bebf8d5c95"
+        },
+        "checkpoint": {
+          "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+          "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+        },
+        "board": {
+          "image": {
+            "path": "/home/dllu/proj/demosaic/docs/images/clipped-context-v1/v120-median-comparison.png",
+            "sha256": "195b733a5fc660da07874bfd607fb8ea12d814374c0a9c6ccf55f86750af4ec0"
+          },
+          "panels": [
+            {
+              "label": "Noisy Malvar",
+              "png_xywh": [
+                8,
+                24,
+                160,
+                160
+              ]
+            },
+            {
+              "label": "Native DINO",
+              "png_xywh": [
+                176,
+                24,
+                160,
+                160
+              ]
+            },
+            {
+              "label": "Clipped tile bypass",
+              "png_xywh": [
+                344,
+                24,
+                160,
+                160
+              ]
+            },
+            {
+              "label": "Pre-clip exact GT",
+              "png_xywh": [
+                512,
+                24,
+                160,
+                160
+              ]
+            }
+          ]
+        },
+        "triplet": {
+          "image": {
+            "path": "/home/dllu/proj/demosaic/docs/images/clipped-context-v1/v120-median-triplet.png",
+            "sha256": "07bab64e809e3f892e4cd863ea2366ecb68df7bec07793f1cc6baada5f951a10"
+          },
+          "panels": [
+            {
+              "label": "Noisy Malvar",
+              "png_xywh": [
+                8,
+                24,
+                160,
+                160
+              ]
+            },
+            {
+              "label": "Clipped tile bypass",
+              "png_xywh": [
+                176,
+                24,
+                160,
+                160
+              ]
+            },
+            {
+              "label": "Pre-clip exact GT",
+              "png_xywh": [
+                344,
+                24,
+                160,
+                160
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "real": [
+    {
+      "id": "main-overcast-sky",
+      "source": {
+        "id": "main-overcast-sky",
+        "image": {
+          "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-long100k-review-v1/native/report/main-overcast-sky.png",
+          "sha256": "650e265007681a5f90c194c12cb93589204496b2aace076c6881e5d9fbd1efc5"
+        },
+        "panels": [
+          {
+            "label": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "V120 EMA",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "Long schedule 86k EMA",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "Long schedule 100k EMA",
+            "png_xywh": [
+              512,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "ISO100 ref, not GT",
+            "png_xywh": [
+              680,
+              24,
+              160,
+              160
+            ]
+          }
+        ],
+        "observation_id": "main-overcast-sky",
+        "input_arrays": {
+          "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/V123-mid9000-quality-pilot-v1/work-v2/artifacts/inputs/overcast-sky.npz",
+          "sha256": "9aadd2c213eb5d54787dcadc016c794874272500e38584ad81fe270c6679ee1c"
+        },
+        "input_fingerprints": {
+          "packed": {
+            "shape": [
+              1,
+              4,
+              256,
+              256
+            ],
+            "dtype": "<f4",
+            "sha256": "d08ecda9a5804a542b2546d3789f002dad40f1bbbf79bec9476fd027599d34fa"
+          },
+          "variance": {
+            "shape": [
+              1,
+              4,
+              256,
+              256
+            ],
+            "dtype": "<f4",
+            "sha256": "ba5c353221b680ef7ea497e145e7d02ee63b0638332284f0d008ec7b9cb272d7"
+          },
+          "colors": {
+            "shape": [
+              1,
+              4
+            ],
+            "dtype": "<i8",
+            "sha256": "7acccfef7a7e85ef7264470497c1a438a1f281c784c4df9658b37135ba552cc1"
+          },
+          "wb": {
+            "shape": [
+              1,
+              3
+            ],
+            "dtype": "<f4",
+            "sha256": "c6c91b46339b36d3939a0a4f39f2b98824beb282571cb63fd87982509caade0f"
+          },
+          "matrix": {
+            "shape": [
+              1,
+              3,
+              3
+            ],
+            "dtype": "<f4",
+            "sha256": "abf31aebdaf0b0ca88ece28648db77b5600beca0b045e3c515bcd7e0b8d96311"
+          }
+        },
+        "noise": {
+          "shot": 0.00128,
+          "read": 6.553600000000001e-06
+        },
+        "display_exposure": 4.0,
+        "models": {
+          "V120": {
+            "checkpoint": {
+              "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+              "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+            },
+            "step": 20000,
+            "weights": "EMA",
+            "display_label": "V120 EMA"
+          },
+          "scale-long86k": {
+            "checkpoint": {
+              "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-long86k-native-v1/step086000.pt",
+              "sha256": "17a93ce546ee1c3282374b4a020c713251becbf919414966bb7a58f306b5c555"
+            },
+            "weights": "EMA",
+            "step": 86000,
+            "display_label": "Long schedule 86k EMA",
+            "retained_progress": true,
+            "training_horizon": 100000
+          },
+          "scale-long100k": {
+            "checkpoint": {
+              "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-scaling-v3/checkpoint-recovery-v7/work/artifacts/train/long100k/step100000.pt",
+              "sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760"
+            },
+            "step": 100000,
+            "training_horizon": 100000,
+            "retained_progress": true,
+            "weights": "EMA",
+            "display_label": "Long schedule 100k EMA"
+          }
+        },
+        "weights": {
+          "V120": "EMA",
+          "scale-long86k": "EMA",
+          "scale-long100k": "EMA"
+        },
+        "no_resize": true,
+        "reference_role": "DSCF3880 ISO100 independent AHD reference; not GT",
+        "source_id": null,
+        "source_case": null,
+        "actual_retained_noise_draw": 0,
+        "selection": "Fixed RGGB ordinary/faint and deepest ISO12800 shadows; all standing GFX regions/profiles/ROIs/JPEGs; prior failure hue BGGR and neutral RGGB. No selection from current outcomes.",
+        "ROI_xywh": [
+          176,
+          176,
+          160,
+          160
+        ],
+        "source_ROIs": {
+          "name": "overcast-sky",
+          "noisy_xy": [
+            5800,
+            1400
+          ],
+          "reference_xy": [
+            5800,
+            1400
+          ],
+          "size": 160,
+          "selection_method": "Same sensor coordinates; sky has no fixed registration landmarks",
+          "context_green_correlation": null
+        },
+        "target": {
+          "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/V120-V121-paired32-weak-detail-quality-v1/work/artifacts/gfx/report/overcast-sky-reference-rgb-f32.npy",
+          "sha256": "a566b9ebfa173e706b820988dd1f47302f9d2e6521de7873dddd18f5a0ee6c49"
+        }
+      },
+      "input": {
+        "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/V123-mid9000-quality-pilot-v1/work-v2/artifacts/inputs/overcast-sky.npz",
+        "sha256": "9aadd2c213eb5d54787dcadc016c794874272500e38584ad81fe270c6679ee1c"
+      },
+      "checkpoint": {
+        "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+        "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+      },
+      "identical_context": true,
+      "max_abs_diff": 0.0,
+      "runs": [
+        {
+          "seconds": 0.1268419821280986,
+          "tile_seconds": 0.11482684989459813,
+          "compute_transfer_seconds": 0.11393686407245696,
+          "blend_seconds": 0.000693426001816988,
+          "megapixels": 0.262144,
+          "tiles": 1,
+          "tile": 512,
+          "overlap": 64,
+          "tile_grid_alignment": 2,
+          "tile_stride": 448,
+          "batch_size": 4,
+          "self_ensemble": "none",
+          "model_views_per_tile": 1,
+          "clipped_context": null,
+          "fused_vst_inverse": false,
+          "highlight_guard": null,
+          "compute_precision": "float16",
+          "refinement_compute_precision": "float32",
+          "memory_format": "channels_last",
+          "peak_cuda_gb": 0.805418496
+        },
+        {
+          "seconds": 0.08536265604197979,
+          "tile_seconds": 0.08250143402256072,
+          "compute_transfer_seconds": 0.08088909508660436,
+          "blend_seconds": 0.0012346431612968445,
+          "megapixels": 0.262144,
+          "tiles": 1,
+          "tile": 512,
+          "overlap": 64,
+          "tile_grid_alignment": 2,
+          "tile_stride": 448,
+          "batch_size": 4,
+          "self_ensemble": "none",
+          "model_views_per_tile": 1,
+          "clipped_context": {
+            "threshold": 0.98,
+            "minimum_fraction": 0.0625,
+            "neutral_clip_ratio": 1.5132449865341187,
+            "maximum_neutral_clip_ratio": 1.5874010519681994,
+            "bypassed_tiles": 0
+          },
+          "fused_vst_inverse": true,
+          "highlight_guard": null,
+          "compute_precision": "float16",
+          "refinement_compute_precision": "float32",
+          "memory_format": "channels_last",
+          "peak_cuda_gb": 0.805418496
+        }
+      ],
+      "board": {
+        "image": {
+          "path": "/home/dllu/proj/demosaic/docs/images/clipped-context-v1/v120-main-overcast-sky.png",
+          "sha256": "dd3480b6570196b12c800abb57211d4bc6d483ffa4b3ac143abeb9680ef6526c"
+        },
+        "panels": [
+          {
+            "name": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "Native DINO",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "Clipped tile bypass",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "ISO100 AHD reference",
+            "png_xywh": [
+              512,
+              24,
+              160,
+              160
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "main-building-detail",
+      "source": {
+        "id": "main-building-detail",
+        "image": {
+          "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-long100k-review-v1/native/report/main-building-detail.png",
+          "sha256": "4c4945cec3687a42933b5bd5ab8d5b04d407c38a0564d6a1343d2f40b0da4cfa"
+        },
+        "panels": [
+          {
+            "label": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "V120 EMA",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "Long schedule 86k EMA",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "Long schedule 100k EMA",
+            "png_xywh": [
+              512,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "ISO100 ref, not GT",
+            "png_xywh": [
+              680,
+              24,
+              160,
+              160
+            ]
+          }
+        ],
+        "observation_id": "main-building-detail",
+        "input_arrays": {
+          "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/V123-mid9000-quality-pilot-v1/work-v2/artifacts/inputs/building-detail.npz",
+          "sha256": "0670baa84cfc6ed1742b6077f6f145351823ed3a51a64d4ca56996e24fb9c54a"
+        },
+        "input_fingerprints": {
+          "packed": {
+            "shape": [
+              1,
+              4,
+              256,
+              256
+            ],
+            "dtype": "<f4",
+            "sha256": "5f556c8eaf860660a1ecee803c9f7222903256b8d444e5e5b8b97193d1e2e1b4"
+          },
+          "variance": {
+            "shape": [
+              1,
+              4,
+              256,
+              256
+            ],
+            "dtype": "<f4",
+            "sha256": "e4f3f932cbcbcc4899504c8d7e4f268a61664e1e59fbe21a5d7612bd2a281c7e"
+          },
+          "colors": {
+            "shape": [
+              1,
+              4
+            ],
+            "dtype": "<i8",
+            "sha256": "7acccfef7a7e85ef7264470497c1a438a1f281c784c4df9658b37135ba552cc1"
+          },
+          "wb": {
+            "shape": [
+              1,
+              3
+            ],
+            "dtype": "<f4",
+            "sha256": "c6c91b46339b36d3939a0a4f39f2b98824beb282571cb63fd87982509caade0f"
+          },
+          "matrix": {
+            "shape": [
+              1,
+              3,
+              3
+            ],
+            "dtype": "<f4",
+            "sha256": "abf31aebdaf0b0ca88ece28648db77b5600beca0b045e3c515bcd7e0b8d96311"
+          }
+        },
+        "noise": {
+          "shot": 0.00128,
+          "read": 6.553600000000001e-06
+        },
+        "display_exposure": 4.0,
+        "models": {
+          "V120": {
+            "checkpoint": {
+              "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+              "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+            },
+            "step": 20000,
+            "weights": "EMA",
+            "display_label": "V120 EMA"
+          },
+          "scale-long86k": {
+            "checkpoint": {
+              "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-long86k-native-v1/step086000.pt",
+              "sha256": "17a93ce546ee1c3282374b4a020c713251becbf919414966bb7a58f306b5c555"
+            },
+            "weights": "EMA",
+            "step": 86000,
+            "display_label": "Long schedule 86k EMA",
+            "retained_progress": true,
+            "training_horizon": 100000
+          },
+          "scale-long100k": {
+            "checkpoint": {
+              "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-scaling-v3/checkpoint-recovery-v7/work/artifacts/train/long100k/step100000.pt",
+              "sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760"
+            },
+            "step": 100000,
+            "training_horizon": 100000,
+            "retained_progress": true,
+            "weights": "EMA",
+            "display_label": "Long schedule 100k EMA"
+          }
+        },
+        "weights": {
+          "V120": "EMA",
+          "scale-long86k": "EMA",
+          "scale-long100k": "EMA"
+        },
+        "no_resize": true,
+        "reference_role": "DSCF3880 ISO100 independent AHD reference; not GT",
+        "source_id": null,
+        "source_case": null,
+        "actual_retained_noise_draw": 0,
+        "selection": "Fixed RGGB ordinary/faint and deepest ISO12800 shadows; all standing GFX regions/profiles/ROIs/JPEGs; prior failure hue BGGR and neutral RGGB. No selection from current outcomes.",
+        "ROI_xywh": [
+          176,
+          176,
+          160,
+          160
+        ],
+        "source_ROIs": {
+          "name": "building-detail",
+          "noisy_xy": [
+            5790,
+            2690
+          ],
+          "reference_xy": [
+            5791,
+            2690
+          ],
+          "size": 160,
+          "selection_method": "Maximum normalized green correlation in input/reference 512px contexts; integer offsets only, no output-dependent selection",
+          "context_green_correlation": 0.6824449896812439
+        },
+        "target": {
+          "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/V120-V121-paired32-weak-detail-quality-v1/work/artifacts/gfx/report/building-detail-reference-rgb-f32.npy",
+          "sha256": "d4ce7ad0a632979efcb19e8153e0585167771a846923ea71c8c0e75ab7ad216c"
+        }
+      },
+      "input": {
+        "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/V123-mid9000-quality-pilot-v1/work-v2/artifacts/inputs/building-detail.npz",
+        "sha256": "0670baa84cfc6ed1742b6077f6f145351823ed3a51a64d4ca56996e24fb9c54a"
+      },
+      "checkpoint": {
+        "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+        "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+      },
+      "identical_context": true,
+      "max_abs_diff": 0.0,
+      "runs": [
+        {
+          "seconds": 0.08258725795894861,
+          "tile_seconds": 0.07730131107382476,
+          "compute_transfer_seconds": 0.07527234614826739,
+          "blend_seconds": 0.001300883013755083,
+          "megapixels": 0.262144,
+          "tiles": 1,
+          "tile": 512,
+          "overlap": 64,
+          "tile_grid_alignment": 2,
+          "tile_stride": 448,
+          "batch_size": 4,
+          "self_ensemble": "none",
+          "model_views_per_tile": 1,
+          "clipped_context": null,
+          "fused_vst_inverse": false,
+          "highlight_guard": null,
+          "compute_precision": "float16",
+          "refinement_compute_precision": "float32",
+          "memory_format": "channels_last",
+          "peak_cuda_gb": 0.805418496
+        },
+        {
+          "seconds": 0.1386488089337945,
+          "tile_seconds": 0.12991485302336514,
+          "compute_transfer_seconds": 0.1284563208464533,
+          "blend_seconds": 0.0009255381301045418,
+          "megapixels": 0.262144,
+          "tiles": 1,
+          "tile": 512,
+          "overlap": 64,
+          "tile_grid_alignment": 2,
+          "tile_stride": 448,
+          "batch_size": 4,
+          "self_ensemble": "none",
+          "model_views_per_tile": 1,
+          "clipped_context": {
+            "threshold": 0.98,
+            "minimum_fraction": 0.0625,
+            "neutral_clip_ratio": 1.5132449865341187,
+            "maximum_neutral_clip_ratio": 1.5874010519681994,
+            "bypassed_tiles": 0
+          },
+          "fused_vst_inverse": true,
+          "highlight_guard": null,
+          "compute_precision": "float16",
+          "refinement_compute_precision": "float32",
+          "memory_format": "channels_last",
+          "peak_cuda_gb": 0.805418496
+        }
+      ],
+      "board": {
+        "image": {
+          "path": "/home/dllu/proj/demosaic/docs/images/clipped-context-v1/v120-main-building-detail.png",
+          "sha256": "0c0c08073aef27ff3c9d9eb110a1036556408b90b5c6ea008d2cae054299cd18"
+        },
+        "panels": [
+          {
+            "name": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "Native DINO",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "Clipped tile bypass",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "ISO100 AHD reference",
+            "png_xywh": [
+              512,
+              24,
+              160,
+              160
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "main-foliage",
+      "source": {
+        "id": "main-foliage",
+        "image": {
+          "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-long100k-review-v1/native/report/main-foliage.png",
+          "sha256": "f23a07b0ab81c1cce0ab31b4e3073e3928a47611c1aff3a80d84cc3b2e13a2ae"
+        },
+        "panels": [
+          {
+            "label": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "V120 EMA",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "Long schedule 86k EMA",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "Long schedule 100k EMA",
+            "png_xywh": [
+              512,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "ISO100 ref, not GT",
+            "png_xywh": [
+              680,
+              24,
+              160,
+              160
+            ]
+          }
+        ],
+        "observation_id": "main-foliage",
+        "input_arrays": {
+          "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/V123-mid9000-quality-pilot-v1/work-v2/artifacts/inputs/foliage.npz",
+          "sha256": "1d898b28661c4af5f9aa20ba54ad68f9ff3c47420700335f49f17b26dbbba50f"
+        },
+        "input_fingerprints": {
+          "packed": {
+            "shape": [
+              1,
+              4,
+              256,
+              256
+            ],
+            "dtype": "<f4",
+            "sha256": "8cf107fdd1ea6739e6bac90bb804506a378460ff3aa0084c4cd67ae3ff38933b"
+          },
+          "variance": {
+            "shape": [
+              1,
+              4,
+              256,
+              256
+            ],
+            "dtype": "<f4",
+            "sha256": "025f6dcec42a02bcfd52d435b18bbf35661d807697d069d3e87869085f201b3a"
+          },
+          "colors": {
+            "shape": [
+              1,
+              4
+            ],
+            "dtype": "<i8",
+            "sha256": "7acccfef7a7e85ef7264470497c1a438a1f281c784c4df9658b37135ba552cc1"
+          },
+          "wb": {
+            "shape": [
+              1,
+              3
+            ],
+            "dtype": "<f4",
+            "sha256": "c6c91b46339b36d3939a0a4f39f2b98824beb282571cb63fd87982509caade0f"
+          },
+          "matrix": {
+            "shape": [
+              1,
+              3,
+              3
+            ],
+            "dtype": "<f4",
+            "sha256": "abf31aebdaf0b0ca88ece28648db77b5600beca0b045e3c515bcd7e0b8d96311"
+          }
+        },
+        "noise": {
+          "shot": 0.00128,
+          "read": 6.553600000000001e-06
+        },
+        "display_exposure": 4.0,
+        "models": {
+          "V120": {
+            "checkpoint": {
+              "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+              "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+            },
+            "step": 20000,
+            "weights": "EMA",
+            "display_label": "V120 EMA"
+          },
+          "scale-long86k": {
+            "checkpoint": {
+              "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-long86k-native-v1/step086000.pt",
+              "sha256": "17a93ce546ee1c3282374b4a020c713251becbf919414966bb7a58f306b5c555"
+            },
+            "weights": "EMA",
+            "step": 86000,
+            "display_label": "Long schedule 86k EMA",
+            "retained_progress": true,
+            "training_horizon": 100000
+          },
+          "scale-long100k": {
+            "checkpoint": {
+              "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-scaling-v3/checkpoint-recovery-v7/work/artifacts/train/long100k/step100000.pt",
+              "sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760"
+            },
+            "step": 100000,
+            "training_horizon": 100000,
+            "retained_progress": true,
+            "weights": "EMA",
+            "display_label": "Long schedule 100k EMA"
+          }
+        },
+        "weights": {
+          "V120": "EMA",
+          "scale-long86k": "EMA",
+          "scale-long100k": "EMA"
+        },
+        "no_resize": true,
+        "reference_role": "DSCF3880 ISO100 independent AHD reference; not GT",
+        "source_id": null,
+        "source_case": null,
+        "actual_retained_noise_draw": 0,
+        "selection": "Fixed RGGB ordinary/faint and deepest ISO12800 shadows; all standing GFX regions/profiles/ROIs/JPEGs; prior failure hue BGGR and neutral RGGB. No selection from current outcomes.",
+        "ROI_xywh": [
+          176,
+          176,
+          160,
+          160
+        ],
+        "source_ROIs": {
+          "name": "foliage",
+          "noisy_xy": [
+            8890,
+            5570
+          ],
+          "reference_xy": [
+            8890,
+            5570
+          ],
+          "size": 160,
+          "selection_method": "Maximum normalized green correlation in input/reference 512px contexts; integer offsets only, no output-dependent selection",
+          "context_green_correlation": 0.9597686529159546
+        },
+        "target": {
+          "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/V120-V121-paired32-weak-detail-quality-v1/work/artifacts/gfx/report/foliage-reference-rgb-f32.npy",
+          "sha256": "35a77f7035e67561ffde8d214a0275b3f174a2859e6981f968a49a63d535670a"
+        }
+      },
+      "input": {
+        "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/V123-mid9000-quality-pilot-v1/work-v2/artifacts/inputs/foliage.npz",
+        "sha256": "1d898b28661c4af5f9aa20ba54ad68f9ff3c47420700335f49f17b26dbbba50f"
+      },
+      "checkpoint": {
+        "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+        "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+      },
+      "identical_context": true,
+      "max_abs_diff": 0.0,
+      "runs": [
+        {
+          "seconds": 0.053457929054275155,
+          "tile_seconds": 0.050458865938708186,
+          "compute_transfer_seconds": 0.04950097599066794,
+          "blend_seconds": 0.0007700009737163782,
+          "megapixels": 0.262144,
+          "tiles": 1,
+          "tile": 512,
+          "overlap": 64,
+          "tile_grid_alignment": 2,
+          "tile_stride": 448,
+          "batch_size": 4,
+          "self_ensemble": "none",
+          "model_views_per_tile": 1,
+          "clipped_context": null,
+          "fused_vst_inverse": false,
+          "highlight_guard": null,
+          "compute_precision": "float16",
+          "refinement_compute_precision": "float32",
+          "memory_format": "channels_last",
+          "peak_cuda_gb": 0.805418496
+        },
+        {
+          "seconds": 0.11908663692884147,
+          "tile_seconds": 0.11615461390465498,
+          "compute_transfer_seconds": 0.11484686681069434,
+          "blend_seconds": 0.0009395219385623932,
+          "megapixels": 0.262144,
+          "tiles": 1,
+          "tile": 512,
+          "overlap": 64,
+          "tile_grid_alignment": 2,
+          "tile_stride": 448,
+          "batch_size": 4,
+          "self_ensemble": "none",
+          "model_views_per_tile": 1,
+          "clipped_context": {
+            "threshold": 0.98,
+            "minimum_fraction": 0.0625,
+            "neutral_clip_ratio": 1.5132449865341187,
+            "maximum_neutral_clip_ratio": 1.5874010519681994,
+            "bypassed_tiles": 0
+          },
+          "fused_vst_inverse": true,
+          "highlight_guard": null,
+          "compute_precision": "float16",
+          "refinement_compute_precision": "float32",
+          "memory_format": "channels_last",
+          "peak_cuda_gb": 0.805418496
+        }
+      ],
+      "board": {
+        "image": {
+          "path": "/home/dllu/proj/demosaic/docs/images/clipped-context-v1/v120-main-foliage.png",
+          "sha256": "54fd5581270d8bb998fdf876674c8e21c93c7c84cc37a664538e74f4684f3a1c"
+        },
+        "panels": [
+          {
+            "name": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "Native DINO",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "Clipped tile bypass",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "ISO100 AHD reference",
+            "png_xywh": [
+              512,
+              24,
+              160,
+              160
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "main-chain-link-fence",
+      "source": {
+        "id": "main-chain-link-fence",
+        "image": {
+          "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-long100k-review-v1/native/report/main-chain-link-fence.png",
+          "sha256": "a1efa184daf8f1da43ab5c72b2887eaa924281bd3a0dd81b6f8df887b5ae61e9"
+        },
+        "panels": [
+          {
+            "label": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "V120 EMA",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "Long schedule 86k EMA",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "Long schedule 100k EMA",
+            "png_xywh": [
+              512,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "ISO100 ref, not GT",
+            "png_xywh": [
+              680,
+              24,
+              160,
+              160
+            ]
+          }
+        ],
+        "observation_id": "main-chain-link-fence",
+        "input_arrays": {
+          "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/V123-mid9000-quality-pilot-v1/work-v2/artifacts/inputs/chain-link-fence.npz",
+          "sha256": "e26b57a4466094473feca877d8966ca34c68b358cb1b7891b51b00c908819cfd"
+        },
+        "input_fingerprints": {
+          "packed": {
+            "shape": [
+              1,
+              4,
+              256,
+              256
+            ],
+            "dtype": "<f4",
+            "sha256": "09651dea5d70239a6510a7517093698ec465569ab6b35778aef6c2dbfc919adb"
+          },
+          "variance": {
+            "shape": [
+              1,
+              4,
+              256,
+              256
+            ],
+            "dtype": "<f4",
+            "sha256": "f538f041faf47ede2d251f0cdad6c247897d9a856983a46cc8d7f3e596510072"
+          },
+          "colors": {
+            "shape": [
+              1,
+              4
+            ],
+            "dtype": "<i8",
+            "sha256": "7acccfef7a7e85ef7264470497c1a438a1f281c784c4df9658b37135ba552cc1"
+          },
+          "wb": {
+            "shape": [
+              1,
+              3
+            ],
+            "dtype": "<f4",
+            "sha256": "c6c91b46339b36d3939a0a4f39f2b98824beb282571cb63fd87982509caade0f"
+          },
+          "matrix": {
+            "shape": [
+              1,
+              3,
+              3
+            ],
+            "dtype": "<f4",
+            "sha256": "abf31aebdaf0b0ca88ece28648db77b5600beca0b045e3c515bcd7e0b8d96311"
+          }
+        },
+        "noise": {
+          "shot": 0.00128,
+          "read": 6.553600000000001e-06
+        },
+        "display_exposure": 4.0,
+        "models": {
+          "V120": {
+            "checkpoint": {
+              "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+              "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+            },
+            "step": 20000,
+            "weights": "EMA",
+            "display_label": "V120 EMA"
+          },
+          "scale-long86k": {
+            "checkpoint": {
+              "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-long86k-native-v1/step086000.pt",
+              "sha256": "17a93ce546ee1c3282374b4a020c713251becbf919414966bb7a58f306b5c555"
+            },
+            "weights": "EMA",
+            "step": 86000,
+            "display_label": "Long schedule 86k EMA",
+            "retained_progress": true,
+            "training_horizon": 100000
+          },
+          "scale-long100k": {
+            "checkpoint": {
+              "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-scaling-v3/checkpoint-recovery-v7/work/artifacts/train/long100k/step100000.pt",
+              "sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760"
+            },
+            "step": 100000,
+            "training_horizon": 100000,
+            "retained_progress": true,
+            "weights": "EMA",
+            "display_label": "Long schedule 100k EMA"
+          }
+        },
+        "weights": {
+          "V120": "EMA",
+          "scale-long86k": "EMA",
+          "scale-long100k": "EMA"
+        },
+        "no_resize": true,
+        "reference_role": "DSCF3880 ISO100 independent AHD reference; not GT",
+        "source_id": null,
+        "source_case": null,
+        "actual_retained_noise_draw": 0,
+        "selection": "Fixed RGGB ordinary/faint and deepest ISO12800 shadows; all standing GFX regions/profiles/ROIs/JPEGs; prior failure hue BGGR and neutral RGGB. No selection from current outcomes.",
+        "ROI_xywh": [
+          176,
+          176,
+          160,
+          160
+        ],
+        "source_ROIs": {
+          "name": "chain-link-fence",
+          "noisy_xy": [
+            2240,
+            6000
+          ],
+          "reference_xy": [
+            2241,
+            6000
+          ],
+          "size": 160,
+          "selection_method": "Maximum normalized green correlation in input/reference 512px contexts; integer offsets only, no output-dependent selection",
+          "context_green_correlation": 0.9550720453262329
+        },
+        "target": {
+          "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/V120-V121-paired32-weak-detail-quality-v1/work/artifacts/gfx/report/chain-link-fence-reference-rgb-f32.npy",
+          "sha256": "07b02153c74b8d92052f0fc15ce417f64e54f551433ab87a6006eee44eeafe6a"
+        }
+      },
+      "input": {
+        "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/V123-mid9000-quality-pilot-v1/work-v2/artifacts/inputs/chain-link-fence.npz",
+        "sha256": "e26b57a4466094473feca877d8966ca34c68b358cb1b7891b51b00c908819cfd"
+      },
+      "checkpoint": {
+        "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+        "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+      },
+      "identical_context": true,
+      "max_abs_diff": 0.0,
+      "runs": [
+        {
+          "seconds": 0.06783228111453354,
+          "tile_seconds": 0.05926343007013202,
+          "compute_transfer_seconds": 0.058083330979570746,
+          "blend_seconds": 0.0009672180749475956,
+          "megapixels": 0.262144,
+          "tiles": 1,
+          "tile": 512,
+          "overlap": 64,
+          "tile_grid_alignment": 2,
+          "tile_stride": 448,
+          "batch_size": 4,
+          "self_ensemble": "none",
+          "model_views_per_tile": 1,
+          "clipped_context": null,
+          "fused_vst_inverse": false,
+          "highlight_guard": null,
+          "compute_precision": "float16",
+          "refinement_compute_precision": "float32",
+          "memory_format": "channels_last",
+          "peak_cuda_gb": 0.805418496
+        },
+        {
+          "seconds": 0.13977108290418983,
+          "tile_seconds": 0.13180248904973269,
+          "compute_transfer_seconds": 0.13034669402986765,
+          "blend_seconds": 0.0009149778634309769,
+          "megapixels": 0.262144,
+          "tiles": 1,
+          "tile": 512,
+          "overlap": 64,
+          "tile_grid_alignment": 2,
+          "tile_stride": 448,
+          "batch_size": 4,
+          "self_ensemble": "none",
+          "model_views_per_tile": 1,
+          "clipped_context": {
+            "threshold": 0.98,
+            "minimum_fraction": 0.0625,
+            "neutral_clip_ratio": 1.5132449865341187,
+            "maximum_neutral_clip_ratio": 1.5874010519681994,
+            "bypassed_tiles": 0
+          },
+          "fused_vst_inverse": true,
+          "highlight_guard": null,
+          "compute_precision": "float16",
+          "refinement_compute_precision": "float32",
+          "memory_format": "channels_last",
+          "peak_cuda_gb": 0.805418496
+        }
+      ],
+      "board": {
+        "image": {
+          "path": "/home/dllu/proj/demosaic/docs/images/clipped-context-v1/v120-main-chain-link-fence.png",
+          "sha256": "fb83698597042389c2c21d9de82a1ba9ba77a6e059b02cceeb258ad4dcf43bc5"
+        },
+        "panels": [
+          {
+            "name": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "Native DINO",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "Clipped tile bypass",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "ISO100 AHD reference",
+            "png_xywh": [
+              512,
+              24,
+              160,
+              160
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "mesh-nominal-fine-green-mesh-left",
+      "source": {
+        "id": "mesh-nominal-fine-green-mesh-left",
+        "image": {
+          "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-long100k-review-v1/native/report/mesh-nominal-fine-green-mesh-left.png",
+          "sha256": "f3a0dd1fd1e49f51f6cf20caa70ae50638e63a53b5ae1a0568e189b749403ad0"
+        },
+        "panels": [
+          {
+            "label": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "V120 EMA",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "Long schedule 86k EMA",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "Long schedule 100k EMA",
+            "png_xywh": [
+              512,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "ISO100 ref, not GT",
+            "png_xywh": [
+              680,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "SOOC ISO6400 JPEG",
+            "png_xywh": [
+              848,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "SOOC ISO100 JPEG",
+            "png_xywh": [
+              1016,
+              24,
+              160,
+              160
+            ]
+          }
+        ],
+        "observation_id": "mesh-nominal",
+        "input_arrays": {
+          "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/gfx-green-mesh-v1/work/artifacts/inputs-v2/inputs-v1.npz",
+          "sha256": "b64712dd560c5d976c16863dad660855e2c10771b4982208c097cc2b1fa022e4"
+        },
+        "input_fingerprints": {
+          "packed": {
+            "shape": [
+              1,
+              4,
+              384,
+              384
+            ],
+            "dtype": "<f4",
+            "sha256": "a9247efec350735301a5bfb48233a8064086fe99b4930c235daa37fff97fe2f9"
+          },
+          "variance": {
+            "shape": [
+              1,
+              4,
+              384,
+              384
+            ],
+            "dtype": "<f4",
+            "sha256": "511cc9a2ca48cc87c1fc5cc5050256467ae6e6bd3840c9ff838dd1bc9ff2dde5"
+          },
+          "colors": {
+            "shape": [
+              1,
+              4
+            ],
+            "dtype": "<i8",
+            "sha256": "7acccfef7a7e85ef7264470497c1a438a1f281c784c4df9658b37135ba552cc1"
+          },
+          "wb": {
+            "shape": [
+              1,
+              3
+            ],
+            "dtype": "<f4",
+            "sha256": "c6c91b46339b36d3939a0a4f39f2b98824beb282571cb63fd87982509caade0f"
+          },
+          "matrix": {
+            "shape": [
+              1,
+              3,
+              3
+            ],
+            "dtype": "<f4",
+            "sha256": "abf31aebdaf0b0ca88ece28648db77b5600beca0b045e3c515bcd7e0b8d96311"
+          }
+        },
+        "noise": {
+          "shot": 0.00128,
+          "read": 6.5536e-06,
+          "method": "Disclosed nominal ISO6400 Sensor prior, not measured camera calibration. Reuses established DSCF3842 input-only estimate that was unreliable due insufficient intensity span. No parameter sweep/output selection."
+        },
+        "display_exposure": 16.0,
+        "models": {
+          "V120": {
+            "checkpoint": {
+              "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+              "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+            },
+            "step": 20000,
+            "weights": "EMA",
+            "display_label": "V120 EMA"
+          },
+          "scale-long86k": {
+            "checkpoint": {
+              "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-long86k-native-v1/step086000.pt",
+              "sha256": "17a93ce546ee1c3282374b4a020c713251becbf919414966bb7a58f306b5c555"
+            },
+            "weights": "EMA",
+            "step": 86000,
+            "display_label": "Long schedule 86k EMA",
+            "retained_progress": true,
+            "training_horizon": 100000
+          },
+          "scale-long100k": {
+            "checkpoint": {
+              "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-scaling-v3/checkpoint-recovery-v7/work/artifacts/train/long100k/step100000.pt",
+              "sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760"
+            },
+            "step": 100000,
+            "training_horizon": 100000,
+            "retained_progress": true,
+            "weights": "EMA",
+            "display_label": "Long schedule 100k EMA"
+          }
+        },
+        "weights": {
+          "V120": "EMA",
+          "scale-long86k": "EMA",
+          "scale-long100k": "EMA"
+        },
+        "no_resize": true,
+        "reference_role": "DSCF3835 ISO100 independent AHD reference; not GT",
+        "source_id": null,
+        "source_case": null,
+        "actual_retained_noise_draw": 0,
+        "selection": "Fixed RGGB ordinary/faint and deepest ISO12800 shadows; all standing GFX regions/profiles/ROIs/JPEGs; prior failure hue BGGR and neutral RGGB. No selection from current outcomes.",
+        "case": {
+          "name": "fine-green-mesh-left",
+          "ROI_xywh": [
+            206,
+            229,
+            160,
+            160
+          ],
+          "noisy_raw_xywh": [
+            806,
+            6489,
+            160,
+            160
+          ],
+          "reference_raw_xywh": [
+            805,
+            6489,
+            160,
+            160
+          ],
+          "camera_JPEGs": {
+            "noisy_camera_jpeg": {
+              "pixels": {
+                "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/gfx-green-mesh-v1/work/artifacts/inputs-v2/fine-green-mesh-left-noisy_camera_jpeg-native.npy",
+                "sha256": "60c90045b89c53740f8dcbf5b997d69e4e817ba6d61c576eb975c4ebf46ab0ad"
+              },
+              "xywh": [
+                760,
+                6500,
+                160,
+                160
+              ],
+              "scope": "Native camera-rendered sRGB8 pixels; no resizing/warping."
+            },
+            "reference_camera_jpeg": {
+              "pixels": {
+                "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/gfx-green-mesh-v1/work/artifacts/inputs-v2/fine-green-mesh-left-reference_camera_jpeg-native.npy",
+                "sha256": "5b41f300c8a198df73c3189f51a288c7c208eaba32f4b604965d0888152e3557"
+              },
+              "xywh": [
+                759,
+                6501,
+                160,
+                160
+              ],
+              "scope": "Native camera-rendered sRGB8 pixels; no resizing/warping."
+            }
+          }
+        },
+        "ROI_xywh": [
+          206,
+          229,
+          160,
+          160
+        ]
+      },
+      "input": {
+        "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/gfx-green-mesh-v1/work/artifacts/inputs-v2/inputs-v1.npz",
+        "sha256": "b64712dd560c5d976c16863dad660855e2c10771b4982208c097cc2b1fa022e4"
+      },
+      "checkpoint": {
+        "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+        "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+      },
+      "identical_context": true,
+      "max_abs_diff": 0.0,
+      "runs": [
+        {
+          "seconds": 0.33378955302760005,
+          "tile_seconds": 0.32049307506531477,
+          "compute_transfer_seconds": 0.31399544421583414,
+          "blend_seconds": 0.005613356828689575,
+          "megapixels": 0.589824,
+          "tiles": 4,
+          "tile": 512,
+          "overlap": 64,
+          "tile_grid_alignment": 2,
+          "tile_stride": 448,
+          "batch_size": 4,
+          "self_ensemble": "none",
+          "model_views_per_tile": 1,
+          "clipped_context": null,
+          "fused_vst_inverse": false,
+          "highlight_guard": null,
+          "compute_precision": "float16",
+          "refinement_compute_precision": "float32",
+          "memory_format": "channels_last",
+          "peak_cuda_gb": 2.121381376
+        },
+        {
+          "seconds": 0.35465873521752656,
+          "tile_seconds": 0.3448076411150396,
+          "compute_transfer_seconds": 0.3404838240239769,
+          "blend_seconds": 0.0030545340850949287,
+          "megapixels": 0.589824,
+          "tiles": 4,
+          "tile": 512,
+          "overlap": 64,
+          "tile_grid_alignment": 2,
+          "tile_stride": 448,
+          "batch_size": 4,
+          "self_ensemble": "none",
+          "model_views_per_tile": 1,
+          "clipped_context": {
+            "threshold": 0.98,
+            "minimum_fraction": 0.0625,
+            "neutral_clip_ratio": 1.5132449865341187,
+            "maximum_neutral_clip_ratio": 1.5874010519681994,
+            "bypassed_tiles": 0
+          },
+          "fused_vst_inverse": true,
+          "highlight_guard": null,
+          "compute_precision": "float16",
+          "refinement_compute_precision": "float32",
+          "memory_format": "channels_last",
+          "peak_cuda_gb": 2.121381376
+        }
+      ],
+      "board": {
+        "image": {
+          "path": "/home/dllu/proj/demosaic/docs/images/clipped-context-v1/v120-mesh-nominal-fine-green-mesh-left.png",
+          "sha256": "93af8578fac901db0c5b5e6c1e5f990122bdb636b98dde50585b9eed1587bfe5"
+        },
+        "panels": [
+          {
+            "name": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "Native DINO",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "Clipped tile bypass",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "ISO100 AHD reference",
+            "png_xywh": [
+              512,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "SOOC ISO6400 JPEG",
+            "png_xywh": [
+              680,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "SOOC ISO100 JPEG",
+            "png_xywh": [
+              848,
+              24,
+              160,
+              160
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "mesh-nominal-fine-green-mesh-right",
+      "source": {
+        "id": "mesh-nominal-fine-green-mesh-right",
+        "image": {
+          "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-long100k-review-v1/native/report/mesh-nominal-fine-green-mesh-right.png",
+          "sha256": "678fcd309547a64b740e30f650bada3c1934ba6d71038059e68b002ff2b15451"
+        },
+        "panels": [
+          {
+            "label": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "V120 EMA",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "Long schedule 86k EMA",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "Long schedule 100k EMA",
+            "png_xywh": [
+              512,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "ISO100 ref, not GT",
+            "png_xywh": [
+              680,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "SOOC ISO6400 JPEG",
+            "png_xywh": [
+              848,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "SOOC ISO100 JPEG",
+            "png_xywh": [
+              1016,
+              24,
+              160,
+              160
+            ]
+          }
+        ],
+        "observation_id": "mesh-nominal",
+        "input_arrays": {
+          "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/gfx-green-mesh-v1/work/artifacts/inputs-v2/inputs-v1.npz",
+          "sha256": "b64712dd560c5d976c16863dad660855e2c10771b4982208c097cc2b1fa022e4"
+        },
+        "input_fingerprints": {
+          "packed": {
+            "shape": [
+              1,
+              4,
+              384,
+              384
+            ],
+            "dtype": "<f4",
+            "sha256": "a9247efec350735301a5bfb48233a8064086fe99b4930c235daa37fff97fe2f9"
+          },
+          "variance": {
+            "shape": [
+              1,
+              4,
+              384,
+              384
+            ],
+            "dtype": "<f4",
+            "sha256": "511cc9a2ca48cc87c1fc5cc5050256467ae6e6bd3840c9ff838dd1bc9ff2dde5"
+          },
+          "colors": {
+            "shape": [
+              1,
+              4
+            ],
+            "dtype": "<i8",
+            "sha256": "7acccfef7a7e85ef7264470497c1a438a1f281c784c4df9658b37135ba552cc1"
+          },
+          "wb": {
+            "shape": [
+              1,
+              3
+            ],
+            "dtype": "<f4",
+            "sha256": "c6c91b46339b36d3939a0a4f39f2b98824beb282571cb63fd87982509caade0f"
+          },
+          "matrix": {
+            "shape": [
+              1,
+              3,
+              3
+            ],
+            "dtype": "<f4",
+            "sha256": "abf31aebdaf0b0ca88ece28648db77b5600beca0b045e3c515bcd7e0b8d96311"
+          }
+        },
+        "noise": {
+          "shot": 0.00128,
+          "read": 6.5536e-06,
+          "method": "Disclosed nominal ISO6400 Sensor prior, not measured camera calibration. Reuses established DSCF3842 input-only estimate that was unreliable due insufficient intensity span. No parameter sweep/output selection."
+        },
+        "display_exposure": 16.0,
+        "models": {
+          "V120": {
+            "checkpoint": {
+              "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+              "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+            },
+            "step": 20000,
+            "weights": "EMA",
+            "display_label": "V120 EMA"
+          },
+          "scale-long86k": {
+            "checkpoint": {
+              "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-long86k-native-v1/step086000.pt",
+              "sha256": "17a93ce546ee1c3282374b4a020c713251becbf919414966bb7a58f306b5c555"
+            },
+            "weights": "EMA",
+            "step": 86000,
+            "display_label": "Long schedule 86k EMA",
+            "retained_progress": true,
+            "training_horizon": 100000
+          },
+          "scale-long100k": {
+            "checkpoint": {
+              "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-scaling-v3/checkpoint-recovery-v7/work/artifacts/train/long100k/step100000.pt",
+              "sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760"
+            },
+            "step": 100000,
+            "training_horizon": 100000,
+            "retained_progress": true,
+            "weights": "EMA",
+            "display_label": "Long schedule 100k EMA"
+          }
+        },
+        "weights": {
+          "V120": "EMA",
+          "scale-long86k": "EMA",
+          "scale-long100k": "EMA"
+        },
+        "no_resize": true,
+        "reference_role": "DSCF3835 ISO100 independent AHD reference; not GT",
+        "source_id": null,
+        "source_case": null,
+        "actual_retained_noise_draw": 0,
+        "selection": "Fixed RGGB ordinary/faint and deepest ISO12800 shadows; all standing GFX regions/profiles/ROIs/JPEGs; prior failure hue BGGR and neutral RGGB. No selection from current outcomes.",
+        "case": {
+          "name": "fine-green-mesh-right",
+          "ROI_xywh": [
+            426,
+            189,
+            160,
+            160
+          ],
+          "noisy_raw_xywh": [
+            1026,
+            6449,
+            160,
+            160
+          ],
+          "reference_raw_xywh": [
+            1025,
+            6449,
+            160,
+            160
+          ],
+          "camera_JPEGs": {
+            "noisy_camera_jpeg": {
+              "pixels": {
+                "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/gfx-green-mesh-v1/work/artifacts/inputs-v2/fine-green-mesh-right-noisy_camera_jpeg-native.npy",
+                "sha256": "db0718b241bf9d9c9794e5a518e0c779986093b2ed843f7c0d99f819d2ba94b5"
+              },
+              "xywh": [
+                980,
+                6460,
+                160,
+                160
+              ],
+              "scope": "Native camera-rendered sRGB8 pixels; no resizing/warping."
+            },
+            "reference_camera_jpeg": {
+              "pixels": {
+                "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/gfx-green-mesh-v1/work/artifacts/inputs-v2/fine-green-mesh-right-reference_camera_jpeg-native.npy",
+                "sha256": "faf44e4a1fe312d846a9ca2209449e282dd727c19f8ecae10398983f577bd5d2"
+              },
+              "xywh": [
+                979,
+                6461,
+                160,
+                160
+              ],
+              "scope": "Native camera-rendered sRGB8 pixels; no resizing/warping."
+            }
+          }
+        },
+        "ROI_xywh": [
+          426,
+          189,
+          160,
+          160
+        ]
+      },
+      "input": {
+        "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/gfx-green-mesh-v1/work/artifacts/inputs-v2/inputs-v1.npz",
+        "sha256": "b64712dd560c5d976c16863dad660855e2c10771b4982208c097cc2b1fa022e4"
+      },
+      "checkpoint": {
+        "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+        "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+      },
+      "identical_context": true,
+      "max_abs_diff": 0.0,
+      "runs": [
+        {
+          "seconds": 0.3331998710054904,
+          "tile_seconds": 0.3282914760056883,
+          "compute_transfer_seconds": 0.3215021800715476,
+          "blend_seconds": 0.006140318000689149,
+          "megapixels": 0.589824,
+          "tiles": 4,
+          "tile": 512,
+          "overlap": 64,
+          "tile_grid_alignment": 2,
+          "tile_stride": 448,
+          "batch_size": 4,
+          "self_ensemble": "none",
+          "model_views_per_tile": 1,
+          "clipped_context": null,
+          "fused_vst_inverse": false,
+          "highlight_guard": null,
+          "compute_precision": "float16",
+          "refinement_compute_precision": "float32",
+          "memory_format": "channels_last",
+          "peak_cuda_gb": 2.121381376
+        },
+        {
+          "seconds": 0.3250402850098908,
+          "tile_seconds": 0.3169669860508293,
+          "compute_transfer_seconds": 0.30587027315050364,
+          "blend_seconds": 0.009467798052355647,
+          "megapixels": 0.589824,
+          "tiles": 4,
+          "tile": 512,
+          "overlap": 64,
+          "tile_grid_alignment": 2,
+          "tile_stride": 448,
+          "batch_size": 4,
+          "self_ensemble": "none",
+          "model_views_per_tile": 1,
+          "clipped_context": {
+            "threshold": 0.98,
+            "minimum_fraction": 0.0625,
+            "neutral_clip_ratio": 1.5132449865341187,
+            "maximum_neutral_clip_ratio": 1.5874010519681994,
+            "bypassed_tiles": 0
+          },
+          "fused_vst_inverse": true,
+          "highlight_guard": null,
+          "compute_precision": "float16",
+          "refinement_compute_precision": "float32",
+          "memory_format": "channels_last",
+          "peak_cuda_gb": 2.121381376
+        }
+      ],
+      "board": {
+        "image": {
+          "path": "/home/dllu/proj/demosaic/docs/images/clipped-context-v1/v120-mesh-nominal-fine-green-mesh-right.png",
+          "sha256": "4f6cecffeed3cfb96ad70a0a57de3dd3a3651733cbc7b9180863ef0cfb8bafa2"
+        },
+        "panels": [
+          {
+            "name": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "Native DINO",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "Clipped tile bypass",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "ISO100 AHD reference",
+            "png_xywh": [
+              512,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "SOOC ISO6400 JPEG",
+            "png_xywh": [
+              680,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "SOOC ISO100 JPEG",
+            "png_xywh": [
+              848,
+              24,
+              160,
+              160
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "mesh-profile3879-fine-green-mesh-left",
+      "source": {
+        "id": "mesh-profile3879-fine-green-mesh-left",
+        "image": {
+          "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-long100k-review-v1/native/report/mesh-profile3879-fine-green-mesh-left.png",
+          "sha256": "4a60a818e408d71493a61c90352d810eb68fe25c308e2f6b649bdddac4873d64"
+        },
+        "panels": [
+          {
+            "label": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "V120 EMA",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "Long schedule 86k EMA",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "Long schedule 100k EMA",
+            "png_xywh": [
+              512,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "ISO100 ref, not GT",
+            "png_xywh": [
+              680,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "SOOC ISO6400 JPEG",
+            "png_xywh": [
+              848,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "SOOC ISO100 JPEG",
+            "png_xywh": [
+              1016,
+              24,
+              160,
+              160
+            ]
+          }
+        ],
+        "observation_id": "mesh-profile3879",
+        "input_arrays": {
+          "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/gfx-green-mesh-profile-transfer-v1/inputs-v1/inputs-v1.npz",
+          "sha256": "b13b77e5c6ce684ec244502983598d4a9516a412d72f46b7d56e366845b03f64"
+        },
+        "input_fingerprints": {
+          "packed": {
+            "shape": [
+              1,
+              4,
+              384,
+              384
+            ],
+            "dtype": "<f4",
+            "sha256": "a9247efec350735301a5bfb48233a8064086fe99b4930c235daa37fff97fe2f9"
+          },
+          "variance": {
+            "shape": [
+              1,
+              4,
+              384,
+              384
+            ],
+            "dtype": "<f4",
+            "sha256": "db217f5e774c6b4f1665be9c9a9b3e10f45d023290a52c0b0df5f802d5ecb129"
+          },
+          "colors": {
+            "shape": [
+              1,
+              4
+            ],
+            "dtype": "<i8",
+            "sha256": "7acccfef7a7e85ef7264470497c1a438a1f281c784c4df9658b37135ba552cc1"
+          },
+          "wb": {
+            "shape": [
+              1,
+              3
+            ],
+            "dtype": "<f4",
+            "sha256": "c6c91b46339b36d3939a0a4f39f2b98824beb282571cb63fd87982509caade0f"
+          },
+          "matrix": {
+            "shape": [
+              1,
+              3,
+              3
+            ],
+            "dtype": "<f4",
+            "sha256": "abf31aebdaf0b0ca88ece28648db77b5600beca0b045e3c515bcd7e0b8d96311"
+          }
+        },
+        "noise": {
+          "shot": 0.0014635775921166604,
+          "read": 1.0715704128646712e-06,
+          "source": "input Haar fit",
+          "method": "Fixed unmodified input-Haar profile from nearbyDSCF3879, camera/ISO-matched, establishedOct17beforethismeshcase. Not fitted to3842 outputs, reference, JPEG ornewnoiseestimates; notdedicatedflat/darkcalibration."
+        },
+        "display_exposure": 16.0,
+        "models": {
+          "V120": {
+            "checkpoint": {
+              "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+              "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+            },
+            "step": 20000,
+            "weights": "EMA",
+            "display_label": "V120 EMA"
+          },
+          "scale-long86k": {
+            "checkpoint": {
+              "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-long86k-native-v1/step086000.pt",
+              "sha256": "17a93ce546ee1c3282374b4a020c713251becbf919414966bb7a58f306b5c555"
+            },
+            "weights": "EMA",
+            "step": 86000,
+            "display_label": "Long schedule 86k EMA",
+            "retained_progress": true,
+            "training_horizon": 100000
+          },
+          "scale-long100k": {
+            "checkpoint": {
+              "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-scaling-v3/checkpoint-recovery-v7/work/artifacts/train/long100k/step100000.pt",
+              "sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760"
+            },
+            "step": 100000,
+            "training_horizon": 100000,
+            "retained_progress": true,
+            "weights": "EMA",
+            "display_label": "Long schedule 100k EMA"
+          }
+        },
+        "weights": {
+          "V120": "EMA",
+          "scale-long86k": "EMA",
+          "scale-long100k": "EMA"
+        },
+        "no_resize": true,
+        "reference_role": "DSCF3835 ISO100 independent AHD reference; not GT",
+        "source_id": null,
+        "source_case": null,
+        "actual_retained_noise_draw": 0,
+        "selection": "Fixed RGGB ordinary/faint and deepest ISO12800 shadows; all standing GFX regions/profiles/ROIs/JPEGs; prior failure hue BGGR and neutral RGGB. No selection from current outcomes.",
+        "case": {
+          "name": "fine-green-mesh-left",
+          "ROI_xywh": [
+            206,
+            229,
+            160,
+            160
+          ],
+          "noisy_raw_xywh": [
+            806,
+            6489,
+            160,
+            160
+          ],
+          "reference_raw_xywh": [
+            805,
+            6489,
+            160,
+            160
+          ],
+          "camera_JPEGs": {
+            "noisy_camera_jpeg": {
+              "pixels": {
+                "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/gfx-green-mesh-v1/work/artifacts/inputs-v2/fine-green-mesh-left-noisy_camera_jpeg-native.npy",
+                "sha256": "60c90045b89c53740f8dcbf5b997d69e4e817ba6d61c576eb975c4ebf46ab0ad"
+              },
+              "xywh": [
+                760,
+                6500,
+                160,
+                160
+              ],
+              "scope": "Native camera-rendered sRGB8 pixels; no resizing/warping."
+            },
+            "reference_camera_jpeg": {
+              "pixels": {
+                "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/gfx-green-mesh-v1/work/artifacts/inputs-v2/fine-green-mesh-left-reference_camera_jpeg-native.npy",
+                "sha256": "5b41f300c8a198df73c3189f51a288c7c208eaba32f4b604965d0888152e3557"
+              },
+              "xywh": [
+                759,
+                6501,
+                160,
+                160
+              ],
+              "scope": "Native camera-rendered sRGB8 pixels; no resizing/warping."
+            }
+          }
+        },
+        "ROI_xywh": [
+          206,
+          229,
+          160,
+          160
+        ]
+      },
+      "input": {
+        "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/gfx-green-mesh-profile-transfer-v1/inputs-v1/inputs-v1.npz",
+        "sha256": "b13b77e5c6ce684ec244502983598d4a9516a412d72f46b7d56e366845b03f64"
+      },
+      "checkpoint": {
+        "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+        "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+      },
+      "identical_context": true,
+      "max_abs_diff": 0.0,
+      "runs": [
+        {
+          "seconds": 0.24172153696417809,
+          "tile_seconds": 0.23260845988988876,
+          "compute_transfer_seconds": 0.22778688091784716,
+          "blend_seconds": 0.004308474017307162,
+          "megapixels": 0.589824,
+          "tiles": 4,
+          "tile": 512,
+          "overlap": 64,
+          "tile_grid_alignment": 2,
+          "tile_stride": 448,
+          "batch_size": 4,
+          "self_ensemble": "none",
+          "model_views_per_tile": 1,
+          "clipped_context": null,
+          "fused_vst_inverse": false,
+          "highlight_guard": null,
+          "compute_precision": "float16",
+          "refinement_compute_precision": "float32",
+          "memory_format": "channels_last",
+          "peak_cuda_gb": 2.121381376
+        },
+        {
+          "seconds": 0.39041219209320843,
+          "tile_seconds": 0.384768386837095,
+          "compute_transfer_seconds": 0.38270039902999997,
+          "blend_seconds": 0.0013297151308506727,
+          "megapixels": 0.589824,
+          "tiles": 4,
+          "tile": 512,
+          "overlap": 64,
+          "tile_grid_alignment": 2,
+          "tile_stride": 448,
+          "batch_size": 4,
+          "self_ensemble": "none",
+          "model_views_per_tile": 1,
+          "clipped_context": {
+            "threshold": 0.98,
+            "minimum_fraction": 0.0625,
+            "neutral_clip_ratio": 1.5132449865341187,
+            "maximum_neutral_clip_ratio": 1.5874010519681994,
+            "bypassed_tiles": 0
+          },
+          "fused_vst_inverse": true,
+          "highlight_guard": null,
+          "compute_precision": "float16",
+          "refinement_compute_precision": "float32",
+          "memory_format": "channels_last",
+          "peak_cuda_gb": 2.121381376
+        }
+      ],
+      "board": {
+        "image": {
+          "path": "/home/dllu/proj/demosaic/docs/images/clipped-context-v1/v120-mesh-profile3879-fine-green-mesh-left.png",
+          "sha256": "96d6008a31bc66075bc2550e6d06a7faea0e94db738d95d851208e437b7fb880"
+        },
+        "panels": [
+          {
+            "name": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "Native DINO",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "Clipped tile bypass",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "ISO100 AHD reference",
+            "png_xywh": [
+              512,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "SOOC ISO6400 JPEG",
+            "png_xywh": [
+              680,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "SOOC ISO100 JPEG",
+            "png_xywh": [
+              848,
+              24,
+              160,
+              160
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "mesh-profile3879-fine-green-mesh-right",
+      "source": {
+        "id": "mesh-profile3879-fine-green-mesh-right",
+        "image": {
+          "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-long100k-review-v1/native/report/mesh-profile3879-fine-green-mesh-right.png",
+          "sha256": "017cf8481d1651556fa6ad8c18437cba21cdd32b346e234d6eb4303ed7b083a9"
+        },
+        "panels": [
+          {
+            "label": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "V120 EMA",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "Long schedule 86k EMA",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "Long schedule 100k EMA",
+            "png_xywh": [
+              512,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "ISO100 ref, not GT",
+            "png_xywh": [
+              680,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "SOOC ISO6400 JPEG",
+            "png_xywh": [
+              848,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "SOOC ISO100 JPEG",
+            "png_xywh": [
+              1016,
+              24,
+              160,
+              160
+            ]
+          }
+        ],
+        "observation_id": "mesh-profile3879",
+        "input_arrays": {
+          "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/gfx-green-mesh-profile-transfer-v1/inputs-v1/inputs-v1.npz",
+          "sha256": "b13b77e5c6ce684ec244502983598d4a9516a412d72f46b7d56e366845b03f64"
+        },
+        "input_fingerprints": {
+          "packed": {
+            "shape": [
+              1,
+              4,
+              384,
+              384
+            ],
+            "dtype": "<f4",
+            "sha256": "a9247efec350735301a5bfb48233a8064086fe99b4930c235daa37fff97fe2f9"
+          },
+          "variance": {
+            "shape": [
+              1,
+              4,
+              384,
+              384
+            ],
+            "dtype": "<f4",
+            "sha256": "db217f5e774c6b4f1665be9c9a9b3e10f45d023290a52c0b0df5f802d5ecb129"
+          },
+          "colors": {
+            "shape": [
+              1,
+              4
+            ],
+            "dtype": "<i8",
+            "sha256": "7acccfef7a7e85ef7264470497c1a438a1f281c784c4df9658b37135ba552cc1"
+          },
+          "wb": {
+            "shape": [
+              1,
+              3
+            ],
+            "dtype": "<f4",
+            "sha256": "c6c91b46339b36d3939a0a4f39f2b98824beb282571cb63fd87982509caade0f"
+          },
+          "matrix": {
+            "shape": [
+              1,
+              3,
+              3
+            ],
+            "dtype": "<f4",
+            "sha256": "abf31aebdaf0b0ca88ece28648db77b5600beca0b045e3c515bcd7e0b8d96311"
+          }
+        },
+        "noise": {
+          "shot": 0.0014635775921166604,
+          "read": 1.0715704128646712e-06,
+          "source": "input Haar fit",
+          "method": "Fixed unmodified input-Haar profile from nearbyDSCF3879, camera/ISO-matched, establishedOct17beforethismeshcase. Not fitted to3842 outputs, reference, JPEG ornewnoiseestimates; notdedicatedflat/darkcalibration."
+        },
+        "display_exposure": 16.0,
+        "models": {
+          "V120": {
+            "checkpoint": {
+              "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+              "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+            },
+            "step": 20000,
+            "weights": "EMA",
+            "display_label": "V120 EMA"
+          },
+          "scale-long86k": {
+            "checkpoint": {
+              "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-long86k-native-v1/step086000.pt",
+              "sha256": "17a93ce546ee1c3282374b4a020c713251becbf919414966bb7a58f306b5c555"
+            },
+            "weights": "EMA",
+            "step": 86000,
+            "display_label": "Long schedule 86k EMA",
+            "retained_progress": true,
+            "training_horizon": 100000
+          },
+          "scale-long100k": {
+            "checkpoint": {
+              "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-scaling-v3/checkpoint-recovery-v7/work/artifacts/train/long100k/step100000.pt",
+              "sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760"
+            },
+            "step": 100000,
+            "training_horizon": 100000,
+            "retained_progress": true,
+            "weights": "EMA",
+            "display_label": "Long schedule 100k EMA"
+          }
+        },
+        "weights": {
+          "V120": "EMA",
+          "scale-long86k": "EMA",
+          "scale-long100k": "EMA"
+        },
+        "no_resize": true,
+        "reference_role": "DSCF3835 ISO100 independent AHD reference; not GT",
+        "source_id": null,
+        "source_case": null,
+        "actual_retained_noise_draw": 0,
+        "selection": "Fixed RGGB ordinary/faint and deepest ISO12800 shadows; all standing GFX regions/profiles/ROIs/JPEGs; prior failure hue BGGR and neutral RGGB. No selection from current outcomes.",
+        "case": {
+          "name": "fine-green-mesh-right",
+          "ROI_xywh": [
+            426,
+            189,
+            160,
+            160
+          ],
+          "noisy_raw_xywh": [
+            1026,
+            6449,
+            160,
+            160
+          ],
+          "reference_raw_xywh": [
+            1025,
+            6449,
+            160,
+            160
+          ],
+          "camera_JPEGs": {
+            "noisy_camera_jpeg": {
+              "pixels": {
+                "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/gfx-green-mesh-v1/work/artifacts/inputs-v2/fine-green-mesh-right-noisy_camera_jpeg-native.npy",
+                "sha256": "db0718b241bf9d9c9794e5a518e0c779986093b2ed843f7c0d99f819d2ba94b5"
+              },
+              "xywh": [
+                980,
+                6460,
+                160,
+                160
+              ],
+              "scope": "Native camera-rendered sRGB8 pixels; no resizing/warping."
+            },
+            "reference_camera_jpeg": {
+              "pixels": {
+                "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/gfx-green-mesh-v1/work/artifacts/inputs-v2/fine-green-mesh-right-reference_camera_jpeg-native.npy",
+                "sha256": "faf44e4a1fe312d846a9ca2209449e282dd727c19f8ecae10398983f577bd5d2"
+              },
+              "xywh": [
+                979,
+                6461,
+                160,
+                160
+              ],
+              "scope": "Native camera-rendered sRGB8 pixels; no resizing/warping."
+            }
+          }
+        },
+        "ROI_xywh": [
+          426,
+          189,
+          160,
+          160
+        ]
+      },
+      "input": {
+        "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/gfx-green-mesh-profile-transfer-v1/inputs-v1/inputs-v1.npz",
+        "sha256": "b13b77e5c6ce684ec244502983598d4a9516a412d72f46b7d56e366845b03f64"
+      },
+      "checkpoint": {
+        "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+        "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+      },
+      "identical_context": true,
+      "max_abs_diff": 0.0,
+      "runs": [
+        {
+          "seconds": 0.3091586648952216,
+          "tile_seconds": 0.3034044757951051,
+          "compute_transfer_seconds": 0.2980525279417634,
+          "blend_seconds": 0.004929434973746538,
+          "megapixels": 0.589824,
+          "tiles": 4,
+          "tile": 512,
+          "overlap": 64,
+          "tile_grid_alignment": 2,
+          "tile_stride": 448,
+          "batch_size": 4,
+          "self_ensemble": "none",
+          "model_views_per_tile": 1,
+          "clipped_context": null,
+          "fused_vst_inverse": false,
+          "highlight_guard": null,
+          "compute_precision": "float16",
+          "refinement_compute_precision": "float32",
+          "memory_format": "channels_last",
+          "peak_cuda_gb": 2.121381376
+        },
+        {
+          "seconds": 0.3496561648789793,
+          "tile_seconds": 0.3446264090016484,
+          "compute_transfer_seconds": 0.3378904890269041,
+          "blend_seconds": 0.005881037097424269,
+          "megapixels": 0.589824,
+          "tiles": 4,
+          "tile": 512,
+          "overlap": 64,
+          "tile_grid_alignment": 2,
+          "tile_stride": 448,
+          "batch_size": 4,
+          "self_ensemble": "none",
+          "model_views_per_tile": 1,
+          "clipped_context": {
+            "threshold": 0.98,
+            "minimum_fraction": 0.0625,
+            "neutral_clip_ratio": 1.5132449865341187,
+            "maximum_neutral_clip_ratio": 1.5874010519681994,
+            "bypassed_tiles": 0
+          },
+          "fused_vst_inverse": true,
+          "highlight_guard": null,
+          "compute_precision": "float16",
+          "refinement_compute_precision": "float32",
+          "memory_format": "channels_last",
+          "peak_cuda_gb": 2.121381376
+        }
+      ],
+      "board": {
+        "image": {
+          "path": "/home/dllu/proj/demosaic/docs/images/clipped-context-v1/v120-mesh-profile3879-fine-green-mesh-right.png",
+          "sha256": "88bf16dc236e36b881bab4efbc2ec1a33ddeb5a0271fd424b678e85973d76bda"
+        },
+        "panels": [
+          {
+            "name": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "Native DINO",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "Clipped tile bypass",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "ISO100 AHD reference",
+            "png_xywh": [
+              512,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "SOOC ISO6400 JPEG",
+            "png_xywh": [
+              680,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "SOOC ISO100 JPEG",
+            "png_xywh": [
+              848,
+              24,
+              160,
+              160
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

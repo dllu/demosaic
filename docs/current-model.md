@@ -8,6 +8,14 @@ It gains 0.65 dB over V120 on two-stop exposure recovery, improving 415/427
 photos. V120 retains a better gradient on the dahlia and scores 0.03046 dB
 higher on unseen measured CFA. [Native comparison](v120-linear-headroom.md#choosing-a-model-for-highlight-editing)
 
+On heavily clipped tiles, omitting DINO can improve edited highlights.
+With automatic TIFF headroom, the Corpus 100k dahlia improves from 27.70
+to 29.06 dB. V120 reaches 29.59 dB. The optional rule accounts for the
+camera's white balance. On 192 new photos, recovery gains 0.072 dB for V120
+and 0.014 dB for Corpus, with both intervals spanning zero. The
+fused CUDA inverse saves 2.03% of V120 forward time with identical RGB
+on the standing frame. [Clipped-tile and camera-transfer review](clipped-context.md)
+
 The [mean-redraw EMA](local-redraw-average.md#fixed-photo-comparison-with-corpus-100k)
 is within 0.003 dB overall. It gains 0.01779 dB at ISO12800 and loses
 0.08045 dB in highlights compared with Corpus 100k.

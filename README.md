@@ -16,16 +16,10 @@ the maximum difference near saturation from 51 to 2 RGB16 codes.
 [PSNR history and camera coverage](docs/performance-history.md) ·
 [Research status](docs/experiments.md) · [All documentation](docs/index.md)
 
-V131 improves the same photo benchmark by 0.04000 dB, with unseen-camera and
-ADC-color regressions; an opt-in ADC repair has its own detail tradeoff.
-V132's matched attention trial does not improve faint-detail quality.
-[Completed comparison](docs/current-model.md#full-model-choices).
-Version numbers identify experiments, not releases: V198/V200 are separate
-small detail-head studies, not successors to the full V131/V132 models.
-
 **Use Corpus 100k for highlight editing.** With `--linear-headroom auto`,
 it scores 25.78 dB against the original scene at −2 EV, ahead of V120 on
-415/427 photos. It also scores 37.24747 dB on the standard photo panel.
+415/427 photos. Optional clipped-tile bypass reaches 25.93 dB there, with mixed
+results under different camera color responses. [Transfer test](docs/clipped-context.md#transfer-across-camera-color-responses)
 V120 handles unseen cameras and the dahlia crop better. [Headroom comparison](docs/v120-linear-headroom.md#choosing-a-model-for-highlight-editing)
 For Corpus 100k on CUDA, use `--precision float16 --tile 512 --overlap 64
 --batch-size 4` without the FP32-only cuDNN benchmark flag. The paired GB10
@@ -46,18 +40,20 @@ uv run demosaic infer /mnt/external/demosaic/models/v120-final20000.pt photo.raf
   /mnt/external/demosaic/output/photo-linear.tiff \
   --preview /mnt/external/demosaic/output/photo-srgb.tiff \
   --shot 0.001 --read 0.000001 \
-  --tile 512 --overlap 64 --batch-size 4 --precision float16
+  --tile 512 --overlap 64 --batch-size 4 --precision float16 --fused-vst
 ```
 
-Noise coefficients above are examples; use suitable camera/input priors.
+On the GB10, `--fused-vst` saves 2.03% of V120 forward time with byte-identical
+102 MP TIFF output. [Paired timing](docs/clipped-context.md#cuda-timings)
+Use noise coefficients appropriate to your camera and input.
 [Usage and noise conditioning](docs/usage.md) · [DNG/JPEG export](docs/dng-export.md) ·
 [Optional detail stages](docs/current-model.md#experimental-detail-components) ·
 [Hot-pixel repair](docs/hot-pixel-clusters.md)
 
 ## Representative 100% crops
 
-Noisy Malvar → **V120** → exact synthetic GT, native RGGB ROI
-`[48,48,160,160]`, shared white balance and matrix. V120 EMA SHA256
+Both triplets show noisy Malvar → restoration → exact GT at native RGGB ROI
+`[48,48,160,160]`, with shared white balance and matrix. Bark uses V120 EMA SHA256
 `a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb`.
 
 Bark at ISO12800, shot/read 0.00256/2.62144e−5, display ×1. [Source and rendering](docs/v120-v121-primary.md#native-exact-gt-triplets).
@@ -65,10 +61,11 @@ Bark at ISO12800, shot/read 0.00256/2.62144e−5, display ×1. [Source and rende
 ![Bark, noisy, V120, exact synthetic GT](docs/images/v120-v121-primary-v1/crop-801b668c1c29105a.png)
 
 Dahlia exposed at ×4, shot/read 0.00008/2.56e−8, display ×0.25 against the original clean scene.
-`--linear-headroom 4` preserves the petal gradient in the linear TIFF. Decode with its recorded scale.
-[Export measurements and source](docs/v120-linear-headroom.md).
+Corpus 100k EMA `87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760`
+uses `--skip-clipped-context --linear-headroom auto`. Decode the TIFF with its recorded scale.
+[Source and native comparison](docs/clipped-context.md#what-the-native-crops-show).
 
-![Dahlia, noisy, V120 TIFF with two stops of headroom, exact pre-clipping GT](docs/images/v120-linear-headroom-v1/dahlia-triplet.png)
+![Noisy dahlia, Corpus 100k TIFF with highlight bypass, exact pre-clipping GT](docs/images/clipped-context-v1/corpus-dahlia-triplet.png)
 
 The standing real-photo tests include sky, building, foliage and coarse fence
 in the [GFX100S scene](docs/gfx-qualitative.md), plus the difficult

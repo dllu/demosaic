@@ -1,7 +1,10 @@
 """Bounded-memory, phase-preserving, overlapping tiled inference."""
 
 import hashlib
+import math
 import time
+from contextlib import nullcontext
+from functools import partial
 from itertools import batched, groupby
 from pathlib import Path
 
@@ -12,6 +15,8 @@ from .cfa import pack
 from .precision import COMPUTE_DTYPES, amp_context
 
 HIGHLIGHT_THRESHOLD = 0.98
+CLIPPED_CONTEXT_FRACTION = 1 / 16
+MAX_NEUTRAL_CLIP_RATIO = 2 ** (2 / 3)
 
 
 def compile_restoration_blocks(model, *, backend="inductor"):
@@ -70,6 +75,8 @@ def restore_tiled(
     refinement_precision=None,
     self_ensemble="none",
     guard_highlights=False,
+    fused_vst=False,
+    skip_clipped_context=False,
 ):
     """Return CPU float32 RGB and timing. `tile`/`overlap` use sensor pixels.
 
@@ -80,7 +87,10 @@ def restore_tiled(
     (32 pixels with its ConvNeXt context). Round stride down if necessary so
     the actual overlap is at least the requested overlap.
     With guard_highlights, CUDA FP16 inference uses FP32 for each tile that
-    contains a normalized RAW value of at least 0.98.
+    contains a normalized RAW value of at least 0.98. With skip_clipped_context,
+    positive-noise tiles with at least 1/16 of samples at or above 0.98 bypass
+    the DINO preview if the first two neutral channel clipping points fall
+    within two thirds of a stop. The RGB trunk still sees the full Bayer tile.
     """
     full_started = time.perf_counter()
     if tile < 32 or tile % 16 or overlap < 0 or overlap % 2 or overlap >= tile:
@@ -109,6 +119,21 @@ def restore_tiled(
     if refinement_precision is not None:
         model.set_refinement_precision(refinement_precision)
     device = torch.device(device)
+    if skip_clipped_context and (
+        getattr(config, "restoration_backbone", None) != "pretrained-rgb"
+        or not config.dino
+        or config.dino_feature_fusion != "convnext-pyramid"
+        or config.late_rgb_refinement != "none"
+    ):
+        raise ValueError(
+            "Clipped-context bypass requires a DINO pyramid RGB trunk without late refinement"
+        )
+    if fused_vst and (device.type != "cuda" or not torch.version.cuda):
+        raise ValueError("Fused variance stabilization requires NVIDIA CUDA")
+    use_fused_inverse = fused_vst and getattr(config, "variance_stabilization", False) and shot > 0
+    if use_fused_inverse:
+        from .vst import fused_table_inverse
+
     if guard_highlights and (
         device.type != "cuda"
         or not amp
@@ -152,27 +177,50 @@ def restore_tiled(
         torch.cuda.reset_peak_memory_stats(device)
     started = time.perf_counter()
     compute_seconds, blend_seconds = 0.0, 0.0
-    guarded_tiles = 0
-    if guard_highlights:
+    guarded_tiles = skipped_tiles = 0
+    neutral_clip_ratio = None
+    if skip_clipped_context:
+        # A neutral surface reaches sensor white first in the channel with
+        # the lowest WB gain, then in the channel with the median gain.
+        gains = (1, 1, 1) if wb is None else wb
+        low, middle, high = sorted(torch.as_tensor(gains, dtype=torch.float64).reshape(3).tolist())
+        if not (0 < low and all(map(math.isfinite, (low, middle, high)))):
+            raise ValueError("Clipped-context bypass needs positive finite white balance gains")
+        neutral_clip_ratio = middle / low
+    check_context = (
+        skip_clipped_context
+        and (shot > 0 or read > 0)
+        and neutral_clip_ratio <= MAX_NEUTRAL_CLIP_RATIO
+    )
+    if guard_highlights or check_context:
         if colors.numel() != 4:
-            raise ValueError("Highlight guarding requires one Bayer pattern for the frame")
+            raise ValueError("Highlight routing requires one Bayer pattern for the frame")
         mosaic = raw.numpy()
 
-        def tile_precision(coord):
+        def tile_policy(coord):
             y, x = coord
-            peak = mosaic[y : y + tile, x : x + tile].max()
-            return "float32" if peak >= HIGHLIGHT_THRESHOLD else precision
+            region = mosaic[y : y + tile, x : x + tile]
+            if check_context:
+                count = np.count_nonzero(region >= HIGHLIGHT_THRESHOLD)
+                return (
+                    "float32" if guard_highlights and count else precision,
+                    count >= region.size * CLIPPED_CONTEXT_FRACTION,
+                )
+            return ("float32" if region.max() >= HIGHLIGHT_THRESHOLD else precision, False)
 
-        # Adjacent tiles with the same precision can share a batch without
-        # changing blend order. Classifying the CPU view avoids a CUDA sync.
-        runs = groupby(coords, key=tile_precision)
+        # Keep the original traversal and blend order even where policy changes.
+        runs = groupby(coords, key=tile_policy)
     else:
-        runs = [(precision, coords)]
-    batches = ((dtype, group) for dtype, run in runs for group in batched(run, batch_size))
-    for dtype, current in batches:
+        runs = [((precision, False), coords)]
+    batches = ((policy, group) for policy, run in runs for group in batched(run, batch_size))
+    for (dtype, skip_context), current in batches:
         compute_started = time.perf_counter()
         if guard_highlights and dtype == "float32":
             guarded_tiles += len(current)
+        predictor = model
+        if skip_context:
+            skipped_tiles += len(current)
+            predictor = partial(model, use_context=False)
         # Pack only each active batch on the device, avoiding a second 100 MP
         # host allocation and a full-image pixel-unshuffle pass.
         tiles = pack(
@@ -200,15 +248,18 @@ def restore_tiled(
             .reshape(1, 3, 3)
             .expand(len(current), -1, -1)
         )
-        with amp_context(device, amp, dtype=dtype):
+        with (
+            amp_context(device, amp, dtype=dtype),
+            fused_table_inverse() if use_fused_inverse else nullcontext(),
+        ):
             if self_ensemble == "dihedral8":
                 from .self_ensemble import predict_dihedral8
 
                 outputs = predict_dihedral8(
-                    model, tiles, variance, batch_colors, batch_wb, batch_matrix
+                    predictor, tiles, variance, batch_colors, batch_wb, batch_matrix
                 )
             else:
-                outputs = model(tiles, variance, batch_colors, batch_wb, batch_matrix)
+                outputs = predictor(tiles, variance, batch_colors, batch_wb, batch_matrix)
         outputs = outputs.float().cpu()
         compute_seconds += time.perf_counter() - compute_started
         blend_started = time.perf_counter()
@@ -234,6 +285,16 @@ def restore_tiled(
         "batch_size": batch_size,
         "self_ensemble": self_ensemble,
         "model_views_per_tile": 8 if self_ensemble == "dihedral8" else 1,
+        "clipped_context": {
+            "threshold": HIGHLIGHT_THRESHOLD,
+            "minimum_fraction": CLIPPED_CONTEXT_FRACTION,
+            "neutral_clip_ratio": neutral_clip_ratio,
+            "maximum_neutral_clip_ratio": MAX_NEUTRAL_CLIP_RATIO,
+            "bypassed_tiles": skipped_tiles,
+        }
+        if skip_clipped_context
+        else None,
+        "fused_vst_inverse": bool(use_fused_inverse),
         "highlight_guard": {"threshold": HIGHLIGHT_THRESHOLD, "fp32_tiles": guarded_tiles}
         if guard_highlights
         else None,

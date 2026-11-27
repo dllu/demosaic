@@ -234,3 +234,45 @@ def test_highlight_guard_rejects_cpu():
             precision="float16",
             guard_highlights=True,
         )
+
+
+@pytest.mark.parametrize("ensemble", ["none", "dihedral8"])
+def test_clipped_context_uses_positive_noise_and_exact_sample_fraction(ensemble):
+    class ContextProbe(torch.nn.Module):
+        config = SimpleNamespace(
+            dino=True,
+            restoration_backbone="pretrained-rgb",
+            dino_feature_fusion="convnext-pyramid",
+            late_rgb_refinement="none",
+        )
+
+        def forward(self, tiles, variance, colors, wb, matrix, *, use_context=True):
+            return torch.full((len(tiles), 3, 32, 32), float(use_context))
+
+    raw = np.zeros((32, 96), np.float32)
+    # The first tile has one sample too few and the second hits the exact cutoff.
+    raw[:2, :64] = 0.98
+    raw[0, 0] = np.nextafter(np.float32(0.98), np.float32(0))
+    args = {
+        "tile": 32,
+        "overlap": 0,
+        "batch_size": 3,
+        "device": "cpu",
+        "self_ensemble": ensemble,
+        "skip_clipped_context": True,
+    }
+    model = ContextProbe()
+    for shot, read, wb, expected_skips in [
+        (0.001, 0, None, 1),
+        (0, 1e-6, [3, 2 ** (2 / 3), 1], 1),
+        (0, 1e-6, [4, 2, 3.2], 0),
+        (0, 0, [1, 1, 1], 0),
+    ]:
+        rgb, stats = restore_tiled(
+            model, raw, color_indices("GRBG"), shot=shot, read=read, wb=wb, **args
+        )
+        expected = torch.ones_like(rgb)
+        if expected_skips:
+            expected[:, :, 32:64] = 0
+        torch.testing.assert_close(rgb, expected, rtol=0, atol=0)
+        assert stats["clipped_context"]["bypassed_tiles"] == expected_skips

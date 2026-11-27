@@ -6,6 +6,8 @@ centered by a constant to preserve precision for large read/shot ratios.
 """
 
 import math
+from contextlib import contextmanager
+from contextvars import ContextVar
 from functools import lru_cache
 
 import numpy as np
@@ -13,6 +15,20 @@ import torch
 from torch import nn
 
 from .precision import ieee_fp32
+
+_fused_inverse = ContextVar("fused_vst_inverse", default=None)
+
+
+@contextmanager
+def fused_table_inverse():
+    """Use a single CUDA kernel for table inversion within this inference call."""
+    from .vst_cuda import inverse_table
+
+    token = _fused_inverse.set(inverse_table)
+    try:
+        yield
+    finally:
+        _fused_inverse.reset(token)
 
 
 @lru_cache(maxsize=1)
@@ -49,7 +65,9 @@ def expectation_table(read_e):
     quadrature avoids cancellation in the read-dominated Gaussian limit.
     These are numerical approximations, not exact symbolic expectations.
     """
-    counts, means, probability, nodes, weights, gaussian_nodes, gaussian_weights = expectation_grid()
+    counts, means, probability, nodes, weights, gaussian_nodes, gaussian_weights = (
+        expectation_grid()
+    )
     q = 3 / 8 + read_e**2
     if read_e >= 16:
         # The clipped-root endpoint is >16 Gaussian standard deviations away.
@@ -99,6 +117,27 @@ class GeneralizedAnscombe(nn.Module):
             return centered.float()
 
     def inverse(self, stabilized):
+        kernel = _fused_inverse.get()
+        if (
+            kernel is not None
+            and self.inverse_mode == "table"
+            and torch.is_inference_mode_enabled()
+            and stabilized.is_cuda
+            and stabilized.dtype == torch.float32
+            and stabilized.numel()
+            and self.expected.dtype == self.means.dtype == torch.float64
+            and self.expected.device == self.means.device == stabilized.device
+            and self.expected.ndim == 1
+            and self.expected.shape == self.means.shape
+            and self.means.numel() >= 2
+            and self.expected.is_contiguous()
+            and self.means.is_contiguous()
+            and (
+                stabilized.is_contiguous()
+                or stabilized.is_contiguous(memory_format=torch.channels_last)
+            )
+        ):
+            return kernel(self, stabilized)
         with torch.autocast(stabilized.device.type, enabled=False), ieee_fp32():
             z = stabilized.double()
             algebraic = z * math.sqrt(self.q) + z.square() / 4
