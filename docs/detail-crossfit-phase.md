@@ -200,8 +200,8 @@ changes are subtle.
 
 The DSCF3842 ISO6400 cab uses left `[806,6489]` and right `[1026,6449]`
 native 160×160 ROIs. Nominal shot/read is
-`0.0014635775921166604 / 1.0715704128646712e-6`. The transferred profile
-uses DSCF3879 parameters. DSCF3835 ISO100 AHD and both camera JPEGs
+`0.00128 / 6.5536e-6`. The transferred DSCF3879 Haar profile uses
+`0.0014635775921166604 / 1.0715704128646712e-6`. DSCF3835 ISO100 AHD and both camera JPEGs
 serve as qualitative references. Aperture, timing and moving subjects
 differ across captures. At the validated lock the left/right changes
 are 0.784/2.613 DN16 RGB RMS in the nominal profile and 0.496/1.497 in

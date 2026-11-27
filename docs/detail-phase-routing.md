@@ -164,8 +164,8 @@ The DSCF3842 ISO6400 cab query uses left `[806,6489]` and right
 `[1026,6449]` native 160×160 ROIs. The DSCF3835 ISO100 AHD rendering and
 both straight-out-of-camera JPEGs are qualitative references because capture
 conditions and rendering differ. Nominal shot/read is
-`0.0014635775921166604 / 1.0715704128646712e-6`. The transferred profile uses
-the main frame's noise values. The full held correction changes the left
+`0.00128 / 6.5536e-6`. The transferred DSCF3879 Haar profile uses
+`0.0014635775921166604 / 1.0715704128646712e-6`. The full held correction changes the left
 and right cab by 0.041/1.202 DN16 RGB RMS under nominal conditioning and
 0.769/2.184 under the transferred profile. The left remains nearly flat
 between the pole and diagonal cables under nominal conditioning. The

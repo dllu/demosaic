@@ -182,8 +182,8 @@ strength makes subtle changes to leaf edges and existing diagonal structure.
 
 DSCF3842 ISO6400 uses native 160×160 origins left `[806,6489]` and right
 `[1026,6449]`. Nominal shot/read is
-`0.0014635775921166604 / 1.0715704128646712e-6`. The transferred profile
-uses DSCF3879 parameters. DSCF3835 ISO100 AHD and both camera JPEGs are
+`0.00128 / 6.5536e-6`. The transferred DSCF3879 Haar profile uses
+`0.0014635775921166604 / 1.0715704128646712e-6`. DSCF3835 ISO100 AHD and both camera JPEGs are
 qualitative references. Exposure, aperture, timing and rendering differ
 among captures. At the measured lock, the nominal left/right changes
 are 0.285/1.106 DN16 RGB RMS and the transferred changes are 0.217/0.784.

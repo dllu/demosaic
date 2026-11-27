@@ -62,6 +62,8 @@ compiled batch four. [Full-frame batch replay](corpus100k-fp16-batch.md).
 [CUDA tile transport](corpus100k-device-tiles.md) ·
 [Full-frame cuDNN search](corpus100k-cudnn-fp16.md).
 
+A [crop study of weak-wire amplitude](detail-phase-pooling.md) on Local 50k finds a small paired-error advantage from pooling along the wire. Fine real cab crossings remain incomplete.
+
 [Trained exterior scene gates](scene-detail-selector.md) recover
 0.189 fine-response points above Local 50k on 32 held photos and
 add 0.019 DN16 of exact-flat fine RMS. The earlier Bayer gate is

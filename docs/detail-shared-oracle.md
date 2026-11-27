@@ -175,8 +175,8 @@ structure visible in the low-ISO reference remains softer.
 The cab comparison uses DSCF3842 ISO6400 and DSCF3835 ISO100, with both
 camera JPEGs and the ISO100 AHD view. The left ROI starts at `[806,6489]`
 and the right at `[1026,6449]`, both 160×160. The native cab shot/read is
-`0.0014635775921166604 / 1.0715704128646712e-6`. The transferred DSCF3879
-profile uses the main frame values above. The shared lock changes the
+`0.00128 / 6.5536e-6`. The transferred DSCF3879 Haar profile uses
+`0.0014635775921166604 / 1.0715704128646712e-6`. The shared lock changes the
 nominal cab crops by 0.132/0.268 DN16 RGB RMS and the transferred pair by
 0.739/0.888 DN16. At full strength the transferred changes are 7.390/8.881
 DN16. The brighter display exposes changes to existing diagonal texture and

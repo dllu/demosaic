@@ -193,8 +193,8 @@ At the guarded lock, building, foliage and coarse fence change by
 connected, and building and foliage look close to the prior renderings.
 
 DSCF3842 ISO6400 uses left `[806,6489]` and right `[1026,6449]` native
-origins, with nominal shot/read `0.0014635775921166604 / 1.0715704128646712e-6`
-and the transferred DSCF3879 profile. The references are both camera JPEGs
+origins, with nominal shot/read `0.00128 / 6.5536e-6`. The transferred DSCF3879 Haar profile uses
+`0.0014635775921166604 / 1.0715704128646712e-6`. The references are both camera JPEGs
 and DSCF3835 ISO100 AHD. Aperture, timing and rendering differ across
 captures. At the guarded lock, left/right changes are 0.285/1.097
 DN16 RGB RMS nominal and 0.217/0.784 transferred. At full strength,

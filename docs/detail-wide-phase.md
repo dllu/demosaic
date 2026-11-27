@@ -182,8 +182,8 @@ fine building features look close to Local 50k.
 
 On DSCF3842 ISO6400, native origins are left `[806,6489]` and right
 `[1026,6449]`. Nominal shot/read is
-`0.0014635775921166604 / 1.0715704128646712e-6`. The transferred profile
-uses the DSCF3879 parameters above. Boards show both camera JPEGs and
+`0.00128 / 6.5536e-6`. The transferred DSCF3879 Haar profile uses
+`0.0014635775921166604 / 1.0715704128646712e-6`. Boards show both camera JPEGs and
 DSCF3835 ISO100 AHD as qualitative references. Aperture, exposure time,
 moving subjects and rendering differ across images. At the harmonic-aware
 lock the transferred changes are 0.213 and 0.435 DN16 RGB RMS on left
