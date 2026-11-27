@@ -40,6 +40,8 @@ worst raw mean bias765.7 DN16 versus V12055.5; physical corrections repair most
 of it. These costs keep the completed control experimental.
 [Research status](experiments.md).
 
+Keep all 28 DRUNet residual blocks. Removing the leading encoder candidate saved 0.23 s over 102 MP but moved two-stop highlight recovery in opposite directions on the fixed and varied-camera panels. [V120 depth study](v120-residual-depth.md)
+
 For repeated V120 restores on the GB10, add `--tensorrt-cache .cache/tensorrt`
 to the 512/64 FP16 command. A 102 MP restore took 19.27 s, with a paired
 tile-loop reduction of 28.75% and a 0.00010 dB lower fixed photo mean.

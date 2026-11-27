@@ -1,0 +1,115 @@
+{
+  "scope": "Inference-only ablation of V120 EMA, no training. Native FP16 eager photo scores; TensorRT FP16 compiled GFX comparisons.",
+  "parent": "829423af",
+  "checkpoint": {
+    "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+    "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+  },
+  "receipts": {
+    "summary": {
+      "path": "docs/results/v120-block-depth-v1/summary.json",
+      "sha256": "9d8c508f16d0e4d7efc3a8a4a13babd5db97875cb5f14e02fd35f9ba6a8c911b"
+    },
+    "native": {
+      "path": "docs/results/v120-block-depth-v1/native.json",
+      "sha256": "0a5bdee0651f0aae0a374d97f69e5e1316dd320d01314827dc8d9d9353e16a10"
+    },
+    "speed": {
+      "path": "docs/results/v120-block-depth-v1/speed.json",
+      "sha256": "5b64a07d522b6a968ca6ffe7645cda4a4a109f9160e24673050c01d25d5ae595"
+    },
+    "timing-summary": {
+      "path": "docs/results/v120-block-depth-v1/timing-summary.json",
+      "sha256": "3be18871ea26970047595abf30846a1f7f862f23f53d81b932e75ea6e067cc6c"
+    },
+    "profile": {
+      "path": "docs/results/v120-block-depth-v1/profile.json",
+      "sha256": "767b13cc68f0420a1e78fe6bf2651efd15c458ec7ba07543f50349b098a0ec5f"
+    }
+  },
+  "evidence": {
+    "path": "docs/results/v120-block-depth-v1/evidence.tar.xz",
+    "sha256": "cec01bd127505497226dabdf923590754e417cc11d2ed3aca0565c5ccd22c9af"
+  },
+  "archive_members": {
+    ".cache/v120-block-depth/probe.py": "7a6d2d3c2e04c9f0e5fcd1f9a56362aee9a393d1ce914c90f71d493a8eb61184",
+    ".cache/v120-block-depth/canonical.py": "c28bb11e3a74a7b2121ae0e76e99e6c41bb581a5032b2706d152304ff5769e9e",
+    ".cache/v120-block-depth/summary.py": "ffaf7aa3797b4e7700b4b1f76de7e44ffb556173502110aa08e2af11f6f1bfc4",
+    ".cache/v120-block-depth/time_parts.py": "8b37993238d16e27beb25fcb3e901829c1c786c42a49c2b23743f7741710c376",
+    ".cache/v120-block-depth/compiled.py": "8410b4fd4e96f50fef893131496659e606b068f90da02a28cb72aede53cb9bf6",
+    ".cache/v120-block-depth/native.py": "a5307fab03b60b81857ed0573b5156ad03c64b1b0b47fe2d32fe24a4e6e1312f",
+    ".cache/v120-block-depth/publish.py": "afcc6b542113d704cbb30ef98ed9622584f03b261c7bdfaebfa9314e247ba74c",
+    ".cache/v120-block-depth/lock.json": "2dc8ff0706ad3339cecc73e57497c3d45e2b809540daaf0c4a23320f6db412c1",
+    ".cache/v120-block-depth/plan.json": "21b33d71e4f67ac4d990bd42820e0bf0b8bc67de5098d1783023aaf3fd14e040",
+    ".cache/v120-block-depth/development.json": "a4c6f6d0ea96723cf5b8f1c15141a3f7adfc4cc1cce7bf909b4b92258a68653b",
+    ".cache/v120-block-depth/confirmation.json": "827b3bf2187972fcad320d2172dc27a163745e09d4e3c1847bf4c5ed0ae85f15",
+    ".cache/v120-block-depth/canonical.json": "30b3b0cac6dae9920f91bda1eaa21f758691c91c1d4aba601fd1aa778b3b2c5b",
+    ".cache/v120-block-depth/body.json": "b7a13c426310f4c70a44855e23c6eb964271c4d03288e1b9e6a5f68d0f5d86d2",
+    ".cache/v120-block-depth/encoder.json": "cc7a99aaec75c9b48ad2865da7febc7d047784776cc6b9090b7285f4b6ef898d",
+    "src/demosaic/trt_graph.py": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+    "src/demosaic/trt_inference.py": "d971095fabb131cb1328bcf2c4fb076f1642c7de1bfe4f97925471c4a1a716c1",
+    "src/demosaic/pretrained_rgb.py": "8acb35936ed3c084152a2820425d50f370fbda513e5cc6c7649e048587b9c7ea",
+    "src/demosaic/scene_data.py": "177823c483560b1e48caa4415669a0f954ce71e350dd6fecd2e0fb9f7e8243d8",
+    "scripts/report_scene_wave_guides.py": "2686ea84a8142121a10dd7c698959912e5f8defac907902680a2c345752f3825",
+    ".cache/v120-precision-nov27/render.py": "5e4800d289e699ff9f681b2d2e5605ba504e98b7d6fc3d12cfd1ad2c6da4f57d",
+    ".cache/v120-trt-v1/env.sh": "825554de25cef2420c2f65f3ed7a9129114ee203697036cb9b8ba2f6d632f078"
+  },
+  "images": [
+    {
+      "path": "/home/dllu/proj/demosaic/docs/images/v120-block-depth-v1/loss-triplet.png",
+      "sha256": "13d26522f6938e37ca920cbd1bf27a4c3f32e7774deb5e9cdb0cd8dedd4883f7"
+    },
+    {
+      "path": "/home/dllu/proj/demosaic/docs/images/v120-block-depth-v1/loss-comparison.png",
+      "sha256": "2653da9a5e8f81a7aa824553a973d6a64d90cc6cc8b92624f664acea540ab34e"
+    },
+    {
+      "path": "/home/dllu/proj/demosaic/docs/images/v120-block-depth-v1/median-triplet.png",
+      "sha256": "8f79baee8cb3c891c0923340469877f334c41a865bc9c0119e5d9399e692346a"
+    },
+    {
+      "path": "/home/dllu/proj/demosaic/docs/images/v120-block-depth-v1/median-comparison.png",
+      "sha256": "c6567856fc345880002bfce9f50935c8eedc6ae7fc07215449f81add545c851e"
+    },
+    {
+      "path": "/home/dllu/proj/demosaic/docs/images/v120-block-depth-v1/gain-triplet.png",
+      "sha256": "8b3ea68708b7d7f9d67a9b465a5d94dd5c43110f9966e44275f5920ca7b019e3"
+    },
+    {
+      "path": "/home/dllu/proj/demosaic/docs/images/v120-block-depth-v1/gain-comparison.png",
+      "sha256": "32b0e85e0ebc2a6b24c030a65378e3ab392a49b0867c57bae0ddbc7acd2638e7"
+    },
+    {
+      "path": "/home/dllu/proj/demosaic/docs/images/v120-block-depth-v1/main-overcast-sky.png",
+      "sha256": "bdd2be8116d5e5d3d4a2a698cf7e5ae30c20b4c64133ba2a59eca24346f332aa"
+    },
+    {
+      "path": "/home/dllu/proj/demosaic/docs/images/v120-block-depth-v1/main-building-detail.png",
+      "sha256": "8d1233b62bfae8e3d17962ce0e9f937af4f126c2d348ba2f0ba8abb2e615dea5"
+    },
+    {
+      "path": "/home/dllu/proj/demosaic/docs/images/v120-block-depth-v1/main-foliage.png",
+      "sha256": "5b435d580139117dc9d45fc43fad30f78de633822f4de392a4d317a14157fbb6"
+    },
+    {
+      "path": "/home/dllu/proj/demosaic/docs/images/v120-block-depth-v1/main-chain-link-fence.png",
+      "sha256": "ec89dd3588dd69e5c7660f68ba04d36813abcb5e8fd73538e347f7176ba89ec8"
+    },
+    {
+      "path": "/home/dllu/proj/demosaic/docs/images/v120-block-depth-v1/mesh-nominal-fine-green-mesh-left.png",
+      "sha256": "02dc31db5c0cd78be3392210e36daa223d8b857f11d30df2e4024f90a7a53273"
+    },
+    {
+      "path": "/home/dllu/proj/demosaic/docs/images/v120-block-depth-v1/mesh-nominal-fine-green-mesh-right.png",
+      "sha256": "c301e7dc531cc7a990322c7e8bc67c4b3c1e804426a862a4a3a9623564594cdb"
+    },
+    {
+      "path": "/home/dllu/proj/demosaic/docs/images/v120-block-depth-v1/mesh-profile3879-fine-green-mesh-left.png",
+      "sha256": "cd735006abcd811c33619ae62dc2dd303e9d7544e520f47101b04da68b72a1f5"
+    },
+    {
+      "path": "/home/dllu/proj/demosaic/docs/images/v120-block-depth-v1/mesh-profile3879-fine-green-mesh-right.png",
+      "sha256": "93e7567a2318a3538009efa465be6a71377fd7ee6782e345f2015e74abd1798e"
+    }
+  ]
+}

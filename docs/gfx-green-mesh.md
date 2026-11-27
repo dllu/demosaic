@@ -8,6 +8,7 @@ preserves its original comparison pixels and provenance.
 
 | Review | Relevant outcome |
 | --- | --- |
+| [V120 residual block removal](v120-residual-depth.md#102-mp-speed-and-standing-gfx-comparisons) | The encoder omission strengthens some right-hand diagonals under the transferred profile. Fine crossings remain incomplete |
 | [V120](v120-tensorrt.md#standing-gfx-scenes) and [Corpus 100k TensorRT FP16](v120-tensorrt.md#corpus-100k) | At ×16 both profiles retain incomplete crossings. Each left/right native crop differs from eager FP16 by at most one sRGB8 code |
 | [Corpus 100k and V120 clipped-tile inference](clipped-context.md#standing-gfx-scenes) | Both models preserve both mesh crops under both priors. One tile elsewhere in DSCF3842 qualifies, on the white and blue sign |
 | [V120 linear TIFF headroom](v120-linear-headroom.md#full-frame-and-standing-gfx-checks) | Decoded scale 1, scale 4 and auto exports retain similar dark texture and incomplete fine crossings in both ROIs and profiles at ×16. [Decoded DNGs](dng-headroom.md#full-frame-gfx100s-and-cab-mesh) match all four auto TIFF crops |
