@@ -13,6 +13,15 @@ from .precision import COMPUTE_DTYPES, REFINEMENT_DTYPES
 from .safety import writable_path
 
 
+def _linear_headroom(value):
+    if value == "auto":
+        return value
+    scale = float(value)
+    if not np.isfinite(scale) or scale < 1:
+        raise argparse.ArgumentTypeError("choose auto or a finite scale of at least one")
+    return scale
+
+
 def parser():
     root = argparse.ArgumentParser(description=__doc__)
     commands = root.add_subparsers(dest="command", required=True)
@@ -58,6 +67,13 @@ def parser():
     infer.add_argument("input", type=Path)
     infer.add_argument("output", type=Path)
     infer.add_argument("--preview", type=Path, help="Optional color-managed sRGB16 TIFF")
+    infer.add_argument(
+        "--linear-headroom",
+        type=_linear_headroom,
+        default=1.0,
+        metavar="SCALE|auto",
+        help="Camera-linear value encoded as TIFF white (auto fits the frame, 4 reserves two stops)",
+    )
     infer.add_argument("--pattern", choices=("RGGB", "BGGR", "GRBG", "GBRG"), default="RGGB")
     infer.add_argument("--black", type=float, default=0)
     infer.add_argument("--white", type=float, default=65535)
@@ -371,13 +387,24 @@ def main(argv=None):
                 refine_frequency=args.phase_harmonic_refine_frequency,
             )
             rgb = torch.from_numpy(corrected)
-        write_rgb16(output, rgb.permute(1, 2, 0).numpy(), metadata=metadata, flip=flip)
+        linear_headroom = (
+            max(1.0, float(rgb.max())) if args.linear_headroom == "auto" else args.linear_headroom
+        )
+        write_rgb16(
+            output,
+            rgb.permute(1, 2, 0).numpy(),
+            metadata=metadata,
+            flip=flip,
+            linear_headroom=linear_headroom,
+        )
         if args.preview:
             write_preview16(args.preview, rgb, wb, matrix, metadata=metadata, flip=flip)
         dump(
             output.with_suffix(".json"),
             {
                 "input": str(args.input),
+                "linear_headroom": linear_headroom,
+                "requested_linear_headroom": args.linear_headroom,
                 "checkpoint": str(args.checkpoint),
                 "step": checkpoint.get("step"),
                 "checkpoint_sha256": checkpoint["loaded_sha256"],

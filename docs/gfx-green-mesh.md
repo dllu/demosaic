@@ -8,6 +8,7 @@ preserves its original comparison pixels and provenance.
 
 | Review | Relevant outcome |
 | --- | --- |
+| [V120 linear TIFF headroom](v120-linear-headroom.md#full-frame-and-standing-gfx-checks) | Decoded scale 1, scale 4 and auto exports retain similar dark texture and incomplete fine crossings in both ROIs and profiles at ×16 |
 | [V120 FP16 and highlight guard](v120-guarded-precision.md#standing-gfx-comparisons) | All cab tiles take the FP16 route under both profiles. The transferred profile shows more diagonal texture. Fine crossings remain incomplete |
 | [Along-wire pooling on Local 50k](detail-phase-pooling.md#standing-gfx100s-comparisons) | The second nominal right direction has 20 local allocations and zero along-wire extensions. The two profiles retain weak and interrupted crossings |
 | [Measured weak-wire amplitude](detail-phase-amplitude.md#standing-gfx100s-comparisons) | Both ROIs, profiles and JPEGs viewed at ×4 and ×16. No extra amplitude is supported for the second nominal right diagonal among its 20 eligible stations. The rendered fine crossings remain incomplete |

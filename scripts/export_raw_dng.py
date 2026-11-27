@@ -86,7 +86,18 @@ def parser():
         help="Optional eight-view quality mode; eight model evaluations per tile",
     )
     root.add_argument("--device", default="cuda")
+    root.add_argument(
+        "--precision",
+        choices=("float32", "float16"),
+        default="float32",
+        help="Neural inference precision. CUDA float16 accelerates V120 export.",
+    )
     root.add_argument("--cudnn-benchmark", action="store_true")
+    root.add_argument(
+        "--guard-highlights",
+        action="store_true",
+        help="With CUDA float16, use FP32 for tiles containing near-saturated samples",
+    )
     root.add_argument("--jpeg-quality", type=int, default=97)
     root.add_argument("--overwrite", action="store_true")
     root.add_argument(
@@ -106,6 +117,12 @@ def parser():
 
 
 def run(args):
+    if args.guard_highlights and args.precision != "float16":
+        raise ValueError("--guard-highlights requires --precision float16")
+    if args.precision == "float16" and (
+        torch.device(args.device).type != "cuda" or args.cudnn_benchmark
+    ):
+        raise ValueError("DNG float16 inference requires CUDA with cuDNN autotuning off")
     if (args.shot is None) != (args.read is None):
         raise ValueError("Supply both --shot and --read, or neither for input-only estimation")
     if args.shot is not None and not all(
@@ -156,15 +173,15 @@ def run(args):
     output.mkdir(parents=True, exist_ok=True)
     manifest = {
         "checkpoint": str(checkpoint_path),
-        "precision": "IEEE FP32",
+        "precision": "IEEE FP32" if args.precision == "float32" else "CUDA FP16 autocast",
         "self_ensemble": args.self_ensemble,
         "noise_policy": "Explicit coefficients or ADC-floor-aware input-only Haar fit, nominal ISO fallback",
         "preview": "Original darktable edits; identity RAW preparation; RAW/profiled denoising disabled; sRGB JPEG 4:4:4",
         "completed": [],
     }
-    with cudnn_autotune(args.device, enabled=args.cudnn_benchmark, precision="float32"):
-        model, checkpoint = load_checkpoint(checkpoint_path, args.device)
-        if model.config.rgb_hidden_autocast:
+    with cudnn_autotune(args.device, enabled=args.cudnn_benchmark, precision=args.precision):
+        model, checkpoint = load_checkpoint(checkpoint_path, args.device, tiled_inference=True)
+        if args.precision == "float32" and model.config.rgb_hidden_autocast:
             raise ValueError(
                 "IEEE FP32 export requires a checkpoint without forced hidden autocast"
             )
@@ -222,9 +239,10 @@ def run(args):
                 device=args.device,
                 wb=metadata.white_balance,
                 matrix=metadata.camera_to_srgb,
-                precision="float32",
+                precision=args.precision,
                 refinement_precision="float32",
                 self_ensemble=args.self_ensemble,
+                guard_highlights=args.guard_highlights,
             )
             del raw
             provenance = {

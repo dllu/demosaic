@@ -199,6 +199,11 @@ are much brighter than the exact target. That query scores
 [Dahlia photo by Dominicus Johannes Bergsma, CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Dahlia_%27Moonfire%27_005.JPG) ·
 [Native comparison metadata, sources and hashes](results/full-corpus-long100k-primary-v1/native-viewing.json).
 
+The exposure-recovery follow-up compares these same predictions with the
+original photograph before reference-white clipping. At −2 EV, V120 scores
+29.52 dB and Corpus 100k scores 27.70 dB on the RGGB dahlia. Corpus 100k
+leads across the 427 overexposed photos. [Native TIFFs and paired results](v120-linear-headroom.md#choosing-a-model-for-highlight-editing)
+
 ![Dahlia highlights, noisy Malvar, Corpus 100k EMA and exact benchmark target](images/full-corpus-long100k-primary-v1/08c294851fc8-highlights-triplet.png)
 
 ### Fixed camera evidence

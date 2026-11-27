@@ -1,5 +1,8 @@
 # Supplementary GFX sign and platform crops
 
+For V120 FP16, the [linear headroom review](v120-linear-headroom.md#full-frame-and-standing-gfx-checks)
+includes both supplementary ROIs and a separate blue-sign crop viewed at −2 EV.
+
 The standing DSCF3879/DSCF3880 scene now has two additional fixed regions covering
 colored lighting and a bright platform boundary. V43/V60 reduce grain more but
 round edges; V67 at 2,000 updates retains more grain; RawNIND leaves visible

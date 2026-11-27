@@ -23,9 +23,10 @@ V132's matched attention trial does not improve faint-detail quality.
 Version numbers identify experiments, not releases: V198/V200 are separate
 small detail-head studies, not successors to the full V131/V132 models.
 
-Corpus 100k used 90,778 ordinary photos and scores 37.24747 dB on the
-fixed 427-photo panel. Its unseen-camera score is slightly lower, clipped-color
-failures remain, and the fine cab crossings stay incomplete.
+**Use Corpus 100k for highlight editing.** With `--linear-headroom auto`,
+it scores 25.78 dB against the original scene at −2 EV, ahead of V120 on
+415/427 photos. It also scores 37.24747 dB on the standard photo panel.
+V120 handles unseen cameras and the dahlia crop better. [Headroom comparison](docs/v120-linear-headroom.md#choosing-a-model-for-highlight-editing)
 For Corpus 100k on CUDA, use `--precision float16 --tile 512 --overlap 64
 --batch-size 4` without the FP32-only cuDNN benchmark flag. The paired GB10
 test cuts 102 MP restoration from 287 to 53 seconds.
@@ -55,16 +56,19 @@ Noise coefficients above are examples; use suitable camera/input priors.
 
 ## Representative 100% crops
 
-Noisy Malvar → **V120** → exact synthetic GT. Each cell is 160×160 unchanged
-pixels; native256 RGGB context, ROI `[48,48,160,160]`, shot 0.00256/read
-2.62144e−5, shared WB/matrix, exposure 1 and clipped sRGB display.
-V120 checkpoint SHA256 `a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb`.
-[Source/ROI/display metadata](docs/images/v120-v121-primary-v1/manifest.json) ·
-[Source credits and licenses](docs/v120-v121-primary.md#native-exact-gt-triplets).
+Noisy Malvar → **V120** → exact synthetic GT, native RGGB ROI
+`[48,48,160,160]`, shared white balance and matrix. V120 EMA SHA256
+`a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb`.
 
-![Bark: noisy, V120, exact synthetic GT](docs/images/v120-v121-primary-v1/crop-801b668c1c29105a.png)
+Bark at ISO12800, shot/read 0.00256/2.62144e−5, display ×1. [Source and rendering](docs/v120-v121-primary.md#native-exact-gt-triplets).
 
-![Fur: noisy, V120, exact synthetic GT](docs/images/v120-v121-primary-v1/crop-881399e7a68af49a.png)
+![Bark, noisy, V120, exact synthetic GT](docs/images/v120-v121-primary-v1/crop-801b668c1c29105a.png)
+
+Dahlia exposed at ×4, shot/read 0.00008/2.56e−8, display ×0.25 against the original clean scene.
+`--linear-headroom 4` preserves the petal gradient in the linear TIFF. Decode with its recorded scale.
+[Export measurements and source](docs/v120-linear-headroom.md).
+
+![Dahlia, noisy, V120 TIFF with two stops of headroom, exact pre-clipping GT](docs/images/v120-linear-headroom-v1/dahlia-triplet.png)
 
 The standing real-photo tests include sky, building, foliage and coarse fence
 in the [GFX100S scene](docs/gfx-qualitative.md), plus the difficult

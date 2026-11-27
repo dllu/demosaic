@@ -77,7 +77,11 @@ transform. The guard selects FP16 for the railway and FP32 for the dahlia.
 The rail curves survive denoising while small leaves lose texture. All
 three policies turn the clipped yellow-green petals orange-yellow.
 Computing in FP32 for this tile reproduces V120's FP32 output, including
-its color error. [Crop provenance and source licenses](images/v120-guarded-v1/manifest.json)
+its mismatch to the bounded target. A later check against the original clean
+scene finds yellow petals before reference-white clipping. V120 estimates
+much of that color, and preserving these values improves exposure recovery
+in the edited TIFF. [Pre-clipping target and export comparison](v120-linear-headroom.md#native-comparisons-against-the-pre-clipping-target).
+[Crop provenance and source licenses](images/v120-guarded-v1/manifest.json)
 
 ![Railway, noisy Malvar, guarded V120 and exact GT](images/v120-guarded-v1/2047006d0bc8-iso12800-prior-triplet.png)
 

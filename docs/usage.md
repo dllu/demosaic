@@ -464,6 +464,28 @@ basic preview, not an ICC/DCP-quality camera profile or highlight reconstruction
 All outputs round to uint16 once; no intermediate 8-bit output is used. Input
 files are never overwritten by the inference command.
 
+For a camera-linear TIFF that you will darken or color-grade later, pass
+`--linear-headroom auto` to fit the brightest predicted channel. Use
+`--linear-headroom 4` to reserve the same two stops across an image series.
+Scale 1 is the default. Larger scales trade shadow code resolution for
+highlight range. A TIFF reader that ignores the scale displays a darker
+image. The optional sRGB preview already has its normal brightness.
+[Measurements and native comparisons](v120-linear-headroom.md).
+
+Decode the crop in camera-linear units before applying white balance or adjusting exposure.
+
+```python
+import json
+import numpy as np
+import tifffile
+
+with tifffile.TiffFile("photo-linear.tiff") as tif:
+    scale = json.loads(tif.pages[0].description).get("linear_headroom", 1.0)
+pixels = tifffile.memmap("photo-linear.tiff", mode="r")
+x, y, w, h = 48, 48, 160, 160
+camera_rgb = pixels[y:y+h, x:x+w].astype(np.float32) * (scale / 65535)
+```
+
 Inference streams even-aligned tiles, preserving CFA phase and using float32
 weighted overlap accumulation. The default tile is 256 sensor pixels with 64
 pixels of overlap. Memory stays bounded by tile features plus CPU raw/output

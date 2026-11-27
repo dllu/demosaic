@@ -123,3 +123,32 @@ def test_preview_strips_match_full_frame_render(tmp_path, flip, with_camera):
         np.testing.assert_array_equal(
             tif.asarray(), orient(np.rint(expected * 65535).astype(np.uint16), flip)
         )
+
+
+def test_linear_headroom_survives_disk_roundtrip(tmp_path):
+    rgb = np.array([[-1, 1, 2], [1.5, 3.5, 4], [4.5, 0.003, 0.5]], np.float32)[None]
+    path = tmp_path / "scaled.tif"
+    write_rgb16(path, rgb, linear_headroom=4, flip=6)
+    with tifffile.TiffFile(path) as tif:
+        scale = json.loads(tif.pages[0].description)["linear_headroom"]
+        assert scale == 4
+        expected = np.array(
+            [[[0, 16384, 32768], [24576, 57343, 65535], [65535, 49, 8192]]], np.uint16
+        )
+        np.testing.assert_array_equal(tif.asarray(), np.rot90(expected, 3))
+
+
+@pytest.mark.parametrize("scale", [0, 0.5, np.inf, np.nan])
+def test_invalid_headroom_keeps_destination(tmp_path, scale):
+    path = tmp_path / "existing.tif"
+    path.write_bytes(b"keep")
+    with pytest.raises(ValueError, match="headroom"):
+        write_rgb16(path, np.zeros((2, 2, 3)), linear_headroom=scale)
+    assert path.read_bytes() == b"keep"
+
+
+def test_srgb_export_rejects_linear_headroom(tmp_path):
+    with pytest.raises(ValueError, match="camera-linear"):
+        write_rgb16(
+            tmp_path / "invalid.tif", np.zeros((2, 2, 3)), color_space="sRGB", linear_headroom=2
+        )

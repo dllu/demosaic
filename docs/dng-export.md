@@ -1,18 +1,18 @@
 # Linear DNG and full-resolution JPEG export
 
 `scripts/export_raw_dng.py` restores ordinary Bayer RAW/XMP pairs with a selected
-checkpoint. It loads the model once, uses IEEE FP32 tiles, and writes a native
+checkpoint. It loads the model once, defaults to IEEE FP32 tiles, and writes a native
 RGB16 DNG, a full-resolution sRGB JPEG, an adapted `.dng.xmp`, and a batch JSON
 manifest. Source RAWs and XMPs remain read-only.
 
 ```bash
 source scripts/env.sh
 PYTHONPATH=src uv run python scripts/export_raw_dng.py \
-  /mnt/external/demosaic/models/v114-final20000.pt \
+  /mnt/external/demosaic/models/v120-final20000.pt \
   '/path/to/raw/2023-12-31-17*.raf' \
-  --only-with-xmp --suffix v104 \
+  --only-with-xmp --suffix v120 \
   --output-dir ~/pictures/composites/2023-12-31-ochanomizu \
-  --darktable-cli /opt/darktable/bin/darktable-cli --cudnn-benchmark --hot-pixels
+  --darktable-cli /opt/darktable/bin/darktable-cli --precision float16 --hot-pixels
 ```
 
 Quoted globs are expanded by the exporter. By default, every selected input needs
@@ -37,6 +37,26 @@ Timings are shared-machine observations, not a new model speed claim.
 It uses eight exact sensor rotations/reflections per tile and averages linear
 camera RGB before DNG/JPEG output. Hot-pixel correction still runs first. The
 batch manifest and each DNG's inference provenance record the selected policy.
+
+## V120 batch timing
+
+On the GB10 with cached DSCF3879 (102 MP), the V120 FP16 batch exported
+the DNG, JPEG and adapted XMP in **39.27 s**, including process start,
+model loading, darktable rendering and output hashing. Each row is one
+fresh process on the same input and neutral XMP fixture, with 512-pixel
+tiles, 64 overlap, batch four and shot/read 0.00128/6.5536e-6.
+
+| Compute mode | Restoration | Complete export |
+| --- | ---: | ---: |
+| Autotuned IEEE FP32 | 116.31 s | 127.95 s |
+| CUDA FP16 | 27.17 s | 39.27 s |
+| CUDA FP16 with `--guard-highlights` | 56.42 s | 68.22 s |
+
+Plain and guarded FP16 each reproduced all 305,987,556 DNG pixel codes
+from their corresponding linear TIFF at scale 1. The DNG uses conventional
+unit white. For TIFFs intended for exposure recovery, `demosaic infer`
+offers a separate `--linear-headroom auto` setting. [Batch receipts](results/v120-linear-headroom-v1/dng.json) ·
+[Precision comparison](v120-guarded-precision.md) · [TIFF highlight recovery](v120-linear-headroom.md)
 
 ## Hot-pixel correction
 

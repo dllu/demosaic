@@ -3,8 +3,12 @@
 Reviewed November 27, 2026. **V120 Small is the general inference recommendation.**
 The [Corpus 100k EMA](full-corpus-long100k.md#broader-evaluation) scores
 37.24747 dB on the fixed photo benchmark, +0.20739 dB over V120.
-It loses 0.03046 dB on unseen measured CFA and has a visible
-clipped-petal failure. The [mean-redraw EMA](local-redraw-average.md#fixed-photo-comparison-with-corpus-100k)
+Choose Corpus 100k for highlight editing with `--linear-headroom auto`.
+It gains 0.65 dB over V120 on two-stop exposure recovery, improving 415/427
+photos. V120 retains a better gradient on the dahlia and scores 0.03046 dB
+higher on unseen measured CFA. [Native comparison](v120-linear-headroom.md#choosing-a-model-for-highlight-editing)
+
+The [mean-redraw EMA](local-redraw-average.md#fixed-photo-comparison-with-corpus-100k)
 is within 0.003 dB overall. It gains 0.01779 dB at ISO12800 and loses
 0.08045 dB in highlights compared with Corpus 100k.
 The [completed64-source scene review](whole-scene-context-development64.md)
@@ -33,7 +37,13 @@ measures 28.27 s with plain FP16 and 56.33 s with the optional highlight
 guard versus 129.13 s for autotuned FP32. The guard cuts near-saturation
 RGB16 RMS difference from 2.551 to 0.053 codes on the platform scene.
 The fixed photo mean moves +0.00003 dB with plain FP16 and the unseen-camera
-mean moves −0.00057 dB. The clipped dahlia still shows inaccurate petal color.
+mean moves −0.00057 dB. The native dahlia comparison uses the bounded reference-white target.
+
+For linear TIFFs that will be edited, V120's [highlight headroom option](v120-linear-headroom.md)
+preserves camera predictions above 1. On the 427 overexposed photos, auto
+raises two-stop exposure-recovery PSNR from 21.38 to 25.13 dB. Ordinary
+ISO12800 loses 0.00026 dB on the FP16 replay. The reader must apply the
+stored scale. Petal and fabric color improve while fine texture remains soft.
 
 [Corpus 100k FP16 inference](corpus100k-mixed-precision.md) uses the same
 EMA with standard CUDA autocast. It restores the 102 MP GFX frame in

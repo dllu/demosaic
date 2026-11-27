@@ -126,9 +126,22 @@ def orient(array, flip):
     return array
 
 
-def write_rgb16(path, rgb, *, metadata=None, color_space="linear-camera-RGB", flip=0):
+def write_rgb16(
+    path, rgb, *, metadata=None, color_space="linear-camera-RGB", flip=0, linear_headroom=1.0
+):
     """Round once to tagged 16-bit TIFF, with bounded strip-sized temporaries."""
-    _write_strips(path, rgb, metadata=metadata, color_space=color_space, flip=flip)
+    if not np.isfinite(linear_headroom) or linear_headroom < 1:
+        raise ValueError("Linear headroom must be finite and at least one")
+    if linear_headroom != 1 and color_space != "linear-camera-RGB":
+        raise ValueError("Linear headroom applies only to camera-linear RGB")
+    _write_strips(
+        path,
+        rgb,
+        metadata=metadata,
+        color_space=color_space,
+        flip=flip,
+        linear_headroom=float(linear_headroom),
+    )
 
 
 def write_preview16(path, rgb, wb=None, matrix=None, *, metadata=None, flip=0):
@@ -158,7 +171,7 @@ def write_preview16(path, rgb, wb=None, matrix=None, *, metadata=None, flip=0):
     )
 
 
-def _write_strips(path, rgb, *, metadata, color_space, flip, transform=None):
+def _write_strips(path, rgb, *, metadata, color_space, flip, transform=None, linear_headroom=1.0):
     path = writable_path(path)
     if rgb.ndim != 3 or rgb.shape[-1] != 3 or not all(rgb.shape):
         raise ValueError("Expected finite H×W×3 RGB")
@@ -173,6 +186,8 @@ def _write_strips(path, rgb, *, metadata, color_space, flip, transform=None):
                 block = transform(block)
             if not np.isfinite(block).all():
                 raise ValueError("Expected finite H×W×3 RGB")
+            if linear_headroom != 1:
+                block = block / linear_headroom
             # Keep the original arithmetic/dtype and round-to-even behavior.
             # tifffile accepts byte strips; ndarray iterators mean whole pages.
             yield np.rint(np.clip(block, 0, 1) * 65535).astype(np.uint16).tobytes()
@@ -182,6 +197,9 @@ def _write_strips(path, rgb, *, metadata, color_space, flip, transform=None):
         "bits_per_sample": 16,
         "metadata": asdict(metadata) if isinstance(metadata, RawMetadata) else metadata,
     }
+    if linear_headroom != 1:
+        # camera RGB = stored uint16 * linear_headroom / 65535.
+        description["linear_headroom"] = linear_headroom
     tags = []
     if color_space == "sRGB":
         from PIL import ImageCms

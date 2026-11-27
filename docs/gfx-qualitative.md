@@ -3,6 +3,8 @@
 **Review map updated November 27, 2026.** This page retains checkpoint-specific
 historical boards. Use these reports for the current completed comparisons:
 
+- [V120 linear TIFF headroom](v120-linear-headroom.md#full-frame-and-standing-gfx-checks) preserves bright sign gradients on the two-stop exposure pullback. The four standing ×4 crops look similar across export scales.
+
 - [V120 FP16 and highlight guard](v120-guarded-precision.md#standing-gfx-comparisons) covers the four native full-frame ROIs and the largest precision differences at the neon sign and rail.
 
 - [Along-wire pooling on Local 50k](detail-phase-pooling.md#standing-gfx100s-comparisons) keeps the sky identical to the parent and coarse fence crossings connected.
