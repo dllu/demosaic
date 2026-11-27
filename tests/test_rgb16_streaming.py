@@ -138,6 +138,15 @@ def test_linear_headroom_survives_disk_roundtrip(tmp_path):
         np.testing.assert_array_equal(tif.asarray(), np.rot90(expected, 3))
 
 
+@pytest.mark.parametrize("dtype,scale,value", [(np.float16, 1.0007, 2.0), (np.float32, 1e39, 1e38)])
+def test_quantization_preserves_headroom_precision(tmp_path, dtype, scale, value):
+    rgb = np.full((2, 2, 3), value, dtype=dtype)
+    path = tmp_path / "precise.tif"
+    write_rgb16(path, rgb, linear_headroom=scale)
+    expected = np.rint(np.clip(rgb.astype(float) / scale, 0, 1) * 65535).astype(np.uint16)
+    np.testing.assert_array_equal(tifffile.imread(path), expected)
+
+
 @pytest.mark.parametrize("scale", [0, 0.5, np.inf, np.nan])
 def test_invalid_headroom_keeps_destination(tmp_path, scale):
     path = tmp_path / "existing.tif"

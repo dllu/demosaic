@@ -171,6 +171,29 @@ def write_preview16(path, rgb, wb=None, matrix=None, *, metadata=None, flip=0):
     )
 
 
+def rgb16_strips(array, rows_per_strip, linear_headroom, *, dtype=np.uint16, transform=None):
+    """Quantize native RGB in interleaved order with one reusable float buffer."""
+    buffer = None
+    for start in range(0, len(array), rows_per_strip):
+        source = array[start : start + rows_per_strip]
+        if transform is not None:
+            source = transform(source)
+        if not np.isfinite(source).all():
+            raise ValueError("Expected finite H×W×3 RGB")
+        if buffer is None:
+            work_dtype = np.result_type(
+                source.dtype, np.float32, np.min_scalar_type(linear_headroom)
+            )
+            buffer = np.empty(source.shape, dtype=work_dtype)
+        block = buffer[: len(source)]
+        np.clip(source, 0, linear_headroom, out=block, dtype=block.dtype)
+        if linear_headroom != 1:
+            block /= linear_headroom
+        block *= 65535
+        np.rint(block, out=block)
+        yield block.astype(dtype).tobytes()
+
+
 def _write_strips(path, rgb, *, metadata, color_space, flip, transform=None, linear_headroom=1.0):
     path = writable_path(path)
     if rgb.ndim != 3 or rgb.shape[-1] != 3 or not all(rgb.shape):
@@ -178,19 +201,6 @@ def _write_strips(path, rgb, *, metadata, color_space, flip, transform=None, lin
     rows_per_strip = 128
     path.parent.mkdir(parents=True, exist_ok=True)
     array = orient(rgb, flip)
-
-    def strips():
-        for start in range(0, array.shape[0], rows_per_strip):
-            block = array[start : start + rows_per_strip]
-            if transform is not None:
-                block = transform(block)
-            if not np.isfinite(block).all():
-                raise ValueError("Expected finite H×W×3 RGB")
-            if linear_headroom != 1:
-                block = block / linear_headroom
-            # Keep the original arithmetic/dtype and round-to-even behavior.
-            # tifffile accepts byte strips; ndarray iterators mean whole pages.
-            yield np.rint(np.clip(block, 0, 1) * 65535).astype(np.uint16).tobytes()
 
     description = {
         "color_space": color_space,
@@ -210,7 +220,7 @@ def _write_strips(path, rgb, *, metadata, color_space, flip, transform=None, lin
     try:
         tifffile.imwrite(
             temporary,
-            strips(),
+            rgb16_strips(array, rows_per_strip, linear_headroom, transform=transform),
             shape=array.shape,
             dtype=np.uint16,
             rowsperstrip=rows_per_strip,

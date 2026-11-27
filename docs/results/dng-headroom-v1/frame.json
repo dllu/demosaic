@@ -1,0 +1,266 @@
+{
+  "batch": {
+    "checkpoint": "/mnt/external/demosaic/models/v120-final20000.pt",
+    "precision": "CUDA FP16 autocast",
+    "self_ensemble": "none",
+    "noise_policy": "Explicit coefficients or ADC-floor-aware input-only Haar fit, nominal ISO fallback",
+    "requested_linear_headroom": "auto",
+    "preview": "Original darktable edits; RAW preparation calibrated to DNG scale; RAW/profiled denoising disabled; sRGB JPEG 4:4:4",
+    "completed": [
+      {
+        "source": "/home/dllu/proj/demosaic/.cache/v120-headroom-v1/pair/DSCF3879.raf",
+        "xmp": "/home/dllu/proj/demosaic/.cache/v120-headroom-v1/pair/DSCF3879.raf.xmp",
+        "linear_headroom": 2.717597007751465,
+        "darktable_nominal_white": 24115,
+        "checkpoint_sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb",
+        "source_sha256": "15b98ea5d27a88a698cc8fd350fa433ff953aa570b379d7feab975c4a8b60634",
+        "xmp_sha256": "2dcdf724b366e00d1e88e4aaca97eccab93eb9e1c42f001ba073c806d58701e3",
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "noise_method": "explicit",
+        "noise_estimate": null,
+        "inference": {
+          "seconds": 27.16658838908188,
+          "tile_seconds": 27.11650943919085,
+          "compute_transfer_seconds": 26.655923733022064,
+          "blend_seconds": 0.425412890734151,
+          "megapixels": 101.995852,
+          "tiles": 520,
+          "tile": 512,
+          "overlap": 64,
+          "tile_grid_alignment": 2,
+          "tile_stride": 448,
+          "batch_size": 4,
+          "self_ensemble": "none",
+          "model_views_per_tile": 1,
+          "clipped_context": null,
+          "fused_vst_inverse": false,
+          "highlight_guard": null,
+          "compute_precision": "float16",
+          "refinement_compute_precision": "float32",
+          "memory_format": "channels_last",
+          "peak_cuda_gb": 2.121381376
+        },
+        "hot_pixels": {
+          "enabled": false
+        },
+        "capture_exif_copied": true,
+        "outputs": [
+          {
+            "name": "DSCF3879-v120-final20000.dng",
+            "bytes": 611980216,
+            "sha256": "a2310bbbc4f994c9043795049a620f52daf91672e1c546655d7a30fcd8d5ba39"
+          },
+          {
+            "name": "DSCF3879-v120-final20000.jpg",
+            "bytes": 19329700,
+            "sha256": "cc20f79e6475d0c19d500b09a8bd207f57ac293e10c6247c5695ef278cefb1bc"
+          },
+          {
+            "name": "DSCF3879-v120-final20000.dng.xmp",
+            "bytes": 638,
+            "sha256": "0e979d45ed866f589fbffd2b6eaad5da097673ed09902597440a512b8bd9bb46"
+          }
+        ]
+      }
+    ],
+    "model_config": {
+      "restoration_backbone": "pretrained-rgb",
+      "width": 64,
+      "encoder_blocks": [
+        2,
+        2,
+        4
+      ],
+      "middle_blocks": 6,
+      "decoder_blocks": [
+        2,
+        2,
+        2
+      ],
+      "attention": true,
+      "dino": true,
+      "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+      "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+      "dino_lora_rank": 0,
+      "dino_input_adapter": false,
+      "dino_feature_fusion": "convnext-pyramid",
+      "camera_conditioning": true,
+      "noise_modulation": false,
+      "physical_fp32": true,
+      "baseline": "bilinear",
+      "prior_window": 7,
+      "standardized_noise": false,
+      "noise_refinement": false,
+      "refinement_width": 24,
+      "refinement_blocks": 4,
+      "refinement_window": 63,
+      "coarse_refinement_factor": 0,
+      "coarse_refinement_width": 24,
+      "coarse_refinement_blocks": 4,
+      "coarse_refinement_window": 31,
+      "pyramid_refinement": false,
+      "pyramid_measurements": true,
+      "pyramid_width": 24,
+      "pyramid_blocks": 2,
+      "variance_stabilization": true,
+      "physical_anchors": true,
+      "rgb_processing_scale": 1,
+      "packed_detail_prior": false,
+      "rgb_hidden_autocast": false,
+      "rgb_center_camera_matrix": false,
+      "rgb_middle_skip_fp32": true,
+      "adc_cfa_projection": false,
+      "adc_cfa_projection_mode": "malvar",
+      "raw_kernel_reconstruction": false,
+      "raw_kernel_windows": [
+        1,
+        5,
+        17
+      ],
+      "raw_kernel_phase_conditioning": false,
+      "raw_directional_residual": false,
+      "raw_directional_bank_context": false,
+      "raw_directional_bank_detach_input": false,
+      "raw_spectral_residual": false,
+      "raw_frequency_features": false,
+      "raw_frequency_window": 64,
+      "raw_spatial_features": false,
+      "raw_global_features": false,
+      "raw_global_conditioning": "legacy-v1",
+      "late_rgb_refinement": "none",
+      "isotropic_groups": 6,
+      "isotropic_blocks": 8,
+      "isotropic_local_width": 32,
+      "isotropic_raw_gain": 1.0,
+      "isotropic_residual_scale": 1.0
+    },
+    "checkpoint_sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb",
+    "checkpoint_step": 20000
+  },
+  "total_seconds": 38.45,
+  "darktable": "5.5.0+1479~g9e36df0344",
+  "baseline_exposure": [
+    1442332,
+    1000000
+  ],
+  "scale": 2.717597007751465,
+  "above_one": 237606,
+  "codes_equal_to_tiff": 305987556,
+  "tiff": {
+    "path": "/home/dllu/proj/demosaic/.cache/v120-headroom-v1/auto.tif",
+    "sha256": "e35b862a368a65d7be828f5a271c421eac38b7fd7765d91f09547c7a1c9c8488"
+  },
+  "files": {
+    "unit": {
+      "dng": {
+        "path": "/home/dllu/proj/demosaic/.cache/dng-headroom-v1/pullback/unit.dng",
+        "sha256": "a30e42af42e182865bf216ca7f8c54ddf0362b426fa8652a1986cfeb9458c4ed"
+      },
+      "source_xmp": {
+        "path": "/home/dllu/proj/demosaic/.cache/dng-headroom-v1/src/with-raw-2.xmp",
+        "sha256": "d361f9065e77a77e48eeb11e45bee3243d2fdd757ba8efc7ab4f816a0cc29177"
+      },
+      "adapted": {
+        "path": "/home/dllu/proj/demosaic/.cache/dng-headroom-v1/pullback/unit.dng.xmp",
+        "sha256": "d094df03d3d2945bc1a09597fcc79c91a37dbced6054e6ccce03d112392c473c"
+      },
+      "negative_two_jpeg": {
+        "path": "/home/dllu/proj/demosaic/.cache/dng-headroom-v1/pullback/unit.jpg",
+        "sha256": "493d8a925030647ee8d5e086127bde71294dbdccb14ff7581f2b765801f7f4e4"
+      }
+    },
+    "auto": {
+      "dng": {
+        "path": "/home/dllu/proj/demosaic/.cache/dng-headroom-v1/pullback/auto.dng",
+        "sha256": "a2310bbbc4f994c9043795049a620f52daf91672e1c546655d7a30fcd8d5ba39"
+      },
+      "source_xmp": {
+        "path": "/home/dllu/proj/demosaic/.cache/dng-headroom-v1/src/with-raw-2.xmp",
+        "sha256": "d361f9065e77a77e48eeb11e45bee3243d2fdd757ba8efc7ab4f816a0cc29177"
+      },
+      "adapted": {
+        "path": "/home/dllu/proj/demosaic/.cache/dng-headroom-v1/pullback/auto.dng.xmp",
+        "sha256": "4dd25983fd08f47f6c6be048ee09ffc65faef2be5a5b206a41b1b2799103822d"
+      },
+      "negative_two_jpeg": {
+        "path": "/home/dllu/proj/demosaic/.cache/dng-headroom-v1/pullback/auto.jpg",
+        "sha256": "7511fa5b4a8a454f98123315bf12f21d714f915d1a30f9f45c4c4d7ae74c51e5"
+      }
+    }
+  },
+  "boards": [
+    {
+      "xywh": [
+        4692,
+        1796,
+        160,
+        160
+      ],
+      "max_jpeg8": 47,
+      "mean_abs_jpeg8": 1.8291666666666666,
+      "board": {
+        "image": {
+          "path": "/home/dllu/proj/demosaic/docs/images/dng-headroom-v1/gfx-4692-1796.png",
+          "sha256": "77ad6d824e59dd2b4c3bf5aa222e898dabe6f295dfa378cc5f0bb2858eb8f744"
+        },
+        "panels": [
+          {
+            "name": "Unit DNG, -2 EV",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "Auto DNG, -2 EV",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "xywh": [
+        9060,
+        2050,
+        160,
+        160
+      ],
+      "max_jpeg8": 7,
+      "mean_abs_jpeg8": 0.13092447916666666,
+      "board": {
+        "image": {
+          "path": "/home/dllu/proj/demosaic/docs/images/dng-headroom-v1/gfx-9060-2050.png",
+          "sha256": "fdcbfaf265eb63b6120540396026709d3a95b2c02580b10f8eb02a1e820ea2e6"
+        },
+        "panels": [
+          {
+            "name": "Unit DNG, -2 EV",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "Auto DNG, -2 EV",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

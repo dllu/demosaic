@@ -13,7 +13,7 @@ from .precision import COMPUTE_DTYPES, REFINEMENT_DTYPES
 from .safety import writable_path
 
 
-def _linear_headroom(value):
+def linear_headroom_arg(value):
     if value == "auto":
         return value
     scale = float(value)
@@ -69,7 +69,7 @@ def parser():
     infer.add_argument("--preview", type=Path, help="Optional color-managed sRGB16 TIFF")
     infer.add_argument(
         "--linear-headroom",
-        type=_linear_headroom,
+        type=linear_headroom_arg,
         default=1.0,
         metavar="SCALE|auto",
         help="Camera-linear value encoded as TIFF white (auto fits the frame, 4 reserves two stops)",

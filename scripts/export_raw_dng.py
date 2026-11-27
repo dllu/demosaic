@@ -18,6 +18,7 @@ import torch
 
 from demosaic.calibration import estimate_noise
 from demosaic.cfa import color_indices
+from demosaic.cli import linear_headroom_arg
 from demosaic.dng import (
     adapt_darktable_xmp,
     copy_capture_metadata,
@@ -80,6 +81,13 @@ def parser():
     root.add_argument("--overlap", type=int, default=64)
     root.add_argument("--batch-size", type=int, default=4)
     root.add_argument(
+        "--linear-headroom",
+        type=linear_headroom_arg,
+        default=1.0,
+        metavar="SCALE|auto",
+        help="Camera-linear value encoded as DNG white (auto fits each restored frame)",
+    )
+    root.add_argument(
         "--self-ensemble",
         choices=("none", "dihedral8"),
         default="none",
@@ -125,6 +133,8 @@ def parser():
 
 
 def run(args):
+    if args.linear_headroom != "auto" and args.linear_headroom > 65535:
+        raise ValueError("darktable RAW preparation supports linear headroom up to 65535")
     if args.guard_highlights and args.precision != "float16":
         raise ValueError("--guard-highlights requires --precision float16")
     if args.precision == "float16" and (
@@ -184,7 +194,8 @@ def run(args):
         "precision": "IEEE FP32" if args.precision == "float32" else "CUDA FP16 autocast",
         "self_ensemble": args.self_ensemble,
         "noise_policy": "Explicit coefficients or ADC-floor-aware input-only Haar fit, nominal ISO fallback",
-        "preview": "Original darktable edits; identity RAW preparation; RAW/profiled denoising disabled; sRGB JPEG 4:4:4",
+        "requested_linear_headroom": args.linear_headroom,
+        "preview": "Original darktable edits; RAW preparation calibrated to DNG scale; RAW/profiled denoising disabled; sRGB JPEG 4:4:4",
         "completed": [],
     }
     with cudnn_autotune(args.device, enabled=args.cudnn_benchmark, precision=args.precision):
@@ -204,7 +215,6 @@ def run(args):
             source_hash = digest(source)
             xmp_data = xmp.read_bytes()
             xmp_hash = hashlib.sha256(xmp_data).hexdigest()
-            adapted = adapt_darktable_xmp(xmp_data)
             raw, metadata = read_raw(source)
             estimate = None
             if args.shot is None:
@@ -255,7 +265,15 @@ def run(args):
                 skip_clipped_context=args.skip_clipped_context,
             )
             del raw
+            scale = (
+                max(1.0, float(rgb.max()))
+                if args.linear_headroom == "auto"
+                else args.linear_headroom
+            )
+            adapted = adapt_darktable_xmp(xmp_data, linear_headroom=scale)
             provenance = {
+                "linear_headroom": scale,
+                "darktable_nominal_white": round(65535 / scale),
                 "checkpoint_sha256": manifest["checkpoint_sha256"],
                 "source_sha256": source_hash,
                 "xmp_sha256": xmp_hash,
@@ -271,6 +289,7 @@ def run(args):
                 rgb.permute(1, 2, 0).numpy(),
                 metadata=metadata,
                 provenance=provenance,
+                linear_headroom=scale,
                 xmp=adapted,
                 output_root=output,
                 overwrite=args.overwrite,

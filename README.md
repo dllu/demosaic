@@ -46,7 +46,7 @@ uv run demosaic infer /mnt/external/demosaic/models/v120-final20000.pt photo.raf
 On the GB10, `--fused-vst` saves 2.03% of V120 forward time with byte-identical
 102 MP TIFF output. [Paired timing](docs/clipped-context.md#cuda-timings)
 Use noise coefficients appropriate to your camera and input.
-[Usage and noise conditioning](docs/usage.md) · [DNG/JPEG export](docs/dng-export.md) ·
+[Usage and noise conditioning](docs/usage.md) · [Editable DNG and JPEG export](docs/dng-export.md) ·
 [Optional detail stages](docs/current-model.md#experimental-detail-components) ·
 [Hot-pixel repair](docs/hot-pixel-clusters.md)
 

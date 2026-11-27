@@ -52,6 +52,8 @@ preserves camera predictions above 1. On the 427 overexposed photos, auto
 raises two-stop exposure-recovery PSNR from 21.38 to 25.13 dB. Ordinary
 ISO12800 loses 0.00026 dB on the FP16 replay. The reader must apply the
 stored scale. Petal and fabric color improve while fine texture remains soft.
+The DNG exporter supports the same scale and carries it into darktable edits.
+[Exposure edits and native DNG comparisons](dng-headroom.md)
 
 [Corpus 100k FP16 inference](corpus100k-mixed-precision.md) uses the same
 EMA with standard CUDA autocast. It restores the 102 MP GFX frame in

@@ -1,0 +1,474 @@
+{
+  "study": "DNG highlight editing and RGB16 writer performance",
+  "baseline_commit": "df7fd6ea",
+  "checkpoint": {
+    "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+    "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+  },
+  "methodology": "DNG and sidecar range change with existing V120 EMA. No new training. Real LED colors lack exact GT.",
+  "ramp": {
+    "levels": [
+      0.01,
+      0.05,
+      0.2,
+      0.5,
+      1.0,
+      1.5,
+      2.0,
+      3.0
+    ],
+    "decoder": "/opt/darktable/bin/darktable-cli",
+    "jpeg_codes": {
+      "with-raw-ev0-scale1": [
+        [
+          38,
+          22,
+          35
+        ],
+        [
+          88,
+          54,
+          79
+        ],
+        [
+          169,
+          108,
+          152
+        ],
+        [
+          254,
+          163,
+          230
+        ],
+        [
+          255,
+          255,
+          255
+        ],
+        [
+          255,
+          255,
+          255
+        ],
+        [
+          255,
+          255,
+          255
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "with-raw-ev0-scale4": [
+        [
+          38,
+          22,
+          35
+        ],
+        [
+          88,
+          54,
+          79
+        ],
+        [
+          169,
+          108,
+          152
+        ],
+        [
+          254,
+          163,
+          230
+        ],
+        [
+          255,
+          255,
+          255
+        ],
+        [
+          255,
+          255,
+          255
+        ],
+        [
+          255,
+          255,
+          255
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "with-raw-ev-2-scale1": [
+        [
+          15,
+          5,
+          13
+        ],
+        [
+          42,
+          24,
+          38
+        ],
+        [
+          88,
+          54,
+          79
+        ],
+        [
+          136,
+          86,
+          123
+        ],
+        [
+          189,
+          156,
+          163
+        ],
+        [
+          189,
+          156,
+          163
+        ],
+        [
+          189,
+          156,
+          163
+        ],
+        [
+          189,
+          156,
+          163
+        ]
+      ],
+      "with-raw-ev-2-scale4": [
+        [
+          15,
+          5,
+          13
+        ],
+        [
+          42,
+          24,
+          38
+        ],
+        [
+          88,
+          54,
+          79
+        ],
+        [
+          136,
+          86,
+          123
+        ],
+        [
+          189,
+          156,
+          163
+        ],
+        [
+          228,
+          199,
+          193
+        ],
+        [
+          255,
+          232,
+          218
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ],
+      "exposure-only-ev-2-scale1": [
+        [
+          15,
+          5,
+          13
+        ],
+        [
+          42,
+          24,
+          38
+        ],
+        [
+          88,
+          54,
+          79
+        ],
+        [
+          136,
+          86,
+          123
+        ],
+        [
+          189,
+          156,
+          163
+        ],
+        [
+          189,
+          156,
+          163
+        ],
+        [
+          189,
+          156,
+          163
+        ],
+        [
+          189,
+          156,
+          163
+        ]
+      ],
+      "exposure-only-ev-2-scale4": [
+        [
+          15,
+          5,
+          13
+        ],
+        [
+          42,
+          24,
+          38
+        ],
+        [
+          88,
+          54,
+          79
+        ],
+        [
+          136,
+          86,
+          123
+        ],
+        [
+          189,
+          156,
+          163
+        ],
+        [
+          228,
+          199,
+          193
+        ],
+        [
+          255,
+          232,
+          218
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ]
+    }
+  },
+  "nominal": {
+    "JPEGs": [
+      {
+        "path": "/home/dllu/proj/demosaic/.cache/v120-headroom-v1/dng-float16/DSCF3879-v120-final20000.jpg",
+        "sha256": "fe3acf280a5be8ed18c2998ccfa0103d570846bb7b5f3d4892b238cae6c19364"
+      },
+      {
+        "path": "/home/dllu/proj/demosaic/.cache/dng-headroom-v1/batch/DSCF3879-v120-final20000.jpg",
+        "sha256": "cc20f79e6475d0c19d500b09a8bd207f57ac293e10c6247c5695ef278cefb1bc"
+      }
+    ],
+    "all": {
+      "count": 305987556,
+      "identical_fraction": 0.8563397231748863,
+      "mean_abs": 0.17431505613254417,
+      "p99": 2,
+      "max": 151
+    },
+    "unit_max_channel_below_128": {
+      "count": 301340625,
+      "identical_fraction": 0.8560629686090284,
+      "mean_abs": 0.1730916832073339,
+      "p99": 2,
+      "max": 16
+    }
+  },
+  "nominal_peak": {
+    "xy": [
+      7722,
+      3143
+    ],
+    "roi": [
+      7642,
+      3063,
+      160,
+      160
+    ],
+    "unit": [
+      255,
+      254,
+      153
+    ],
+    "auto": [
+      255,
+      254,
+      2
+    ],
+    "board": {
+      "image": {
+        "path": "/home/dllu/proj/demosaic/docs/images/dng-headroom-v1/gfx-nominal-peak.png",
+        "sha256": "1c74e09a47c97293d006309bb27bd3e8eabf3abc3b7412f83962867a91996881"
+      },
+      "panels": [
+        {
+          "name": "Unit DNG, 0 EV",
+          "png_xywh": [
+            8,
+            24,
+            160,
+            160
+          ]
+        },
+        {
+          "name": "Auto DNG, 0 EV",
+          "png_xywh": [
+            176,
+            24,
+            160,
+            160
+          ]
+        }
+      ]
+    }
+  },
+  "writer": {
+    "seconds": {
+      "old": [
+        0.5356864829082042,
+        0.5367984380573034,
+        0.5343786550220102,
+        0.5343912469688803,
+        0.5358891061041504,
+        0.5360577781684697
+      ],
+      "new": [
+        0.30484945699572563,
+        0.3064685808494687,
+        0.30532547319307923,
+        0.3060656029265374,
+        0.3052126090042293,
+        0.30612080288119614
+      ]
+    },
+    "median": {
+      "old": 0.5357877945061773,
+      "new": 0.3056955380598083
+    },
+    "scale": 1,
+    "input": "DSCF3879 auto TIFF decoded to planar float32",
+    "sample_bytes": 611975112,
+    "stream_sha256": "4d8ae6b335e3ca751e573dc9e6f79b0749872aaee3a530bbd627f1f5aa37c801",
+    "method": "write_dng finite validation and quantization to a byte-counting sink; six alternating trials after hash verification; excludes disk and neural inference"
+  },
+  "receipts": [
+    {
+      "path": "docs/results/dng-headroom-v1/native.json",
+      "sha256": "267c5132702378a72923967f75509edc8984676adf2d02b1dd713f478f307fbf"
+    },
+    {
+      "path": "docs/results/dng-headroom-v1/frame.json",
+      "sha256": "88fe290121f573ba807b60954897a834622a098f80dc9745714c86e54c7fcf0f"
+    },
+    {
+      "path": "docs/results/dng-headroom-v1/standing.json",
+      "sha256": "571fc114a443e2560d396eebe6aafa88a24fd764a09d3d4479f4c141542bbb63"
+    },
+    {
+      "path": "docs/results/dng-headroom-v1/replay.json",
+      "sha256": "ff59a11c687df26e2beab15a7272603c6bb10b0e1b8b7593e4d21575b2f8b1a9"
+    }
+  ],
+  "images": [
+    {
+      "path": "docs/images/dng-headroom-v1/dahlia-comparison.png",
+      "sha256": "bad6633f806ba6e83105792e028d57943877c5c863f808d4e8d5bc1642389752"
+    },
+    {
+      "path": "docs/images/dng-headroom-v1/dahlia-triplet.png",
+      "sha256": "d71404a9a4799c804ec8a45e41c1af4c2cb31a3854f7a64d2702342b6f41b97e"
+    },
+    {
+      "path": "docs/images/dng-headroom-v1/gfx-4692-1796.png",
+      "sha256": "77ad6d824e59dd2b4c3bf5aa222e898dabe6f295dfa378cc5f0bb2858eb8f744"
+    },
+    {
+      "path": "docs/images/dng-headroom-v1/gfx-9060-2050.png",
+      "sha256": "fdcbfaf265eb63b6120540396026709d3a95b2c02580b10f8eb02a1e820ea2e6"
+    },
+    {
+      "path": "docs/images/dng-headroom-v1/gfx-nominal-peak.png",
+      "sha256": "1c74e09a47c97293d006309bb27bd3e8eabf3abc3b7412f83962867a91996881"
+    },
+    {
+      "path": "docs/images/dng-headroom-v1/median-comparison.png",
+      "sha256": "0ce6ead1f78cd336937c4772ea9bb590dd3bca1f6ace41b93bed1be85ae18cb8"
+    },
+    {
+      "path": "docs/images/dng-headroom-v1/median-triplet.png",
+      "sha256": "e3e8d1e47fd098a24f542ea08cdccc635befb164b8b8407f39482fdcb88cc7b3"
+    }
+  ],
+  "regression_tests": [
+    "106 passed in 7.94s",
+    "44 passed in 6.26s"
+  ],
+  "evidence": {
+    "path": "docs/results/dng-headroom-v1/evidence.tar.xz",
+    "sha256": "24e651f94c4c9d796857d77776ba3d9fc1aaaab2238c8a9fbb83ca9d23dfb9f2"
+  },
+  "members_sha256": {
+    ".cache/dng-headroom-v1/frame.py": "c72add2ee9ffc465d95a23bc36cfcc6618abad57fbee672076a9d2d0365a851b",
+    ".cache/dng-headroom-v1/native.py": "2007199337787cd77df4f8f193f33a07b4dc79c0b412046dd8e3f4c186281283",
+    ".cache/dng-headroom-v1/nominal.py": "fe7ad5a768e95d70581d94f1983ca35a66ca7068a8004c8327ce6eb8f746493d",
+    ".cache/dng-headroom-v1/nominal_peak.py": "f1e473fe9ee7ffb9438f24c9f71c572d1aa5c00411a3f3ea5cd58d95d46ffa87",
+    ".cache/dng-headroom-v1/ramp.py": "59e39dd5992597ca2b603621145e58d89931b927a734a1460741ef092ce6dc24",
+    ".cache/dng-headroom-v1/standing.py": "9cf7d03468f9061809acba0e76f8bd841008952295b1e9badf694a68321d1903",
+    ".cache/dng-headroom-v1/writer_bench.py": "62ed8d7580b7964d3252c5d03a53ea9bd645281102fc757974f0996f13944168",
+    ".cache/dng-headroom-v1/previous_dng.py": "dc2a54f4ee88d032013cf806892c1c1bb688b8c47a5efaaec738268f449c3999",
+    ".cache/dng-headroom-v1/replay.py": "d790525c0608e5aca1854e635a0ba11258bfc3d3facc25d6169f3d080c0a8df6",
+    ".cache/dng-headroom-v1/publish.py": "9adb385ff38881fa306f5afacd8acc01c6dc6de1ad607eda4a71762babd8875c",
+    ".cache/dng-headroom-v1/batch.time": "cd74498249571145dc8ca8060cdca8f3f6ea7eafe00f20ef02e76d310a69d683",
+    ".cache/dng-headroom-v1/batch.log": "83d2180b16ea37d72282be41418fc5832ba986207588ec9e0ed7a83effe7463b",
+    ".cache/dng-headroom-v1/release.time": "37927f6cc274bf06ab14e7410cd8fcfda59f738d1ab2619e2f27ad158a311e9a",
+    ".cache/dng-headroom-v1/release.log": "83d2180b16ea37d72282be41418fc5832ba986207588ec9e0ed7a83effe7463b",
+    ".cache/dng-headroom-v1/release-tests.log": "426cdb7cb68d2954bfe9d3bf610badb8ba56aaa72baf579cb87bc431e7bca3e3",
+    ".cache/dng-headroom-v1/regression-tests.log": "52bb2620fe9e5e6d9ed15289f93107760631039334eeed16cd7358b5936aea54",
+    ".cache/dng-headroom-v1/ramp.json": "2bdb2f049c333e95906edd5b1e493e9a216ef6e3f5ca13fe202f1da8ded6825c",
+    ".cache/dng-headroom-v1/nominal.json": "536f7b78b3bbc642eb12d171f3fa47f84d62bc11fc865148fbad6549a261e39c",
+    ".cache/dng-headroom-v1/nominal-peak.json": "17775300875a691074364819f2a02e7dc9e1ef925cdd731e0755f29e98fa975e",
+    ".cache/dng-headroom-v1/writer.json": "e31363ffc56e71aa8bba91b55b458c6cdccd0925e803695d138346e938a60f4f",
+    ".cache/dng-headroom-v1/src/with-raw-2.xmp": "d361f9065e77a77e48eeb11e45bee3243d2fdd757ba8efc7ab4f816a0cc29177",
+    ".cache/dng-headroom-v1/src/with-raw0.xmp": "b06ee30e0655c29d8397dfc4db40df5ff4e8666b54aa8da59946bffb763387ed",
+    ".cache/dng-headroom-v1/src/test.xmp": "2dcdf724b366e00d1e88e4aaca97eccab93eb9e1c42f001ba073c806d58701e3",
+    ".cache/dng-headroom-v1/src/exposure-only-2.xmp": "1babf41803ffc37698fe1f3d0a66dd862efa54f7c625f0963c399dd420236d5e",
+    ".cache/dng-headroom-v1/release/export-v120-final20000.json": "bd37692e88e2f3ffbf0fafcf5caf8f5ced16d4c1852ab057d247652e54c3a10b",
+    ".cache/dng-headroom-v1/batch/export-v120-final20000.json": "c9b22c8bf27c107ce89e537dc8a1d164c722d0892ace26755f30146e96fc38fd",
+    ".cache/dng-headroom-v1/pullback/auto.dng.xmp": "4dd25983fd08f47f6c6be048ee09ffc65faef2be5a5b206a41b1b2799103822d",
+    ".cache/dng-headroom-v1/pullback/unit.dng.xmp": "d094df03d3d2945bc1a09597fcc79c91a37dbced6054e6ccce03d112392c473c",
+    ".cache/v120-precision-nov27/render.py": "5e4800d289e699ff9f681b2d2e5605ba504e98b7d6fc3d12cfd1ad2c6da4f57d",
+    ".cache/v120-precision-nov27/screen.py": "c54ff5fd06b83002aefe6881dac86d9bc6dabda95d5d638b71a81b6a6b207bf8",
+    "src/demosaic/io.py": "3cb2e8c827c3e972f42368209065ad8f9b233bf5a59a2dd60e6eb9e0575f75f0",
+    "src/demosaic/dng.py": "1751c354d21e76390e7e511c3f32709ed99e5d816f840afe91518be799c2b144",
+    "src/demosaic/cli.py": "e721f9c2d6d8169edf1cb860dbc5e2d2c1392f3cf4c3ce339053d4070937f411",
+    "scripts/export_raw_dng.py": "88f71d8bf1d9917a39b342d8ad58c4f174d6520944d3cd93c5650789eb0bf2b6",
+    "scripts/report_scene_wave_guides.py": "2686ea84a8142121a10dd7c698959912e5f8defac907902680a2c345752f3825",
+    "tests/test_dng.py": "a02f9ebb9e648d2c9070291c39944d54c99782d1934599b39e6f09049d155a61",
+    "tests/test_rgb16_streaming.py": "a2b1ffd841102c0e61828073ed846b012692496f15293d4e5837e3b78fead388"
+  }
+}

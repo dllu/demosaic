@@ -12,7 +12,8 @@ PYTHONPATH=src uv run python scripts/export_raw_dng.py \
   '/path/to/raw/2023-12-31-17*.raf' \
   --only-with-xmp --suffix v120 \
   --output-dir ~/pictures/composites/2023-12-31-ochanomizu \
-  --darktable-cli /opt/darktable/bin/darktable-cli --precision float16 --hot-pixels
+  --darktable-cli /opt/darktable/bin/darktable-cli --precision float16 --hot-pixels \
+  --linear-headroom auto
 ```
 
 Quoted globs are expanded by the exporter. By default, every selected input needs
@@ -53,10 +54,12 @@ tiles, 64 overlap, batch four and shot/read 0.00128/6.5536e-6.
 | CUDA FP16 with `--guard-highlights` | 56.42 s | 68.22 s |
 
 Plain and guarded FP16 each reproduced all 305,987,556 DNG pixel codes
-from their corresponding linear TIFF at scale 1. The DNG uses conventional
-unit white. For TIFFs intended for exposure recovery, `demosaic infer`
-offers a separate `--linear-headroom auto` setting. [Batch receipts](results/v120-linear-headroom-v1/dng.json) ·
-[Precision comparison](v120-guarded-precision.md) · [TIFF highlight recovery](v120-linear-headroom.md)
+from their corresponding linear TIFF at scale 1. For highlight editing,
+`--linear-headroom auto` fits each DNG to the restored frame and calibrates
+its darktable sidecar. The 102 MP auto DNG took 38.42 s to export and
+reproduced every code of the matching auto TIFF. [DNG highlight editing and native crops](dng-headroom.md) ·
+[Unit-scale batch receipts](results/v120-linear-headroom-v1/dng.json) ·
+[Precision comparison](v120-guarded-precision.md)
 
 The exporter also accepts `--fused-vst` for CUDA inverse-table evaluation
 and `--skip-clipped-context` for camera-calibrated bypass of DINO on
@@ -119,15 +122,17 @@ The DNG contains unbalanced scene-linear camera RGB with three 16-bit channels,
 PhotometricInterpretation `LinearRaw`, zero black, white 65535, the original
 XYZ-to-camera matrix, inverse camera white balance, and an orientation tag.
 White balance, display gamma, color rendering and XMP edits are not baked into
-the DNG samples. Predictions are clipped to [0,1] and rounded once. These are
-uncompressed integer DNGs, approximately six bytes per native pixel; they do not
-preserve negative values or values above sensor white as floating-point HDR.
+the DNG samples. The samples span camera values from zero to the selected
+headroom, rounded once to 16 bits. Scale 1 is the default. Auto or a fixed
+scale above 1 retains brighter predictions at the cost of coarser shadow
+steps. DNG BaselineExposure records log₂(scale). Uncompressed storage uses
+approximately six bytes per native pixel.
 The standalone JPEG is quality97 / 4:4:4 by default, with an sRGB ICC profile.
 Its dimensions include the orientation but never a downscaled preview.
 
 The adapted darktable history retains exposure, color, tone, lens and sharpening
-edits. It replaces the original RAW crop/black-level parameters with an identity
-preparation and disables CFA demosaicing, highlight reconstruction, hot-pixel
+edits. It replaces the original RAW crop/black-level parameters with zero crop and black, sets the nominal
+white point for the selected scale and disables CFA demosaicing, highlight reconstruction, hot-pixel
 repair, RAW denoising and profiled denoising. This prevents processing the
 restored data twice. `rawprepare` version2 is supported; unfamiliar versions
 fail explicitly. The history's cached hashes are removed. Each darktable

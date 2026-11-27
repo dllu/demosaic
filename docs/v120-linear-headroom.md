@@ -119,6 +119,9 @@ A subsequent inference policy omits DINO on some broadly clipped tiles.
 With the same Corpus 100k weights this raises the fixed two-stop recovery
 mean to 25.93 dB. [Camera-dependent results and large native contexts](clipped-context.md)
 
+The DNG exporter now supports the same headroom scale and preserves nominal
+brightness in its darktable sidecar. [Edited DNG tests](dng-headroom.md)
+
 ## Full-frame and standing GFX checks
 
 On cached DSCF3879 ISO6400, auto selects **2.717597** for V120 CUDA FP16,

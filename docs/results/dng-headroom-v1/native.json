@@ -1,0 +1,330 @@
+{
+  "source": {
+    "path": "/home/dllu/proj/demosaic/docs/images/v120-linear-headroom-v1/manifest.json",
+    "sha256": "d33f765707e76059eca5ad9990f9b546e3a2d5312833954efb277f4477819bd5"
+  },
+  "boards": [
+    {
+      "id": "dahlia",
+      "ROI_xywh": [
+        48,
+        48,
+        160,
+        160
+      ],
+      "display_exposure": 0.25,
+      "display_contrast": 1,
+      "ADC_bits": 16,
+      "black_level": 0.03,
+      "source": {
+        "title": "File:Dahlia 'Moonfire' 005.JPG",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Dahlia_'Moonfire'_005.JPG",
+        "original_url": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Dahlia_%27Moonfire%27_005.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Dominicus Johannes Bergsma",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "attribution": null,
+        "credit": "Own work",
+        "sha1": "08c294851fc8999cb608dc7a5f53d28767620f49",
+        "sha1_hex": "08c294851fc8999cb608dc7a5f53d28767620f49",
+        "download_path": "images/08/c2/08c294851fc8999cb608dc7a5f53d28767620f49.jpg",
+        "width": 2352,
+        "height": 2659,
+        "id": "08c294851fc8999cb608dc7a5f53d28767620f49",
+        "split": "val",
+        "bin_factor": 8,
+        "color_space": "linear-sRGB",
+        "dtype": "uint16",
+        "cache": "/mnt/external/demosaic/commons-v1/images/08/08c294851fc8999cb608dc7a5f53d28767620f49.npy",
+        "shape": [
+          332,
+          294,
+          3
+        ],
+        "cache_sha256": "9cd5ffd905bacb3c0d67738b3e9a427c6bb034fa3b8bdde4e7f32ef747ef2d50"
+      },
+      "index": 3,
+      "precision": "archived CPU IEEE FP32 EMA",
+      "CFA": "RGGB",
+      "noise": {
+        "shot": 8e-05,
+        "read": 2.56e-08,
+        "scene_exposure": 4
+      },
+      "checkpoint": {
+        "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+        "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+      },
+      "prediction": {
+        "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-control20k-review-queue-v1/primary20k/collection/photo-00664/V120-RGB-f32.npy",
+        "sha256": "92ca3b89ea55abed28802b4f2f53da6ba658c547dd394ab4d7a390c41edc29aa"
+      },
+      "clean": {
+        "path": "/mnt/external/demosaic/V104-dihedral8-full-quality-20261023-v1/full/photo/clean-023.npy",
+        "sha256": "7844b11d142c3180df14cad5db5cfd68fc8585d3cd263be00228351ae83029bd"
+      },
+      "arrays": {
+        "path": "/home/dllu/proj/demosaic/.cache/experiments/scene-primary-canonical-inputs-v1/full/photo-00664.npz",
+        "sha256": "b260d6efab463cc45c398ca75e3dddc1f1d7c4ee6859dd1b9647aa8ccd580615"
+      },
+      "DNGs": [
+        {
+          "name": "unit",
+          "scale": 1.0,
+          "file": {
+            "path": "/home/dllu/proj/demosaic/.cache/dng-headroom-v1/dahlia-unit.dng",
+            "sha256": "a083b5958e39bec73689cf37e48ce9d9b9b79289d9c61b48b9af65c11dfb7a90"
+          }
+        },
+        {
+          "name": "auto",
+          "scale": 3.010474443435669,
+          "file": {
+            "path": "/home/dllu/proj/demosaic/.cache/dng-headroom-v1/dahlia-auto.dng",
+            "sha256": "65d5c064918275851bb98e4c7b0c8dc54b28fd7a30add9b189d79551d3fd2b13"
+          }
+        }
+      ],
+      "board": {
+        "image": {
+          "path": "/home/dllu/proj/demosaic/docs/images/dng-headroom-v1/dahlia-comparison.png",
+          "sha256": "bad6633f806ba6e83105792e028d57943877c5c863f808d4e8d5bc1642389752"
+        },
+        "panels": [
+          {
+            "label": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "V120 unit DNG",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "V120 auto DNG",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "Pre-clip exact GT",
+            "png_xywh": [
+              512,
+              24,
+              160,
+              160
+            ]
+          }
+        ]
+      },
+      "triplet": {
+        "image": {
+          "path": "/home/dllu/proj/demosaic/docs/images/dng-headroom-v1/dahlia-triplet.png",
+          "sha256": "d71404a9a4799c804ec8a45e41c1af4c2cb31a3854f7a64d2702342b6f41b97e"
+        },
+        "panels": [
+          {
+            "label": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "V120 auto DNG",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "Pre-clip exact GT",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "median",
+      "ROI_xywh": [
+        48,
+        48,
+        160,
+        160
+      ],
+      "display_exposure": 0.25,
+      "display_contrast": 1,
+      "ADC_bits": 16,
+      "black_level": 0.03,
+      "source": {
+        "title": "File:Saint Fran\u00e7ois Xavier Versailles 1753 Joseph Vien Versailles MV9044.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Saint_Fran%C3%A7ois_Xavier_Versailles_1753_Joseph_Vien_Versailles_MV9044.jpg",
+        "original_url": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Saint_Fran%C3%A7ois_Xavier_Versailles_1753_Joseph_Vien_Versailles_MV9044.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Joseph-Marie Vien",
+        "license": "CC0",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "attribution": null,
+        "credit": "Self-photographed, Jebulon, 25 May 2011. R\u00e9f\u00e9rence: RMN",
+        "sha1": "1589408203900e53eb44d632037d95f91adbb7e3",
+        "sha1_hex": "1589408203900e53eb44d632037d95f91adbb7e3",
+        "download_path": "images/15/89/1589408203900e53eb44d632037d95f91adbb7e3.jpg",
+        "width": 2058,
+        "height": 2768,
+        "id": "1589408203900e53eb44d632037d95f91adbb7e3",
+        "split": "val",
+        "bin_factor": 8,
+        "color_space": "linear-sRGB",
+        "dtype": "uint16",
+        "cache": "/mnt/external/demosaic/commons-v1/images/15/1589408203900e53eb44d632037d95f91adbb7e3.npy",
+        "shape": [
+          346,
+          257,
+          3
+        ],
+        "cache_sha256": "653e7e11825322a953a0557f3ff974e4a8a4c9531900bd715ebc7ebbda6de949"
+      },
+      "index": 0,
+      "precision": "archived CPU IEEE FP32 EMA",
+      "CFA": "RGGB",
+      "noise": {
+        "shot": 8e-05,
+        "read": 2.56e-08,
+        "scene_exposure": 4
+      },
+      "checkpoint": {
+        "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+        "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+      },
+      "prediction": {
+        "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-control20k-review-queue-v1/primary20k/collection/photo-01448/V120-RGB-f32.npy",
+        "sha256": "0f5a8a532e8e9c78775a6bc0b973e9a5b0f545b2a0eaf2c36a038417eae7ccb4"
+      },
+      "clean": {
+        "path": "/mnt/external/demosaic/V104-dihedral8-full-quality-20261023-v1/full/photo/clean-051.npy",
+        "sha256": "1d57e18380a71830d07c9a69e262763aca529a6a2027e4ba48c779bebf8d5c95"
+      },
+      "arrays": {
+        "path": "/home/dllu/proj/demosaic/.cache/experiments/scene-primary-canonical-inputs-v1/full/photo-01448.npz",
+        "sha256": "8acbde56b6bc603f4ea7c79591558569a478ae6de97a6cada3c3be5a90c42eef"
+      },
+      "DNGs": [
+        {
+          "name": "unit",
+          "scale": 1.0,
+          "file": {
+            "path": "/home/dllu/proj/demosaic/.cache/dng-headroom-v1/median-unit.dng",
+            "sha256": "6bdf32c7d848d7a157543f3e2b5877e2b01d264c7f8fc9010b8de4ee353163ef"
+          }
+        },
+        {
+          "name": "auto",
+          "scale": 1.9974806308746338,
+          "file": {
+            "path": "/home/dllu/proj/demosaic/.cache/dng-headroom-v1/median-auto.dng",
+            "sha256": "0234eae7bafc88f6585babcd7612726cb672faced7bd560c3a26c04cb60e7a4b"
+          }
+        }
+      ],
+      "board": {
+        "image": {
+          "path": "/home/dllu/proj/demosaic/docs/images/dng-headroom-v1/median-comparison.png",
+          "sha256": "0ce6ead1f78cd336937c4772ea9bb590dd3bca1f6ace41b93bed1be85ae18cb8"
+        },
+        "panels": [
+          {
+            "label": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "V120 unit DNG",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "V120 auto DNG",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "Pre-clip exact GT",
+            "png_xywh": [
+              512,
+              24,
+              160,
+              160
+            ]
+          }
+        ]
+      },
+      "triplet": {
+        "image": {
+          "path": "/home/dllu/proj/demosaic/docs/images/dng-headroom-v1/median-triplet.png",
+          "sha256": "e3e8d1e47fd098a24f542ea08cdccc635befb164b8b8407f39482fdcb88cc7b3"
+        },
+        "panels": [
+          {
+            "label": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "V120 auto DNG",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "Pre-clip exact GT",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 """Scene-linear RGB16 DNG export and full-resolution darktable JPEG previews."""
 
 import json
+import math
 import os
 import shutil
 import struct
@@ -13,7 +14,7 @@ from xml.etree import ElementTree as ET
 import numpy as np
 import tifffile
 
-from .io import RawMetadata
+from .io import RawMetadata, rgb16_strips
 from .safety import writable_path
 
 DT = "{http://darktable.sf.net/}"
@@ -74,6 +75,7 @@ def write_dng(
     rgb,
     *,
     metadata: RawMetadata,
+    linear_headroom=1.0,
     provenance=None,
     xmp=None,
     output_root=None,
@@ -83,8 +85,8 @@ def write_dng(
 
     Store the original XYZ->camera matrix, inverse WB and orientation as tags.
     No display transform, resampling, source CFA tags or sensor black levels are
-    baked into the already demosaiced pixels. Negative/over-white predictions
-    are clipped to [0,1]; this is a 16-bit integer export, not floating-point HDR.
+    baked into the already demosaiced pixels. Codes span camera values
+    [0, linear_headroom]. BaselineExposure records the gain in EV.
     """
     path = export_path(path, output_root=output_root, source=metadata.source, overwrite=overwrite)
     if path.suffix.lower() != ".dng":
@@ -92,6 +94,8 @@ def write_dng(
     rgb = np.asarray(rgb)
     if rgb.ndim != 3 or rgb.shape[-1] != 3 or min(rgb.shape) <= 0:
         raise ValueError("Expected finite H×W×3 camera RGB")
+    if not math.isfinite(linear_headroom) or linear_headroom < 1:
+        raise ValueError("Linear headroom must be finite and at least one")
     matrix = np.asarray(metadata.xyz_to_camera, dtype=np.float64)
     wb = np.asarray(metadata.white_balance, dtype=np.float64)
     if (
@@ -107,9 +111,6 @@ def write_dng(
         )
     if metadata.flip not in (0, 3, 5, 6):
         raise ValueError("Unsupported RAW orientation")
-    for y in range(0, rgb.shape[0], 64):
-        if not np.isfinite(rgb[y : y + 64]).all():
-            raise ValueError("Expected finite H×W×3 camera RGB")
     height, width, _ = rgb.shape
     model = metadata.camera
     make = metadata.make or "Unknown"
@@ -129,7 +130,13 @@ def write_dng(
         (50720, "I", 2, (width, height), False),
         (50721, "2i", 9, _rationals(matrix), False),
         (50728, "2I", 3, _rationals(1 / wb), False),
-        (50730, "2i", 1, (0, 1), False),
+        (
+            50730,
+            "2i",
+            1,
+            (0, 1) if linear_headroom == 1 else _rationals([math.log2(linear_headroom)]),
+            False,
+        ),
         (50778, "H", 1, 21, False),  # LibRaw's matrix is calibrated at D65.
         (50827, "s", 0, Path(metadata.source).name, False),
         (50829, "I", 4, (0, 0, height, width), False),
@@ -137,16 +144,14 @@ def write_dng(
     if xmp:
         tags.append((700, "B", len(xmp), xmp, False))
 
-    def strips():
-        for y in range(0, height, 64):
-            yield np.rint(np.clip(rgb[y : y + 64], 0, 1) * 65535).astype("<u2").tobytes()
-
     description = {
         "color_space": "linear-camera-RGB",
         "bits_per_sample": 16,
         "raw_metadata": asdict(metadata),
         "provenance": provenance,
     }
+    if linear_headroom != 1:
+        description["linear_headroom"] = float(linear_headroom)
     path.parent.mkdir(parents=True, exist_ok=True)
     handle, name = tempfile.mkstemp(prefix=f".{path.stem}-", suffix=".dng.tmp", dir=path.parent)
     os.close(handle)
@@ -154,7 +159,7 @@ def write_dng(
     try:
         tifffile.imwrite(
             temporary,
-            strips(),
+            rgb16_strips(rgb, 64, linear_headroom, dtype="<u2"),
             shape=rgb.shape,
             dtype="<u2",
             byteorder="<",
@@ -176,8 +181,12 @@ def write_dng(
     return path
 
 
-def adapt_darktable_xmp(data):
-    """Preserve color edits, replacing RAW preparation and removing extra denoise."""
+def adapt_darktable_xmp(data, *, linear_headroom=1.0):
+    """Map DNG codes to scene exposure before applying the original color edits."""
+    if not 1 <= linear_headroom <= 65535:
+        raise ValueError("darktable RAW preparation needs a linear headroom between 1 and 65535")
+    nominal_white = round(65535 / linear_headroom)
+    raw_params = struct.pack("<4i4H2I", 0, 0, 0, 0, 0, 0, 0, 0, nominal_white, 0).hex()
     root = ET.fromstring(data)
     found = False
     for node in root.iter():
@@ -188,7 +197,7 @@ def adapt_darktable_xmp(data):
                 raise ValueError(
                     "Unsupported darktable rawprepare version; refusing to reuse sensor levels/crop"
                 )
-            node.set(DT + "params", struct.pack("<4i4H2I", 0, 0, 0, 0, 0, 0, 0, 0, 65535, 0).hex())
+            node.set(DT + "params", raw_params)
         if operation in {
             "rawprepare",
             "demosaic",
@@ -197,11 +206,50 @@ def adapt_darktable_xmp(data):
             "hotpixels",
             "highlights",
         }:
-            node.set(DT + "enabled", "0")
+            node.set(
+                DT + "enabled", "1" if operation == "rawprepare" and linear_headroom > 1 else "0"
+            )
         for key in ("history_auto_hash", "history_current_hash", "history_basic_hash"):
             node.attrib.pop(DT + key, None)
     if not found:
         raise ValueError("XMP does not contain a darktable editing history")
+    if linear_headroom > 1:
+        # The history may omit rawprepare or contain it only in the undo tail.
+        # Insert calibration before active edits, keeping masks and undo aligned.
+        rdf = "{" + NAMESPACES["rdf"] + "}"
+        parent = root.find(f".//{rdf}Description[{DT}history]")
+        if parent is None:
+            raise ValueError("Expected a darktable RDF history for highlight headroom")
+        history = parent.find(f"{DT}history/{rdf}Seq")
+        if history is None:
+            raise ValueError("Expected a darktable RDF history sequence")
+        end_key = DT + "history_end"
+        end = int(parent.get(end_key, parent.findtext(end_key, str(len(history)))))
+        if not any(
+            n.get(DT + "operation") == "rawprepare" and int(n.get(DT + "num", str(i))) < end
+            for i, n in enumerate(history)
+        ):
+            for i, node in enumerate(history):
+                node.set(DT + "num", str(int(node.get(DT + "num", str(i))) + 1))
+            for mask in parent.findall(f"{DT}masks_history/{rdf}Seq/{rdf}li"):
+                mask_key = DT + "mask_num"
+                if mask_key in mask.attrib:
+                    mask.set(mask_key, str(int(mask.get(mask_key)) + 1))
+                elif (value := mask.find(mask_key)) is not None:
+                    value.text = str(int(value.text) + 1)
+            attrs = {
+                "num": "0",
+                "operation": "rawprepare",
+                "modversion": "2",
+                "params": raw_params,
+                "enabled": "1",
+                "multi_priority": "0",
+            }
+            history.insert(0, ET.Element(rdf + "li", {DT + k: v for k, v in attrs.items()}))
+            if (value := parent.find(end_key)) is not None:
+                value.text = str(end + 1)
+            else:
+                parent.set(end_key, str(end + 1))
     # darktable detects its sidecars using the literal xmlns:darktable prefix.
     for prefix, uri in NAMESPACES.items():
         ET.register_namespace(prefix, uri)
@@ -281,12 +329,17 @@ def render_darktable_jpeg(
     binary = shutil.which(str(executable))
     if binary is None:
         raise FileNotFoundError(f"darktable-cli not found: {executable}")
-    data = adapt_darktable_xmp(source_xmp.read_bytes())
     with tifffile.TiffFile(dng) as image:
         page = image.pages[0]
+        try:
+            description = json.loads(page.description)
+        except (TypeError, ValueError):
+            description = {}
+        scale = description.get("linear_headroom", 1.0) if isinstance(description, dict) else 1.0
         expected_size = (page.imagewidth, page.imagelength)
         if page.tags[274].value in (5, 6, 7, 8):
             expected_size = expected_size[::-1]
+    data = adapt_darktable_xmp(source_xmp.read_bytes(), linear_headroom=scale)
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".dng-preview-", dir=output.parent) as temporary:
         work = Path(temporary)

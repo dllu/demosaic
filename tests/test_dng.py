@@ -107,6 +107,28 @@ def test_linear_dng_does_not_bake_white_balance_or_display_gamma(tmp_path):
     assert np.ptp(output.astype(np.int32).mean(axis=(0, 1))) < 8
 
 
+@pytest.mark.parametrize("dtype", [np.float16, np.float32, np.float64])
+def test_headroom_dng_recovers_planar_highlights_with_baseline_exposure(tmp_path, dtype):
+    rgb = np.linspace(-0.1, 3, 3 * 67 * 83).astype(dtype).reshape(3, 67, 83).transpose(1, 2, 0)
+    scale = 2.75
+    path = tmp_path / "exports/highlights.dng"
+    write_dng(path, rgb, metadata=metadata(tmp_path), linear_headroom=scale)
+    with tifffile.TiffFile(path) as image:
+        page = image.pages[0]
+        num, den = page.tags[50730].value
+        assert num / den == pytest.approx(np.log2(scale), abs=5e-7)
+        assert json.loads(page.description)["linear_headroom"] == scale
+        assert page.tags[50717].value == (65535,) * 3
+    with rawpy.imread(str(path)) as decoder:
+        recovered = decoder.raw_image_visible[:, :, :3].astype(float) * (scale / 65535)
+        np.testing.assert_allclose(
+            recovered,
+            np.clip(rgb.astype(float), 0, scale),
+            rtol=0,
+            atol=(0.5 / 65535 + np.finfo(np.float32).eps) * scale,
+        )
+
+
 def test_invalid_dng_does_not_replace_previous_output(tmp_path):
     path = tmp_path / "exports/keep.dng"
     path.parent.mkdir()
@@ -179,6 +201,49 @@ def minimal_sidecar():
     description.set(DT + "auto_presets_applied", "1")
     description.set(DT + "iop_order_version", "4")
     return ET.tostring(root)
+
+
+def test_headroom_preserves_undone_edits_and_mask_history():
+    root = ET.fromstring(minimal_sidecar())
+    rdf = "{http://www.w3.org/1999/02/22-rdf-syntax-ns#}"
+    desc = root.find(f".//{rdf}Description")
+    desc.set(DT + "history_end", "0")
+    masks = ET.SubElement(ET.SubElement(desc, DT + "masks_history"), rdf + "Seq")
+    ET.SubElement(masks, rdf + "li", {DT + "mask_num": "0"})
+    desc = ET.fromstring(adapt_darktable_xmp(ET.tostring(root), linear_headroom=4)).find(
+        f".//{rdf}Description"
+    )
+    assert desc.get(DT + "history_end") == "1"
+    history = desc.find(f"{DT}history/{rdf}Seq")
+    assert [n.get(DT + "num") for n in history] == ["0", "1"]
+    assert desc.find(f"{DT}masks_history/{rdf}Seq/{rdf}li").get(DT + "mask_num") == "1"
+
+
+@pytest.mark.skipif(DARKTABLE is None, reason="darktable-cli integration")
+def test_darktable_headroom_preserves_exposure_edit_and_highlight_steps(tmp_path):
+    # An exposure-only XMP also exercises adding an active calibration entry.
+    src = tmp_path / "originals/negative-2.xmp"
+    src.parent.mkdir()
+    root = ET.fromstring(minimal_sidecar())
+    entry = next(n for n in root.iter() if n.get(DT + "operation"))
+    entry.set(DT + "operation", "exposure")
+    entry.set(DT + "modversion", "7")
+    entry.set(DT + "params", struct.pack("<i4f2i", 0, 0, -2, 50, -4, 0, 0).hex())
+    src.write_bytes(ET.tostring(root))
+    patches = np.repeat(np.array([0.2, 0.5, 1, 1.5, 2], np.float32), 32)
+    rgb = np.broadcast_to(patches[None, :, None], (96, len(patches), 3))
+    readings = []
+    for scale in (1, 4):
+        path = tmp_path / f"exports/ramp-{scale}.dng"
+        write_dng(path, rgb, metadata=metadata(tmp_path), linear_headroom=scale)
+        jpeg = path.with_suffix(".jpg")
+        render_darktable_jpeg(path, src, jpeg, executable=DARKTABLE)
+        with Image.open(jpeg) as image:
+            readings.append(np.asarray(image)[48, 16::32, 1].astype(int))
+    unit, extended = readings
+    np.testing.assert_allclose(unit[:3], extended[:3], rtol=0, atol=2)
+    assert max(unit[2:]) - min(unit[2:]) <= 2
+    assert np.all(np.diff(extended[2:]) > 10)
 
 
 def test_batch_globs_only_select_paired_inputs_when_requested(tmp_path):
@@ -276,6 +341,9 @@ def test_batch_cpu_export_decodes_raw_and_preserves_originals(
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     output = tmp_path / "exports"
+    headroom = []
+    if hot_pixel_switch == "--hot-pixel-clusters":
+        headroom = ["--linear-headroom", "4" if self_ensemble == "none" else "auto"]
     args = module.parser().parse_args(
         [
             str(checkpoint),
@@ -291,6 +359,7 @@ def test_batch_cpu_export_decodes_raw_and_preserves_originals(
             "--overlap",
             "16",
             hot_pixel_switch,
+            *headroom,
             "--self-ensemble",
             self_ensemble,
         ]
@@ -300,6 +369,14 @@ def test_batch_cpu_export_decodes_raw_and_preserves_originals(
     assert result["self_ensemble"] == self_ensemble
     assert result["completed"][0]["inference"]["self_ensemble"] == self_ensemble
     assert result["completed"][0]["hot_pixels"]["enabled"]
+    scale = result["completed"][0]["linear_headroom"]
+    assert scale >= 1
+    if args.linear_headroom != "auto":
+        assert scale == args.linear_headroom
+    dng = output / "photo-tiny.dng"
+    with tifffile.TiffFile(dng) as tif:
+        assert tif.pages[0].tags[700].value == Path(str(dng) + ".xmp").read_bytes()
+        assert json.loads(tif.pages[0].description).get("linear_headroom", 1) == scale
     assert result["completed"][0]["hot_pixels"]["corrected_pixels"] == 1
     assert result["completed"][0]["hot_pixels"]["cluster_mode"] == (
         hot_pixel_switch == "--hot-pixel-clusters"
