@@ -48,6 +48,7 @@ class RgbRestorationTrunk(nn.Module):
 
     def __init__(self, *, hidden_autocast=False, middle_skip_fp32=False):
         super().__init__()
+        self.trt_engine = None
         self.hidden_autocast = hidden_autocast
         self.middle_skip_fp32 = middle_skip_fp32
         self.m_head = nn.Conv2d(4, 64, 3, padding=1, bias=False)
@@ -87,6 +88,22 @@ class RgbRestorationTrunk(nn.Module):
             x1 = self.m_head(torch.cat((rgb.float(), noise.float()), dim=1))
             if head_offset is not None:
                 x1 = x1 + head_offset.float()
+        if (
+            self.trt_engine is not None
+            and not self.training
+            and encoder_offsets is not None
+            and middle_offset is not None
+            and self.trt_engine.accepts(x1)
+        ):
+            (x,) = self.trt_engine(x1, *encoder_offsets, middle_offset)
+        else:
+            x = self.hidden(x1, middle_offset, encoder_offsets)
+        with torch.autocast(rgb.device.type, enabled=False), ieee_fp32():
+            features = x.float() + x1
+            prediction = self.m_tail(features)
+            return (prediction, features) if return_features else prediction
+
+    def hidden(self, x1, middle_offset, encoder_offsets):
         hidden = x1
         if self.hidden_autocast and torch.is_autocast_enabled(x1.device.type):
             # Keep the original FP32 head for the final native skip. Only the
@@ -110,10 +127,7 @@ class RgbRestorationTrunk(nn.Module):
         x = self.m_up3(self.m_body(x4) + x4)
         x = self.m_up2(x + x3)
         x = self.m_up1(x + x2)
-        with torch.autocast(rgb.device.type, enabled=False), ieee_fp32():
-            features = x.float() + x1
-            prediction = self.m_tail(features)
-            return (prediction, features) if return_features else prediction
+        return x
 
 
 @lru_cache(maxsize=1)

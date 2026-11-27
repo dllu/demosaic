@@ -1,0 +1,288 @@
+{
+  "cases": [
+    {
+      "id": "sickle-loss",
+      "ROI_xywh": [
+        0,
+        96,
+        160,
+        160
+      ],
+      "display_exposure": 1,
+      "display_contrast": 1,
+      "ADC_bits": 16,
+      "black_level": 0.03,
+      "noise": {
+        "name": "iso1600-prior",
+        "shot": 0.00032,
+        "read": 4.096e-07,
+        "exposure": 1.0
+      },
+      "source": {
+        "title": "File:Sickle - \u0995\u09be\u09b8\u09cd\u09a4\u09c7 - DSC00435.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Sickle_-_%E0%A6%95%E0%A6%BE%E0%A6%B8%E0%A7%8D%E0%A6%A4%E0%A7%87_-_DSC00435.jpg",
+        "original_url": "https://upload.wikimedia.org/wikipedia/commons/8/88/Sickle_-_%E0%A6%95%E0%A6%BE%E0%A6%B8%E0%A7%8D%E0%A6%A4%E0%A7%87_-_DSC00435.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "ROCKY",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "attribution": null,
+        "credit": "Shah Agricultural Information Library and Museum",
+        "sha1": "0b00c5e25956e8bb36ef6d780c19b9c966318309",
+        "sha1_hex": "0b00c5e25956e8bb36ef6d780c19b9c966318309",
+        "download_path": "images/0b/00/0b00c5e25956e8bb36ef6d780c19b9c966318309.jpg",
+        "width": 4196,
+        "height": 4196,
+        "id": "0b00c5e25956e8bb36ef6d780c19b9c966318309",
+        "split": "val",
+        "bin_factor": 8,
+        "color_space": "linear-sRGB",
+        "dtype": "uint16",
+        "cache": "/mnt/external/demosaic/commons-v1/images/0b/0b00c5e25956e8bb36ef6d780c19b9c966318309.npy",
+        "shape": [
+          524,
+          524,
+          3
+        ],
+        "cache_sha256": "e5168355475bca48b0d8afe0a57a01ccda9e454c54982f536f69bd174e6c9f0f"
+      },
+      "checkpoint": {
+        "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+        "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+      },
+      "case": {
+        "id": "0b00c5e25956e8bb36ef6d780c19b9c966318309",
+        "stage": "photo",
+        "pattern": "GRBG",
+        "eager": 57.29991149902344,
+        "trt": 57.240478515625,
+        "condition": "iso1600-prior",
+        "trt_recovery": null
+      },
+      "input": {
+        "path": "/home/dllu/proj/demosaic/.cache/experiments/scene-primary-canonical-inputs-v1/full/photo-00878.npz",
+        "sha256": "9811206df55d19595e823a8b358a8cc7435c13865b73176dd997478f248241e0"
+      },
+      "board": {
+        "image": {
+          "path": "/home/dllu/proj/demosaic/docs/images/v120-tensorrt-v1/sickle-loss-comparison.png",
+          "sha256": "c379f2f0fb75f1c970de8bdd7c6361cce708e557337d6b51cfc1c3031531edfd"
+        },
+        "panels": [
+          {
+            "label": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "Eager V120",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "TensorRT V120",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "Exact GT",
+            "png_xywh": [
+              512,
+              24,
+              160,
+              160
+            ]
+          }
+        ]
+      },
+      "triplet": {
+        "image": {
+          "path": "/home/dllu/proj/demosaic/docs/images/v120-tensorrt-v1/sickle-loss-triplet.png",
+          "sha256": "1cd3ec0883a6cce6f7cd2d38f799f43cf62eb9a8f011aa41e19b0ea5668239ad"
+        },
+        "panels": [
+          {
+            "label": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "TensorRT V120",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "Exact GT",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "sickle-gain",
+      "ROI_xywh": [
+        52,
+        0,
+        160,
+        160
+      ],
+      "display_exposure": 1,
+      "display_contrast": 1,
+      "ADC_bits": 16,
+      "black_level": 0.03,
+      "noise": {
+        "name": "iso100-prior",
+        "shot": 2e-05,
+        "read": 1.6e-09,
+        "exposure": 1.0
+      },
+      "source": {
+        "title": "File:Sickle - \u0995\u09be\u09b8\u09cd\u09a4\u09c7 - DSC00435.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Sickle_-_%E0%A6%95%E0%A6%BE%E0%A6%B8%E0%A7%8D%E0%A6%A4%E0%A7%87_-_DSC00435.jpg",
+        "original_url": "https://upload.wikimedia.org/wikipedia/commons/8/88/Sickle_-_%E0%A6%95%E0%A6%BE%E0%A6%B8%E0%A7%8D%E0%A6%A4%E0%A7%87_-_DSC00435.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "ROCKY",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "attribution": null,
+        "credit": "Shah Agricultural Information Library and Museum",
+        "sha1": "0b00c5e25956e8bb36ef6d780c19b9c966318309",
+        "sha1_hex": "0b00c5e25956e8bb36ef6d780c19b9c966318309",
+        "download_path": "images/0b/00/0b00c5e25956e8bb36ef6d780c19b9c966318309.jpg",
+        "width": 4196,
+        "height": 4196,
+        "id": "0b00c5e25956e8bb36ef6d780c19b9c966318309",
+        "split": "val",
+        "bin_factor": 8,
+        "color_space": "linear-sRGB",
+        "dtype": "uint16",
+        "cache": "/mnt/external/demosaic/commons-v1/images/0b/0b00c5e25956e8bb36ef6d780c19b9c966318309.npy",
+        "shape": [
+          524,
+          524,
+          3
+        ],
+        "cache_sha256": "e5168355475bca48b0d8afe0a57a01ccda9e454c54982f536f69bd174e6c9f0f"
+      },
+      "checkpoint": {
+        "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+        "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+      },
+      "case": {
+        "id": "0b00c5e25956e8bb36ef6d780c19b9c966318309",
+        "stage": "photo",
+        "pattern": "GRBG",
+        "eager": 54.075836181640625,
+        "trt": 54.427127838134766,
+        "condition": "iso100-prior",
+        "trt_recovery": null
+      },
+      "input": {
+        "path": "/home/dllu/proj/demosaic/.cache/experiments/scene-primary-canonical-inputs-v1/full/photo-00874.npz",
+        "sha256": "797fc33891da3f3ac813dfdba7b2624a4c4125b675d37e1c2071c6583fb4bec3"
+      },
+      "board": {
+        "image": {
+          "path": "/home/dllu/proj/demosaic/docs/images/v120-tensorrt-v1/sickle-gain-comparison.png",
+          "sha256": "9525738538ee50e6a18f686870871453c9374ceeb9e576163b8463dbf754b931"
+        },
+        "panels": [
+          {
+            "label": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "Eager V120",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "TensorRT V120",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "Exact GT",
+            "png_xywh": [
+              512,
+              24,
+              160,
+              160
+            ]
+          }
+        ]
+      },
+      "triplet": {
+        "image": {
+          "path": "/home/dllu/proj/demosaic/docs/images/v120-tensorrt-v1/sickle-gain-triplet.png",
+          "sha256": "806d37c950d916723e3b20be2db3ac060b19f275abf667698612606b80a24daa"
+        },
+        "panels": [
+          {
+            "label": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "TensorRT V120",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "Exact GT",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

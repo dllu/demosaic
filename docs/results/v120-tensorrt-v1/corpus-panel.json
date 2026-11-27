@@ -1,0 +1,218 @@
+{
+  "checkpoint": {
+    "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-scaling-v3/checkpoint-recovery-v7/work/artifacts/train/long100k/step100000.pt",
+    "sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760"
+  },
+  "manifest": {
+    "path": "/home/dllu/proj/demosaic/.cache/experiments/scene-primary-canonical-inputs-v1/full/result.json",
+    "sha256": "64cacba459e09a90eb2727bf85b876f295ab21e13135585cbc501cc7738e3b09"
+  },
+  "eager": {
+    "path": "/home/dllu/proj/demosaic/.cache/v120-precision-split-v1/corpus-routing.jsonl",
+    "sha256": "452fd545ce02c9c22cbb5043dee029897fd4179e1e71e3d0aaab9a03204f6979"
+  },
+  "progress": {
+    "path": "/home/dllu/proj/demosaic/.cache/v120-trt-v1/corpus-review/panel.jsonl",
+    "sha256": "8efdc0a06d1f44d0664c3a0168d57ba3ad5145da514d8f4cc647482f8ce832b5"
+  },
+  "engines": {
+    "256": {
+      "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+      "checkpoint_sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760",
+      "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+      "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+      "gpu": "NVIDIA GB10",
+      "capability": [
+        12,
+        1
+      ],
+      "cuda": "13.0",
+      "tensorrt": "11.4.0.106",
+      "tile": 256,
+      "batch_size": 4,
+      "plans": {
+        "trunk": {
+          "sha256": "780aeff16293d5a79038981ae018a00f6734ac0d06a319a44210b544a2c19cf8",
+          "compiled": true
+        },
+        "dino": {
+          "sha256": "980b1cd220bdcb26f59f3ebc0522e7772d2a2e0de1bf0de7304456ab1058ab69",
+          "compiled": true
+        }
+      },
+      "setup_seconds": 52.145717127015814
+    },
+    "512": {
+      "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+      "checkpoint_sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760",
+      "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+      "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+      "gpu": "NVIDIA GB10",
+      "capability": [
+        12,
+        1
+      ],
+      "cuda": "13.0",
+      "tensorrt": "11.4.0.106",
+      "tile": 512,
+      "batch_size": 4,
+      "plans": {
+        "trunk": {
+          "sha256": "1b16e05047c14472c9974265ac62c6d6b6d5c9580cec1b41c14f350965326efe",
+          "compiled": false
+        },
+        "dino": {
+          "sha256": "93edd6864d76b4843aacae9d47d0c54908f78c2a41736a2552c05bb1794c8bae",
+          "compiled": false
+        }
+      },
+      "setup_seconds": 0.0969912379514426
+    }
+  },
+  "panels": {
+    "photo": {
+      "observations": 11956,
+      "sources": 427,
+      "eager": 37.24743552445647,
+      "trt": 37.24728895948658,
+      "delta": -0.00014656496989200754,
+      "source_minmax": [
+        -0.019950321742463473,
+        0.0019021715436693398
+      ],
+      "p95_abs": 0.0005676133292013217,
+      "worst": "0b00c5e25956e8bb36ef6d780c19b9c966318309"
+    },
+    "adc-only": {
+      "observations": 1708,
+      "sources": 427,
+      "eager": 38.38063584111055,
+      "trt": 38.38042255196136,
+      "delta": -0.00021328914919279218,
+      "source_minmax": [
+        -0.00551605224609375,
+        0.0029430389404296875
+      ],
+      "p95_abs": 0.001114082336425781,
+      "worst": "144aa81c2ebc6fe26864dbe0848775ff585a887b"
+    },
+    "iso100-prior": {
+      "observations": 1708,
+      "sources": 427,
+      "eager": 39.384209425164606,
+      "trt": 39.38385851656804,
+      "delta": -0.00035090859656590766,
+      "source_minmax": [
+        -0.08585643768310547,
+        0.0009012222290039062
+      ],
+      "p95_abs": 0.0007713317871093748,
+      "worst": "0b00c5e25956e8bb36ef6d780c19b9c966318309"
+    },
+    "iso1600-prior": {
+      "observations": 1708,
+      "sources": 427,
+      "eager": 37.654884718061886,
+      "trt": 37.65479174821662,
+      "delta": -9.296984527373482e-05,
+      "source_minmax": [
+        -0.011584281921386719,
+        0.0006837844848632812
+      ],
+      "p95_abs": 0.0004957199096679686,
+      "worst": "0b00c5e25956e8bb36ef6d780c19b9c966318309"
+    },
+    "iso12800-prior": {
+      "observations": 1708,
+      "sources": 427,
+      "eager": 33.92732682663607,
+      "trt": 33.9272828727472,
+      "delta": -4.395388886855972e-05,
+      "source_minmax": [
+        -0.014812469482421875,
+        0.0007891654968261719
+      ],
+      "p95_abs": 0.00024175643920898432,
+      "worst": "0b00c5e25956e8bb36ef6d780c19b9c966318309"
+    },
+    "shadows": {
+      "observations": 1708,
+      "sources": 427,
+      "eager": 40.2161741189711,
+      "trt": 40.216162596709275,
+      "delta": -1.152226182280994e-05,
+      "source_minmax": [
+        -0.0036287307739257812,
+        0.00043773651123046875
+      ],
+      "p95_abs": 0.00023765563964843743,
+      "worst": "0b00c5e25956e8bb36ef6d780c19b9c966318309"
+    },
+    "highlights": {
+      "observations": 1708,
+      "sources": 427,
+      "eager": 35.12788666271773,
+      "trt": 35.12765478138622,
+      "delta": -0.0002318813315040892,
+      "source_minmax": [
+        -0.049529075622558594,
+        0.013983726501464844
+      ],
+      "p95_abs": 0.0037945270538330073,
+      "worst": "144aa81c2ebc6fe26864dbe0848775ff585a887b"
+    },
+    "highlight-recovery": {
+      "observations": 1708,
+      "sources": 427,
+      "eager": 25.77566299393808,
+      "trt": 25.77506228018142,
+      "delta": -0.0006007137566595502,
+      "source_minmax": [
+        -0.028295040130615234,
+        0.025098800659179688
+      ],
+      "p95_abs": 0.010170984268188476,
+      "worst": "02fc6d4e6c3aa028528ef3c93134a85acfbeebe4"
+    },
+    "legacy-noise": {
+      "observations": 1708,
+      "sources": 427,
+      "eager": 36.040931078533376,
+      "trt": 36.040849648817364,
+      "delta": -8.142971601642547e-05,
+      "source_minmax": [
+        -0.022545814514160156,
+        0.0005931854248046875
+      ],
+      "p95_abs": 0.0003548622131347656,
+      "worst": "0b00c5e25956e8bb36ef6d780c19b9c966318309"
+    },
+    "known": {
+      "observations": 72,
+      "sources": 72,
+      "eager": 54.33719073401557,
+      "trt": 54.337146282196045,
+      "delta": -4.4451819525824656e-05,
+      "source_minmax": [
+        -0.00620269775390625,
+        0.0055999755859375
+      ],
+      "p95_abs": 0.00211009979248047,
+      "worst": "MuseeL-CopteArch-C500D:eaeee7bf990cc88c2d0809b5df1cad25965bc526fd411ac97edef5224e97914a:2506:2128"
+    },
+    "unseen": {
+      "observations": 90,
+      "sources": 90,
+      "eager": 53.97849617004395,
+      "trt": 53.978371641370984,
+      "delta": -0.00012452867296006945,
+      "source_minmax": [
+        -0.003082275390625,
+        0.002044677734375
+      ],
+      "p95_abs": 0.0013803482055664061,
+      "worst": "LucieB_Coulicoco:f1807182ee7fbe2975c478d8228882dc06d69d1624898f28d05f289c8f3ae14f:3348:2756"
+    }
+  },
+  "seconds": 198.5159039979335
+}

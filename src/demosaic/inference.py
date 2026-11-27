@@ -92,6 +92,13 @@ def restore_tiled(
     the DINO preview if the first two neutral channel clipping points fall
     within two thirds of a stop. The RGB trunk still sees the full Bayer tile.
     """
+    trt_stats = {}
+    if getattr(model, "trt_receipt", None) is not None:
+        trt_engines = {
+            "trunk": model.pretrained_rgb.network.trt_engine,
+            "dino": model.context.trt_engine,
+        }
+        initial_tiles = {name: engine.tiles for name, engine in trt_engines.items()}
     full_started = time.perf_counter()
     if tile < 32 or tile % 16 or overlap < 0 or overlap % 2 or overlap >= tile:
         raise ValueError("Tile must be >=32 and divisible by 16; overlap must be even and <tile")
@@ -213,65 +220,84 @@ def restore_tiled(
     else:
         runs = [((precision, False), coords)]
     batches = ((policy, group) for policy, run in runs for group in batched(run, batch_size))
-    for (dtype, skip_context), current in batches:
-        compute_started = time.perf_counter()
-        if guard_highlights and dtype == "float32":
-            guarded_tiles += len(current)
-        predictor = model
-        if skip_context:
-            skipped_tiles += len(current)
-            predictor = partial(model, use_context=False)
-        # Pack only each active batch on the device, avoiding a second 100 MP
-        # host allocation and a full-image pixel-unshuffle pass.
-        tiles = pack(
-            torch.stack([raw[y : y + tile, x : x + tile] for y, x in current])[:, None].to(device)
-        )
-        if device.type == "cuda":
-            tiles = tiles.contiguous(memory_format=torch.channels_last)
-        variance = tiles.clamp_min(0) * shot + read
-        batch_colors = (
-            colors[None].expand(len(current), -1)
-            if colors.ndim == 1
-            else colors.expand(len(current), -1)
-        )
-        batch_wb = (
-            None
-            if wb is None
-            else torch.as_tensor(wb, device=device, dtype=torch.float32)
-            .reshape(1, 3)
-            .expand(len(current), -1)
-        )
-        batch_matrix = (
-            None
-            if matrix is None
-            else torch.as_tensor(matrix, device=device, dtype=torch.float32)
-            .reshape(1, 3, 3)
-            .expand(len(current), -1, -1)
-        )
-        with (
-            amp_context(device, amp, dtype=dtype),
-            fused_table_inverse() if use_fused_inverse else nullcontext(),
-        ):
-            if self_ensemble == "dihedral8":
-                from .self_ensemble import predict_dihedral8
-
-                outputs = predict_dihedral8(
-                    predictor, tiles, variance, batch_colors, batch_wb, batch_matrix
+    stream_context = nullcontext()
+    if getattr(model, "trt_receipt", None) is not None and device.type == "cuda":
+        # TensorRT synchronizes more often on the legacy default stream.
+        # Respect a caller-supplied stream. Each batch is read back before blending.
+        caller = torch.cuda.current_stream(device)
+        if caller == torch.cuda.default_stream(device):
+            model.trt_stream.wait_stream(caller)
+            stream_context = torch.cuda.stream(model.trt_stream)
+    with stream_context:
+        for (dtype, skip_context), current in batches:
+            compute_started = time.perf_counter()
+            if guard_highlights and dtype == "float32":
+                guarded_tiles += len(current)
+            predictor = model
+            if skip_context:
+                skipped_tiles += len(current)
+                predictor = partial(model, use_context=False)
+            # Pack only each active batch on the device, avoiding a second 100 MP
+            # host allocation and a full-image pixel-unshuffle pass.
+            tiles = pack(
+                torch.stack([raw[y : y + tile, x : x + tile] for y, x in current])[:, None].to(
+                    device
                 )
-            else:
-                outputs = predictor(tiles, variance, batch_colors, batch_wb, batch_matrix)
-        outputs = outputs.float().cpu()
-        compute_seconds += time.perf_counter() - compute_started
-        blend_started = time.perf_counter()
-        for output, (y, x) in zip(outputs, current):
-            accum[:, y : y + tile, x : x + tile].add_(output * weight)
-            norm[y : y + tile, x : x + tile].add_(weight)
-        blend_seconds += time.perf_counter() - blend_started
+            )
+            if device.type == "cuda":
+                tiles = tiles.contiguous(memory_format=torch.channels_last)
+            variance = tiles.clamp_min(0) * shot + read
+            batch_colors = (
+                colors[None].expand(len(current), -1)
+                if colors.ndim == 1
+                else colors.expand(len(current), -1)
+            )
+            batch_wb = (
+                None
+                if wb is None
+                else torch.as_tensor(wb, device=device, dtype=torch.float32)
+                .reshape(1, 3)
+                .expand(len(current), -1)
+            )
+            batch_matrix = (
+                None
+                if matrix is None
+                else torch.as_tensor(matrix, device=device, dtype=torch.float32)
+                .reshape(1, 3, 3)
+                .expand(len(current), -1, -1)
+            )
+            with (
+                amp_context(device, amp, dtype=dtype),
+                fused_table_inverse() if use_fused_inverse else nullcontext(),
+            ):
+                if self_ensemble == "dihedral8":
+                    from .self_ensemble import predict_dihedral8
+
+                    outputs = predict_dihedral8(
+                        predictor, tiles, variance, batch_colors, batch_wb, batch_matrix
+                    )
+                else:
+                    outputs = predictor(tiles, variance, batch_colors, batch_wb, batch_matrix)
+            outputs = outputs.float().cpu()
+            compute_seconds += time.perf_counter() - compute_started
+            blend_started = time.perf_counter()
+            for output, (y, x) in zip(outputs, current):
+                accum[:, y : y + tile, x : x + tile].add_(output * weight)
+                norm[y : y + tile, x : x + tile].add_(weight)
+            blend_seconds += time.perf_counter() - blend_started
     if device.type == "cuda":
         torch.cuda.synchronize(device)
     accum.div_(norm.clamp_min_(1e-12))
     tile_seconds = time.perf_counter() - started
+    if getattr(model, "trt_receipt", None) is not None:
+        trt_stats["tensorrt"] = {
+            **model.trt_receipt,
+            "evaluated_tiles": {
+                name: engine.tiles - initial_tiles[name] for name, engine in trt_engines.items()
+            },
+        }
     return accum[:, :original_h, :original_w], {
+        **trt_stats,
         "seconds": time.perf_counter() - full_started,
         "tile_seconds": tile_seconds,
         "compute_transfer_seconds": compute_seconds,

@@ -7,10 +7,10 @@ conditioning, a pretrained DRUNet trunk, frozen DINOv3 context and tiled 16-bit 
 427-photo FP32 benchmark and has verified 102MP RGB16 exports. Fine foliage, weak
 mesh, neon and dark-field mottle remain weaknesses. The 100MP-in-10-seconds
 speed target is still unmet. On the GB10, V120 restores the 102 MP platform
-frame in **28 s with FP16**, **56 s with the highlight guard**, and **129 s
-with autotuned FP32**. The guard puts bright tiles back in FP32 and cuts
-the maximum difference near saturation from 51 to 2 RGB16 codes.
-[Timing, fixed panels and native crops](docs/v120-guarded-precision.md)
+frame in **19.27 s with cached TensorRT FP16 engines**. The paired tile loop
+takes 28.75% less time than eager FP16. Using eager FP32 on bright tiles takes
+50.92 s with a near-saturation RMS difference of 0.054 DN16 from IEEE FP32.
+[TensorRT setup, fixed panels and native crops](docs/v120-tensorrt.md)
 
 [Model choices and tradeoffs](docs/current-model.md) ·
 [PSNR history and camera coverage](docs/performance-history.md) ·
@@ -21,12 +21,10 @@ it scores 25.78 dB against the original scene at −2 EV, ahead of V120 on
 415/427 photos. Optional clipped-tile bypass reaches 25.93 dB there, with mixed
 results under different camera color responses. [Transfer test](docs/clipped-context.md#transfer-across-camera-color-responses)
 V120 handles unseen cameras and the dahlia crop better. [Headroom comparison](docs/v120-linear-headroom.md#choosing-a-model-for-highlight-editing)
-For Corpus 100k on CUDA, use `--precision float16 --tile 512 --overlap 64
---batch-size 4` without the FP32-only cuDNN benchmark flag. The paired GB10
-test cuts 102 MP restoration from 287 to 53 seconds.
-[100k scores and native comparisons](docs/full-corpus-long100k.md) ·
-[Fast FP16 inference and quality](docs/corpus100k-fp16-throughput.md) ·
-[Paired TensorRT and batch timings](docs/corpus100k-fp16-batch.md).
+The cached TensorRT path also restores this 102 MP frame with Corpus 100k in
+19.27 s. Its two-stop recovery score changes by −0.00060 dB versus eager FP16.
+[Corpus 100k timings and native crops](docs/v120-tensorrt.md#corpus-100k) ·
+[Checkpoint and fixed-panel scores](docs/full-corpus-long100k.md).
 
 ## Setup and inference
 
@@ -43,8 +41,8 @@ uv run demosaic infer /mnt/external/demosaic/models/v120-final20000.pt photo.raf
   --tile 512 --overlap 64 --batch-size 4 --precision float16 --fused-vst
 ```
 
-On the GB10, `--fused-vst` saves 2.03% of V120 forward time with byte-identical
-102 MP TIFF output. [Paired timing](docs/clipped-context.md#cuda-timings)
+For faster repeat exports, install TensorRT 11 and add `--tensorrt-cache .cache/tensorrt`.
+[Setup and first-run cost](docs/v120-tensorrt.md#run-it)
 Use noise coefficients appropriate to your camera and input.
 [Usage and noise conditioning](docs/usage.md) · [Editable DNG and JPEG export](docs/dng-export.md) ·
 [Optional detail stages](docs/current-model.md#experimental-detail-components) ·

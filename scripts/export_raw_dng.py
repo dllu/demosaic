@@ -18,7 +18,7 @@ import torch
 
 from demosaic.calibration import estimate_noise
 from demosaic.cfa import color_indices
-from demosaic.cli import linear_headroom_arg
+from demosaic.cli import configure_tensorrt, linear_headroom_arg
 from demosaic.dng import (
     adapt_darktable_xmp,
     copy_capture_metadata,
@@ -92,6 +92,9 @@ def parser():
         choices=("none", "dihedral8"),
         default="none",
         help="Optional eight-view quality mode; eight model evaluations per tile",
+    )
+    root.add_argument(
+        "--tensorrt-cache", type=Path, help="Cache the optional FP16 DRUNet and DINO engines"
     )
     root.add_argument("--device", default="cuda")
     root.add_argument(
@@ -200,6 +203,7 @@ def run(args):
     }
     with cudnn_autotune(args.device, enabled=args.cudnn_benchmark, precision=args.precision):
         model, checkpoint = load_checkpoint(checkpoint_path, args.device, tiled_inference=True)
+        configure_tensorrt(args, model, checkpoint)
         if args.precision == "float32" and model.config.rgb_hidden_autocast:
             raise ValueError(
                 "IEEE FP32 export requires a checkpoint without forced hidden autocast"

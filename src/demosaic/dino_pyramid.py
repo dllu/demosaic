@@ -18,6 +18,7 @@ class DinoPyramidContext(nn.Module):
         super().__init__()
         from transformers import AutoModel
 
+        self.trt_engine = None
         self.backbone = AutoModel.from_pretrained(config.dino_model, revision=config.dino_revision)
         if getattr(self.backbone.config, "model_type", None) != "dinov3_convnext":
             raise ValueError("ConvNeXt pyramid requires a DINOv3 ConvNeXt backbone")
@@ -49,11 +50,18 @@ class DinoPyramidContext(nn.Module):
             raise ValueError("ConvNeXt pyramid expects the native RGB trunk's padded extent")
         preview = F.pad(preview, (0, -w % 32, 0, -h % 32), mode="replicate")
         with torch.no_grad():
-            hidden = self.backbone(
-                pixel_values=(preview - self.mean) / self.std, output_hidden_states=True
-            ).hidden_states
-            # HF returns the input followed by four BCHW stage outputs.
-            features = hidden[1:]
+            pixels = (preview - self.mean) / self.std
+            if (
+                self.trt_engine is not None
+                and not self.training
+                and self.trt_engine.accepts(pixels)
+            ):
+                features = self.trt_engine(pixels)
+            else:
+                # HF returns the input followed by four BCHW stage outputs.
+                features = self.backbone(
+                    pixel_values=pixels, output_hidden_states=True
+                ).hidden_states[1:]
         pyramid = [lateral(x) for lateral, x in zip(self.laterals, features)]
         for index in range(2, -1, -1):
             pyramid[index] = pyramid[index] + F.interpolate(

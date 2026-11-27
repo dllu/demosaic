@@ -13,6 +13,10 @@ that first precision change. [Original FP16 benchmark](corpus100k-mixed-precisio
 [Frozen scripts and receipts](results/corpus100k-trt-dino-v1/evidence.tar.xz) ·
 [Native crop provenance](images/corpus100k-trt-dino-v1/manifest.json).
 
+The public inference CLI now builds and caches FP16 engines locally. The
+[new implementation and checkpoint-specific validation](v120-tensorrt.md)
+cover V120 and Corpus 100k. The measurements below use the original Corpus plans.
+
 ## Precision and timing
 
 All arms use EMA SHA256

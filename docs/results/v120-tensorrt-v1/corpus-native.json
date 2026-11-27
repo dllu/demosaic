@@ -1,0 +1,1687 @@
+{
+  "checkpoint": {
+    "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-scaling-v3/checkpoint-recovery-v7/work/artifacts/train/long100k/step100000.pt",
+    "sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760"
+  },
+  "exact": [
+    {
+      "id": "dahlia",
+      "ROI_xywh": [
+        48,
+        48,
+        160,
+        160
+      ],
+      "display_exposure": 0.25,
+      "display_contrast": 1,
+      "ADC_bits": 16,
+      "black_level": 0.03,
+      "source": {
+        "title": "File:Dahlia 'Moonfire' 005.JPG",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Dahlia_'Moonfire'_005.JPG",
+        "original_url": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Dahlia_%27Moonfire%27_005.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Dominicus Johannes Bergsma",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "attribution": null,
+        "credit": "Own work",
+        "sha1": "08c294851fc8999cb608dc7a5f53d28767620f49",
+        "sha1_hex": "08c294851fc8999cb608dc7a5f53d28767620f49",
+        "download_path": "images/08/c2/08c294851fc8999cb608dc7a5f53d28767620f49.jpg",
+        "width": 2352,
+        "height": 2659,
+        "id": "08c294851fc8999cb608dc7a5f53d28767620f49",
+        "split": "val",
+        "bin_factor": 8,
+        "color_space": "linear-sRGB",
+        "dtype": "uint16",
+        "cache": "/mnt/external/demosaic/commons-v1/images/08/08c294851fc8999cb608dc7a5f53d28767620f49.npy",
+        "shape": [
+          332,
+          294,
+          3
+        ],
+        "cache_sha256": "9cd5ffd905bacb3c0d67738b3e9a427c6bb034fa3b8bdde4e7f32ef747ef2d50"
+      },
+      "noise": {
+        "shot": 8e-05,
+        "read": 2.56e-08,
+        "scene_exposure": 4
+      },
+      "checkpoint": {
+        "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-scaling-v3/checkpoint-recovery-v7/work/artifacts/train/long100k/step100000.pt",
+        "sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760"
+      },
+      "CFA": "RGGB",
+      "index": 3,
+      "input": {
+        "path": "/home/dllu/proj/demosaic/.cache/experiments/scene-primary-canonical-inputs-v1/full/photo-00664.npz",
+        "sha256": "b260d6efab463cc45c398ca75e3dddc1f1d7c4ee6859dd1b9647aa8ccd580615"
+      },
+      "clean": {
+        "path": "/mnt/external/demosaic/V104-dihedral8-full-quality-20261023-v1/full/photo/clean-023.npy",
+        "sha256": "7844b11d142c3180df14cad5db5cfd68fc8585d3cd263be00228351ae83029bd"
+      },
+      "runs": [
+        {
+          "scale": 3.574702739715576,
+          "stats": {
+            "seconds": 1.016747836023569,
+            "tile_seconds": 1.0055692088790238,
+            "compute_transfer_seconds": 1.0050755119882524,
+            "blend_seconds": 0.00038015982136130333,
+            "megapixels": 0.065536,
+            "tiles": 1,
+            "tile": 256,
+            "overlap": 64,
+            "tile_grid_alignment": 2,
+            "tile_stride": 192,
+            "batch_size": 4,
+            "self_ensemble": "none",
+            "model_views_per_tile": 1,
+            "clipped_context": null,
+            "fused_vst_inverse": true,
+            "highlight_guard": null,
+            "compute_precision": "float16",
+            "refinement_compute_precision": "float32",
+            "memory_format": "channels_last",
+            "peak_cuda_gb": 0.465491456
+          }
+        },
+        {
+          "scale": 3.5769362449645996,
+          "stats": {
+            "tensorrt": {
+              "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+              "checkpoint_sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760",
+              "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+              "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+              "gpu": "NVIDIA GB10",
+              "capability": [
+                12,
+                1
+              ],
+              "cuda": "13.0",
+              "tensorrt": "11.4.0.106",
+              "tile": 256,
+              "batch_size": 4,
+              "plans": {
+                "trunk": {
+                  "sha256": "780aeff16293d5a79038981ae018a00f6734ac0d06a319a44210b544a2c19cf8",
+                  "compiled": false
+                },
+                "dino": {
+                  "sha256": "980b1cd220bdcb26f59f3ebc0522e7772d2a2e0de1bf0de7304456ab1058ab69",
+                  "compiled": false
+                }
+              },
+              "setup_seconds": 0.14176988415420055,
+              "evaluated_tiles": {
+                "trunk": 1,
+                "dino": 1
+              }
+            },
+            "seconds": 0.06145435501821339,
+            "tile_seconds": 0.058401746209710836,
+            "compute_transfer_seconds": 0.057299650041386485,
+            "blend_seconds": 0.0007743998430669308,
+            "megapixels": 0.065536,
+            "tiles": 1,
+            "tile": 256,
+            "overlap": 64,
+            "tile_grid_alignment": 2,
+            "tile_stride": 192,
+            "batch_size": 4,
+            "self_ensemble": "none",
+            "model_views_per_tile": 1,
+            "clipped_context": null,
+            "fused_vst_inverse": true,
+            "highlight_guard": null,
+            "compute_precision": "float16",
+            "refinement_compute_precision": "float32",
+            "memory_format": "channels_last",
+            "peak_cuda_gb": 0.49897216
+          }
+        }
+      ],
+      "board": {
+        "image": {
+          "path": "/home/dllu/proj/demosaic/docs/images/v120-tensorrt-v1/corpus/dahlia-comparison.png",
+          "sha256": "b65610d7bdc24ef28f894e1c4875f1c48b4b86af70748b134c3de97e8224da3d"
+        },
+        "panels": [
+          {
+            "label": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "Eager Corpus 100k",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "TRT Corpus 100k",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "Pre-clip exact GT",
+            "png_xywh": [
+              512,
+              24,
+              160,
+              160
+            ]
+          }
+        ]
+      },
+      "triplet": {
+        "image": {
+          "path": "/home/dllu/proj/demosaic/docs/images/v120-tensorrt-v1/corpus/dahlia-triplet.png",
+          "sha256": "7c3be9f811c6eec3872deca6ad913c72da0aa096ca519d4fa0a61dfc47e44d7e"
+        },
+        "panels": [
+          {
+            "label": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "TRT Corpus 100k",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "Pre-clip exact GT",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "median",
+      "ROI_xywh": [
+        48,
+        48,
+        160,
+        160
+      ],
+      "display_exposure": 0.25,
+      "display_contrast": 1,
+      "ADC_bits": 16,
+      "black_level": 0.03,
+      "source": {
+        "title": "File:Saint Fran\u00e7ois Xavier Versailles 1753 Joseph Vien Versailles MV9044.jpg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Saint_Fran%C3%A7ois_Xavier_Versailles_1753_Joseph_Vien_Versailles_MV9044.jpg",
+        "original_url": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Saint_Fran%C3%A7ois_Xavier_Versailles_1753_Joseph_Vien_Versailles_MV9044.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Joseph-Marie Vien",
+        "license": "CC0",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "attribution": null,
+        "credit": "Self-photographed, Jebulon, 25 May 2011. R\u00e9f\u00e9rence: RMN",
+        "sha1": "1589408203900e53eb44d632037d95f91adbb7e3",
+        "sha1_hex": "1589408203900e53eb44d632037d95f91adbb7e3",
+        "download_path": "images/15/89/1589408203900e53eb44d632037d95f91adbb7e3.jpg",
+        "width": 2058,
+        "height": 2768,
+        "id": "1589408203900e53eb44d632037d95f91adbb7e3",
+        "split": "val",
+        "bin_factor": 8,
+        "color_space": "linear-sRGB",
+        "dtype": "uint16",
+        "cache": "/mnt/external/demosaic/commons-v1/images/15/1589408203900e53eb44d632037d95f91adbb7e3.npy",
+        "shape": [
+          346,
+          257,
+          3
+        ],
+        "cache_sha256": "653e7e11825322a953a0557f3ff974e4a8a4c9531900bd715ebc7ebbda6de949"
+      },
+      "noise": {
+        "shot": 8e-05,
+        "read": 2.56e-08,
+        "scene_exposure": 4
+      },
+      "checkpoint": {
+        "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-scaling-v3/checkpoint-recovery-v7/work/artifacts/train/long100k/step100000.pt",
+        "sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760"
+      },
+      "CFA": "RGGB",
+      "index": 0,
+      "input": {
+        "path": "/home/dllu/proj/demosaic/.cache/experiments/scene-primary-canonical-inputs-v1/full/photo-01448.npz",
+        "sha256": "8acbde56b6bc603f4ea7c79591558569a478ae6de97a6cada3c3be5a90c42eef"
+      },
+      "clean": {
+        "path": "/mnt/external/demosaic/V104-dihedral8-full-quality-20261023-v1/full/photo/clean-051.npy",
+        "sha256": "1d57e18380a71830d07c9a69e262763aca529a6a2027e4ba48c779bebf8d5c95"
+      },
+      "runs": [
+        {
+          "scale": 2.0861003398895264,
+          "stats": {
+            "seconds": 0.02056973404251039,
+            "tile_seconds": 0.017113909125328064,
+            "compute_transfer_seconds": 0.015009045135229826,
+            "blend_seconds": 0.0012014240492135286,
+            "megapixels": 0.065536,
+            "tiles": 1,
+            "tile": 256,
+            "overlap": 64,
+            "tile_grid_alignment": 2,
+            "tile_stride": 192,
+            "batch_size": 4,
+            "self_ensemble": "none",
+            "model_views_per_tile": 1,
+            "clipped_context": null,
+            "fused_vst_inverse": true,
+            "highlight_guard": null,
+            "compute_precision": "float16",
+            "refinement_compute_precision": "float32",
+            "memory_format": "channels_last",
+            "peak_cuda_gb": 0.499045888
+          }
+        },
+        {
+          "scale": 2.0858688354492188,
+          "stats": {
+            "tensorrt": {
+              "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+              "checkpoint_sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760",
+              "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+              "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+              "gpu": "NVIDIA GB10",
+              "capability": [
+                12,
+                1
+              ],
+              "cuda": "13.0",
+              "tensorrt": "11.4.0.106",
+              "tile": 256,
+              "batch_size": 4,
+              "plans": {
+                "trunk": {
+                  "sha256": "780aeff16293d5a79038981ae018a00f6734ac0d06a319a44210b544a2c19cf8",
+                  "compiled": false
+                },
+                "dino": {
+                  "sha256": "980b1cd220bdcb26f59f3ebc0522e7772d2a2e0de1bf0de7304456ab1058ab69",
+                  "compiled": false
+                }
+              },
+              "setup_seconds": 0.14176988415420055,
+              "evaluated_tiles": {
+                "trunk": 1,
+                "dino": 1
+              }
+            },
+            "seconds": 0.015554500976577401,
+            "tile_seconds": 0.012489092070609331,
+            "compute_transfer_seconds": 0.01206957083195448,
+            "blend_seconds": 0.00029444904066622257,
+            "megapixels": 0.065536,
+            "tiles": 1,
+            "tile": 256,
+            "overlap": 64,
+            "tile_grid_alignment": 2,
+            "tile_stride": 192,
+            "batch_size": 4,
+            "self_ensemble": "none",
+            "model_views_per_tile": 1,
+            "clipped_context": null,
+            "fused_vst_inverse": true,
+            "highlight_guard": null,
+            "compute_precision": "float16",
+            "refinement_compute_precision": "float32",
+            "memory_format": "channels_last",
+            "peak_cuda_gb": 0.49897216
+          }
+        }
+      ],
+      "board": {
+        "image": {
+          "path": "/home/dllu/proj/demosaic/docs/images/v120-tensorrt-v1/corpus/median-comparison.png",
+          "sha256": "3eff075661be3beb4b88fcedd05458aec0b60a15cef25fb5a1cdb4c6492fcc8e"
+        },
+        "panels": [
+          {
+            "label": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "Eager Corpus 100k",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "TRT Corpus 100k",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "Pre-clip exact GT",
+            "png_xywh": [
+              512,
+              24,
+              160,
+              160
+            ]
+          }
+        ]
+      },
+      "triplet": {
+        "image": {
+          "path": "/home/dllu/proj/demosaic/docs/images/v120-tensorrt-v1/corpus/median-triplet.png",
+          "sha256": "bdb3f6f7847f1e9fe51141d331c93b91a63b113c5879c8983e02b08baa68dafa"
+        },
+        "panels": [
+          {
+            "label": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "TRT Corpus 100k",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "label": "Pre-clip exact GT",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "standing": [
+    {
+      "id": "main-overcast-sky",
+      "box": [
+        5800,
+        1400,
+        160,
+        160
+      ],
+      "noise": {
+        "shot": 0.00128,
+        "read": 6.553600000000001e-06
+      },
+      "input": {
+        "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/V123-mid9000-quality-pilot-v1/work-v2/artifacts/inputs/overcast-sky.npz",
+        "sha256": "9aadd2c213eb5d54787dcadc016c794874272500e38584ad81fe270c6679ee1c"
+      },
+      "reference_board": {
+        "path": "/home/dllu/proj/demosaic/docs/images/v120-linear-headroom-v1/main-overcast-sky.png",
+        "sha256": "c3c114cc7ca439e7ec38b638db6a1479b6ab5e37aae193354b0e921e2719396b"
+      },
+      "display_exposure": 4.0,
+      "max_srgb8": 1,
+      "runs": [],
+      "board": {
+        "image": {
+          "path": "/home/dllu/proj/demosaic/docs/images/v120-tensorrt-v1/corpus/main-overcast-sky.png",
+          "sha256": "f298218eedb72137588759442995366b7aed92063e2714c6920669ad2c8d9794"
+        },
+        "panels": [
+          {
+            "name": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "Eager Corpus 100k",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "TRT Corpus 100k",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "ISO100 AHD reference",
+            "png_xywh": [
+              512,
+              24,
+              160,
+              160
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "main-building-detail",
+      "box": [
+        5790,
+        2690,
+        160,
+        160
+      ],
+      "noise": {
+        "shot": 0.00128,
+        "read": 6.553600000000001e-06
+      },
+      "input": {
+        "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/V123-mid9000-quality-pilot-v1/work-v2/artifacts/inputs/building-detail.npz",
+        "sha256": "0670baa84cfc6ed1742b6077f6f145351823ed3a51a64d4ca56996e24fb9c54a"
+      },
+      "reference_board": {
+        "path": "/home/dllu/proj/demosaic/docs/images/v120-linear-headroom-v1/main-building-detail.png",
+        "sha256": "a748ddda110d36f760ff3075162bdcfd83effa480f0168fe121bc9f9a2e65615"
+      },
+      "display_exposure": 4.0,
+      "max_srgb8": 1,
+      "runs": [],
+      "board": {
+        "image": {
+          "path": "/home/dllu/proj/demosaic/docs/images/v120-tensorrt-v1/corpus/main-building-detail.png",
+          "sha256": "f66e9101c8e6933163d5e557d3461bbb63e1edc0ce7d2e8686b8802affee53f5"
+        },
+        "panels": [
+          {
+            "name": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "Eager Corpus 100k",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "TRT Corpus 100k",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "ISO100 AHD reference",
+            "png_xywh": [
+              512,
+              24,
+              160,
+              160
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "main-foliage",
+      "box": [
+        8890,
+        5570,
+        160,
+        160
+      ],
+      "noise": {
+        "shot": 0.00128,
+        "read": 6.553600000000001e-06
+      },
+      "input": {
+        "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/V123-mid9000-quality-pilot-v1/work-v2/artifacts/inputs/foliage.npz",
+        "sha256": "1d898b28661c4af5f9aa20ba54ad68f9ff3c47420700335f49f17b26dbbba50f"
+      },
+      "reference_board": {
+        "path": "/home/dllu/proj/demosaic/docs/images/v120-linear-headroom-v1/main-foliage.png",
+        "sha256": "0ecb37f622455231cd20f8a4ffb62f1652fbba1aa70adf8b5d36db13f28d103d"
+      },
+      "display_exposure": 4.0,
+      "max_srgb8": 1,
+      "runs": [],
+      "board": {
+        "image": {
+          "path": "/home/dllu/proj/demosaic/docs/images/v120-tensorrt-v1/corpus/main-foliage.png",
+          "sha256": "0572107420c5abd649e74d944700f8505661d8a89824b0d133453992751de3c4"
+        },
+        "panels": [
+          {
+            "name": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "Eager Corpus 100k",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "TRT Corpus 100k",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "ISO100 AHD reference",
+            "png_xywh": [
+              512,
+              24,
+              160,
+              160
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "main-chain-link-fence",
+      "box": [
+        2240,
+        6000,
+        160,
+        160
+      ],
+      "noise": {
+        "shot": 0.00128,
+        "read": 6.553600000000001e-06
+      },
+      "input": {
+        "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/V123-mid9000-quality-pilot-v1/work-v2/artifacts/inputs/chain-link-fence.npz",
+        "sha256": "e26b57a4466094473feca877d8966ca34c68b358cb1b7891b51b00c908819cfd"
+      },
+      "reference_board": {
+        "path": "/home/dllu/proj/demosaic/docs/images/v120-linear-headroom-v1/main-chain-link-fence.png",
+        "sha256": "86e6a8e31b7b0f86f1963fc9221d0d75413dc953e62e7cbd17ce822771c2fde9"
+      },
+      "display_exposure": 4.0,
+      "max_srgb8": 1,
+      "runs": [],
+      "board": {
+        "image": {
+          "path": "/home/dllu/proj/demosaic/docs/images/v120-tensorrt-v1/corpus/main-chain-link-fence.png",
+          "sha256": "41fa88c549d9dc7a8ec81bedf4f6a98d37ded250bbd302733e14810a6c9095ea"
+        },
+        "panels": [
+          {
+            "name": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "Eager Corpus 100k",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "TRT Corpus 100k",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "ISO100 AHD reference",
+            "png_xywh": [
+              512,
+              24,
+              160,
+              160
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "mesh-nominal-fine-green-mesh-left",
+      "box": [
+        806,
+        6489,
+        160,
+        160
+      ],
+      "noise": {
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "method": "Disclosed nominal ISO6400 Sensor prior, not measured camera calibration. Reuses established DSCF3842 input-only estimate that was unreliable due insufficient intensity span. No parameter sweep/output selection."
+      },
+      "input": {
+        "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/gfx-green-mesh-v1/work/artifacts/inputs-v2/inputs-v1.npz",
+        "sha256": "b64712dd560c5d976c16863dad660855e2c10771b4982208c097cc2b1fa022e4"
+      },
+      "reference_board": {
+        "path": "/home/dllu/proj/demosaic/docs/images/v120-linear-headroom-v1/mesh-nominal-fine-green-mesh-left.png",
+        "sha256": "add3aaeca5a96a7b38f502e7a153d4c3bfff7bdb18ddaa7e6e6d1a74c2c3e313"
+      },
+      "display_exposure": 16.0,
+      "max_srgb8": 1,
+      "runs": [
+        {
+          "scale": 1.0,
+          "stats": {
+            "seconds": 0.21016339608468115,
+            "tile_seconds": 0.2064467230811715,
+            "compute_transfer_seconds": 0.2022287209983915,
+            "blend_seconds": 0.0035084488335996866,
+            "megapixels": 0.589824,
+            "tiles": 4,
+            "tile": 512,
+            "overlap": 64,
+            "tile_grid_alignment": 2,
+            "tile_stride": 448,
+            "batch_size": 4,
+            "self_ensemble": "none",
+            "model_views_per_tile": 1,
+            "clipped_context": null,
+            "fused_vst_inverse": true,
+            "highlight_guard": null,
+            "compute_precision": "float16",
+            "refinement_compute_precision": "float32",
+            "memory_format": "channels_last",
+            "peak_cuda_gb": 2.020791808
+          }
+        },
+        {
+          "scale": 1.0,
+          "stats": {
+            "tensorrt": {
+              "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+              "checkpoint_sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760",
+              "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+              "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+              "gpu": "NVIDIA GB10",
+              "capability": [
+                12,
+                1
+              ],
+              "cuda": "13.0",
+              "tensorrt": "11.4.0.106",
+              "tile": 512,
+              "batch_size": 4,
+              "plans": {
+                "trunk": {
+                  "sha256": "1b16e05047c14472c9974265ac62c6d6b6d5c9580cec1b41c14f350965326efe",
+                  "compiled": false
+                },
+                "dino": {
+                  "sha256": "93edd6864d76b4843aacae9d47d0c54908f78c2a41736a2552c05bb1794c8bae",
+                  "compiled": false
+                }
+              },
+              "setup_seconds": 0.11635899683460593,
+              "evaluated_tiles": {
+                "trunk": 4,
+                "dino": 4
+              }
+            },
+            "seconds": 0.2126498289871961,
+            "tile_seconds": 0.20940347597934306,
+            "compute_transfer_seconds": 0.20640065893530846,
+            "blend_seconds": 0.0022712640929967165,
+            "megapixels": 0.589824,
+            "tiles": 4,
+            "tile": 512,
+            "overlap": 64,
+            "tile_grid_alignment": 2,
+            "tile_stride": 448,
+            "batch_size": 4,
+            "self_ensemble": "none",
+            "model_views_per_tile": 1,
+            "clipped_context": null,
+            "fused_vst_inverse": true,
+            "highlight_guard": null,
+            "compute_precision": "float16",
+            "refinement_compute_precision": "float32",
+            "memory_format": "channels_last",
+            "peak_cuda_gb": 2.055304192
+          }
+        }
+      ],
+      "board": {
+        "image": {
+          "path": "/home/dllu/proj/demosaic/docs/images/v120-tensorrt-v1/corpus/mesh-nominal-fine-green-mesh-left.png",
+          "sha256": "9157bcab28bed3f2e9076d4590c2717c454b6815c58cba14f1848b71355ae502"
+        },
+        "panels": [
+          {
+            "name": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "Eager Corpus 100k",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "TRT Corpus 100k",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "ISO100 AHD reference",
+            "png_xywh": [
+              512,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "SOOC ISO6400 JPEG",
+            "png_xywh": [
+              680,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "SOOC ISO100 JPEG",
+            "png_xywh": [
+              848,
+              24,
+              160,
+              160
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "mesh-nominal-fine-green-mesh-right",
+      "box": [
+        1026,
+        6449,
+        160,
+        160
+      ],
+      "noise": {
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "method": "Disclosed nominal ISO6400 Sensor prior, not measured camera calibration. Reuses established DSCF3842 input-only estimate that was unreliable due insufficient intensity span. No parameter sweep/output selection."
+      },
+      "input": {
+        "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/gfx-green-mesh-v1/work/artifacts/inputs-v2/inputs-v1.npz",
+        "sha256": "b64712dd560c5d976c16863dad660855e2c10771b4982208c097cc2b1fa022e4"
+      },
+      "reference_board": {
+        "path": "/home/dllu/proj/demosaic/docs/images/v120-linear-headroom-v1/mesh-nominal-fine-green-mesh-right.png",
+        "sha256": "4d3d238eae58ae28465c4debac9f1f696ee519aa3deec3a3e0f25e2cd2c0b850"
+      },
+      "display_exposure": 16.0,
+      "max_srgb8": 1,
+      "runs": [
+        {
+          "scale": 1.0,
+          "stats": {
+            "seconds": 0.19874289608560503,
+            "tile_seconds": 0.19551236694678664,
+            "compute_transfer_seconds": 0.1902591180987656,
+            "blend_seconds": 0.004575473023578525,
+            "megapixels": 0.589824,
+            "tiles": 4,
+            "tile": 512,
+            "overlap": 64,
+            "tile_grid_alignment": 2,
+            "tile_stride": 448,
+            "batch_size": 4,
+            "self_ensemble": "none",
+            "model_views_per_tile": 1,
+            "clipped_context": null,
+            "fused_vst_inverse": true,
+            "highlight_guard": null,
+            "compute_precision": "float16",
+            "refinement_compute_precision": "float32",
+            "memory_format": "channels_last",
+            "peak_cuda_gb": 2.05434624
+          }
+        },
+        {
+          "scale": 1.0,
+          "stats": {
+            "tensorrt": {
+              "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+              "checkpoint_sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760",
+              "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+              "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+              "gpu": "NVIDIA GB10",
+              "capability": [
+                12,
+                1
+              ],
+              "cuda": "13.0",
+              "tensorrt": "11.4.0.106",
+              "tile": 512,
+              "batch_size": 4,
+              "plans": {
+                "trunk": {
+                  "sha256": "1b16e05047c14472c9974265ac62c6d6b6d5c9580cec1b41c14f350965326efe",
+                  "compiled": false
+                },
+                "dino": {
+                  "sha256": "93edd6864d76b4843aacae9d47d0c54908f78c2a41736a2552c05bb1794c8bae",
+                  "compiled": false
+                }
+              },
+              "setup_seconds": 0.11635899683460593,
+              "evaluated_tiles": {
+                "trunk": 4,
+                "dino": 4
+              }
+            },
+            "seconds": 0.14029034902341664,
+            "tile_seconds": 0.1368218360003084,
+            "compute_transfer_seconds": 0.13285842700861394,
+            "blend_seconds": 0.0034398569259792566,
+            "megapixels": 0.589824,
+            "tiles": 4,
+            "tile": 512,
+            "overlap": 64,
+            "tile_grid_alignment": 2,
+            "tile_stride": 448,
+            "batch_size": 4,
+            "self_ensemble": "none",
+            "model_views_per_tile": 1,
+            "clipped_context": null,
+            "fused_vst_inverse": true,
+            "highlight_guard": null,
+            "compute_precision": "float16",
+            "refinement_compute_precision": "float32",
+            "memory_format": "channels_last",
+            "peak_cuda_gb": 2.056352768
+          }
+        }
+      ],
+      "board": {
+        "image": {
+          "path": "/home/dllu/proj/demosaic/docs/images/v120-tensorrt-v1/corpus/mesh-nominal-fine-green-mesh-right.png",
+          "sha256": "593b6733620bafff39b4e93cc8424418b7bc95f418d740b8b699a00d5069b509"
+        },
+        "panels": [
+          {
+            "name": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "Eager Corpus 100k",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "TRT Corpus 100k",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "ISO100 AHD reference",
+            "png_xywh": [
+              512,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "SOOC ISO6400 JPEG",
+            "png_xywh": [
+              680,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "SOOC ISO100 JPEG",
+            "png_xywh": [
+              848,
+              24,
+              160,
+              160
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "mesh-profile3879-fine-green-mesh-left",
+      "box": [
+        806,
+        6489,
+        160,
+        160
+      ],
+      "noise": {
+        "shot": 0.0014635775921166604,
+        "read": 1.0715704128646712e-06,
+        "source": "input Haar fit",
+        "method": "Fixed unmodified input-Haar profile from nearbyDSCF3879, camera/ISO-matched, establishedOct17beforethismeshcase. Not fitted to3842 outputs, reference, JPEG ornewnoiseestimates; notdedicatedflat/darkcalibration."
+      },
+      "input": {
+        "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/gfx-green-mesh-profile-transfer-v1/inputs-v1/inputs-v1.npz",
+        "sha256": "b13b77e5c6ce684ec244502983598d4a9516a412d72f46b7d56e366845b03f64"
+      },
+      "reference_board": {
+        "path": "/home/dllu/proj/demosaic/docs/images/v120-linear-headroom-v1/mesh-profile3879-fine-green-mesh-left.png",
+        "sha256": "f6f88d635f2eea2dd16233ade27da5b72d7d9524b4058a492b3cba47e78bdb7e"
+      },
+      "display_exposure": 16.0,
+      "max_srgb8": 1,
+      "runs": [
+        {
+          "scale": 1.0,
+          "stats": {
+            "seconds": 0.202316242037341,
+            "tile_seconds": 0.19772555283270776,
+            "compute_transfer_seconds": 0.19364140694960952,
+            "blend_seconds": 0.003631809027865529,
+            "megapixels": 0.589824,
+            "tiles": 4,
+            "tile": 512,
+            "overlap": 64,
+            "tile_grid_alignment": 2,
+            "tile_stride": 448,
+            "batch_size": 4,
+            "self_ensemble": "none",
+            "model_views_per_tile": 1,
+            "clipped_context": null,
+            "fused_vst_inverse": true,
+            "highlight_guard": null,
+            "compute_precision": "float16",
+            "refinement_compute_precision": "float32",
+            "memory_format": "channels_last",
+            "peak_cuda_gb": 2.05434624
+          }
+        },
+        {
+          "scale": 1.0,
+          "stats": {
+            "tensorrt": {
+              "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+              "checkpoint_sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760",
+              "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+              "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+              "gpu": "NVIDIA GB10",
+              "capability": [
+                12,
+                1
+              ],
+              "cuda": "13.0",
+              "tensorrt": "11.4.0.106",
+              "tile": 512,
+              "batch_size": 4,
+              "plans": {
+                "trunk": {
+                  "sha256": "1b16e05047c14472c9974265ac62c6d6b6d5c9580cec1b41c14f350965326efe",
+                  "compiled": false
+                },
+                "dino": {
+                  "sha256": "93edd6864d76b4843aacae9d47d0c54908f78c2a41736a2552c05bb1794c8bae",
+                  "compiled": false
+                }
+              },
+              "setup_seconds": 0.11635899683460593,
+              "evaluated_tiles": {
+                "trunk": 4,
+                "dino": 4
+              }
+            },
+            "seconds": 0.14258068706840277,
+            "tile_seconds": 0.1381333728786558,
+            "compute_transfer_seconds": 0.13328370708040893,
+            "blend_seconds": 0.004373472882434726,
+            "megapixels": 0.589824,
+            "tiles": 4,
+            "tile": 512,
+            "overlap": 64,
+            "tile_grid_alignment": 2,
+            "tile_stride": 448,
+            "batch_size": 4,
+            "self_ensemble": "none",
+            "model_views_per_tile": 1,
+            "clipped_context": null,
+            "fused_vst_inverse": true,
+            "highlight_guard": null,
+            "compute_precision": "float16",
+            "refinement_compute_precision": "float32",
+            "memory_format": "channels_last",
+            "peak_cuda_gb": 2.056352768
+          }
+        }
+      ],
+      "board": {
+        "image": {
+          "path": "/home/dllu/proj/demosaic/docs/images/v120-tensorrt-v1/corpus/mesh-profile3879-fine-green-mesh-left.png",
+          "sha256": "a9d9833d6663cb7133bcede9b319be7857fcbe8605e9b756d1cbf50574ba4f93"
+        },
+        "panels": [
+          {
+            "name": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "Eager Corpus 100k",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "TRT Corpus 100k",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "ISO100 AHD reference",
+            "png_xywh": [
+              512,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "SOOC ISO6400 JPEG",
+            "png_xywh": [
+              680,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "SOOC ISO100 JPEG",
+            "png_xywh": [
+              848,
+              24,
+              160,
+              160
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "mesh-profile3879-fine-green-mesh-right",
+      "box": [
+        1026,
+        6449,
+        160,
+        160
+      ],
+      "noise": {
+        "shot": 0.0014635775921166604,
+        "read": 1.0715704128646712e-06,
+        "source": "input Haar fit",
+        "method": "Fixed unmodified input-Haar profile from nearbyDSCF3879, camera/ISO-matched, establishedOct17beforethismeshcase. Not fitted to3842 outputs, reference, JPEG ornewnoiseestimates; notdedicatedflat/darkcalibration."
+      },
+      "input": {
+        "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/gfx-green-mesh-profile-transfer-v1/inputs-v1/inputs-v1.npz",
+        "sha256": "b13b77e5c6ce684ec244502983598d4a9516a412d72f46b7d56e366845b03f64"
+      },
+      "reference_board": {
+        "path": "/home/dllu/proj/demosaic/docs/images/v120-linear-headroom-v1/mesh-profile3879-fine-green-mesh-right.png",
+        "sha256": "19af77afb17ac477fdc5bc50b6d8b8a15c85afb7f3833c7e5c08aa824a35ff4e"
+      },
+      "display_exposure": 16.0,
+      "max_srgb8": 1,
+      "runs": [
+        {
+          "scale": 1.0,
+          "stats": {
+            "seconds": 0.20001214602962136,
+            "tile_seconds": 0.1967720810789615,
+            "compute_transfer_seconds": 0.19285435089841485,
+            "blend_seconds": 0.0035155380610376596,
+            "megapixels": 0.589824,
+            "tiles": 4,
+            "tile": 512,
+            "overlap": 64,
+            "tile_grid_alignment": 2,
+            "tile_stride": 448,
+            "batch_size": 4,
+            "self_ensemble": "none",
+            "model_views_per_tile": 1,
+            "clipped_context": null,
+            "fused_vst_inverse": true,
+            "highlight_guard": null,
+            "compute_precision": "float16",
+            "refinement_compute_precision": "float32",
+            "memory_format": "channels_last",
+            "peak_cuda_gb": 2.05434624
+          }
+        },
+        {
+          "scale": 1.0,
+          "stats": {
+            "tensorrt": {
+              "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+              "checkpoint_sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760",
+              "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+              "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+              "gpu": "NVIDIA GB10",
+              "capability": [
+                12,
+                1
+              ],
+              "cuda": "13.0",
+              "tensorrt": "11.4.0.106",
+              "tile": 512,
+              "batch_size": 4,
+              "plans": {
+                "trunk": {
+                  "sha256": "1b16e05047c14472c9974265ac62c6d6b6d5c9580cec1b41c14f350965326efe",
+                  "compiled": false
+                },
+                "dino": {
+                  "sha256": "93edd6864d76b4843aacae9d47d0c54908f78c2a41736a2552c05bb1794c8bae",
+                  "compiled": false
+                }
+              },
+              "setup_seconds": 0.11635899683460593,
+              "evaluated_tiles": {
+                "trunk": 4,
+                "dino": 4
+              }
+            },
+            "seconds": 0.14104361413046718,
+            "tile_seconds": 0.13690841291099787,
+            "compute_transfer_seconds": 0.1328737549483776,
+            "blend_seconds": 0.0035528328735381365,
+            "megapixels": 0.589824,
+            "tiles": 4,
+            "tile": 512,
+            "overlap": 64,
+            "tile_grid_alignment": 2,
+            "tile_stride": 448,
+            "batch_size": 4,
+            "self_ensemble": "none",
+            "model_views_per_tile": 1,
+            "clipped_context": null,
+            "fused_vst_inverse": true,
+            "highlight_guard": null,
+            "compute_precision": "float16",
+            "refinement_compute_precision": "float32",
+            "memory_format": "channels_last",
+            "peak_cuda_gb": 2.056352768
+          }
+        }
+      ],
+      "board": {
+        "image": {
+          "path": "/home/dllu/proj/demosaic/docs/images/v120-tensorrt-v1/corpus/mesh-profile3879-fine-green-mesh-right.png",
+          "sha256": "09fd4fc55040818ddaaeb0c00ede4c69a4a63f057bcf496892bbf70344bbdc7e"
+        },
+        "panels": [
+          {
+            "name": "Noisy Malvar",
+            "png_xywh": [
+              8,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "Eager Corpus 100k",
+            "png_xywh": [
+              176,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "TRT Corpus 100k",
+            "png_xywh": [
+              344,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "ISO100 AHD reference",
+            "png_xywh": [
+              512,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "SOOC ISO6400 JPEG",
+            "png_xywh": [
+              680,
+              24,
+              160,
+              160
+            ]
+          },
+          {
+            "name": "SOOC ISO100 JPEG",
+            "png_xywh": [
+              848,
+              24,
+              160,
+              160
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "peak": {
+    "roi": [
+      5981,
+      3385,
+      160,
+      160
+    ],
+    "display_exposure": 0.25,
+    "board": {
+      "image": {
+        "path": "/home/dllu/proj/demosaic/docs/images/v120-tensorrt-v1/corpus/peak.png",
+        "sha256": "5d7379572ac2d16b4940e8554096e567f6abc033299f541f19a9366adc4c99fb"
+      },
+      "panels": [
+        {
+          "name": "Eager Corpus 100k",
+          "png_xywh": [
+            8,
+            24,
+            160,
+            160
+          ]
+        },
+        {
+          "name": "TRT Corpus 100k",
+          "png_xywh": [
+            176,
+            24,
+            160,
+            160
+          ]
+        }
+      ]
+    }
+  },
+  "policies": [
+    {
+      "case": "dahlia",
+      "flags": {
+        "guard_highlights": true
+      },
+      "identical_to_eager": true,
+      "stats": {
+        "tensorrt": {
+          "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+          "checkpoint_sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760",
+          "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+          "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+          "gpu": "NVIDIA GB10",
+          "capability": [
+            12,
+            1
+          ],
+          "cuda": "13.0",
+          "tensorrt": "11.4.0.106",
+          "tile": 256,
+          "batch_size": 4,
+          "plans": {
+            "trunk": {
+              "sha256": "780aeff16293d5a79038981ae018a00f6734ac0d06a319a44210b544a2c19cf8",
+              "compiled": false
+            },
+            "dino": {
+              "sha256": "980b1cd220bdcb26f59f3ebc0522e7772d2a2e0de1bf0de7304456ab1058ab69",
+              "compiled": false
+            }
+          },
+          "setup_seconds": 0.14176988415420055,
+          "evaluated_tiles": {
+            "trunk": 0,
+            "dino": 0
+          }
+        },
+        "seconds": 1.4084907160140574,
+        "tile_seconds": 1.4055069230962545,
+        "compute_transfer_seconds": 1.4050170658156276,
+        "blend_seconds": 0.0003018411807715893,
+        "megapixels": 0.065536,
+        "tiles": 1,
+        "tile": 256,
+        "overlap": 64,
+        "tile_grid_alignment": 2,
+        "tile_stride": 192,
+        "batch_size": 4,
+        "self_ensemble": "none",
+        "model_views_per_tile": 1,
+        "clipped_context": null,
+        "fused_vst_inverse": true,
+        "highlight_guard": {
+          "threshold": 0.98,
+          "fp32_tiles": 1
+        },
+        "compute_precision": "float16",
+        "refinement_compute_precision": "float32",
+        "memory_format": "channels_last",
+        "peak_cuda_gb": 0.572522496
+      }
+    },
+    {
+      "case": "dahlia",
+      "flags": {
+        "skip_clipped_context": true
+      },
+      "identical_to_eager": true,
+      "stats": {
+        "tensorrt": {
+          "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+          "checkpoint_sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760",
+          "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+          "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+          "gpu": "NVIDIA GB10",
+          "capability": [
+            12,
+            1
+          ],
+          "cuda": "13.0",
+          "tensorrt": "11.4.0.106",
+          "tile": 256,
+          "batch_size": 4,
+          "plans": {
+            "trunk": {
+              "sha256": "780aeff16293d5a79038981ae018a00f6734ac0d06a319a44210b544a2c19cf8",
+              "compiled": false
+            },
+            "dino": {
+              "sha256": "980b1cd220bdcb26f59f3ebc0522e7772d2a2e0de1bf0de7304456ab1058ab69",
+              "compiled": false
+            }
+          },
+          "setup_seconds": 0.14176988415420055,
+          "evaluated_tiles": {
+            "trunk": 0,
+            "dino": 0
+          }
+        },
+        "seconds": 0.012590148020535707,
+        "tile_seconds": 0.009715682826936245,
+        "compute_transfer_seconds": 0.009184578899294138,
+        "blend_seconds": 0.0002610401716083288,
+        "megapixels": 0.065536,
+        "tiles": 1,
+        "tile": 256,
+        "overlap": 64,
+        "tile_grid_alignment": 2,
+        "tile_stride": 192,
+        "batch_size": 4,
+        "self_ensemble": "none",
+        "model_views_per_tile": 1,
+        "clipped_context": {
+          "threshold": 0.98,
+          "minimum_fraction": 0.0625,
+          "neutral_clip_ratio": 1.5,
+          "maximum_neutral_clip_ratio": 1.5874010519681994,
+          "bypassed_tiles": 1
+        },
+        "fused_vst_inverse": true,
+        "highlight_guard": null,
+        "compute_precision": "float16",
+        "refinement_compute_precision": "float32",
+        "memory_format": "channels_last",
+        "peak_cuda_gb": 0.48279296
+      }
+    },
+    {
+      "case": "median",
+      "flags": {
+        "guard_highlights": true
+      },
+      "identical_to_eager": true,
+      "stats": {
+        "tensorrt": {
+          "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+          "checkpoint_sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760",
+          "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+          "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+          "gpu": "NVIDIA GB10",
+          "capability": [
+            12,
+            1
+          ],
+          "cuda": "13.0",
+          "tensorrt": "11.4.0.106",
+          "tile": 256,
+          "batch_size": 4,
+          "plans": {
+            "trunk": {
+              "sha256": "780aeff16293d5a79038981ae018a00f6734ac0d06a319a44210b544a2c19cf8",
+              "compiled": false
+            },
+            "dino": {
+              "sha256": "980b1cd220bdcb26f59f3ebc0522e7772d2a2e0de1bf0de7304456ab1058ab69",
+              "compiled": false
+            }
+          },
+          "setup_seconds": 0.14176988415420055,
+          "evaluated_tiles": {
+            "trunk": 0,
+            "dino": 0
+          }
+        },
+        "seconds": 0.07863975316286087,
+        "tile_seconds": 0.07596991211175919,
+        "compute_transfer_seconds": 0.07539808796718717,
+        "blend_seconds": 0.000427088001742959,
+        "megapixels": 0.065536,
+        "tiles": 1,
+        "tile": 256,
+        "overlap": 64,
+        "tile_grid_alignment": 2,
+        "tile_stride": 192,
+        "batch_size": 4,
+        "self_ensemble": "none",
+        "model_views_per_tile": 1,
+        "clipped_context": null,
+        "fused_vst_inverse": true,
+        "highlight_guard": {
+          "threshold": 0.98,
+          "fp32_tiles": 1
+        },
+        "compute_precision": "float16",
+        "refinement_compute_precision": "float32",
+        "memory_format": "channels_last",
+        "peak_cuda_gb": 0.572522496
+      }
+    },
+    {
+      "case": "median",
+      "flags": {
+        "skip_clipped_context": true
+      },
+      "identical_to_eager": true,
+      "stats": {
+        "tensorrt": {
+          "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+          "checkpoint_sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760",
+          "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+          "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+          "gpu": "NVIDIA GB10",
+          "capability": [
+            12,
+            1
+          ],
+          "cuda": "13.0",
+          "tensorrt": "11.4.0.106",
+          "tile": 256,
+          "batch_size": 4,
+          "plans": {
+            "trunk": {
+              "sha256": "780aeff16293d5a79038981ae018a00f6734ac0d06a319a44210b544a2c19cf8",
+              "compiled": false
+            },
+            "dino": {
+              "sha256": "980b1cd220bdcb26f59f3ebc0522e7772d2a2e0de1bf0de7304456ab1058ab69",
+              "compiled": false
+            }
+          },
+          "setup_seconds": 0.14176988415420055,
+          "evaluated_tiles": {
+            "trunk": 0,
+            "dino": 0
+          }
+        },
+        "seconds": 0.012850227998569608,
+        "tile_seconds": 0.010173810878768563,
+        "compute_transfer_seconds": 0.009727058932185173,
+        "blend_seconds": 0.0002882878761738539,
+        "megapixels": 0.065536,
+        "tiles": 1,
+        "tile": 256,
+        "overlap": 64,
+        "tile_grid_alignment": 2,
+        "tile_stride": 192,
+        "batch_size": 4,
+        "self_ensemble": "none",
+        "model_views_per_tile": 1,
+        "clipped_context": {
+          "threshold": 0.98,
+          "minimum_fraction": 0.0625,
+          "neutral_clip_ratio": 1.5,
+          "maximum_neutral_clip_ratio": 1.5874010519681994,
+          "bypassed_tiles": 1
+        },
+        "fused_vst_inverse": true,
+        "highlight_guard": null,
+        "compute_precision": "float16",
+        "refinement_compute_precision": "float32",
+        "memory_format": "channels_last",
+        "peak_cuda_gb": 0.48279296
+      }
+    }
+  ]
+}

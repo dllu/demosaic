@@ -22,6 +22,20 @@ def linear_headroom_arg(value):
     return scale
 
 
+def configure_tensorrt(args, model, checkpoint):
+    if args.tensorrt_cache is not None:
+        from .trt_inference import prepare_tensorrt
+
+        prepare_tensorrt(
+            model,
+            checkpoint,
+            args.tensorrt_cache,
+            tile=args.tile,
+            batch_size=args.batch_size,
+            precision=args.precision,
+        )
+
+
 def parser():
     root = argparse.ArgumentParser(description=__doc__)
     commands = root.add_subparsers(dest="command", required=True)
@@ -155,6 +169,11 @@ def parser():
     quality.add_argument("--nonlocal-reference", type=Path)
     quality.add_argument("--device", default="cuda")
     for command in (infer, benchmark):
+        command.add_argument(
+            "--tensorrt-cache",
+            type=Path,
+            help="Compile and cache FP16 DRUNet and DINO engines in this directory",
+        )
         command.add_argument(
             "--skip-clipped-context",
             action="store_true",
@@ -359,6 +378,7 @@ def main(argv=None):
                 tiled_inference=True,
             )
             checkpoint_setup_seconds = time.perf_counter() - model_setup_started
+            configure_tensorrt(args, model, checkpoint)
             if args.cudnn_benchmark and model.config.rgb_hidden_autocast:
                 raise ValueError(
                     "Checkpoint forces hidden half precision; choose an FP32 checkpoint "
@@ -488,6 +508,7 @@ def main(argv=None):
         model, checkpoint = load_checkpoint(
             frozen, args.device, refinement_precision=args.refinement_precision
         )
+        configure_tensorrt(args, model, checkpoint)
         # Warm kernels before timing; benchmark records hardware and dimensions.
         raw = torch.rand(args.height, args.width, generator=torch.Generator().manual_seed(42))
         kwargs = {

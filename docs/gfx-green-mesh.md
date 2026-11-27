@@ -8,6 +8,7 @@ preserves its original comparison pixels and provenance.
 
 | Review | Relevant outcome |
 | --- | --- |
+| [V120](v120-tensorrt.md#standing-gfx-scenes) and [Corpus 100k TensorRT FP16](v120-tensorrt.md#corpus-100k) | At ×16 both profiles retain incomplete crossings. Each left/right native crop differs from eager FP16 by at most one sRGB8 code |
 | [Corpus 100k and V120 clipped-tile inference](clipped-context.md#standing-gfx-scenes) | Both models preserve both mesh crops under both priors. One tile elsewhere in DSCF3842 qualifies, on the white and blue sign |
 | [V120 linear TIFF headroom](v120-linear-headroom.md#full-frame-and-standing-gfx-checks) | Decoded scale 1, scale 4 and auto exports retain similar dark texture and incomplete fine crossings in both ROIs and profiles at ×16. [Decoded DNGs](dng-headroom.md#full-frame-gfx100s-and-cab-mesh) match all four auto TIFF crops |
 | [V120 FP16 and highlight guard](v120-guarded-precision.md#standing-gfx-comparisons) | All cab tiles take the FP16 route under both profiles. The transferred profile shows more diagonal texture. Fine crossings remain incomplete |

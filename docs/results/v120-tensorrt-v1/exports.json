@@ -1,0 +1,1136 @@
+{
+  "runs": {
+    "full": {
+      "input": ".cache/v120-headroom-v1/pair/DSCF3879.raf",
+      "linear_headroom": 2.7192506790161133,
+      "requested_linear_headroom": "auto",
+      "checkpoint": "/mnt/external/demosaic/models/v120-final20000.pt",
+      "step": 20000,
+      "checkpoint_sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb",
+      "model_config": {
+        "restoration_backbone": "pretrained-rgb",
+        "width": 64,
+        "encoder_blocks": [
+          2,
+          2,
+          4
+        ],
+        "middle_blocks": 6,
+        "decoder_blocks": [
+          2,
+          2,
+          2
+        ],
+        "attention": true,
+        "dino": true,
+        "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+        "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+        "dino_lora_rank": 0,
+        "dino_input_adapter": false,
+        "dino_feature_fusion": "convnext-pyramid",
+        "camera_conditioning": true,
+        "noise_modulation": false,
+        "physical_fp32": true,
+        "baseline": "bilinear",
+        "prior_window": 7,
+        "standardized_noise": false,
+        "noise_refinement": false,
+        "refinement_width": 24,
+        "refinement_blocks": 4,
+        "refinement_window": 63,
+        "coarse_refinement_factor": 0,
+        "coarse_refinement_width": 24,
+        "coarse_refinement_blocks": 4,
+        "coarse_refinement_window": 31,
+        "pyramid_refinement": false,
+        "pyramid_measurements": true,
+        "pyramid_width": 24,
+        "pyramid_blocks": 2,
+        "variance_stabilization": true,
+        "physical_anchors": true,
+        "rgb_processing_scale": 1,
+        "packed_detail_prior": false,
+        "rgb_hidden_autocast": false,
+        "rgb_center_camera_matrix": false,
+        "rgb_middle_skip_fp32": true,
+        "adc_cfa_projection": false,
+        "adc_cfa_projection_mode": "malvar",
+        "raw_kernel_reconstruction": false,
+        "raw_kernel_windows": [
+          1,
+          5,
+          17
+        ],
+        "raw_kernel_phase_conditioning": false,
+        "raw_directional_residual": false,
+        "raw_directional_bank_context": false,
+        "raw_directional_bank_detach_input": false,
+        "raw_spectral_residual": false,
+        "raw_frequency_features": false,
+        "raw_frequency_window": 64,
+        "raw_spatial_features": false,
+        "raw_global_features": false,
+        "raw_global_conditioning": "legacy-v1",
+        "late_rgb_refinement": "none",
+        "isotropic_groups": 6,
+        "isotropic_blocks": 8,
+        "isotropic_local_width": 32,
+        "isotropic_raw_gain": 1.0,
+        "isotropic_residual_scale": 1.0
+      },
+      "shot": 0.00128,
+      "read": 6.5536e-06,
+      "pattern": "RGGB",
+      "raw_metadata": {
+        "source": "/home/dllu/proj/demosaic/.cache/v120-headroom-v1/pair/DSCF3879.raf",
+        "camera": "GFX100S",
+        "pattern": "RGGB",
+        "black_levels": [
+          4101.0,
+          4098.0,
+          4104.0,
+          4106.0
+        ],
+        "white_levels": [
+          65535.0,
+          65535.0,
+          65535.0,
+          65535.0
+        ],
+        "white_balance": [
+          1.5132450331125828,
+          1.0,
+          2.2152317880794703
+        ],
+        "camera_to_srgb": [
+          [
+            1.0725188393098881,
+            0.17123593128834644,
+            -0.24375477059823436
+          ],
+          [
+            -0.1267191317089774,
+            1.4310509369654432,
+            -0.3043318052564657
+          ],
+          [
+            -0.009697676902906037,
+            -0.29348063283422965,
+            1.3031783097371357
+          ]
+        ],
+        "flip": 0,
+        "iso": 6400,
+        "adc_white_level": 65535.0,
+        "make": "FUJIFILM",
+        "xyz_to_camera": [
+          [
+            1.6211999654769897,
+            -0.8422999978065491,
+            -0.1582999974489212
+          ],
+          [
+            -0.4336000084877014,
+            1.2582999467849731,
+            0.19370000064373016
+          ],
+          [
+            -0.019500000402331352,
+            0.07259999960660934,
+            0.6198999881744385
+          ]
+        ]
+      },
+      "noise_profile": null,
+      "checkpoint_setup_seconds": 1.854010561015457,
+      "end_to_end_seconds": 23.429652753984556,
+      "tensorrt": {
+        "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+        "checkpoint_sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb",
+        "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+        "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+        "gpu": "NVIDIA GB10",
+        "capability": [
+          12,
+          1
+        ],
+        "cuda": "13.0",
+        "tensorrt": "11.4.0.106",
+        "tile": 512,
+        "batch_size": 4,
+        "plans": {
+          "trunk": {
+            "sha256": "4756ed801b643bb275eafcfe1f0131d40d9872544c174bd3792d7b0dcad1c5d0",
+            "compiled": false
+          },
+          "dino": {
+            "sha256": "837e877561b6bec4cb791e369b10bbc0bdbf272b751a40329588e9b037163daa",
+            "compiled": false
+          }
+        },
+        "setup_seconds": 0.12915249983780086,
+        "evaluated_tiles": {
+          "trunk": 520,
+          "dino": 520
+        }
+      },
+      "seconds": 20.413186826976016,
+      "tile_seconds": 20.305167903890833,
+      "compute_transfer_seconds": 19.827437698608264,
+      "blend_seconds": 0.4433327822480351,
+      "megapixels": 101.995852,
+      "tiles": 520,
+      "tile": 512,
+      "overlap": 64,
+      "tile_grid_alignment": 2,
+      "tile_stride": 448,
+      "batch_size": 4,
+      "self_ensemble": "none",
+      "model_views_per_tile": 1,
+      "clipped_context": null,
+      "fused_vst_inverse": true,
+      "highlight_guard": null,
+      "compute_precision": "float16",
+      "refinement_compute_precision": "float32",
+      "memory_format": "channels_last",
+      "peak_cuda_gb": 1.987163648,
+      "cudnn_autotune": {
+        "enabled": false
+      },
+      "phase_harmonic": {
+        "enabled": false
+      }
+    },
+    "warm": {
+      "input": ".cache/v120-headroom-v1/pair/DSCF3879.raf",
+      "linear_headroom": 2.7192506790161133,
+      "requested_linear_headroom": "auto",
+      "checkpoint": "/mnt/external/demosaic/models/v120-final20000.pt",
+      "step": 20000,
+      "checkpoint_sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb",
+      "model_config": {
+        "restoration_backbone": "pretrained-rgb",
+        "width": 64,
+        "encoder_blocks": [
+          2,
+          2,
+          4
+        ],
+        "middle_blocks": 6,
+        "decoder_blocks": [
+          2,
+          2,
+          2
+        ],
+        "attention": true,
+        "dino": true,
+        "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+        "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+        "dino_lora_rank": 0,
+        "dino_input_adapter": false,
+        "dino_feature_fusion": "convnext-pyramid",
+        "camera_conditioning": true,
+        "noise_modulation": false,
+        "physical_fp32": true,
+        "baseline": "bilinear",
+        "prior_window": 7,
+        "standardized_noise": false,
+        "noise_refinement": false,
+        "refinement_width": 24,
+        "refinement_blocks": 4,
+        "refinement_window": 63,
+        "coarse_refinement_factor": 0,
+        "coarse_refinement_width": 24,
+        "coarse_refinement_blocks": 4,
+        "coarse_refinement_window": 31,
+        "pyramid_refinement": false,
+        "pyramid_measurements": true,
+        "pyramid_width": 24,
+        "pyramid_blocks": 2,
+        "variance_stabilization": true,
+        "physical_anchors": true,
+        "rgb_processing_scale": 1,
+        "packed_detail_prior": false,
+        "rgb_hidden_autocast": false,
+        "rgb_center_camera_matrix": false,
+        "rgb_middle_skip_fp32": true,
+        "adc_cfa_projection": false,
+        "adc_cfa_projection_mode": "malvar",
+        "raw_kernel_reconstruction": false,
+        "raw_kernel_windows": [
+          1,
+          5,
+          17
+        ],
+        "raw_kernel_phase_conditioning": false,
+        "raw_directional_residual": false,
+        "raw_directional_bank_context": false,
+        "raw_directional_bank_detach_input": false,
+        "raw_spectral_residual": false,
+        "raw_frequency_features": false,
+        "raw_frequency_window": 64,
+        "raw_spatial_features": false,
+        "raw_global_features": false,
+        "raw_global_conditioning": "legacy-v1",
+        "late_rgb_refinement": "none",
+        "isotropic_groups": 6,
+        "isotropic_blocks": 8,
+        "isotropic_local_width": 32,
+        "isotropic_raw_gain": 1.0,
+        "isotropic_residual_scale": 1.0
+      },
+      "shot": 0.00128,
+      "read": 6.5536e-06,
+      "pattern": "RGGB",
+      "raw_metadata": {
+        "source": "/home/dllu/proj/demosaic/.cache/v120-headroom-v1/pair/DSCF3879.raf",
+        "camera": "GFX100S",
+        "pattern": "RGGB",
+        "black_levels": [
+          4101.0,
+          4098.0,
+          4104.0,
+          4106.0
+        ],
+        "white_levels": [
+          65535.0,
+          65535.0,
+          65535.0,
+          65535.0
+        ],
+        "white_balance": [
+          1.5132450331125828,
+          1.0,
+          2.2152317880794703
+        ],
+        "camera_to_srgb": [
+          [
+            1.0725188393098881,
+            0.17123593128834644,
+            -0.24375477059823436
+          ],
+          [
+            -0.1267191317089774,
+            1.4310509369654432,
+            -0.3043318052564657
+          ],
+          [
+            -0.009697676902906037,
+            -0.29348063283422965,
+            1.3031783097371357
+          ]
+        ],
+        "flip": 0,
+        "iso": 6400,
+        "adc_white_level": 65535.0,
+        "make": "FUJIFILM",
+        "xyz_to_camera": [
+          [
+            1.6211999654769897,
+            -0.8422999978065491,
+            -0.1582999974489212
+          ],
+          [
+            -0.4336000084877014,
+            1.2582999467849731,
+            0.19370000064373016
+          ],
+          [
+            -0.019500000402331352,
+            0.07259999960660934,
+            0.6198999881744385
+          ]
+        ]
+      },
+      "noise_profile": null,
+      "checkpoint_setup_seconds": 1.8775027429219335,
+      "end_to_end_seconds": 22.447638164041564,
+      "tensorrt": {
+        "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+        "checkpoint_sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb",
+        "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+        "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+        "gpu": "NVIDIA GB10",
+        "capability": [
+          12,
+          1
+        ],
+        "cuda": "13.0",
+        "tensorrt": "11.4.0.106",
+        "tile": 512,
+        "batch_size": 4,
+        "plans": {
+          "trunk": {
+            "sha256": "4756ed801b643bb275eafcfe1f0131d40d9872544c174bd3792d7b0dcad1c5d0",
+            "compiled": false
+          },
+          "dino": {
+            "sha256": "837e877561b6bec4cb791e369b10bbc0bdbf272b751a40329588e9b037163daa",
+            "compiled": false
+          }
+        },
+        "setup_seconds": 0.13608122803270817,
+        "evaluated_tiles": {
+          "trunk": 520,
+          "dino": 520
+        }
+      },
+      "seconds": 19.267356395954266,
+      "tile_seconds": 19.21820423216559,
+      "compute_transfer_seconds": 18.73685885872692,
+      "blend_seconds": 0.42534939968027174,
+      "megapixels": 101.995852,
+      "tiles": 520,
+      "tile": 512,
+      "overlap": 64,
+      "tile_grid_alignment": 2,
+      "tile_stride": 448,
+      "batch_size": 4,
+      "self_ensemble": "none",
+      "model_views_per_tile": 1,
+      "clipped_context": null,
+      "fused_vst_inverse": true,
+      "highlight_guard": null,
+      "compute_precision": "float16",
+      "refinement_compute_precision": "float32",
+      "memory_format": "channels_last",
+      "peak_cuda_gb": 1.9892608,
+      "cudnn_autotune": {
+        "enabled": false
+      },
+      "phase_harmonic": {
+        "enabled": false
+      }
+    },
+    "rebuilt": {
+      "input": ".cache/v120-headroom-v1/pair/DSCF3879.raf",
+      "linear_headroom": 2.7184195518493652,
+      "requested_linear_headroom": "auto",
+      "checkpoint": "/mnt/external/demosaic/models/v120-final20000.pt",
+      "step": 20000,
+      "checkpoint_sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb",
+      "model_config": {
+        "restoration_backbone": "pretrained-rgb",
+        "width": 64,
+        "encoder_blocks": [
+          2,
+          2,
+          4
+        ],
+        "middle_blocks": 6,
+        "decoder_blocks": [
+          2,
+          2,
+          2
+        ],
+        "attention": true,
+        "dino": true,
+        "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+        "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+        "dino_lora_rank": 0,
+        "dino_input_adapter": false,
+        "dino_feature_fusion": "convnext-pyramid",
+        "camera_conditioning": true,
+        "noise_modulation": false,
+        "physical_fp32": true,
+        "baseline": "bilinear",
+        "prior_window": 7,
+        "standardized_noise": false,
+        "noise_refinement": false,
+        "refinement_width": 24,
+        "refinement_blocks": 4,
+        "refinement_window": 63,
+        "coarse_refinement_factor": 0,
+        "coarse_refinement_width": 24,
+        "coarse_refinement_blocks": 4,
+        "coarse_refinement_window": 31,
+        "pyramid_refinement": false,
+        "pyramid_measurements": true,
+        "pyramid_width": 24,
+        "pyramid_blocks": 2,
+        "variance_stabilization": true,
+        "physical_anchors": true,
+        "rgb_processing_scale": 1,
+        "packed_detail_prior": false,
+        "rgb_hidden_autocast": false,
+        "rgb_center_camera_matrix": false,
+        "rgb_middle_skip_fp32": true,
+        "adc_cfa_projection": false,
+        "adc_cfa_projection_mode": "malvar",
+        "raw_kernel_reconstruction": false,
+        "raw_kernel_windows": [
+          1,
+          5,
+          17
+        ],
+        "raw_kernel_phase_conditioning": false,
+        "raw_directional_residual": false,
+        "raw_directional_bank_context": false,
+        "raw_directional_bank_detach_input": false,
+        "raw_spectral_residual": false,
+        "raw_frequency_features": false,
+        "raw_frequency_window": 64,
+        "raw_spatial_features": false,
+        "raw_global_features": false,
+        "raw_global_conditioning": "legacy-v1",
+        "late_rgb_refinement": "none",
+        "isotropic_groups": 6,
+        "isotropic_blocks": 8,
+        "isotropic_local_width": 32,
+        "isotropic_raw_gain": 1.0,
+        "isotropic_residual_scale": 1.0
+      },
+      "shot": 0.00128,
+      "read": 6.5536e-06,
+      "pattern": "RGGB",
+      "raw_metadata": {
+        "source": "/home/dllu/proj/demosaic/.cache/v120-headroom-v1/pair/DSCF3879.raf",
+        "camera": "GFX100S",
+        "pattern": "RGGB",
+        "black_levels": [
+          4101.0,
+          4098.0,
+          4104.0,
+          4106.0
+        ],
+        "white_levels": [
+          65535.0,
+          65535.0,
+          65535.0,
+          65535.0
+        ],
+        "white_balance": [
+          1.5132450331125828,
+          1.0,
+          2.2152317880794703
+        ],
+        "camera_to_srgb": [
+          [
+            1.0725188393098881,
+            0.17123593128834644,
+            -0.24375477059823436
+          ],
+          [
+            -0.1267191317089774,
+            1.4310509369654432,
+            -0.3043318052564657
+          ],
+          [
+            -0.009697676902906037,
+            -0.29348063283422965,
+            1.3031783097371357
+          ]
+        ],
+        "flip": 0,
+        "iso": 6400,
+        "adc_white_level": 65535.0,
+        "make": "FUJIFILM",
+        "xyz_to_camera": [
+          [
+            1.6211999654769897,
+            -0.8422999978065491,
+            -0.1582999974489212
+          ],
+          [
+            -0.4336000084877014,
+            1.2582999467849731,
+            0.19370000064373016
+          ],
+          [
+            -0.019500000402331352,
+            0.07259999960660934,
+            0.6198999881744385
+          ]
+        ]
+      },
+      "noise_profile": null,
+      "checkpoint_setup_seconds": 2.0149262531194836,
+      "end_to_end_seconds": 82.36330566485412,
+      "tensorrt": {
+        "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+        "checkpoint_sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb",
+        "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+        "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+        "gpu": "NVIDIA GB10",
+        "capability": [
+          12,
+          1
+        ],
+        "cuda": "13.0",
+        "tensorrt": "11.4.0.106",
+        "tile": 512,
+        "batch_size": 4,
+        "plans": {
+          "trunk": {
+            "sha256": "ee4e316a8328031c2dca06879ae909193c23a7612b4b34c5cd1ec3542c42aef9",
+            "compiled": true
+          },
+          "dino": {
+            "sha256": "ce4e19691d0d498fbceee4f9e77641b7a4c37cbe3cb94be498e4a11d5e9fb8fa",
+            "compiled": true
+          }
+        },
+        "setup_seconds": 60.228226942010224,
+        "evaluated_tiles": {
+          "trunk": 520,
+          "dino": 520
+        }
+      },
+      "seconds": 18.941300733946264,
+      "tile_seconds": 18.853409750154242,
+      "compute_transfer_seconds": 18.366656062891707,
+      "blend_seconds": 0.44183548633009195,
+      "megapixels": 101.995852,
+      "tiles": 520,
+      "tile": 512,
+      "overlap": 64,
+      "tile_grid_alignment": 2,
+      "tile_stride": 448,
+      "batch_size": 4,
+      "self_ensemble": "none",
+      "model_views_per_tile": 1,
+      "clipped_context": null,
+      "fused_vst_inverse": true,
+      "highlight_guard": null,
+      "compute_precision": "float16",
+      "refinement_compute_precision": "float32",
+      "memory_format": "channels_last",
+      "peak_cuda_gb": 1.9892608,
+      "cudnn_autotune": {
+        "enabled": false
+      },
+      "phase_harmonic": {
+        "enabled": false
+      }
+    },
+    "guard": {
+      "input": ".cache/v120-headroom-v1/pair/DSCF3879.raf",
+      "linear_headroom": 1.0,
+      "requested_linear_headroom": 1.0,
+      "checkpoint": "/mnt/external/demosaic/models/v120-final20000.pt",
+      "step": 20000,
+      "checkpoint_sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb",
+      "model_config": {
+        "restoration_backbone": "pretrained-rgb",
+        "width": 64,
+        "encoder_blocks": [
+          2,
+          2,
+          4
+        ],
+        "middle_blocks": 6,
+        "decoder_blocks": [
+          2,
+          2,
+          2
+        ],
+        "attention": true,
+        "dino": true,
+        "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+        "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+        "dino_lora_rank": 0,
+        "dino_input_adapter": false,
+        "dino_feature_fusion": "convnext-pyramid",
+        "camera_conditioning": true,
+        "noise_modulation": false,
+        "physical_fp32": true,
+        "baseline": "bilinear",
+        "prior_window": 7,
+        "standardized_noise": false,
+        "noise_refinement": false,
+        "refinement_width": 24,
+        "refinement_blocks": 4,
+        "refinement_window": 63,
+        "coarse_refinement_factor": 0,
+        "coarse_refinement_width": 24,
+        "coarse_refinement_blocks": 4,
+        "coarse_refinement_window": 31,
+        "pyramid_refinement": false,
+        "pyramid_measurements": true,
+        "pyramid_width": 24,
+        "pyramid_blocks": 2,
+        "variance_stabilization": true,
+        "physical_anchors": true,
+        "rgb_processing_scale": 1,
+        "packed_detail_prior": false,
+        "rgb_hidden_autocast": false,
+        "rgb_center_camera_matrix": false,
+        "rgb_middle_skip_fp32": true,
+        "adc_cfa_projection": false,
+        "adc_cfa_projection_mode": "malvar",
+        "raw_kernel_reconstruction": false,
+        "raw_kernel_windows": [
+          1,
+          5,
+          17
+        ],
+        "raw_kernel_phase_conditioning": false,
+        "raw_directional_residual": false,
+        "raw_directional_bank_context": false,
+        "raw_directional_bank_detach_input": false,
+        "raw_spectral_residual": false,
+        "raw_frequency_features": false,
+        "raw_frequency_window": 64,
+        "raw_spatial_features": false,
+        "raw_global_features": false,
+        "raw_global_conditioning": "legacy-v1",
+        "late_rgb_refinement": "none",
+        "isotropic_groups": 6,
+        "isotropic_blocks": 8,
+        "isotropic_local_width": 32,
+        "isotropic_raw_gain": 1.0,
+        "isotropic_residual_scale": 1.0
+      },
+      "shot": 0.00128,
+      "read": 6.5536e-06,
+      "pattern": "RGGB",
+      "raw_metadata": {
+        "source": "/home/dllu/proj/demosaic/.cache/v120-headroom-v1/pair/DSCF3879.raf",
+        "camera": "GFX100S",
+        "pattern": "RGGB",
+        "black_levels": [
+          4101.0,
+          4098.0,
+          4104.0,
+          4106.0
+        ],
+        "white_levels": [
+          65535.0,
+          65535.0,
+          65535.0,
+          65535.0
+        ],
+        "white_balance": [
+          1.5132450331125828,
+          1.0,
+          2.2152317880794703
+        ],
+        "camera_to_srgb": [
+          [
+            1.0725188393098881,
+            0.17123593128834644,
+            -0.24375477059823436
+          ],
+          [
+            -0.1267191317089774,
+            1.4310509369654432,
+            -0.3043318052564657
+          ],
+          [
+            -0.009697676902906037,
+            -0.29348063283422965,
+            1.3031783097371357
+          ]
+        ],
+        "flip": 0,
+        "iso": 6400,
+        "adc_white_level": 65535.0,
+        "make": "FUJIFILM",
+        "xyz_to_camera": [
+          [
+            1.6211999654769897,
+            -0.8422999978065491,
+            -0.1582999974489212
+          ],
+          [
+            -0.4336000084877014,
+            1.2582999467849731,
+            0.19370000064373016
+          ],
+          [
+            -0.019500000402331352,
+            0.07259999960660934,
+            0.6198999881744385
+          ]
+        ]
+      },
+      "noise_profile": null,
+      "checkpoint_setup_seconds": 1.9180957400240004,
+      "end_to_end_seconds": 54.206906534032896,
+      "tensorrt": {
+        "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+        "checkpoint_sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb",
+        "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+        "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+        "gpu": "NVIDIA GB10",
+        "capability": [
+          12,
+          1
+        ],
+        "cuda": "13.0",
+        "tensorrt": "11.4.0.106",
+        "tile": 512,
+        "batch_size": 4,
+        "plans": {
+          "trunk": {
+            "sha256": "4756ed801b643bb275eafcfe1f0131d40d9872544c174bd3792d7b0dcad1c5d0",
+            "compiled": false
+          },
+          "dino": {
+            "sha256": "837e877561b6bec4cb791e369b10bbc0bdbf272b751a40329588e9b037163daa",
+            "compiled": false
+          }
+        },
+        "setup_seconds": 0.14072615280747414,
+        "evaluated_tiles": {
+          "trunk": 389,
+          "dino": 389
+        }
+      },
+      "seconds": 50.9246612128336,
+      "tile_seconds": 50.86473346897401,
+      "compute_transfer_seconds": 50.27681288612075,
+      "blend_seconds": 0.5023155813105404,
+      "megapixels": 101.995852,
+      "tiles": 520,
+      "tile": 512,
+      "overlap": 64,
+      "tile_grid_alignment": 2,
+      "tile_stride": 448,
+      "batch_size": 4,
+      "self_ensemble": "none",
+      "model_views_per_tile": 1,
+      "clipped_context": null,
+      "fused_vst_inverse": true,
+      "highlight_guard": {
+        "threshold": 0.98,
+        "fp32_tiles": 131
+      },
+      "compute_precision": "float16",
+      "refinement_compute_precision": "float32",
+      "memory_format": "channels_last",
+      "peak_cuda_gb": 3.163815936,
+      "cudnn_autotune": {
+        "enabled": false
+      },
+      "phase_harmonic": {
+        "enabled": false
+      }
+    }
+  },
+  "batch": {
+    "checkpoint": "/mnt/external/demosaic/models/v120-final20000.pt",
+    "precision": "CUDA FP16 autocast",
+    "self_ensemble": "none",
+    "noise_policy": "Explicit coefficients or ADC-floor-aware input-only Haar fit, nominal ISO fallback",
+    "requested_linear_headroom": "auto",
+    "preview": "Original darktable edits; RAW preparation calibrated to DNG scale; RAW/profiled denoising disabled; sRGB JPEG 4:4:4",
+    "completed": [
+      {
+        "source": "/home/dllu/proj/demosaic/.cache/v120-headroom-v1/pair/DSCF3879.raf",
+        "xmp": "/home/dllu/proj/demosaic/.cache/v120-headroom-v1/pair/DSCF3879.raf.xmp",
+        "linear_headroom": 2.7192506790161133,
+        "darktable_nominal_white": 24100,
+        "checkpoint_sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb",
+        "source_sha256": "15b98ea5d27a88a698cc8fd350fa433ff953aa570b379d7feab975c4a8b60634",
+        "xmp_sha256": "2dcdf724b366e00d1e88e4aaca97eccab93eb9e1c42f001ba073c806d58701e3",
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "noise_method": "explicit",
+        "noise_estimate": null,
+        "inference": {
+          "tensorrt": {
+            "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+            "checkpoint_sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb",
+            "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+            "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+            "gpu": "NVIDIA GB10",
+            "capability": [
+              12,
+              1
+            ],
+            "cuda": "13.0",
+            "tensorrt": "11.4.0.106",
+            "tile": 512,
+            "batch_size": 4,
+            "plans": {
+              "trunk": {
+                "sha256": "4756ed801b643bb275eafcfe1f0131d40d9872544c174bd3792d7b0dcad1c5d0",
+                "compiled": false
+              },
+              "dino": {
+                "sha256": "837e877561b6bec4cb791e369b10bbc0bdbf272b751a40329588e9b037163daa",
+                "compiled": false
+              }
+            },
+            "setup_seconds": 0.1422299479600042,
+            "evaluated_tiles": {
+              "trunk": 520,
+              "dino": 520
+            }
+          },
+          "seconds": 19.625581856118515,
+          "tile_seconds": 19.571564976125956,
+          "compute_transfer_seconds": 19.1305362933781,
+          "blend_seconds": 0.38541821553371847,
+          "megapixels": 101.995852,
+          "tiles": 520,
+          "tile": 512,
+          "overlap": 64,
+          "tile_grid_alignment": 2,
+          "tile_stride": 448,
+          "batch_size": 4,
+          "self_ensemble": "none",
+          "model_views_per_tile": 1,
+          "clipped_context": null,
+          "fused_vst_inverse": true,
+          "highlight_guard": null,
+          "compute_precision": "float16",
+          "refinement_compute_precision": "float32",
+          "memory_format": "channels_last",
+          "peak_cuda_gb": 1.9892608
+        },
+        "hot_pixels": {
+          "enabled": false
+        },
+        "capture_exif_copied": true,
+        "outputs": [
+          {
+            "name": "DSCF3879-v120-final20000.dng",
+            "bytes": 611980958,
+            "sha256": "9b30ac20608e5120219d71c50544475982cf8ff7130ecec0fefb3e2a9ef9f48a"
+          },
+          {
+            "name": "DSCF3879-v120-final20000.jpg",
+            "bytes": 19329522,
+            "sha256": "5d7a20a9c7081fbdd4f8a22aa949bf3bb85385825940016ccc86461cc1a41ab4"
+          },
+          {
+            "name": "DSCF3879-v120-final20000.dng.xmp",
+            "bytes": 638,
+            "sha256": "4dbcf7eb0e5f75e1346579620aec45cde7684b18c7718e05b36722b7600325ba"
+          }
+        ]
+      }
+    ],
+    "model_config": {
+      "restoration_backbone": "pretrained-rgb",
+      "width": 64,
+      "encoder_blocks": [
+        2,
+        2,
+        4
+      ],
+      "middle_blocks": 6,
+      "decoder_blocks": [
+        2,
+        2,
+        2
+      ],
+      "attention": true,
+      "dino": true,
+      "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+      "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+      "dino_lora_rank": 0,
+      "dino_input_adapter": false,
+      "dino_feature_fusion": "convnext-pyramid",
+      "camera_conditioning": true,
+      "noise_modulation": false,
+      "physical_fp32": true,
+      "baseline": "bilinear",
+      "prior_window": 7,
+      "standardized_noise": false,
+      "noise_refinement": false,
+      "refinement_width": 24,
+      "refinement_blocks": 4,
+      "refinement_window": 63,
+      "coarse_refinement_factor": 0,
+      "coarse_refinement_width": 24,
+      "coarse_refinement_blocks": 4,
+      "coarse_refinement_window": 31,
+      "pyramid_refinement": false,
+      "pyramid_measurements": true,
+      "pyramid_width": 24,
+      "pyramid_blocks": 2,
+      "variance_stabilization": true,
+      "physical_anchors": true,
+      "rgb_processing_scale": 1,
+      "packed_detail_prior": false,
+      "rgb_hidden_autocast": false,
+      "rgb_center_camera_matrix": false,
+      "rgb_middle_skip_fp32": true,
+      "adc_cfa_projection": false,
+      "adc_cfa_projection_mode": "malvar",
+      "raw_kernel_reconstruction": false,
+      "raw_kernel_windows": [
+        1,
+        5,
+        17
+      ],
+      "raw_kernel_phase_conditioning": false,
+      "raw_directional_residual": false,
+      "raw_directional_bank_context": false,
+      "raw_directional_bank_detach_input": false,
+      "raw_spectral_residual": false,
+      "raw_frequency_features": false,
+      "raw_frequency_window": 64,
+      "raw_spatial_features": false,
+      "raw_global_features": false,
+      "raw_global_conditioning": "legacy-v1",
+      "late_rgb_refinement": "none",
+      "isotropic_groups": 6,
+      "isotropic_blocks": 8,
+      "isotropic_local_width": 32,
+      "isotropic_raw_gain": 1.0,
+      "isotropic_residual_scale": 1.0
+    },
+    "checkpoint_sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb",
+    "checkpoint_step": 20000
+  },
+  "batch_seconds": 31.8,
+  "matched_channel_codes": 305987556,
+  "rebuild_rms_dn16": 1.6157417758747108,
+  "rebuild_peak_dn16": 527.3086795806885,
+  "bench": {
+    "checkpoint": "/mnt/external/demosaic/models/v120-final20000.pt",
+    "checkpoint_snapshot": "/home/dllu/proj/demosaic/.cache/v120-trt-v1/weights/weights-a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb.pt",
+    "checkpoint_sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb",
+    "model_config": {
+      "restoration_backbone": "pretrained-rgb",
+      "width": 64,
+      "encoder_blocks": [
+        2,
+        2,
+        4
+      ],
+      "middle_blocks": 6,
+      "decoder_blocks": [
+        2,
+        2,
+        2
+      ],
+      "attention": true,
+      "dino": true,
+      "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+      "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+      "dino_lora_rank": 0,
+      "dino_input_adapter": false,
+      "dino_feature_fusion": "convnext-pyramid",
+      "camera_conditioning": true,
+      "noise_modulation": false,
+      "physical_fp32": true,
+      "baseline": "bilinear",
+      "prior_window": 7,
+      "standardized_noise": false,
+      "noise_refinement": false,
+      "refinement_width": 24,
+      "refinement_blocks": 4,
+      "refinement_window": 63,
+      "coarse_refinement_factor": 0,
+      "coarse_refinement_width": 24,
+      "coarse_refinement_blocks": 4,
+      "coarse_refinement_window": 31,
+      "pyramid_refinement": false,
+      "pyramid_measurements": true,
+      "pyramid_width": 24,
+      "pyramid_blocks": 2,
+      "variance_stabilization": true,
+      "physical_anchors": true,
+      "rgb_processing_scale": 1,
+      "packed_detail_prior": false,
+      "rgb_hidden_autocast": false,
+      "rgb_center_camera_matrix": false,
+      "rgb_middle_skip_fp32": true,
+      "adc_cfa_projection": false,
+      "adc_cfa_projection_mode": "malvar",
+      "raw_kernel_reconstruction": false,
+      "raw_kernel_windows": [
+        1,
+        5,
+        17
+      ],
+      "raw_kernel_phase_conditioning": false,
+      "raw_directional_residual": false,
+      "raw_directional_bank_context": false,
+      "raw_directional_bank_detach_input": false,
+      "raw_spectral_residual": false,
+      "raw_frequency_features": false,
+      "raw_frequency_window": 64,
+      "raw_spatial_features": false,
+      "raw_global_features": false,
+      "raw_global_conditioning": "legacy-v1",
+      "late_rgb_refinement": "none",
+      "isotropic_groups": 6,
+      "isotropic_blocks": 8,
+      "isotropic_local_width": 32,
+      "isotropic_raw_gain": 1.0,
+      "isotropic_residual_scale": 1.0
+    },
+    "step": 20000,
+    "hardware": "NVIDIA GB10",
+    "torch": "2.14.1+cu130",
+    "height": 540,
+    "width": 700,
+    "finite": true,
+    "target_seconds": 10,
+    "warmed": true,
+    "tensorrt": {
+      "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+      "checkpoint_sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb",
+      "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+      "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+      "gpu": "NVIDIA GB10",
+      "capability": [
+        12,
+        1
+      ],
+      "cuda": "13.0",
+      "tensorrt": "11.4.0.106",
+      "tile": 512,
+      "batch_size": 4,
+      "plans": {
+        "trunk": {
+          "sha256": "ee4e316a8328031c2dca06879ae909193c23a7612b4b34c5cd1ec3542c42aef9",
+          "compiled": false
+        },
+        "dino": {
+          "sha256": "ce4e19691d0d498fbceee4f9e77641b7a4c37cbe3cb94be498e4a11d5e9fb8fa",
+          "compiled": false
+        }
+      },
+      "setup_seconds": 0.14003981021232903,
+      "evaluated_tiles": {
+        "trunk": 4,
+        "dino": 4
+      }
+    },
+    "seconds": 0.15748417610302567,
+    "tile_seconds": 0.15429957606829703,
+    "compute_transfer_seconds": 0.15077428705990314,
+    "blend_seconds": 0.003258136101067066,
+    "megapixels": 0.378,
+    "tiles": 4,
+    "tile": 512,
+    "overlap": 64,
+    "tile_grid_alignment": 2,
+    "tile_stride": 448,
+    "batch_size": 4,
+    "self_ensemble": "none",
+    "model_views_per_tile": 1,
+    "clipped_context": null,
+    "fused_vst_inverse": false,
+    "highlight_guard": null,
+    "compute_precision": "float16",
+    "refinement_compute_precision": "float32",
+    "memory_format": "channels_last",
+    "peak_cuda_gb": 1.955705344
+  },
+  "bindings": {
+    "full": {
+      "path": "/home/dllu/proj/demosaic/.cache/v120-trt-v1/full.tif",
+      "sha256": "6e1a656fd3676e8db5283346f7785f97726da8e4f3e44d2bd91987c28b476937"
+    },
+    "warm": {
+      "path": "/home/dllu/proj/demosaic/.cache/v120-trt-v1/warm.tif",
+      "sha256": "6e1a656fd3676e8db5283346f7785f97726da8e4f3e44d2bd91987c28b476937"
+    },
+    "rebuilt": {
+      "path": "/home/dllu/proj/demosaic/.cache/v120-trt-v1/rebuilt.tif",
+      "sha256": "18dd0f3d1ed7f7b0cd16f2e49eb16b41ba0f284c94ea7ed6060ea15a655c1bac"
+    },
+    "guard": {
+      "path": "/home/dllu/proj/demosaic/.cache/v120-trt-v1/guard.tif",
+      "sha256": "8a994d4eac484413a52ae7ab4aa1aa1f2f8a713b3570a1e899b9a84325e40bf7"
+    }
+  }
+}

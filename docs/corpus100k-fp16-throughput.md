@@ -133,8 +133,8 @@ is 0.552 DN16 RMS, with 99.34% of codes within one. Planted weak-wire
 response moves −0.002 percentage points. Selective FP8 saves another
 1.44 s in that run and adds 8.42 DN16 of mean quiet chroma RMS at
 ISO6400. Two DINO NVFP4 projections gave no measured speed gain. The
-engine remains a prototype. Use the ordinary CLI for the supported
-FP16 path with pinned checkpoint staging. The 100 MP in 10 seconds
+engine in this study was a prototype. The ordinary CLI now supports compiled
+FP16 DRUNet and DINO inference with `--tensorrt-cache`. [Current usage and validation](v120-tensorrt.md). The 100 MP in 10 seconds
 target remains unmet. [FP16 usage](corpus100k-mixed-precision.md#running-the-faster-path) ·
 [Lower-bit tradeoffs](corpus100k-faster-inference.md#warm-tensorrt-comparison).
 

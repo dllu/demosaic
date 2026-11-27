@@ -61,6 +61,10 @@ reproduced every code of the matching auto TIFF. [DNG highlight editing and nati
 [Unit-scale batch receipts](results/v120-linear-headroom-v1/dng.json) ·
 [Precision comparison](v120-guarded-precision.md)
 
+With `--tensorrt-cache .cache/tensorrt --fused-vst`, cached V120 FP16
+exported the 102 MP auto-scale DNG, JPEG and sidecar in 31.80 s. The DNG
+matched every channel code in its compiled TIFF. [Setup and measurements](v120-tensorrt.md)
+
 The exporter also accepts `--fused-vst` for CUDA inverse-table evaluation
 and `--skip-clipped-context` for camera-calibrated bypass of DINO on
 heavily clipped tiles. Each image's inference record contains the active

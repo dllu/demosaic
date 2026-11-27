@@ -503,6 +503,12 @@ CUDA inference. Add `--guard-highlights` for closer FP32 agreement around
 saturation. Each tile with a normalized RAW peak ≥0.98 then runs in IEEE FP32.
 The guard requires FP32 refinement and a checkpoint with standard autocast.
 The JSON sidecar records the threshold and FP32 tile count under `highlight_guard`.
+For repeated exports on NVIDIA CUDA, `infer`, `benchmark` and the DNG
+batch exporter accept `--tensorrt-cache .cache/tensorrt` with FP16.
+The cache compiles for the selected checkpoint, tile and batch size.
+On the GB10, V120 took 19.27 s for a 102 MP frame with warm plans.
+[Install TensorRT and check the image differences](v120-tensorrt.md).
+
 Use `--precision float32` to reproduce the FP32 reference policy.
 [V120 timing and native comparisons](v120-guarded-precision.md).
 

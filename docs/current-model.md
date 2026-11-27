@@ -40,6 +40,12 @@ worst raw mean bias765.7 DN16 versus V12055.5; physical corrections repair most
 of it. These costs keep the completed control experimental.
 [Research status](experiments.md).
 
+For repeated V120 restores on the GB10, add `--tensorrt-cache .cache/tensorrt`
+to the 512/64 FP16 command. A 102 MP restore took 19.27 s, with a paired
+tile-loop reduction of 28.75% and a 0.00010 dB lower fixed photo mean.
+All eight standing native views changed by at most one sRGB8 code.
+[Setup, full-frame timing and quality](v120-tensorrt.md)
+
 For V120 on the GB10, the [full-frame precision comparison](v120-guarded-precision.md)
 measures 28.27 s with plain FP16 and 56.33 s with the optional highlight
 guard versus 129.13 s for autotuned FP32. The guard cuts near-saturation
@@ -55,39 +61,20 @@ stored scale. Petal and fabric color improve while fine texture remains soft.
 The DNG exporter supports the same scale and carries it into darktable edits.
 [Exposure edits and native DNG comparisons](dng-headroom.md)
 
-[Corpus 100k FP16 inference](corpus100k-mixed-precision.md) uses the same
-EMA with standard CUDA autocast. It restores the 102 MP GFX frame in
-53.40 s versus 287.38 s with IEEE FP32. Native sky, fine detail and both
-fences look alike, with a small additional error on the clipped dahlia.
-[CUDA checkpoint staging](corpus100k-faster-inference.md) drops setup from
-52.59 to 2.52 s with identical RGB16 export. TensorRT FP16 saves another
-11.9% of warmed restore time and changes the fixed photo and camera mean
-scores by less than 0.0002 dB versus eager FP16. Keep 512-pixel tiles with
-64 pixels of overlap in the supported CUDA CLI. Larger, narrower-overlap
-tiles save 19.5% in a paired screen and change clipped colors. Selective FP8
-adds chroma variation on quiet fields. Keeping the full RAW and FP32 blend
-on CUDA roughly doubles peak CUDA allocation for similar restore time.
-Fresh cuDNN FP16 searches give no repeatable full-frame gain and
-differ by 0.242 DN16 RMS between processes. Compiling both the trunk
-and DINO with TensorRT reduces paired forward time by 17.2%
-versus eager FP16 across all 520 GFX tiles. Compiling DINO adds a 4.1%
-gain in a paired tile loop including transfer and blending. The full RGB16
-output differs by 0.544 DN16 RMS from IEEE FP32, and the fixed photo and
-camera means move by at most 0.00024 dB versus the trunk-only engine.
-Near-white background cases still show the largest photo differences.
-A new paired full-frame tile loop confirms a 16.5% reduction from
-compiling both networks at the same 512/64 geometry. Reducing overlap to
-32 saves another 8.9%, with larger changes at seams and around bright
-lights. The full-frame RMS difference rises to 11.50 DN16 versus the
-matched compiled 512/64 export. [Compiled DINO review](corpus100k-trt-dino.md) ·
-[Fixed-tile overlap review](corpus100k-overlap.md).
-At that fixed geometry, eager batch eight ties batch four while raising
-PyTorch CUDA allocation from 2.31 to 4.06 GB. The compiled batch-two
-path uses 1.21 GB of PyTorch CUDA memory and takes 3.7% longer than
-compiled batch four. [Full-frame batch replay](corpus100k-fp16-batch.md).
-[Tile geometry and TensorRT quality](corpus100k-fp16-throughput.md) ·
-[CUDA tile transport](corpus100k-device-tiles.md) ·
-[Full-frame cuDNN search](corpus100k-cudnn-fp16.md).
+Corpus 100k also takes 19.27 s on the platform frame with cached FP16
+engines. Across the 520 tiles, the paired loop takes 18.03 s versus 25.81 s
+for eager FP16. At two stops down the fixed highlight score is 25.77506 dB
+with the compiled path and 25.77566 dB with eager FP16. Weak cab crossings
+and soft petal texture persist. Use 512-pixel tiles, 64-pixel overlap and
+batch four. [Current Corpus timing and native comparisons](v120-tensorrt.md#corpus-100k)
+
+Earlier Corpus studies found that reducing overlap to 32 saved another 8.9%
+in a paired tile loop, with larger seam and bright-light errors. The 102 MP
+RMS difference rose to 11.50 DN16 against the matched 512/64 export.
+Selective FP8 added chroma variation in quiet fields, and full-frame GPU
+transport roughly doubled peak CUDA allocation for similar restore time.
+[Overlap](corpus100k-overlap.md) · [Batch size](corpus100k-fp16-batch.md) ·
+[Precision](corpus100k-fp16-throughput.md) · [CUDA transport](corpus100k-device-tiles.md)
 
 A [crop study of weak-wire amplitude](detail-phase-pooling.md) on Local 50k finds a small paired-error advantage from pooling along the wire. Fine real cab crossings remain incomplete.
 
