@@ -186,3 +186,51 @@ def test_invalid_packed_dino_grid_reports_geometry_error(tile, overlap):
             overlap=overlap,
             device="cpu",
         )
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="Checks CUDA autocast routing")
+def test_highlight_guard_routes_overlaps_and_preserves_blend_order():
+    class Probe(torch.nn.Module):
+        def forward(self, tiles, variance, colors, wb, matrix):
+            flag = torch.is_autocast_enabled("cuda")
+            return torch.full((len(tiles), 3, 32, 32), float(flag), device=tiles.device)
+
+    # The exact-threshold sample belongs to tiles starting at x=24 and x=48.
+    raw = np.full((31, 103), np.nextafter(np.float32(0.98), np.float32(0)), dtype=np.float32)
+    raw[30, 52] = 0.98
+    rgb, stats = restore_tiled(
+        Probe(),
+        raw,
+        color_indices("BGGR"),
+        shot=0.001,
+        read=0,
+        tile=32,
+        overlap=8,
+        batch_size=3,
+        device="cuda",
+        precision="float16",
+        guard_highlights=True,
+    )
+    assert stats["highlight_guard"] == {"threshold": 0.98, "fp32_tiles": 2}
+    assert stats["tiles"] == 4
+    edge = torch.hann_window(32, periodic=False).clamp_min(0.02)
+    weight = edge[:, None] * edge[None, :]
+    expected, norm = torch.zeros(32, 104), torch.zeros(32, 104)
+    for x, amp in [(0, True), (24, False), (48, False), (72, True)]:
+        expected[:, x : x + 32].add_(float(amp) * weight)
+        norm[:, x : x + 32].add_(weight)
+    torch.testing.assert_close(rgb, (expected / norm)[:31, :103].expand_as(rgb), rtol=0, atol=0)
+
+
+def test_highlight_guard_rejects_cpu():
+    with pytest.raises(ValueError, match="Highlight guarding requires CUDA float16"):
+        restore_tiled(
+            torch.nn.Identity(),
+            np.zeros((32, 32)),
+            color_indices("RGGB"),
+            shot=0,
+            read=0,
+            device="cpu",
+            precision="float16",
+            guard_highlights=True,
+        )

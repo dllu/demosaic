@@ -5,6 +5,7 @@ import shutil
 import subprocess
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from uuid import uuid4
 
 import numpy as np
 import tifffile
@@ -127,20 +128,51 @@ def orient(array, flip):
 
 def write_rgb16(path, rgb, *, metadata=None, color_space="linear-camera-RGB", flip=0):
     """Round once to tagged 16-bit TIFF, with bounded strip-sized temporaries."""
+    _write_strips(path, rgb, metadata=metadata, color_space=color_space, flip=flip)
+
+
+def write_preview16(path, rgb, wb=None, matrix=None, *, metadata=None, flip=0):
+    """Render CPU camera RGB (3×H×W) to an oriented, color-managed sRGB16 TIFF."""
+    import torch
+
+    from .color import render
+
+    wb = None if wb is None else torch.as_tensor(wb, dtype=torch.float32).reshape(1, 3)
+    matrix = (
+        None if matrix is None else torch.as_tensor(matrix, dtype=torch.float32).reshape(1, 3, 3)
+    )
+
+    def render_strip(block):
+        # A rotated NumPy view can have negative strides. Only make the
+        # active output strip contiguous before applying the camera transform.
+        chw = torch.from_numpy(np.ascontiguousarray(block.transpose(2, 0, 1)))
+        return render(chw[None], wb, matrix)[0].permute(1, 2, 0).numpy()
+
+    _write_strips(
+        path,
+        rgb.permute(1, 2, 0).numpy(),
+        metadata=metadata,
+        color_space="sRGB",
+        flip=flip,
+        transform=render_strip,
+    )
+
+
+def _write_strips(path, rgb, *, metadata, color_space, flip, transform=None):
     path = writable_path(path)
     if rgb.ndim != 3 or rgb.shape[-1] != 3 or not all(rgb.shape):
         raise ValueError("Expected finite H×W×3 RGB")
     rows_per_strip = 128
-    # Validate before opening the temporary file, without a full-frame bool array.
-    for start in range(0, rgb.shape[0], rows_per_strip):
-        if not np.isfinite(rgb[start : start + rows_per_strip]).all():
-            raise ValueError("Expected finite H×W×3 RGB")
     path.parent.mkdir(parents=True, exist_ok=True)
     array = orient(rgb, flip)
 
     def strips():
         for start in range(0, array.shape[0], rows_per_strip):
             block = array[start : start + rows_per_strip]
+            if transform is not None:
+                block = transform(block)
+            if not np.isfinite(block).all():
+                raise ValueError("Expected finite H×W×3 RGB")
             # Keep the original arithmetic/dtype and round-to-even behavior.
             # tifffile accepts byte strips; ndarray iterators mean whole pages.
             yield np.rint(np.clip(block, 0, 1) * 65535).astype(np.uint16).tobytes()
@@ -156,7 +188,7 @@ def write_rgb16(path, rgb, *, metadata=None, color_space="linear-camera-RGB", fl
 
         profile = ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes()
         tags.append((34675, "B", len(profile), profile, False))
-    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary = path.with_name(f".{path.name}.{uuid4().hex}.tmp")
     try:
         tifffile.imwrite(
             temporary,

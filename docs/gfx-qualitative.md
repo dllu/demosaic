@@ -1,7 +1,9 @@
 # GFX100S qualitative comparisons
 
-**Review map updated November 20, 2026.** This page retains checkpoint-specific
+**Review map updated November 27, 2026.** This page retains checkpoint-specific
 historical boards. Use these reports for the current completed comparisons:
+
+- [V120 FP16 and highlight guard](v120-guarded-precision.md#standing-gfx-comparisons) covers the four native full-frame ROIs and the largest precision differences at the neon sign and rail.
 
 - [Along-wire pooling on Local 50k](detail-phase-pooling.md#standing-gfx100s-comparisons) keeps the sky identical to the parent and coarse fence crossings connected.
 

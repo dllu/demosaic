@@ -1,6 +1,6 @@
 # Fine green fence beside the red train
 
-**Review map updated November 20, 2026.** The optional adjacent-donor
+**Review map updated November 27, 2026.** The optional adjacent-donor
 fit shows both directions in the right cab ROI, with uneven contrast and
 an overly regular lattice in places. The version-specific gallery below
 preserves its original comparison pixels and provenance.
@@ -8,6 +8,7 @@ preserves its original comparison pixels and provenance.
 
 | Review | Relevant outcome |
 | --- | --- |
+| [V120 FP16 and highlight guard](v120-guarded-precision.md#standing-gfx-comparisons) | All cab tiles take the FP16 route under both profiles. The transferred profile shows more diagonal texture. Fine crossings remain incomplete |
 | [Along-wire pooling on Local 50k](detail-phase-pooling.md#standing-gfx100s-comparisons) | The second nominal right direction has 20 local allocations and zero along-wire extensions. The two profiles retain weak and interrupted crossings |
 | [Measured weak-wire amplitude](detail-phase-amplitude.md#standing-gfx100s-comparisons) | Both ROIs, profiles and JPEGs viewed at ×4 and ×16. No extra amplitude is supported for the second nominal right diagonal among its 20 eligible stations. The rendered fine crossings remain incomplete |
 | [Multiple wide Bayer nominations](detail-phase-shortlist.md#standing-gfx100s-comparisons) | Both ROIs, profiles and JPEGs viewed at ×4 and ×16. The second measured right direction passes at 20 of 25 nominal stations versus 4 with one nomination. Right diagonal texture changes subtly and fine crossings remain incomplete |

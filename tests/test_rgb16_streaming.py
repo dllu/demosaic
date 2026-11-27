@@ -43,7 +43,7 @@ def test_native_pixels_match_previous_export(tmp_path, dtype, flip, turns, layou
         }
         np.testing.assert_array_equal(tif.asarray(), expected)
     np.testing.assert_array_equal(rgb, original)
-    assert not path.with_suffix(".tiff.tmp").exists()
+    assert not list(tmp_path.glob("*.tmp"))
 
 
 def test_final_partial_strip_and_byte_stream(tmp_path, monkeypatch):
@@ -81,7 +81,7 @@ def test_nonfinite_last_strip_keeps_destination(tmp_path, bad_value):
     with pytest.raises(ValueError, match="finite"):
         write_rgb16(output, rgb)
     assert output.read_bytes() == b"existing destination"
-    assert not output.with_suffix(".tiff.tmp").exists()
+    assert not list(tmp_path.glob("*.tmp"))
 
 
 def test_failed_write_keeps_destination_and_removes_partial(tmp_path, monkeypatch):
@@ -96,4 +96,30 @@ def test_failed_write_keeps_destination_and_removes_partial(tmp_path, monkeypatc
     with pytest.raises(OSError, match="partial write"):
         write_rgb16(output, np.zeros((259, 7, 3), dtype=np.float32))
     assert output.read_bytes() == b"existing destination"
-    assert not output.with_suffix(".tiff.tmp").exists()
+    assert not list(tmp_path.glob("*.tmp"))
+
+
+@pytest.mark.parametrize("flip", [0, 3, 5, 6])
+@pytest.mark.parametrize("with_camera", [False, True])
+def test_preview_strips_match_full_frame_render(tmp_path, flip, with_camera):
+    import torch
+
+    from demosaic.color import render
+    from demosaic.io import orient, write_preview16
+
+    # Non-contiguous sensor crop with partial strips in either orientation.
+    rgb = torch.randn(3, 263, 164, generator=torch.Generator().manual_seed(42))[:, :, :161]
+    wb = torch.tensor([[1.51, 1.0, 2.21]]) if with_camera else None
+    matrix = (
+        torch.tensor([[[1.1, 0.2, -0.3], [-0.1, 1.4, -0.3], [0.1, -0.3, 1.2]]])
+        if with_camera
+        else None
+    )
+    expected = render(rgb[None], wb, matrix)[0].permute(1, 2, 0).numpy()
+    path = tmp_path / "preview.tiff"
+    write_preview16(path, rgb, wb, matrix, flip=flip)
+    with tifffile.TiffFile(path) as tif:
+        assert 34675 in tif.pages[0].tags
+        np.testing.assert_array_equal(
+            tif.asarray(), orient(np.rint(expected * 65535).astype(np.uint16), flip)
+        )

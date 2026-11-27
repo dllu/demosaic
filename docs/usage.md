@@ -458,7 +458,8 @@ black-subtracted samples; narrow-range shadow crops can still be rejected.
 
 The main TIFF is linear **camera RGB**, before WB and color conversion, with a
 JSON description. It is not a rendered sRGB TIFF. `--preview` produces a separate
-16-bit sRGB TIFF with an embedded ICC profile. Its camera-matrix conversion is a
+16-bit sRGB TIFF with an embedded ICC profile. The CLI renders it in strips
+to bound working memory. [Preview memory measurements](rgb16-strip-export.md#rendering-the-optional-102-mp-srgb-preview). Its camera-matrix conversion is a
 basic preview, not an ICC/DCP-quality camera profile or highlight reconstruction.
 All outputs round to uint16 once; no intermediate 8-bit output is used. Input
 files are never overwritten by the inference command.
@@ -475,6 +476,14 @@ compute precision. New checkpoints keep physical interpolation, the variance
 prior, color conversion and overlap accumulation in FP32. Explicit `float32`
 also disables TF32; CPU inference uses FP32. Training defaults to BF16.
 The output sidecar records the effective compute precision and memory layout.
+Use `--precision float16 --tile 512 --overlap 64 --batch-size 4` for fast V120
+CUDA inference. Add `--guard-highlights` for closer FP32 agreement around
+saturation. Each tile with a normalized RAW peak ≥0.98 then runs in IEEE FP32.
+The guard requires FP32 refinement and a checkpoint with standard autocast.
+The JSON sidecar records the threshold and FP32 tile count under `highlight_guard`.
+Use `--precision float32` to reproduce the FP32 reference policy.
+[V120 timing and native comparisons](v120-guarded-precision.md).
+
 For Corpus 100k on the GB10, use `--precision float16`. Tiled restore on
 the 102 MP GFX frame falls from 287.38 to 53.40 seconds versus IEEE FP32.
 Weak-wire response and the native GFX crops stay visually close to FP32.

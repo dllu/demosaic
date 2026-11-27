@@ -47,3 +47,20 @@ regressions in [test_rgb16_streaming.py](../tests/test_rgb16_streaming.py).
 The running matched 40k trials and queued quality, compilation and corrected-grid
 studies use their frozen source snapshots and retain the original writer. Their
 evidence and timing scopes remain separate from this export-only change.
+
+## Rendering the optional 102 MP sRGB preview
+
+The inference CLI also applies the camera white balance, matrix and sRGB
+transfer function in output strips. A 102 MP check used the decoded V120
+FP16 linear TIFF of DSCF3879 as common input. The full-frame renderer and
+strip renderer produced identical values across all 305,987,556 decoded
+sRGB16 channels. Camera orientation is applied before strip rendering.
+Regression fixtures cover the four supported orientations, partial strips
+and inputs with and without camera calibration.
+
+On the GB10 host, median peak process RSS over three fresh processes each
+fell from **7.66 GiB to 2.25 GiB**. These high-water marks include preparing
+the common float32 input. Render, quantization and TIFF write took
+2.45–6.05 s with the full-frame renderer and 2.50–2.91 s in strips, with
+four CPU threads. The memory reduction is repeatable. The timing ranges
+overlap. [Measurements](results/v120-guarded-v1/preview.json)

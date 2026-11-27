@@ -4,9 +4,13 @@ Joint Bayer demosaicing and denoising in linear camera RGB, with physical noise
 conditioning, a pretrained DRUNet trunk, frozen DINOv3 context and tiled 16-bit output.
 
 **Use V120 Small for general inference.** It scores 37.04008 dB on the fixed
-427-photo benchmark and has verified 102MP RGB16 exports. Fine foliage, weak
+427-photo FP32 benchmark and has verified 102MP RGB16 exports. Fine foliage, weak
 mesh, neon and dark-field mottle remain weaknesses. The 100MP-in-10-seconds
-speed target is still unmet.
+speed target is still unmet. On the GB10, V120 restores the 102 MP platform
+frame in **28 s with FP16**, **56 s with the highlight guard**, and **129 s
+with autotuned FP32**. The guard puts bright tiles back in FP32 and cuts
+the maximum difference near saturation from 51 to 2 RGB16 codes.
+[Timing, fixed panels and native crops](docs/v120-guarded-precision.md)
 
 [Model choices and tradeoffs](docs/current-model.md) ·
 [PSNR history and camera coverage](docs/performance-history.md) ·
@@ -41,7 +45,7 @@ uv run demosaic infer /mnt/external/demosaic/models/v120-final20000.pt photo.raf
   /mnt/external/demosaic/output/photo-linear.tiff \
   --preview /mnt/external/demosaic/output/photo-srgb.tiff \
   --shot 0.001 --read 0.000001 \
-  --tile 512 --overlap 64 --batch-size 4 --precision float32 --cudnn-benchmark
+  --tile 512 --overlap 64 --batch-size 4 --precision float16
 ```
 
 Noise coefficients above are examples; use suitable camera/input priors.

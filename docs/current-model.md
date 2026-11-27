@@ -1,6 +1,6 @@
 # Current model choices
 
-Reviewed November 20, 2026. **V120 Small is the general inference recommendation.**
+Reviewed November 27, 2026. **V120 Small is the general inference recommendation.**
 The [Corpus 100k EMA](full-corpus-long100k.md#broader-evaluation) scores
 37.24747 dB on the fixed photo benchmark, +0.20739 dB over V120.
 It loses 0.03046 dB on unseen measured CFA and has a visible
@@ -27,6 +27,13 @@ The [complete ADC-color panel](full-corpus-control20k-color-review.md) exposes
 worst raw mean bias765.7 DN16 versus V12055.5; physical corrections repair most
 of it. These costs keep the completed control experimental.
 [Research status](experiments.md).
+
+For V120 on the GB10, the [full-frame precision comparison](v120-guarded-precision.md)
+measures 28.27 s with plain FP16 and 56.33 s with the optional highlight
+guard versus 129.13 s for autotuned FP32. The guard cuts near-saturation
+RGB16 RMS difference from 2.551 to 0.053 codes on the platform scene.
+The fixed photo mean moves +0.00003 dB with plain FP16 and the unseen-camera
+mean moves −0.00057 dB. The clipped dahlia still shows inaccurate petal color.
 
 [Corpus 100k FP16 inference](corpus100k-mixed-precision.md) uses the same
 EMA with standard CUDA autocast. It restores the 102 MP GFX frame in

@@ -97,6 +97,11 @@ def parser():
         help="Refine active wave frequencies between FFT bins (automatic with sparse/wide/cross/detail)",
     )
     infer.add_argument(
+        "--guard-highlights",
+        action="store_true",
+        help="With CUDA float16, evaluate tiles containing normalized RAW values >=0.98 in IEEE FP32",
+    )
+    infer.add_argument(
         "--cudnn-benchmark",
         action="store_true",
         help="Autotune CUDA FP32 tiles (adds startup time;16GiB allocator cap)",
@@ -242,6 +247,14 @@ def main(argv=None):
         ):
             raise ValueError("Phase-harmonic stride must be even and between2 and192")
         end_to_end_started = time.perf_counter()
+        if args.guard_highlights and (
+            torch.device(args.device).type != "cuda"
+            or args.precision != "float16"
+            or args.refinement_precision != "float32"
+        ):
+            raise ValueError(
+                "--guard-highlights requires CUDA, --precision float16 and FP32 refinement"
+            )
         if args.cudnn_benchmark and (
             torch.device(args.device).type != "cuda"
             or args.precision != "float32"
@@ -252,9 +265,8 @@ def main(argv=None):
                 "(including --refinement-precision float32)"
             )
         from .cfa import color_indices
-        from .color import render
         from .inference import load_checkpoint, restore_tiled
-        from .io import read_raw, write_rgb16
+        from .io import read_raw, write_preview16, write_rgb16
         from .precision import cudnn_autotune
 
         # Validate all destinations before performing expensive inference.
@@ -340,6 +352,7 @@ def main(argv=None):
                 precision=args.precision,
                 refinement_precision=args.refinement_precision,
                 self_ensemble=args.self_ensemble,
+                guard_highlights=args.guard_highlights,
             )
         stats["cudnn_autotune"] = backend_policy
         stats["phase_harmonic"] = {"enabled": False}
@@ -360,18 +373,7 @@ def main(argv=None):
             rgb = torch.from_numpy(corrected)
         write_rgb16(output, rgb.permute(1, 2, 0).numpy(), metadata=metadata, flip=flip)
         if args.preview:
-            preview = render(
-                rgb[None],
-                None if wb is None else torch.tensor(wb)[None],
-                None if matrix is None else torch.tensor(matrix)[None],
-            )[0]
-            write_rgb16(
-                args.preview,
-                preview.permute(1, 2, 0).numpy(),
-                metadata=metadata,
-                color_space="sRGB",
-                flip=flip,
-            )
+            write_preview16(args.preview, rgb, wb, matrix, metadata=metadata, flip=flip)
         dump(
             output.with_suffix(".json"),
             {

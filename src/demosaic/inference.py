@@ -2,6 +2,7 @@
 
 import hashlib
 import time
+from itertools import batched, groupby
 from pathlib import Path
 
 import numpy as np
@@ -9,6 +10,8 @@ import torch
 
 from .cfa import pack
 from .precision import COMPUTE_DTYPES, amp_context
+
+HIGHLIGHT_THRESHOLD = 0.98
 
 
 def compile_restoration_blocks(model, *, backend="inductor"):
@@ -66,15 +69,18 @@ def restore_tiled(
     precision="bfloat16",
     refinement_precision=None,
     self_ensemble="none",
+    guard_highlights=False,
 ):
     """Return CPU float32 RGB and timing. `tile`/`overlap` use sensor pixels.
 
     Only the raw image and float32 RGB accumulators persist on the CPU. Tile
     feature maps live on CUDA. No full-image CUDA copy, duplicated CPU/CUDA
     outputs or full-resolution feature tensors are retained on UMA systems.
-    Tile coordinates preserve the CFA phase and the packed trunk's4-pixel grid
+    Tile coordinates preserve the CFA phase and the packed trunk's 4-pixel grid
     (32 pixels with its ConvNeXt context). Round stride down if necessary so
     the actual overlap is at least the requested overlap.
+    With guard_highlights, CUDA FP16 inference uses FP32 for each tile that
+    contains a normalized RAW value of at least 0.98.
     """
     full_started = time.perf_counter()
     if tile < 32 or tile % 16 or overlap < 0 or overlap % 2 or overlap >= tile:
@@ -103,6 +109,16 @@ def restore_tiled(
     if refinement_precision is not None:
         model.set_refinement_precision(refinement_precision)
     device = torch.device(device)
+    if guard_highlights and (
+        device.type != "cuda"
+        or not amp
+        or precision != "float16"
+        or getattr(model, "refinement_precision", "float32") != "float32"
+        or getattr(config, "rgb_hidden_autocast", False)
+    ):
+        raise ValueError(
+            "Highlight guarding requires CUDA float16, FP32 refinement and no forced hidden autocast"
+        )
     if isinstance(raw, np.ndarray):
         raw = torch.from_numpy(np.ascontiguousarray(raw, dtype=np.float32))
     raw = raw.detach().cpu().float()
@@ -136,9 +152,27 @@ def restore_tiled(
         torch.cuda.reset_peak_memory_stats(device)
     started = time.perf_counter()
     compute_seconds, blend_seconds = 0.0, 0.0
-    for start in range(0, len(coords), batch_size):
+    guarded_tiles = 0
+    if guard_highlights:
+        if colors.numel() != 4:
+            raise ValueError("Highlight guarding requires one Bayer pattern for the frame")
+        mosaic = raw.numpy()
+
+        def tile_precision(coord):
+            y, x = coord
+            peak = mosaic[y : y + tile, x : x + tile].max()
+            return "float32" if peak >= HIGHLIGHT_THRESHOLD else precision
+
+        # Adjacent tiles with the same precision can share a batch without
+        # changing blend order. Classifying the CPU view avoids a CUDA sync.
+        runs = groupby(coords, key=tile_precision)
+    else:
+        runs = [(precision, coords)]
+    batches = ((dtype, group) for dtype, run in runs for group in batched(run, batch_size))
+    for dtype, current in batches:
         compute_started = time.perf_counter()
-        current = coords[start : start + batch_size]
+        if guard_highlights and dtype == "float32":
+            guarded_tiles += len(current)
         # Pack only each active batch on the device, avoiding a second 100 MP
         # host allocation and a full-image pixel-unshuffle pass.
         tiles = pack(
@@ -166,7 +200,7 @@ def restore_tiled(
             .reshape(1, 3, 3)
             .expand(len(current), -1, -1)
         )
-        with amp_context(device, amp, dtype=precision):
+        with amp_context(device, amp, dtype=dtype):
             if self_ensemble == "dihedral8":
                 from .self_ensemble import predict_dihedral8
 
@@ -200,6 +234,9 @@ def restore_tiled(
         "batch_size": batch_size,
         "self_ensemble": self_ensemble,
         "model_views_per_tile": 8 if self_ensemble == "dihedral8" else 1,
+        "highlight_guard": {"threshold": HIGHLIGHT_THRESHOLD, "fp32_tiles": guarded_tiles}
+        if guard_highlights
+        else None,
         "compute_precision": precision if amp and device.type == "cuda" else "float32",
         "refinement_compute_precision": getattr(model, "refinement_precision", "float32")
         if device.type == "cuda"

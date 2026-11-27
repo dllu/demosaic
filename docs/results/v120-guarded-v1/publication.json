@@ -1,0 +1,79 @@
+{
+  "weights": "V120 EMA",
+  "checkpoint": {
+    "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+    "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+  },
+  "backend": {
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cudnn": 92400,
+    "device": "NVIDIA GB10"
+  },
+  "numerical_panels": {
+    "path": "docs/results/v120-guarded-v1/means.json",
+    "sha256": "c17b6770deb4490aaf3c7b927703ff94ab8c008238dd7dbe7a40db89052730a5"
+  },
+  "precision_metrics": {
+    "path": "docs/results/v120-guarded-v1/canonical.json",
+    "sha256": "6f46c79c8a1a3a05b3928b66400088b350f940a6d7dad9c7320de69cbe81bee2"
+  },
+  "full_frame": {
+    "path": "docs/results/v120-guarded-v1/comparison.json",
+    "sha256": "f11764530a6333c66e307454ab3640c3edc5220b409aeeebd81bbb1800ba1f92"
+  },
+  "preview": {
+    "path": "docs/results/v120-guarded-v1/preview.json",
+    "sha256": "3b18e9a8955ff40b768c9b374524adff1aa896c4202b5e8eb4f63ff7e4d739ab"
+  },
+  "replay": {
+    "path": "docs/results/v120-guarded-v1/replay.json",
+    "sha256": "bd08355ea18bbde0808cdfd0b46d05c867c6a98459615dbb5d80685b8b7722b4"
+  },
+  "crop_manifest": {
+    "path": "docs/images/v120-guarded-v1/manifest.json",
+    "sha256": "97d7de06f6446656f801afd0a2f2474d02db908e2b60deafa8d4de7c6c64f28b"
+  },
+  "archive": {
+    "path": "docs/results/v120-guarded-v1/evidence.tar.xz",
+    "sha256": "1598c1d0948408016fac1e9900ed4ffe3cbb11793904dba9497eaf4905b0293c"
+  },
+  "members": {
+    "screen.py": "c54ff5fd06b83002aefe6881dac86d9bc6dabda95d5d638b71a81b6a6b207bf8",
+    "native.py": "5be7609b95f6f9cc08540dcbb450aea6b258b5c12665bdd3bd066c303aff90db",
+    "compare.py": "ddf32017ab389dbd1285aba01cb5ed2533d4cd0a5763de7e3bda4d02e480a547",
+    "canonical.py": "3eb2ef3dca9170e3e74c5c3ef1bd463d1cb7951210f43255c92e5cb143277c7a",
+    "summarize.py": "4f7cd3ca844b12c8a73cd8f401b0bc234d252c66ab47cac7c0b180e0566a92d4",
+    "preview_bench.py": "8902c26ce5c30fcbbdd029add852685497fa6339acc365bb6b77e99f54f5aa14",
+    "strips.py": "4fac28db64d685f345b66137c6290f1ff2836efc1508e824f799029fa903eb9b",
+    "render.py": "5e4800d289e699ff9f681b2d2e5605ba504e98b7d6fc3d12cfd1ad2c6da4f57d",
+    "score_full_guard.py": "9c21fecffacfc57111af5a3bbf3c4210a6ba177c8ebfe1f77873c0ef0b5d4085",
+    "canonical-progress.jsonl": "5d4116e74069f354057418a41519f20ea60043a6d29ddf165a9d979df5ca18e1",
+    "native.json": "e16a3f3e5b5f5f9010ac16856945ae703277cf2f51b64b0bcdd93c0c41bf5ce8",
+    "comparison.json": "f11764530a6333c66e307454ab3640c3edc5220b409aeeebd81bbb1800ba1f92",
+    "canonical.json": "6f46c79c8a1a3a05b3928b66400088b350f940a6d7dad9c7320de69cbe81bee2",
+    "means.json": "c17b6770deb4490aaf3c7b927703ff94ab8c008238dd7dbe7a40db89052730a5",
+    "preview.json": "485d6c64d9754d31c613f36fc9a97921ed097d04099f873bba6b3d367fd296c1",
+    "float32.json": "1daee0470255cc010e7daf7145718ca7f99aa2f2b28fa24af1fe8679d51fcb82",
+    "float16.json": "113fe6efda8b75efbd02fc9a1e62ff92de5314faad6aabeffe42804b97c18a0a",
+    "guarded.json": "0b220a69077c188f378b98b2a32dae997d19016e0354ea8523991e1aab5121eb",
+    "tuned.json": "71687899f3da714dbc53399dcb56e1e68c6cb2f05c5a332698b7f28c1aadc4dc",
+    "float16-replay.json": "daeb9324b21319a1bfd17205f0d307c7d18e256d757abeb092022951b8121a22",
+    "final-tests.log": "d5df73e6b306f366d89effb279c70b391c896b186eb82537b9f403564a570c33",
+    "replay.sha256": "02b44447fa2d0c62e78b08f7becba23f8c7d28ffc1b193bce6b0f4b9c6e61786"
+  },
+  "implementation": {
+    "src/demosaic/cli.py": {
+      "path": "src/demosaic/cli.py",
+      "sha256": "307674394eaf7a1df79765570cea05bb5a290fa2008fb60dd9b76c95f6f929c2"
+    },
+    "src/demosaic/inference.py": {
+      "path": "src/demosaic/inference.py",
+      "sha256": "0b56561c692087cb564cbf94a8fe95233fdfcb743339050d54d773149580b8b2"
+    },
+    "src/demosaic/io.py": {
+      "path": "src/demosaic/io.py",
+      "sha256": "64c80662e4f96858060a86083eff5d6dc0115630cd78fe893601867866bc591c"
+    }
+  }
+}
