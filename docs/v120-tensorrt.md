@@ -1,12 +1,18 @@
 # Faster V120 and Corpus 100k inference on the GB10
 
-V120 restored the 101.996 MP GFX100S platform frame in **19.27 s** using
+With the current FP32 projection and cached engines, V120 restores 102 MP in
+**18.75 s** and Corpus 100k in **18.74 s**.
+[Current measurements and quality verification](#faster-fp32-measurement-projection)
+
+In the first compiled implementation, V120 restored the 101.996 MP GFX100S platform frame in **19.27 s** using
 cached TensorRT engines, with the same 512-pixel tiles, 64-pixel overlap and
 four-tile batches as eager FP16. The matched tile loop took **18.42 s versus
 25.85 s**, a 28.75% reduction. The fixed 427-photo mean moved from
 37.04012 to 37.04002 dB. Corpus 100k also took 19.27 s with cached engines
 and retained 25.775 dB on two-stop exposure recovery. The ten-second target
-remains open. [Corpus 100k results](#corpus-100k) ·
+remains open. A faster FP32 measurement projection subsequently cut another
+0.46–0.49 s from the paired tile loops. [Latest measurements](#faster-fp32-measurement-projection) ·
+[Corpus 100k results](#corpus-100k) ·
 [Full receipts](results/v120-tensorrt-v1/publication.json) ·
 [Frozen code and per-case measurements](results/v120-tensorrt-v1/evidence.tar.xz)
 
@@ -206,3 +212,58 @@ display transforms and independent references as the V120 comparisons.
 [Nominal right](images/v120-tensorrt-v1/corpus/mesh-nominal-fine-green-mesh-right.png) ·
 [Transferred left](images/v120-tensorrt-v1/corpus/mesh-profile3879-fine-green-mesh-left.png) ·
 [Transferred right](images/v120-tensorrt-v1/corpus/mesh-profile3879-fine-green-mesh-right.png)
+
+## Faster FP32 measurement projection
+
+Each Bayer pixel supplies a measurement in one color channel and a matching
+CFA mask. Fifteen other inputs to V120's measurement projection describe
+photometry, white balance and the camera matrix. They are constant within
+each tile. The cached inference path now uses this structure to evaluate
+the 21-to-64-channel projection in FP32. On four 512-pixel tiles, its
+median time fell from 5.72 to **1.38 ms**. The full four-tile forward fell
+from 132.34 to 128.16 ms on average.
+
+The kernel rounds the measured product before adding the mask, accumulates
+the remaining inputs in channel order and adds bias last. Combining the
+first multiply and add in the pilot produced a small activation difference
+and changed final camera RGB by up to 28.95 DN16 on those inputs. The
+released version reproduced the dense projection there. The sidecar's
+`anchored_fp32_projection` field records availability. Guarded FP32 tiles
+and tiles bypassing DINO use the ordinary projection. The specialized
+kernel requires Triton and a full-resolution, physically anchored trunk
+with uncentered camera-matrix conditioning. [Kernel](../src/demosaic/projection_cuda.py)
+
+| Matched GB10 tile loop, 102 MP | Dense FP32 | Specialized FP32 | Time saved, block 95% interval |
+| --- | ---: | ---: | ---: |
+| V120 | 18.47 s | 18.01 s | 2.49% (2.16–2.84%) |
+| Corpus 100k | 18.27 s | 17.78 s | 2.66% (2.36–3.00%) |
+
+Each row alternates the two implementations over the same 130 batches, with
+identical cached DRUNet and DINO plans and separate FP32 accumulators. Both
+102 MP exports reproduced all 305,987,556 RGB16 channel values and their
+original headroom scales. The projection also reproduced the two native exact
+highlight crops and all eight standing GFX views for each checkpoint. The
+triplets and real comparisons above therefore apply to this path as well.
+[V120 paired measurements](results/anchored-projection-v1/v120-paired.json) ·
+[Corpus 100k paired measurements](results/anchored-projection-v1/corpus-paired.json) ·
+[V120 native audit](results/anchored-projection-v1/v120-native.json) ·
+[Corpus 100k native audit](results/anchored-projection-v1/corpus-native.json).
+
+In separate cached CLI runs, restoration took 18.75 s for V120 and 18.74 s
+for Corpus 100k. Including decode, model and engine load and TIFF output, the
+commands took 21.94 s and 21.97 s, respectively. During numerical verification
+we compared all 109,488,111,616 FP32 projection values across 3,162 canonical
+batches per checkpoint. Every value and all recorded photo, highlight-recovery
+and measured-camera scores matched the preceding implementation on this
+GB10. The guarded V120 TIFF and edited linear DNG also matched their previous
+exports in every stored image channel. The DNG carries the requested XMP.
+[Fixed-panel, CLI and timing summary](results/anchored-projection-v1/summary.json) ·
+[Guarded TIFF, DNG and JPEG audit](results/anchored-projection-v1/exports.json) ·
+[Source bindings and frozen evidence](results/anchored-projection-v1/publication.json).
+
+The benchmark CLI now uses the same channel-layout preparation and pinned
+checkpoint upload as tiled inference. In separate GB10 processes with a
+cached V120 snapshot, checkpoint setup fell from 31.27 s to 1.93 s.
+The 600×960 benchmark returned the same FP32 image hash in both runs.
+That startup cost is separate from the timed tile loop.
+[CLI startup check](results/anchored-projection-v1/benchmark-staging.json)

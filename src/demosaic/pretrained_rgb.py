@@ -423,6 +423,7 @@ class PretrainedRgbDemosaic(nn.Module):
         self.network = RgbRestorationTrunk(
             hidden_autocast=hidden_autocast, middle_skip_fp32=middle_skip_fp32
         )
+        self.fast_measurement_projection = None
         self.measurement_adapter = nn.Conv2d(21, 64, 1)
         nn.init.zeros_(self.measurement_adapter.weight)
         nn.init.zeros_(self.measurement_adapter.bias)
@@ -773,8 +774,20 @@ class PretrainedRgbDemosaic(nn.Module):
             normalized, noise, condition = (
                 F.pad(value, pad, mode="replicate") for value in (normalized, noise, condition)
             )
+            fast_projection = (
+                self.fast_measurement_projection is not None
+                and context is not None
+                and not self.training
+                and self.network.trt_engine is not None
+                and self.network.trt_engine.accepts(normalized)
+            )
             with torch.autocast(packed.device.type, enabled=False), ieee_fp32():
-                head_offset = self.project_measurements(condition)
+                if fast_projection:
+                    head_offset = self.fast_measurement_projection(
+                        self.measurement_adapter, condition
+                    )
+                else:
+                    head_offset = self.project_measurements(condition)
                 if self.raw_frequency is not None:
                     frequency_offset = self.raw_frequency(packed, variance, colors, span)
                     head_offset = head_offset + F.pad(frequency_offset, pad, mode="replicate")

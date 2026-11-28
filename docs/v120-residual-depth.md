@@ -49,7 +49,7 @@ named mode. Other tiles use full V120. Results are source means in dB.
 | DINO only | −0.064 | −0.059 | −0.098 | +0.155 | +0.115 |
 
 The fixed four-pattern recovery baseline is 25.12659 dB. Of 1,708
-overexposed observations, 1,636 qualify. The first encoder omission gains
+overexposed observations, 1,636 qualify. The second-stage encoder omission gains
 0.351 dB at display ×0.25 and loses 0.319 dB against the bounded target
 at nominal display. Omitting both that block and DINO increases the fixed
 recovery gain to 0.472 dB, while the nominal-display loss grows to 0.357 dB.
@@ -91,7 +91,9 @@ The building truss remained soft. On the separate DSCF3842 train cab at
 ×16 the nominal left mesh nearly disappeared with all three models. The
 transferred profile showed stronger diagonals on the right after the encoder
 omission, but still missed crossings. The blue speck on the left remained.
-The ISO100 AHD crops and cab camera JPEGs come from independent captures.
+The ISO100 AHD images are separately exposed qualitative references. Each cab
+camera JPEG accompanies its corresponding RAF. Aperture, exposure time and
+moving subjects differ between exposures.
 [Sky](images/v120-block-depth-v1/main-overcast-sky.png) ·
 [Building](images/v120-block-depth-v1/main-building-detail.png) ·
 [Foliage](images/v120-block-depth-v1/main-foliage.png) ·

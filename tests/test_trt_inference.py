@@ -71,3 +71,38 @@ def test_real_hwc8_dynamic_batches_and_streams():
                     with torch.autocast("cuda", enabled=False):
                         assert not engine.accepts(x)
     assert engine.tiles == 16
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="requires NVIDIA CUDA")
+@pytest.mark.parametrize("layout", [torch.contiguous_format, torch.channels_last])
+def test_sparse_measurement_projection_preserves_fp32_order(layout):
+    pytest.importorskip("triton")
+    from demosaic.cfa import PATTERNS, color_indices
+    from demosaic.precision import ieee_fp32
+    from demosaic.projection_cuda import project_measurements
+
+    # Use all Bayer patterns and tile-dependent photometry. The odd width
+    # exercises masked lanes in the last Triton block.
+    rng = torch.Generator().manual_seed(2711)
+    batch, height, width = 4, 17, 19
+    colors = torch.stack([color_indices(pattern) for pattern in PATTERNS])
+    row, col = torch.arange(height)[:, None], torch.arange(width)[None, :]
+    mask = torch.nn.functional.one_hot(colors[:, 2 * (row % 2) + col % 2], 3).permute(0, 3, 1, 2)
+    signal = torch.randn(batch, 1, height, width, generator=rng)
+    anchors = torch.randn(batch, 15, 1, 1, generator=rng)
+    condition = torch.cat((signal * mask, mask, anchors.expand(-1, -1, height, width)), 1)
+    condition = condition.cuda().contiguous(memory_format=layout)
+    adapter = torch.nn.Conv2d(21, 64, 1, device="cuda")
+    with torch.no_grad(), ieee_fp32():
+        # Explicit channel order also tests the rounding at the CFA mask
+        # addition, independent of cuDNN's selected device-specific algorithm.
+        expected = torch.zeros(batch, 64, height, width, device="cuda")
+        for channel in range(21):
+            expected = torch.addcmul(
+                expected, condition[:, channel : channel + 1], adapter.weight[None, :, channel]
+            )
+        expected += adapter.bias[None, :, None, None]
+        actual = project_measurements(adapter, condition)
+        torch.testing.assert_close(actual, expected, rtol=0, atol=0)
+        torch.testing.assert_close(actual, adapter(condition), rtol=2e-5, atol=2e-6)
+        assert actual.is_contiguous(memory_format=torch.channels_last)

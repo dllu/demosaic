@@ -506,7 +506,10 @@ def main(argv=None):
             raise ValueError("Benchmark output must not overwrite its checkpoint")
         frozen, digest = freeze_checkpoint(args.checkpoint, args.output.parent / "weights")
         model, checkpoint = load_checkpoint(
-            frozen, args.device, refinement_precision=args.refinement_precision
+            frozen,
+            args.device,
+            refinement_precision=args.refinement_precision,
+            tiled_inference=True,
         )
         configure_tensorrt(args, model, checkpoint)
         # Warm kernels before timing; benchmark records hardware and dimensions.

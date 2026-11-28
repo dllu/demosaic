@@ -43,9 +43,11 @@ of it. These costs keep the completed control experimental.
 Keep all 28 DRUNet residual blocks. Removing the leading encoder candidate saved 0.23 s over 102 MP but moved two-stop highlight recovery in opposite directions on the fixed and varied-camera panels. [V120 depth study](v120-residual-depth.md)
 
 For repeated V120 restores on the GB10, add `--tensorrt-cache .cache/tensorrt`
-to the 512/64 FP16 command. A 102 MP restore took 19.27 s, with a paired
-tile-loop reduction of 28.75% and a 0.00010 dB lower fixed photo mean.
-All eight standing native views changed by at most one sRGB8 code.
+to the 512/64 FP16 command. The first compiled path saved 28.75% of the
+eager FP16 tile loop. The [faster FP32 measurement projection](v120-tensorrt.md#faster-fp32-measurement-projection)
+saves another 2.49% with identical RGB16 output. A 102 MP restore took
+18.75 s. The fixed photo mean is 0.00010 dB below eager FP16 and all eight
+standing native views are within one displayed code of eager.
 [Setup, full-frame timing and quality](v120-tensorrt.md)
 
 For V120 on the GB10, the [full-frame precision comparison](v120-guarded-precision.md)
@@ -63,9 +65,9 @@ stored scale. Petal and fabric color improve while fine texture remains soft.
 The DNG exporter supports the same scale and carries it into darktable edits.
 [Exposure edits and native DNG comparisons](dng-headroom.md)
 
-Corpus 100k also takes 19.27 s on the platform frame with cached FP16
-engines. Across the 520 tiles, the paired loop takes 18.03 s versus 25.81 s
-for eager FP16. At two stops down the fixed highlight score is 25.77506 dB
+Corpus 100k takes 18.74 s on the platform frame with cached FP16 engines.
+Across 520 tiles, the faster measurement projection cuts the paired loop
+from 18.27 to 17.78 s. At two stops down the fixed highlight score is 25.77506 dB
 with the compiled path and 25.77566 dB with eager FP16. Weak cab crossings
 and soft petal texture persist. Use 512-pixel tiles, 64-pixel overlap and
 batch four. [Current Corpus timing and native comparisons](v120-tensorrt.md#corpus-100k)

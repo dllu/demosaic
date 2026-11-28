@@ -506,7 +506,9 @@ The JSON sidecar records the threshold and FP32 tile count under `highlight_guar
 For repeated exports on NVIDIA CUDA, `infer`, `benchmark` and the DNG
 batch exporter accept `--tensorrt-cache .cache/tensorrt` with FP16.
 The cache compiles for the selected checkpoint, tile and batch size.
-On the GB10, V120 took 19.27 s for a 102 MP frame with warm plans.
+With Triton installed, eligible FP16 tiles also use the faster FP32 Bayer
+measurement projection. The sidecar records its availability.
+On the GB10, V120 took 18.75 s for a 102 MP frame with warm plans.
 [Install TensorRT and check the image differences](v120-tensorrt.md).
 
 Use `--precision float32` to reproduce the FP32 reference policy.
@@ -547,8 +549,8 @@ standard FP16 command for Corpus 100k.
 [FP16 full-frame autotuning](corpus100k-cudnn-fp16.md) ·
 [Compiled DINO prototype](corpus100k-trt-dino.md).
 
-CUDA `infer` uploads the checkpoint from pinned CPU memory when available.
-The sidecar reports `checkpoint_setup_seconds`. In the paired Corpus 100k
+CUDA `infer` and `benchmark` upload the checkpoint from pinned CPU memory when available.
+The inference sidecar reports `checkpoint_setup_seconds`. In the paired Corpus 100k
 run, checkpoint setup takes 2.52 s versus 52.59 s and both RGB16 TIFFs are
 identical. [Cold-start and TensorRT measurements](corpus100k-faster-inference.md).
 
