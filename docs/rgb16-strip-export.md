@@ -1,5 +1,7 @@
 # Lower-memory native 16-bit export
 
+The current writer splits each large TIFF or DNG strip across CPU workers. Full 102 MP comparisons use actual V120 and Corpus restored images. [Current export timings, memory and pixel verification](gb10-export.md)
+
 TIFF export now validates and quantizes 128-row strips instead of allocating
 full-frame floating-point intermediates and a full-frame RGB16 array. Clipping,
 round-to-even quantization, camera orientation, color-space description and the

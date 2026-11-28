@@ -8,6 +8,7 @@ preserves its original comparison pixels and provenance.
 
 | Review | Relevant outcome |
 | --- | --- |
+| [GB10 RGB16 export on V120 and Corpus 100k](gb10-export.md#standing-gfx-comparisons) | Both full frames under both priors match the earlier writer exactly. New boards show decoded auto-headroom TIFFs at ×16 with both camera JPEGs |
 | [512 and 1152-pixel tiles on V120 and Corpus 100k](gb10-tile-geometry.md#standing-gfx-comparisons) | Full-frame tile grids, left and right cab, both priors and both camera JPEGs. At ×16 some right-hand diagonals soften at 1152 and nominal crossings remain incomplete |
 | [Neutral highlights on V120 and Corpus 100k](neutral-highlights.md#standing-gfx-comparisons) | All left/right cab crops under both noise profiles match the earlier display pixels. Fine nominal crossings remain incomplete |
 | [ADC-only detail on V120 and Corpus 100k](adc-detail.md#standing-gfx-comparisons) | Both positive-noise profiles bypass the correction. All four cab crops per model match their earlier native panels. Nominal crossings remain incomplete |

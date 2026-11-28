@@ -3,6 +3,7 @@
 import hashlib
 import math
 import time
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
 from functools import partial
 from itertools import batched, groupby
@@ -426,8 +427,10 @@ def load_checkpoint(path, device="cpu", *, refinement_precision="float32", tiled
     with Path(path).open("rb") as handle:
         checkpoint = torch.load(handle, map_location="cpu", weights_only=True)
         handle.seek(0)
-        checkpoint["loaded_sha256"] = hashlib.file_digest(handle, "sha256").hexdigest()
-    model = JointDemosaic(ModelConfig.from_checkpoint(checkpoint["model_config"]))
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            digest = pool.submit(hashlib.file_digest, handle, "sha256")
+            model = JointDemosaic(ModelConfig.from_checkpoint(checkpoint["model_config"]))
+            checkpoint["loaded_sha256"] = digest.result().hexdigest()
     weights = checkpoint.get("ema", checkpoint["model"])
     missing, unexpected = model.load_state_dict(weights, strict=False)
     if unexpected or any(not key.startswith("context.backbone.") for key in missing):

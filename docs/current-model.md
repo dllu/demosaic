@@ -51,6 +51,8 @@ saved another 2.49%. The [fused FP32 input and output convolutions](drunet-outpu
 standing native views are within one displayed code of eager.
 [Setup, full-frame timing and quality](v120-tensorrt.md)
 
+Including RAW input, checkpoint setup and both the linear and sRGB16 TIFFs, 1152-pixel exports took 18.18 s for V120 and 18.54 s for Corpus (medians of three). The shared writer preserved every stored channel in both TIFFs and the decoded linear DNG. [Measured export costs](gb10-export.md)
+
 The larger tiles took 13.96 s for V120 and 14.33 s for Corpus on the 102 MP platform frame. For higher throughput, use `--tile 1152 --overlap 64 --batch-size 1` with the compiled path for either checkpoint. The larger field of view improves two-stop recovery on two separate photo sets but costs some ISO100 detail. Sky remains smooth on the platform scene and several fine fence wires soften. The shared blend now needs 22.78 MiB of normalization memory at tile 512 or 51.25 MiB at tile 1152 on the 102 MP frame. [Timings, measured cameras and comparison crops](gb10-tile-geometry.md)
 
 For V120 on the GB10, the [full-frame precision comparison](v120-guarded-precision.md)

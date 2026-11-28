@@ -3,7 +3,7 @@
 `scripts/export_raw_dng.py` restores ordinary Bayer RAW/XMP pairs with a selected
 checkpoint. It loads the model once, defaults to IEEE FP32 tiles, and writes a native
 RGB16 DNG, a full-resolution sRGB JPEG, an adapted `.dng.xmp`, and a batch JSON
-manifest. Source RAWs and XMPs remain read-only.
+manifest. Source RAWs and XMPs remain read-only. The large-photo DNG writer uses four CPU workers per strip. [102 MP timing and LibRaw decode check](gb10-export.md#where-the-time-went)
 
 ```bash
 source scripts/env.sh

@@ -10,7 +10,8 @@ speed target is still unmet. On the GB10, V120 restores the 102 MP platform
 frame in **13.96 s** with cached TensorRT FP16 engines and 1152-pixel tiles.
 This saves 21.2% of the paired tile loop and gains 0.18 dB on 64 two-stop
 exposure edits. Use the 512-pixel quickstart for low-noise detail and weak mesh.
-[TensorRT setup](docs/v120-tensorrt.md#run-it) · [Speed, memory and native comparisons](docs/gb10-tile-geometry.md)
+With an sRGB16 preview, the complete V120 export took **18.18 s** (median of three).
+[TensorRT setup](docs/v120-tensorrt.md#run-it) · [Tile quality](docs/gb10-tile-geometry.md) · [Export timings](docs/gb10-export.md)
 
 [Model choices and tradeoffs](docs/current-model.md) ·
 [PSNR history and camera coverage](docs/performance-history.md) ·

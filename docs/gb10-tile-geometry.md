@@ -14,6 +14,8 @@ uv run demosaic infer /mnt/external/demosaic/models/v120-final20000.pt photo.raf
 
 ## Speed and memory
 
+The timing table measures the implementation at the time of the tile study. Subsequent changes shortened RAW loading and RGB16 export for both tile profiles. Complete 1152-pixel TIFF and preview runs are in the [export benchmark](gb10-export.md#complete-raw-exports).
+
 The 11,662 × 8,746 mosaic needs 136.31 MP of neural inference at 512/64 and 116.79 MP at 1152/64, including overlaps. A four-way V120 screen compared 512/batch 4, 800/batch 2, 960/batch 1 and 1152/batch 1 on 32 rotated repeats. Projected forward times were 14.90, 13.45, 12.68 and 12.21 seconds. We locked the fastest before opening the quality results. All reported restores use the full DRUNet and DINO context on every tile. [Engine screen](results/gb10-tile-geometry-v1/v120-screen.json) · [Selection record](results/gb10-tile-geometry-v1/lock.json)
 
 | Checkpoint | Paired loop, 512 → 1152 | Reduction (paired 95% interval) | Standalone restore, 512 → 1152 | End to end, 512 → 1152 | PyTorch peak CUDA, 512 → 1152 |

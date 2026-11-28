@@ -3,6 +3,8 @@
 **Review map updated November 27, 2026.** This page retains checkpoint-specific
 historical boards. Use these reports for the current completed comparisons:
 
+- [GB10 export on V120 and Corpus 100k](gb10-export.md#standing-gfx-comparisons) reproduces every channel in both 1152-pixel TIFFs and previews. The four native platform views match their published display pixels.
+
 - [512 and 1152-pixel tiles on V120 and Corpus 100k](gb10-tile-geometry.md#standing-gfx-comparisons) preserve smooth sky and the main fence pattern. Larger tiles change leaf outlines and soften some thin crossings.
 
 - [Neutral highlights on V120 and Corpus 100k](neutral-highlights.md#standing-gfx-comparisons) makes bright sign lettering paler at −2 EV. The four fixed main crops look similar after auto-headroom TIFF quantization.

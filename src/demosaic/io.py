@@ -3,7 +3,9 @@
 import json
 import shutil
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
+from functools import partial
 from pathlib import Path
 from uuid import uuid4
 
@@ -171,27 +173,43 @@ def write_preview16(path, rgb, wb=None, matrix=None, *, metadata=None, flip=0):
     )
 
 
-def rgb16_strips(array, rows_per_strip, linear_headroom, *, dtype=np.uint16, transform=None):
-    """Quantize native RGB in interleaved order with one reusable float buffer."""
-    buffer = None
-    for start in range(0, len(array), rows_per_strip):
-        source = array[start : start + rows_per_strip]
-        if transform is not None:
-            source = transform(source)
-        if not np.isfinite(source).all():
+def _encode_rgb16_strip(source, *, linear_headroom, dtype):
+    work_dtype = np.result_type(source.dtype, np.float32, np.min_scalar_type(linear_headroom))
+    # Keep the arithmetic buffer cache-sized even for wide, planar source views.
+    row_bytes = source.shape[1] * 3 * work_dtype.itemsize
+    rows = min(len(source), max(1, (1 << 20) // max(1, row_bytes)))
+    buffer = np.empty((rows, source.shape[1], 3), dtype=work_dtype)
+    encoded = np.empty(source.shape, dtype=dtype)
+    for y in range(0, len(source), rows):
+        chunk = source[y : y + rows]
+        if not np.isfinite(chunk).all():
             raise ValueError("Expected finite H×W×3 RGB")
-        if buffer is None:
-            work_dtype = np.result_type(
-                source.dtype, np.float32, np.min_scalar_type(linear_headroom)
-            )
-            buffer = np.empty(source.shape, dtype=work_dtype)
-        block = buffer[: len(source)]
-        np.clip(source, 0, linear_headroom, out=block, dtype=block.dtype)
+        block = buffer[: len(chunk)]
+        np.clip(chunk, 0, linear_headroom, out=block, dtype=work_dtype)
         if linear_headroom != 1:
             block /= linear_headroom
         block *= 65535
-        np.rint(block, out=block)
-        yield block.astype(dtype).tobytes()
+        np.rint(block, out=encoded[y : y + rows], casting="unsafe")
+    return encoded.tobytes()
+
+
+def rgb16_strips(array, rows_per_strip, linear_headroom, *, dtype=np.uint16, transform=None):
+    """Quantize in order one strip at a time, splitting large photos across four workers."""
+    strips = (array[y : y + rows_per_strip] for y in range(0, len(array), rows_per_strip))
+    if transform is not None:
+        strips = map(transform, strips)
+    encode = partial(_encode_rgb16_strip, linear_headroom=linear_headroom, dtype=dtype)
+    height, width = array.shape[:2]
+    strip_rows = min(rows_per_strip, height)
+    if height * width < 4_000_000 or strip_rows * width < 65_536 or strip_rows < 4:
+        yield from map(encode, strips)
+        return
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for strip in strips:
+            # Finish using this strip before requesting the next transformed view.
+            rows = (len(strip) + 3) // 4
+            pieces = (strip[y : y + rows] for y in range(0, len(strip), rows))
+            yield b"".join(pool.map(encode, pieces))
 
 
 def _write_strips(path, rgb, *, metadata, color_space, flip, transform=None, linear_headroom=1.0):

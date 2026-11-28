@@ -276,3 +276,26 @@ def test_clipped_context_uses_positive_noise_and_exact_sample_fraction(ensemble)
             expected[:, :, 32:64] = 0
         torch.testing.assert_close(rgb, expected, rtol=0, atol=0)
         assert stats["clipped_context"]["bypassed_tiles"] == expected_skips
+
+
+def test_checkpoint_digest_stays_bound_to_deserialized_inode(tmp_path, monkeypatch):
+    import hashlib
+
+    import demosaic.model as model_module
+
+    config = ModelConfig(width=4, encoder_blocks=(1,), middle_blocks=1, decoder_blocks=(1,))
+    net = JointDemosaic(config)
+    path = tmp_path / "last.pt"
+    torch.save({"model_config": config.to_dict(), "model": net.state_dict()}, path)
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    replacement = tmp_path / "next.pt"
+    replacement.write_bytes(b"new inode")
+
+    def build(config):
+        replacement.replace(path)
+        return JointDemosaic(config)
+
+    monkeypatch.setattr(model_module, "JointDemosaic", build)
+    _, state = load_checkpoint(path)
+    assert state["loaded_sha256"] == digest
+    assert path.read_bytes() == b"new inode"

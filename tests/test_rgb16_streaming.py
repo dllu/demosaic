@@ -161,3 +161,44 @@ def test_srgb_export_rejects_linear_headroom(tmp_path):
         write_rgb16(
             tmp_path / "invalid.tif", np.zeros((2, 2, 3)), color_space="sRGB", linear_headroom=2
         )
+
+
+def test_large_strip_workers_keep_transform_order_and_endianness():
+    import threading
+
+    from demosaic.io import rgb16_strips
+
+    height, width, rows = 2051, 1952, 128
+    values = np.array([0.5, 1.5, 65534.5], dtype=np.float64) / 65535
+    image = np.broadcast_to(values, (height, width, 3))
+    scratch = np.empty((rows, width, 3), dtype=np.float64)
+    caller = threading.get_ident()
+    count = 0
+
+    def transform(strip):
+        nonlocal count
+        assert threading.get_ident() == caller
+        count += 1
+        scratch[: len(strip)] = strip * 2 if count % 2 else 0
+        return scratch[: len(strip)]
+
+    strips = rgb16_strips(image, rows, 2, dtype=">u2", transform=transform)
+    for index, data in enumerate(strips):
+        expected = [0, 2, 65534] if index % 2 == 0 else [0, 0, 0]
+        codes = np.frombuffer(data, ">u2").reshape(-1, width, 3)
+        assert len(codes) == min(rows, height - index * rows)
+        assert np.all(codes == expected)
+    assert count == (height + rows - 1) // rows
+
+
+def test_nonfinite_parallel_strip_preserves_destination(tmp_path):
+    # Repeat narrow sensor rows without allocating the entire input fixture.
+    column = np.zeros((2051, 1, 3), np.float32)
+    column[-1, 0, 2] = np.inf
+    image = np.broadcast_to(column, (len(column), 1952, 3))
+    target = tmp_path / "previous.tif"
+    target.write_bytes(b"existing image")
+    with pytest.raises(ValueError, match="finite"):
+        write_rgb16(target, image)
+    assert target.read_bytes() == b"existing image"
+    assert not list(tmp_path.glob("*.tmp"))

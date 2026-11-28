@@ -3,6 +3,7 @@
 import argparse
 import json
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
 from pathlib import Path
 
@@ -20,6 +21,40 @@ def linear_headroom_arg(value):
     if not np.isfinite(scale) or scale < 1:
         raise argparse.ArgumentTypeError("choose auto or a finite scale of at least one")
     return scale
+
+
+def _read_inference_input(args, profile):
+    from .io import read_raw
+
+    started = time.perf_counter()
+    suffix = args.input.suffix.lower()
+    metadata = None
+    if suffix in (".npy", ".tif", ".tiff"):
+        if suffix == ".npy":
+            raw = np.load(args.input, allow_pickle=False)
+        else:
+            import tifffile
+
+            raw = tifffile.imread(args.input)
+        if args.white <= args.black:
+            raise ValueError("White level must exceed black level")
+        if raw.ndim != 2:
+            raise ValueError("Expected single-channel Bayer data")
+        raw = (raw.astype(np.float32) - args.black) / (args.white - args.black)
+        pattern, wb, matrix, flip = args.pattern, None, None, 0
+    else:
+        raw, metadata = read_raw(args.input)
+        pattern, wb, matrix, flip = (
+            metadata.pattern,
+            metadata.white_balance,
+            metadata.camera_to_srgb,
+            metadata.flip,
+        )
+        if profile and profile.get("raw_metadata"):
+            identity = profile["raw_metadata"]
+            if identity["camera"] != metadata.camera or identity.get("iso") != metadata.iso:
+                raise ValueError("Noise profile camera/ISO differs from this RAW")
+    return raw, metadata, pattern, wb, matrix, flip, time.perf_counter() - started
 
 
 def configure_tensorrt(args, model, checkpoint):
@@ -322,7 +357,7 @@ def main(argv=None):
             )
         from .cfa import color_indices
         from .inference import load_checkpoint, restore_tiled
-        from .io import read_raw, write_preview16, write_rgb16
+        from .io import write_preview16, write_rgb16
         from .precision import cudnn_autotune
 
         # Validate all destinations before performing expensive inference.
@@ -350,44 +385,21 @@ def main(argv=None):
             args.shot, args.read = estimate["shot"], estimate["read"]
         elif args.shot is None or args.read is None:
             raise ValueError("Supply both --shot and --read, or --noise-profile")
-        suffix = args.input.suffix.lower()
-        metadata = None
-        if suffix in (".npy", ".tif", ".tiff"):
-            if suffix == ".npy":
-                raw = np.load(args.input, allow_pickle=False)
-            else:
-                import tifffile
-
-                raw = tifffile.imread(args.input)
-            if args.white <= args.black:
-                raise ValueError("White level must exceed black level")
-            if raw.ndim != 2:
-                raise ValueError("Expected single-channel Bayer data")
-            raw = (raw.astype(np.float32) - args.black) / (args.white - args.black)
-            pattern, wb, matrix, flip = args.pattern, None, None, 0
-        else:
-            raw, metadata = read_raw(args.input)
-            pattern, wb, matrix, flip = (
-                metadata.pattern,
-                metadata.white_balance,
-                metadata.camera_to_srgb,
-                metadata.flip,
-            )
-            if profile and profile.get("raw_metadata"):
-                identity = profile["raw_metadata"]
-                if identity["camera"] != metadata.camera or identity.get("iso") != metadata.iso:
-                    raise ValueError("Noise profile camera/ISO differs from this RAW")
         with cudnn_autotune(
             args.device, enabled=args.cudnn_benchmark, precision=args.precision
         ) as backend_policy:
-            model_setup_started = time.perf_counter()
-            model, checkpoint = load_checkpoint(
-                args.checkpoint,
-                args.device,
-                refinement_precision=args.refinement_precision,
-                tiled_inference=True,
-            )
-            checkpoint_setup_seconds = time.perf_counter() - model_setup_started
+            # Decoding the input and constructing the network are independent.
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                input_future = pool.submit(_read_inference_input, args, profile)
+                model_setup_started = time.perf_counter()
+                model, checkpoint = load_checkpoint(
+                    args.checkpoint,
+                    args.device,
+                    refinement_precision=args.refinement_precision,
+                    tiled_inference=True,
+                )
+                checkpoint_setup_seconds = time.perf_counter() - model_setup_started
+                raw, metadata, pattern, wb, matrix, flip, input_seconds = input_future.result()
             configure_tensorrt(args, model, checkpoint)
             if args.cudnn_benchmark and model.config.rgb_hidden_autocast:
                 raise ValueError(
@@ -436,6 +448,7 @@ def main(argv=None):
         linear_headroom = (
             max(1.0, float(rgb.max())) if args.linear_headroom == "auto" else args.linear_headroom
         )
+        write_started = time.perf_counter()
         write_rgb16(
             output,
             rgb.permute(1, 2, 0).numpy(),
@@ -443,8 +456,12 @@ def main(argv=None):
             flip=flip,
             linear_headroom=linear_headroom,
         )
+        stats["input_read_seconds"] = input_seconds
+        stats["linear_write_seconds"] = time.perf_counter() - write_started
         if args.preview:
+            preview_started = time.perf_counter()
             write_preview16(args.preview, rgb, wb, matrix, metadata=metadata, flip=flip)
+            stats["preview_write_seconds"] = time.perf_counter() - preview_started
         dump(
             output.with_suffix(".json"),
             {
