@@ -4,6 +4,8 @@ import torch
 import triton
 import triton.language as tl
 
+from .pretrained_rgb import PackedMeasurementCondition
+
 
 @triton.jit
 def _project(
@@ -24,17 +26,30 @@ def _project(
     rgb_strides: tl.constexpr,
     noise_strides: tl.constexpr,
     head_strides: tl.constexpr,
+    colors,
+    color_strides: tl.constexpr,
+    metadata,
 ):
     pixels = tl.program_id(0) * block + tl.arange(0, block)
     batch = tl.program_id(1)
     channels = tl.arange(0, 64)
     valid = pixels < height * width
-    offsets = pixels // width * row_stride + pixels % width * column_stride
     source = condition + batch * batch_stride
-    red = tl.load(source + 3 * channel_stride + offsets, valid, 0) > 0
-    blue = tl.load(source + 5 * channel_stride + offsets, valid, 0) > 0
-    color = tl.where(red, 0, tl.where(blue, 2, 1))
-    measured = tl.load(source + color * channel_stride + offsets, valid, 0)
+    if colors is not None:
+        y, x = pixels // width, pixels % width
+        phase = (y % 2) * 2 + x % 2
+        color = tl.load(colors + batch * color_strides[0] + phase * color_strides[1]).to(tl.int32)
+        measured = tl.load(
+            source + phase * channel_stride + (y // 2) * row_stride + (x // 2) * column_stride,
+            valid,
+            0,
+        )
+    else:
+        offsets = pixels // width * row_stride + pixels % width * column_stride
+        red = tl.load(source + 3 * channel_stride + offsets, valid, 0) > 0
+        blue = tl.load(source + 5 * channel_stride + offsets, valid, 0) > 0
+        color = tl.where(red, 0, tl.where(blue, 2, 1))
+        measured = tl.load(source + color * channel_stride + offsets, valid, 0)
 
     # Each pixel has one observed channel and one matching unit CFA mask.
     columns = weights + channels * 21
@@ -46,7 +61,10 @@ def _project(
     # Photometric anchors, WB and camera matrix are constant across each tile.
     # Keep the dense convolution's order and add the bias last.
     for channel in tl.static_range(6, 21):
-        value = tl.load(source + channel * channel_stride)
+        if metadata is not None:
+            value = tl.load(metadata + batch * 15 + channel - 6)
+        else:
+            value = tl.load(source + channel * channel_stride)
         weight = tl.load(columns + channel)
         accum = tl.fma(value, weight[None, :], accum)
     accum += tl.load(bias + channels)[None, :]
@@ -98,7 +116,13 @@ def project_measurements(adapter, condition):
 def project_input_head(adapter, condition, rgb, noise, head_weights):
     """Optionally add the native 3x3 input convolution, with FP32 rounding."""
 
-    batch, _, height, width = condition.shape
+    colors = metadata = None
+    if isinstance(condition, PackedMeasurementCondition):
+        condition, colors, metadata = condition
+        batch, _, cell_h, cell_w = condition.shape
+        height, width = 2 * cell_h, 2 * cell_w
+    else:
+        batch, _, height, width = condition.shape
     result = torch.empty(
         (batch, 64, height, width),
         dtype=torch.float32,
@@ -122,6 +146,9 @@ def project_input_head(adapter, condition, rgb, noise, head_weights):
             rgb.stride() if rgb is not None else (),
             noise.stride() if noise is not None else (),
             head_weights.stride() if head_weights is not None else (),
+            colors,
+            colors.stride() if colors is not None else (),
+            metadata,
             num_warps=4,
             enable_fp_fusion=False,
         )

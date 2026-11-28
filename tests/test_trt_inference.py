@@ -208,3 +208,37 @@ def test_half_encoder_requires_trt_cache():
     args = parser().parse_args(["infer", "model.pt", "raw.raf", "out.tif", "--trt-fp16-encoder"])
     with pytest.raises(ValueError, match="requires --tensorrt-cache"):
         configure_tensorrt(args, None, None)
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="requires NVIDIA CUDA")
+@pytest.mark.parametrize("layout", [torch.contiguous_format, torch.channels_last])
+def test_packed_projection_reproduces_dense_head_for_mixed_bayer_patterns(layout):
+    pytest.importorskip("triton")
+    from demosaic.cfa import PATTERNS, color_indices
+    from demosaic.pretrained_rgb import physical_rgb_features
+    from demosaic.projection_cuda import project_input_head, project_measurements
+
+    gen = torch.Generator(device="cuda").manual_seed(26031)
+    raw = torch.randn(4, 4, 13, 17, device="cuda", generator=gen).contiguous(memory_format=layout)
+    colors = torch.stack([color_indices(p, device="cuda") for p in PATTERNS])
+    wb = torch.rand(4, 3, device="cuda", generator=gen) + 1
+    matrix = torch.randn(4, 3, 3, device="cuda", generator=gen)
+    noise_proxy = raw.new_tensor([0, 1, 0, 1]).reshape(4, 1, 1, 1)
+    profiles = [(None, 0.8 + i / 10, bool(i % 2)) for i in range(4)]
+    opts = {"stabilized": True, "photometry_profiles": profiles}
+    with torch.inference_mode():
+        _, rgb, noise, dense, _, _ = physical_rgb_features(
+            raw, noise_proxy.expand_as(raw).contiguous(), colors, wb, matrix, **opts
+        )
+        _, new_rgb, new_noise, compact, _, _ = physical_rgb_features(
+            raw, noise_proxy, colors, wb, matrix, packed_condition=True, **opts
+        )
+        torch.testing.assert_close(new_rgb, rgb, rtol=0, atol=0)
+        torch.testing.assert_close(new_noise, noise, rtol=0, atol=0)
+        adapter = torch.nn.Conv2d(21, 64, 1).cuda()
+        weight = torch.randn(64, 4, 3, 3, device="cuda", generator=gen)
+        for prepare in [
+            lambda cond: project_measurements(adapter, cond),
+            lambda cond: project_input_head(adapter, cond, rgb, noise, weight),
+        ]:
+            torch.testing.assert_close(prepare(compact), prepare(dense), rtol=0, atol=0)

@@ -187,3 +187,22 @@ def test_zero_adapter_preserves_initial_prediction_when_adding_physical_anchors(
         )
     with pytest.raises(ValueError, match="anchors require variance"):
         JointDemosaic(ModelConfig(physical_anchors=True))
+
+
+@pytest.mark.parametrize("anchored", [False, True])
+def test_compact_zero_and_unit_variance_preserve_dense_features(anchored):
+    colors = torch.stack([color_indices(p) for p in PATTERNS])
+    raw = torch.rand(4, 4, 7, 9, generator=torch.Generator().manual_seed(26032))
+    raw[0].fill_(0.5)
+    raw[1].fill_(0.3)
+    proxy = raw.new_tensor([0, 1, 1, 0]).view(4, 1, 1, 1)
+    profiles = [(None, 1.0, bool(v)) for v in [0, 1, 1, 0]]
+    opts = {
+        "stabilized": True,
+        "normalization_mask": torch.tensor([True, False, True, False]),
+        "photometry_profiles": profiles if anchored else None,
+    }
+    dense = physical_rgb_features(raw, proxy.expand_as(raw).contiguous(), colors, **opts)
+    compact = physical_rgb_features(raw, proxy, colors, **opts)
+    for a, b in zip(dense, compact, strict=True):
+        torch.testing.assert_close(a, b, rtol=0, atol=0)

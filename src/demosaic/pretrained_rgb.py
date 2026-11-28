@@ -14,6 +14,7 @@ import hashlib
 import math
 from functools import lru_cache
 from pathlib import Path
+from typing import NamedTuple
 
 import torch
 from torch import nn
@@ -173,6 +174,12 @@ def detail_malvar_energy():
     return torch.stack(result)
 
 
+class PackedMeasurementCondition(NamedTuple):
+    samples: torch.Tensor
+    colors: torch.Tensor
+    metadata: torch.Tensor
+
+
 def physical_rgb_features(
     packed,
     variance,
@@ -184,6 +191,7 @@ def physical_rgb_features(
     stabilized=False,
     normalization_mask=None,
     photometry_profiles=None,
+    packed_condition=False,
 ):
     """Build normalized camera RGB and actual CFA/camera metadata in IEEE FP32.
 
@@ -201,8 +209,15 @@ def physical_rgb_features(
             colors = colors[None].expand(batch, -1)
         rgb = malvar(packed, colors, wb) if rgb is None else rgb.float()
         offset = rgb.amin((1, 2, 3), keepdim=True)
-        rgb_variance = bilinear(box_mean(variance.clamp_min(0), 7), colors)
-        sigma = rgb_variance.mean(1, keepdim=True).clamp_min(0).sqrt()
+        # Stabilization supplies a known zero or one for the whole image.
+        # A reflected box average and normalized Bayer interpolation both
+        # preserve these values exactly, including at the exterior borders.
+        if stabilized and variance.shape == (batch, 1, 1, 1):
+            rgb_variance = variance.expand(-1, 3, -1, -1)
+            sigma = variance.clamp_min(0).sqrt()
+        else:
+            rgb_variance = bilinear(box_mean(variance.clamp_min(0), 7), colors)
+            sigma = rgb_variance.mean(1, keepdim=True).clamp_min(0).sqrt()
         image_range = rgb.amax((1, 2, 3), keepdim=True) - offset
         # A quantized/clipped flat does not provide a useful contrast scale.
         # Preserve the original prior's unit fallback for constant RGB. For
@@ -224,7 +239,7 @@ def physical_rgb_features(
             height, width = rgb.shape[-2:]
             y, x = height // 4, width // 4
             center_rgb = rgb[..., y : height - y, x : width - x]
-            center_sigma = sigma[..., y : height - y, x : width - x]
+            center_sigma = sigma.expand(-1, -1, height, width)[..., y : height - y, x : width - x]
             center_offset = center_rgb.amin((1, 2, 3), keepdim=True)
             center_range = center_rgb.amax((1, 2, 3), keepdim=True) - center_offset
             center_floor = 8 * center_sigma.amax((1, 2, 3), keepdim=True)
@@ -242,11 +257,13 @@ def physical_rgb_features(
             offset = torch.where(select, center_offset, offset)
             span = torch.where(select, center_span, span)
         normalized = (rgb - offset) / span
-        noise = sigma / span
-        phase_masks = F.one_hot(colors, 3).transpose(1, 2)[..., None, None].float()
-        mask = F.pixel_shuffle(phase_masks.expand(-1, -1, -1, h, w).reshape(batch, 12, h, w), 2)
-        measured = F.pixel_shuffle((phase_masks * packed[:, None]).reshape(batch, 12, h, w), 2)
-        measured = (measured - offset * mask) / span
+        noise = (sigma / span).expand(-1, -1, 2 * h, 2 * w)
+        # Build dense measurements before the anchors to preserve backward addition order.
+        if not packed_condition:
+            phase_masks = F.one_hot(colors, 3).transpose(1, 2)[..., None, None].float()
+            mask = F.pixel_shuffle(phase_masks.expand(-1, -1, -1, h, w).reshape(batch, 12, h, w), 2)
+            measured = F.pixel_shuffle((phase_masks * packed[:, None]).reshape(batch, 12, h, w), 2)
+            measured = (measured - offset * mask) / span
         balance = packed.new_ones(batch, 3) if wb is None else wb.float()
         transform = (
             torch.eye(3, device=packed.device)[None].expand(batch, -1, -1)
@@ -257,14 +274,22 @@ def physical_rgb_features(
         if photometry_profiles is None:
             noise_condition = (rgb_variance.clamp_min(1e-12).log() + 12) / 6
         else:
-            noise_condition = stabilized_photometry(photometry_profiles, offset, span).expand(
-                -1, -1, *rgb.shape[-2:]
-            )
+            noise_condition = stabilized_photometry(photometry_profiles, offset, span)
+        if packed_condition:
+            if photometry_profiles is None:
+                raise ValueError(
+                    "Packed measurement projection requires physical photometry anchors"
+                )
+            # In the anchored projection only one observed value and its CFA
+            # label vary per pixel. Camera and photometry values are per image.
+            metadata = torch.cat((noise_condition.flatten(1), camera), dim=1)
+            condition = PackedMeasurementCondition((packed - offset) / span, colors, metadata)
+            return rgb, normalized, noise, condition, offset, span
         condition = torch.cat(
             (
                 measured,
                 mask,
-                noise_condition,
+                noise_condition.expand(-1, -1, 2 * h, 2 * w),
                 camera[:, :, None, None].expand(-1, -1, 2 * h, 2 * w),
             ),
             dim=1,
@@ -531,6 +556,15 @@ class PretrainedRgbDemosaic(nn.Module):
             raise ValueError("Camera matrix centering is disabled")
         self.camera_matrix_reference.copy_(self.measurement_adapter.weight[:, [12, 16, 20], 0, 0])
 
+    def _can_project_on_device(self, rgb, context):
+        return (
+            self.fast_measurement_projection is not None
+            and context is not None
+            and not self.training
+            and self.network.trt_engine is not None
+            and self.network.trt_engine.accepts(rgb)
+        )
+
     def project_measurements(self, condition):
         if not self.center_camera_matrix:
             return self.measurement_adapter(condition)
@@ -740,17 +774,30 @@ class PretrainedRgbDemosaic(nn.Module):
                 # Foundation features retain the ordinary camera/WB rendering;
                 # stabilized coordinates are only for the restoration trunk.
                 preview = malvar(packed, colors, wb)
-            transformed, proxies, interpolated = [], [], []
-            for b, (transform, scale, stochastic) in enumerate(profiles):
+            transformed, interpolated = [], []
+            for b, (transform, scale, _) in enumerate(profiles):
                 raw = packed[b : b + 1]
                 with torch.autocast(raw.device.type, enabled=False), ieee_fp32():
                     z = transform(raw) if transform is not None else (raw.double() / scale).float()
                 transformed.append(z)
-                proxies.append(torch.ones_like(z) if stochastic else torch.zeros_like(z))
                 balance = None if transform is not None or wb is None else wb[b : b + 1]
                 interpolated.append(malvar(z, colors[b : b + 1], balance))
-            packed, variance = torch.cat(transformed), torch.cat(proxies)
+            packed = torch.cat(transformed)
+            if len(self._noise_profiles) == 1:
+                variance = packed.new_full((len(packed), 1, 1, 1), float(profiles[0][2]))
+            else:
+                variance = packed.new_tensor([profile[2] for profile in profiles]).view(-1, 1, 1, 1)
+            # Keep the dense feature and reduction layout for backward passes.
+            if self.training or torch.is_grad_enabled():
+                variance = torch.empty_like(packed).copy_(variance)
             base_rgb = torch.cat(interpolated)
+        packed_condition = (
+            base_rgb is not None
+            and self.physical_anchors
+            and self.processing_scale == 1
+            and self.rgb_refinement is None
+            and self._can_project_on_device(base_rgb, context)
+        )
         rgb, normalized, noise, condition, offset, span = physical_rgb_features(
             packed,
             variance,
@@ -761,7 +808,9 @@ class PretrainedRgbDemosaic(nn.Module):
             stabilized=self.stabilized,
             normalization_mask=normalization_mask,
             photometry_profiles=profiles if self.physical_anchors else None,
+            packed_condition=packed_condition,
         )
+        variance = variance.expand_as(packed)
         if self.processing_scale == 2:
             prediction = self.forward_packed(
                 normalized,
@@ -780,16 +829,11 @@ class PretrainedRgbDemosaic(nn.Module):
         else:
             h, w = rgb.shape[-2:]
             pad = (0, -w % 8, 0, -h % 8)
-            normalized, noise, condition = (
-                F.pad(value, pad, mode="replicate") for value in (normalized, noise, condition)
-            )
-            fast_projection = (
-                self.fast_measurement_projection is not None
-                and context is not None
-                and not self.training
-                and self.network.trt_engine is not None
-                and self.network.trt_engine.accepts(normalized)
-            )
+            if any(pad) or self.training or torch.is_grad_enabled():
+                normalized, noise, condition = (
+                    F.pad(value, pad, mode="replicate") for value in (normalized, noise, condition)
+                )
+            fast_projection = packed_condition or self._can_project_on_device(normalized, context)
             with torch.autocast(packed.device.type, enabled=False), ieee_fp32():
                 prepared_head = None
                 if (

@@ -3,6 +3,8 @@
 **Review map updated November 27, 2026.** This page retains checkpoint-specific
 historical boards. Use these reports for the current completed comparisons:
 
+- [Compact Bayer inputs on V120 and Corpus 100k](gb10-bayer-inputs.md#standing-gfx-comparisons) reproduce every platform TIFF sample at 512 and 1152 pixels. The coarse diamonds remain visible and fine foliage stays soft.
+
 - [Partial clipping on V120 and Corpus](partial-clipping.md#standing-gfx-comparisons) preserves all four established display crops. The largest-change window on the platform contains a pale violet lamp.
 
 - [FP16 encoder on V120 and Corpus 100k](gb10-encoder-precision.md#standing-gfx-comparisons) compares both 512 and 1152-pixel full-frame TIFFs. Sky, foliage and coarse fence look similar. Larger camera-linear differences occur near bright lights.

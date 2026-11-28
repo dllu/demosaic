@@ -15,6 +15,8 @@ uv run demosaic infer /mnt/external/demosaic/models/v120-final20000.pt photo.raf
 
 ## Full-frame speed
 
+The later [compact Bayer input comparison](gb10-bayer-inputs.md#full-frame-speed) measures faster restoration with these same engine plans and reproduces their tested RGB16 output.
+
 The cached ISO6400 DSCF3879 input is 11,662 × 8,746 pixels. Each pair processes every batch twice, alternating the order on consecutive batches. The wall-clock tile loop includes packing, neural inference, readback and FP32 accumulation. CUDA events separately measure trunk and complete forward time. Every paired accumulator reproduced its corresponding independently written auto-headroom RGB16 TIFF. Intervals resample five-batch blocks from this frame.
 
 | Checkpoint | Tile / batch | Trunk, standard → optional | Paired tile loop | Loop reduction (95% interval) | Standalone restoration | End to end with linear TIFF |
