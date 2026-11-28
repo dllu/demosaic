@@ -387,3 +387,51 @@ def test_adaptive_preview_keeps_whole_batch_native_at_one_percent_clipping():
     assert _allows_half_preview([below, below])
     assert not _allows_half_preview([below, at])
     assert not _allows_half_preview([at, below])
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="Requires pinned CUDA tile transfers")
+def test_tile_pipeline_preserves_order_and_short_batches_on_caller_stream(monkeypatch):
+    from demosaic.inference import _CudaTilePipeline
+
+    class Probe(torch.nn.Module):
+        def forward(self, packed, variance, colors, wb, matrix):
+            slot = torch.arange(len(packed), device=packed.device)[:, None, None, None]
+            result = unpack(packed) + slot * 0.01 + wb[:, :, None, None] * 0.001
+            return result.contiguous(memory_format=torch.channels_last)
+
+    engine = SimpleNamespace(tile=32, batch_size=3, tiles=0)
+    model = Probe()
+    model.trt_receipt = {}
+    model.trt_stream = torch.cuda.Stream()
+    model.pretrained_rgb = SimpleNamespace(network=SimpleNamespace(trt_engine=engine))
+    model.context = SimpleNamespace(trt_engine=engine)
+    # Nonconstant phases, irregular overlaps and a short final group.
+    raw = np.random.default_rng(327).random((87, 123), dtype=np.float32)
+    args = {
+        "tile": 32,
+        "overlap": 8,
+        "batch_size": 3,
+        "shot": 0.001,
+        "read": 0,
+        "device": "cuda",
+        "precision": "float16",
+        "wb": [1.2, 1, 1.7],
+    }
+    with torch.cuda.stream(torch.cuda.Stream()):
+        a, recorded = restore_tiled(model, raw, color_indices("BGGR"), **args)
+        assert (
+            recorded["tiles"] % 3
+            and recorded["pinned_tile_staging_bytes"] == 2 * 3 * 4 * 32 * 32 * 4
+        )
+        allocate = torch.empty
+
+        def unavailable(*args, **kwargs):
+            if kwargs.get("pin_memory"):
+                raise RuntimeError("Pinned host allocation unavailable")
+            return allocate(*args, **kwargs)
+
+        monkeypatch.setattr(torch, "empty", unavailable)
+        b, fallback = restore_tiled(model, raw, color_indices("BGGR"), **args)
+        assert fallback["pinned_tile_staging_bytes"] == 0
+        torch.testing.assert_close(a, b, atol=0, rtol=0)
+        assert _CudaTilePipeline.allocate(1, 32, "cuda") is None

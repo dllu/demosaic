@@ -5,14 +5,13 @@ conditioning, a pretrained DRUNet trunk, frozen DINOv3 context and tiled 16-bit 
 
 **Use V120 Small for general inference.** It scores 37.04008 dB on the fixed
 427-photo FP32 benchmark and has verified 102MP RGB16 exports. Fine foliage, weak
-mesh, neon and dark-field mottle remain weaknesses. The 100MP-in-10-seconds
-speed target is still unmet. With cached FP16 TensorRT engines, 1152-pixel tiles,
-`--trt-fp16-encoder` and `--trt-adaptive-preview`, V120 restored the 102 MP
-platform frame in **11.36 s** (13.83 s through linear TIFF). The preview option
-keeps native DINO context on broadly clipped tiles. It cost 0.011 dB on the fixed
-photo panel and preserved its two-stop recovery score. Keep the 512-pixel quickstart
-and native DINO for detail-sensitive work.
-[102 MP timing and native comparisons](docs/gb10-adaptive-preview.md) · [Encoder precision](docs/gb10-encoder-precision.md) · [Tile quality](docs/gb10-tile-geometry.md)
+mesh, neon and dark-field mottle remain weaknesses. With cached FP16 TensorRT
+engines and the 1152-pixel throughput profile, V120 restored the 102 MP platform
+frame in **10.02 s warm**, **10.88 s in a fresh CLI process** and **13.39 s through
+linear TIFF**. Tile staging preserves every tested RGB16 code. Adaptive DINO
+previews cost 0.011 dB on the fixed photo panel and preserve its two-stop recovery
+score. Keep the 512-pixel quickstart and native DINO for detail-sensitive work.
+[102 MP timing and native checks](docs/gb10-tile-readback.md) · [Adaptive-preview quality](docs/gb10-adaptive-preview.md) · [Tile quality](docs/gb10-tile-geometry.md)
 
 [Model choices and tradeoffs](docs/current-model.md) ·
 [PSNR history and camera coverage](docs/performance-history.md) ·
@@ -25,7 +24,7 @@ Add `--neutral-highlights` for white subjects with color casts. It reaches
 It can turn blue sky gray, so the edit is opt-in.
 For low-noise, partly clipped backgrounds, `--partial-clipping` gained 0.164 dB on 128 ISO100 photos with V120. It can shift a white backdrop toward pink. [Native examples](docs/partial-clipping.md#native-exact-reference-comparisons)
 [Native gains and losses](docs/neutral-highlights.md) · [Other highlight options](docs/clipped-context.md)
-Corpus restores the same 102 MP frame in 11.27 s with the adaptive 1152-pixel profile. [Full-frame timings](docs/gb10-adaptive-preview.md#full-frame-speed)
+Corpus restores the same 102 MP frame in 10.06 s warm and 10.96 s in a fresh CLI process with the adaptive 1152-pixel profile. [Full-frame timings](docs/gb10-tile-readback.md#full-frame-timing)
 
 ## Setup and inference
 
@@ -43,7 +42,7 @@ uv run demosaic infer /mnt/external/demosaic/models/v120-final20000.pt photo.raf
 ```
 
 For faster repeat exports, install TensorRT 11 and add `--tensorrt-cache .cache/tensorrt`.
-For the throughput profile, use `--tile 1152 --overlap 64 --batch-size 1 --trt-fp16-encoder`. [Setup and first-run cost](docs/v120-tensorrt.md#run-it)
+For the throughput profile, use `--tile 1152 --overlap 64 --batch-size 1 --trt-fp16-encoder --trt-adaptive-preview`. [Setup and first-run cost](docs/v120-tensorrt.md#run-it)
 Use noise coefficients appropriate to your camera and input. For known ADC-only mosaics,
 `--adc-detail --shot 0 --read 0` improves fixed-panel PSNR by 0.233 dB with V120 and 0.194 dB with Corpus. [Native comparisons](docs/adc-detail.md)
 [Usage and noise conditioning](docs/usage.md) · [Editable DNG and JPEG export](docs/dng-export.md) ·

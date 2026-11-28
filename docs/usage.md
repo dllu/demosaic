@@ -502,16 +502,16 @@ The JSON sidecar records the threshold and FP32 tile count under `highlight_guar
 For repeated exports on NVIDIA CUDA, `infer`, `benchmark` and the DNG
 batch exporter accept `--tensorrt-cache .cache/tensorrt` with FP16.
 The cache compiles for the selected checkpoint, tile and batch size.
-With Triton installed, eligible FP16 tiles use fused FP32 Malvar interpolation and fused input and output convolutions. The sidecar records their availability. On the GB10 with 512-pixel tiles, V120 restored 102 MP in 16.33 s. [Current timings](gb10-malvar.md#full-frame-speed) · [Fused convolutions](drunet-output-speed.md)
+With Triton installed, eligible FP16 tiles use fused FP32 Malvar interpolation and fused input and output convolutions. The sidecar records their availability. With the native 512-pixel profile, staged V120 restored the 102 MP GFX frame in 14.67 s warm and 15.47 s fresh. [Current timings](gb10-tile-readback.md#full-frame-timing) · [Fused convolutions](drunet-output-speed.md)
 [Install TensorRT and check the image differences](v120-tensorrt.md).
 
 For throughput on the GB10, use `--tile 1152 --overlap 64 --batch-size 1` with the same cached-engine FP16 command. Both V120 and Corpus 100k need fewer overlapping predictions. Larger tiles improve mean two-stop recovery but can smooth low-noise detail and fine mesh. For ordinary detail-sensitive work, use 512/64/batch four. [Full-frame measurements and comparison crops](gb10-tile-geometry.md)
 
-Add `--trt-fp16-encoder` for FP16 residual sums in the first encoder stage. For a further speedup, `--trt-adaptive-preview` runs DINO at half resolution when every tile in the batch has fewer than 1% of sensor samples at or above 0.98. The sidecar records native and reduced tile counts. Both options together restored the 102 MP frame in 11.36 s with V120. Keep the native preview for detail-sensitive output. Both options work with the editable DNG exporter. [Preview timing and quality](gb10-adaptive-preview.md) · [Encoder quality](gb10-encoder-precision.md)
+Add `--trt-fp16-encoder` for FP16 residual sums in the first encoder stage. For a further speedup, `--trt-adaptive-preview` runs DINO at half resolution when every tile in the batch has fewer than 1% of sensor samples at or above 0.98. The sidecar records native and reduced tile counts. Both options together restored the 102 MP frame in 10.02 s with warm V120 engines and 10.88 s in a fresh CLI invocation. Keep the native preview for detail-sensitive output. Both options work with the editable DNG exporter. [Preview timing and quality](gb10-adaptive-preview.md) · [Encoder quality](gb10-encoder-precision.md)
 
 To inspect native detail, add `--roi X Y WIDTH HEIGHT` to `infer`. Coordinates refer to the visible sensor before orientation. Region inference preserves the full-frame tile grid and batching. A fixed linear headroom reproduces the corresponding TIFF codes. Automatic headroom fits the selected region. [Examples, timings and local edit handling](sensor-roi.md)
 
-For complete export timing, read `end_to_end_seconds` from the TIFF sidecar. `input_read_seconds` overlaps checkpoint setup. `linear_write_seconds` and, when requested, `preview_write_seconds` measure the two output files. [102 MP export measurements](gb10-export.md)
+For complete export timing, read `end_to_end_seconds` from the TIFF sidecar. For eligible multi-batch FP16 TensorRT restores, `pinned_tile_staging_bytes` gives the bounded host input/output allocation. A zero identifies blocking tile copies. `input_read_seconds` overlaps checkpoint setup. `linear_write_seconds` and, when requested, `preview_write_seconds` measure the two output files. [102 MP export measurements](gb10-export.md)
 
 Use `--precision float32` to reproduce the FP32 reference policy.
 [V120 timing and native comparisons](v120-guarded-precision.md).

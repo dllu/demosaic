@@ -3,6 +3,7 @@
 **Review map updated November 27, 2026.** This page retains checkpoint-specific
 historical boards. Use these reports for the current completed comparisons:
 
+- [Full-frame tile readback on V120 and Corpus](gb10-tile-readback.md#standing-gfx-comparisons) reproduced the displayed sky, building, foliage and chain-link pixels at 512/native and 1152/adaptive.
 - [Adaptive DINO previews on V120 and Corpus 100k](gb10-adaptive-preview.md#standing-gfx-comparisons) retain smooth sky and coarse fence diamonds at 512 and 1152 pixels. Leaf clusters remain softer than the independent ISO100 exposure.
 
 - [Fused Malvar interpolation on V120 and Corpus 100k](gb10-malvar.md#standing-gfx-checks) reproduces all four native platform views at both tile sizes, including softened foliage and the coarse fence diamonds.

@@ -2,6 +2,8 @@
 
 V120 Small restored the 102 MP GFX100S platform frame in **11.36 s** and Corpus 100k in **11.27 s** with 1152-pixel tiles. The optional `--trt-adaptive-preview` reduces DINO's input resolution on lightly clipped batches. DRUNet receives every Bayer sample. Keep the native preview for general detail-sensitive work. The advantage here is throughput, with small average quality changes and occasional larger errors on individual photos.
 
+A subsequent change overlaps tile copies and CPU blending with the next forward. The [tile-readback comparison](gb10-tile-readback.md) measures warm and fresh CLI restores at both profiles and verifies exact output agreement.
+
 ## Run it
 
 Add `--trt-adaptive-preview` to a CUDA FP16 `infer`, `benchmark` or DNG export command using `--tensorrt-cache`. For the fastest measured 102 MP profile, also use `--tile 1152 --overlap 64 --batch-size 1 --trt-fp16-encoder --fused-vst`. Omit the preview flag for native DINO at every size. The native and reduced DINO plans and the DRUNet plan are cached separately. The additional serialized 576-pixel DINO plan was 103 MiB. [TensorRT setup](v120-tensorrt.md#run-it) · [DNG export](dng-export.md)

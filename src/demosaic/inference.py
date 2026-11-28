@@ -124,6 +124,59 @@ def _normalize_tile_blend(rgb, weight, row_starts, col_starts):
         rgb[:, top:stop].div_(strip)
 
 
+class _CudaTilePipeline:
+    """Two host slots allow ordered CPU blending during the next CUDA forward."""
+
+    def __init__(self, host_inputs, host_outputs, device):
+        self.inputs = host_inputs
+        self.outputs = host_outputs
+        self.device = device
+        self.slot = 0
+        self.pending = None
+
+    @classmethod
+    def allocate(cls, batch_size, tile, device):
+        shape = (2, batch_size)
+        try:
+            host_inputs = torch.empty((*shape, tile, tile), dtype=torch.float32, pin_memory=True)
+            host_outputs = torch.empty(
+                (*shape, 3, tile, tile), dtype=torch.float32, pin_memory=True
+            )
+        except RuntimeError:
+            # Ordinary blocking copies also work when the host cannot provide pinned memory.
+            return None
+        return cls(host_inputs, host_outputs, device)
+
+    @property
+    def host_bytes(self):
+        return self.inputs.nbytes + self.outputs.nbytes
+
+    def upload(self, patches):
+        buf = self.inputs[self.slot, : len(patches)]
+        torch.stack(patches, out=buf)
+        return buf[:, None].to(self.device, non_blocking=True)
+
+    def receive(self):
+        if self.pending is None:
+            return None
+        event, buf, coords = self.pending
+        event.synchronize()
+        self.pending = None
+        return buf, coords
+
+    def queue(self, rgb, coords):
+        buf = self.outputs[self.slot, : len(coords)]
+        # The following forward can run while the CPU consumes this slot.
+        buf.copy_(rgb, non_blocking=True)
+        ready = torch.cuda.Event(blocking=True)
+        ready.record(torch.cuda.current_stream(self.device))
+        previous = self.receive()
+        # The caller consumes the previous host slot before the next upload.
+        self.pending = ready, buf, coords
+        self.slot = 1 - self.slot
+        return previous
+
+
 @torch.inference_mode()
 def restore_tiled(
     model,
@@ -282,6 +335,16 @@ def restore_tiled(
     if bounds != (0, 0, w, h):
         region_weights = torch.zeros_like(accum[0])
     colors = torch.as_tensor(colors, device=device, dtype=torch.long)
+    device_wb = (
+        None
+        if wb is None
+        else torch.as_tensor(wb, device=device, dtype=torch.float32).reshape(1, 3)
+    )
+    device_matrix = (
+        None
+        if matrix is None
+        else torch.as_tensor(matrix, device=device, dtype=torch.float32).reshape(1, 3, 3)
+    )
     model.eval()
     if hasattr(model, "set_noise"):
         model.set_noise(shot, read)
@@ -336,10 +399,34 @@ def restore_tiled(
             if any(_tile_intersection(coord, tile, bounds) for coord in group)
         )
     evaluated_tiles = 0
+
+    def blend(outputs, current):
+        nonlocal blend_seconds
+        blend_started = time.perf_counter()
+        if region_weights is None:
+            for output, (y, x) in zip(outputs, current):
+                accum[:, y : y + tile, x : x + tile].add_(output * weight)
+        else:
+            for output, coord in zip(outputs, current):
+                _blend_region(accum, region_weights, output, weight, coord, bounds)
+        blend_seconds += time.perf_counter() - blend_started
+
+    pipeline = None
     stream_context = nullcontext()
     if getattr(model, "trt_receipt", None) is not None and device.type == "cuda":
         # TensorRT synchronizes more often on the legacy default stream.
-        # Respect a caller-supplied stream. Each batch is read back before blending.
+        # Copy each result on the producer stream, including a caller-supplied stream.
+        engine = model.pretrained_rgb.network.trt_engine
+        if (
+            roi is None
+            and len(coords) > batch_size
+            and tile == engine.tile
+            and batch_size <= engine.batch_size
+            and amp
+            and precision == "float16"
+        ):
+            pipeline = _CudaTilePipeline.allocate(batch_size, tile, device)
+
         caller = torch.cuda.current_stream(device)
         if caller == torch.cuda.default_stream(device):
             model.trt_stream.wait_stream(caller)
@@ -369,11 +456,14 @@ def restore_tiled(
                     predictor = partial(model, half_preview=True)
             # Pack only each active batch on the device, avoiding a second 100 MP
             # host allocation and a full-image pixel-unshuffle pass.
-            tiles = pack(
-                torch.stack([raw[y : y + tile, x : x + tile] for y, x in current])[:, None].to(
-                    device
-                )
+            patches = [raw[y : y + tile, x : x + tile] for y, x in current]
+            mosaic_batch = (
+                pipeline.upload(patches)
+                if pipeline is not None
+                else torch.stack(patches)[:, None].to(device)
             )
+            tiles = pack(mosaic_batch)
+            del mosaic_batch
             if device.type == "cuda":
                 tiles = tiles.contiguous(memory_format=torch.channels_last)
             variance = tiles.clamp_min(0) * shot + read
@@ -382,19 +472,9 @@ def restore_tiled(
                 if colors.ndim == 1
                 else colors.expand(len(current), -1)
             )
-            batch_wb = (
-                None
-                if wb is None
-                else torch.as_tensor(wb, device=device, dtype=torch.float32)
-                .reshape(1, 3)
-                .expand(len(current), -1)
-            )
+            batch_wb = None if device_wb is None else device_wb.expand(len(current), -1)
             batch_matrix = (
-                None
-                if matrix is None
-                else torch.as_tensor(matrix, device=device, dtype=torch.float32)
-                .reshape(1, 3, 3)
-                .expand(len(current), -1, -1)
+                None if device_matrix is None else device_matrix.expand(len(current), -1, -1)
             )
             with (
                 amp_context(device, amp, dtype=dtype),
@@ -408,16 +488,20 @@ def restore_tiled(
                     )
                 else:
                     outputs = predictor(tiles, variance, batch_colors, batch_wb, batch_matrix)
-            outputs = outputs.float().cpu()
+            ready = (
+                pipeline.queue(outputs.float(), current)
+                if pipeline is not None
+                else (outputs.float().cpu(), current)
+            )
             compute_seconds += time.perf_counter() - compute_started
-            blend_started = time.perf_counter()
-            if region_weights is None:
-                for output, (y, x) in zip(outputs, current):
-                    accum[:, y : y + tile, x : x + tile].add_(output * weight)
-            else:
-                for output, coord in zip(outputs, current):
-                    _blend_region(accum, region_weights, output, weight, coord, bounds)
-            blend_seconds += time.perf_counter() - blend_started
+            if ready is not None:
+                blend(*ready)
+        if pipeline is not None:
+            compute_started = time.perf_counter()
+            ready = pipeline.receive()
+            compute_seconds += time.perf_counter() - compute_started
+            if ready is not None:
+                blend(*ready)
     if device.type == "cuda":
         torch.cuda.synchronize(device)
     normalization_started = time.perf_counter()
@@ -494,6 +578,7 @@ def restore_tiled(
         "blend_seconds": blend_seconds,
         "normalization_seconds": normalization_seconds,
         "normalizer_bytes": normalizer_bytes,
+        "pinned_tile_staging_bytes": pipeline.host_bytes if pipeline is not None else 0,
         "processed_megapixels": evaluated_tiles * tile * tile / 1e6,
         "megapixels": original_h * original_w / 1e6,
         "tiles": evaluated_tiles,
