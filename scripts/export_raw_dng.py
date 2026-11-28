@@ -109,6 +109,11 @@ def parser():
         help="Optional eight-view quality mode; eight model evaluations per tile",
     )
     root.add_argument(
+        "--trt-adaptive-preview",
+        action="store_true",
+        help="Halve the DINO preview on FP16 batches with under 1% near-white samples per tile",
+    )
+    root.add_argument(
         "--trt-fp16-encoder",
         action="store_true",
         help="Use FP16 residual sums in the first hidden DRUNet encoder stage",

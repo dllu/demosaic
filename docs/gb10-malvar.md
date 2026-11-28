@@ -2,6 +2,8 @@
 
 V120 Small restored the 102 MP GFX100S platform frame in **12.52 s** and Corpus 100k in **12.68 s** with the 1152-pixel throughput profile. Reading and interpolating the packed Bayer samples in one CUDA kernel reproduced the fixed photo and camera scores, the full-frame tile predictions and the RGB16 exports. The new path is automatic for eligible stabilized TensorRT inference when Triton is installed.
 
+The optional [adaptive DINO preview](gb10-adaptive-preview.md) trades a small change in output for further speed on the same two profiles.
+
 ## Full-frame speed
 
 The input is the cached 11,662 × 8,746 DSCF3879 ISO6400 capture. Both arms use the same EMA weights, DINO and DRUNet plans, full context on every tile, 64-pixel overlap, fused VST inverse and shot/read 0.00128/6.5536e−6. The 1152-pixel profile uses the FP16 encoder and the 512-pixel profile uses standard encoder precision.

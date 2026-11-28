@@ -60,6 +60,8 @@ def _read_inference_input(args, profile):
 def configure_tensorrt(args, model, checkpoint):
     if args.trt_fp16_encoder and args.tensorrt_cache is None:
         raise ValueError("--trt-fp16-encoder requires --tensorrt-cache")
+    if args.trt_adaptive_preview and args.tensorrt_cache is None:
+        raise ValueError("--trt-adaptive-preview requires --tensorrt-cache")
     if args.tensorrt_cache is not None:
         from .trt_inference import prepare_tensorrt
 
@@ -71,6 +73,7 @@ def configure_tensorrt(args, model, checkpoint):
             batch_size=args.batch_size,
             precision=args.precision,
             fp16_encoder=args.trt_fp16_encoder,
+            adaptive_preview=args.trt_adaptive_preview,
         )
 
 
@@ -233,6 +236,11 @@ def parser():
             "--partial-clipping",
             action="store_true",
             help="Estimate flat, partly clipped sensor channels from nearby Bayer samples",
+        )
+        command.add_argument(
+            "--trt-adaptive-preview",
+            action="store_true",
+            help="Halve the DINO preview on FP16 batches with under 1% near-white samples per tile",
         )
         command.add_argument(
             "--trt-fp16-encoder",

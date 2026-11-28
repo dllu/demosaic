@@ -2,7 +2,7 @@
 
 **Reviewed November 27, 2026.** V120 Small and Corpus 100k keep the narrow concrete joint and finer surface variation on the GFX50R. Both released RawNIND outputs show a wider, softer joint and coarser shading on that wall. The Leica’s dark rock contours and the Sony’s window edges remain soft across methods. The six fixed regions have no clean reference. Differences in visible texture cannot establish how much of it is true detail.
 
-Fused Malvar interpolation reproduced all 9,437,184 RGB16 values in the twelve V120 and Corpus region exports shown here. [Full-frame and region checks](gb10-malvar.md#fixed-scores-and-native-comparisons)
+The [adaptive DINO preview boards](gb10-adaptive-preview.md#three-other-camera-captures) compare both current checkpoints at 512 and 1152 pixels on the same six windows. The rock and window edges stay soft and the GFX50R concrete joint remains visible. The earlier [fused Malvar check](gb10-malvar.md#fixed-scores-and-native-comparisons) reproduced all 9,437,184 RGB16 values in the native-preview region exports shown below.
 
 ## Current comparisons
 

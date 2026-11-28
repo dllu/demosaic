@@ -6,13 +6,13 @@ conditioning, a pretrained DRUNet trunk, frozen DINOv3 context and tiled 16-bit 
 **Use V120 Small for general inference.** It scores 37.04008 dB on the fixed
 427-photo FP32 benchmark and has verified 102MP RGB16 exports. Fine foliage, weak
 mesh, neon and dark-field mottle remain weaknesses. The 100MP-in-10-seconds
-speed target is still unmet. With cached TensorRT FP16 engines, 1152-pixel tiles
-and `--trt-fp16-encoder`, V120 restored the 102 MP platform frame in **12.52 s**
-(14.99 s through the linear TIFF). Fused FP32 Malvar interpolation reproduces the earlier
-16-bit outputs. The encoder option itself moved fixed-photo PSNR by −0.00002 dB.
-Against the 512-pixel quickstart, the throughput profile gained 0.178 dB on 64 two-stop
-highlight edits and lost 0.018 dB at ISO100. Keep 512 pixels for low-noise detail and weak mesh.
-[GB10 speed and native crops](docs/gb10-malvar.md) · [Encoder precision](docs/gb10-encoder-precision.md) · [Tile quality](docs/gb10-tile-geometry.md)
+speed target is still unmet. With cached FP16 TensorRT engines, 1152-pixel tiles,
+`--trt-fp16-encoder` and `--trt-adaptive-preview`, V120 restored the 102 MP
+platform frame in **11.36 s** (13.83 s through linear TIFF). The preview option
+keeps native DINO context on broadly clipped tiles. It cost 0.011 dB on the fixed
+photo panel and preserved its two-stop recovery score. Keep the 512-pixel quickstart
+and native DINO for detail-sensitive work.
+[102 MP timing and native comparisons](docs/gb10-adaptive-preview.md) · [Encoder precision](docs/gb10-encoder-precision.md) · [Tile quality](docs/gb10-tile-geometry.md)
 
 [Model choices and tradeoffs](docs/current-model.md) ·
 [PSNR history and camera coverage](docs/performance-history.md) ·
@@ -25,7 +25,7 @@ Add `--neutral-highlights` for white subjects with color casts. It reaches
 It can turn blue sky gray, so the edit is opt-in.
 For low-noise, partly clipped backgrounds, `--partial-clipping` gained 0.164 dB on 128 ISO100 photos with V120. It can shift a white backdrop toward pink. [Native examples](docs/partial-clipping.md#native-exact-reference-comparisons)
 [Native gains and losses](docs/neutral-highlights.md) · [Other highlight options](docs/clipped-context.md)
-Corpus restores the same 102 MP frame in 12.68 s at 1152 pixels. [Full-frame timings](docs/gb10-malvar.md#full-frame-speed)
+Corpus restores the same 102 MP frame in 11.27 s with the adaptive 1152-pixel profile. [Full-frame timings](docs/gb10-adaptive-preview.md#full-frame-speed)
 
 ## Setup and inference
 

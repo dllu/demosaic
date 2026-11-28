@@ -269,3 +269,13 @@ def test_fused_malvar_matches_reflected_fp32_filters(cells, layout):
             torch.testing.assert_close(
                 fused_malvar(samples, labels, wb), malvar(samples, labels, wb), rtol=0, atol=0
             )
+
+
+def test_adaptive_preview_requires_compiled_inference():
+    from demosaic.cli import configure_tensorrt, parser
+
+    args = parser().parse_args(
+        ["infer", "model.pt", "raw.raf", "out.tif", "--trt-adaptive-preview"]
+    )
+    with pytest.raises(ValueError, match="requires --tensorrt-cache"):
+        configure_tensorrt(args, None, None)

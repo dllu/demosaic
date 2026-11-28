@@ -188,3 +188,18 @@ def test_rejects_nonconvnext_backbone(monkeypatch):
 def test_rejects_incompatible_fusion_before_loading(values):
     with pytest.raises(ValueError, match="fusion|ConvNeXt pyramid"):
         JointDemosaic(config(**values))
+
+
+def test_half_preview_crops_padding_before_expanding_offsets(tiny_convnext):
+    net = DinoPyramidContext(config()).eval()
+    preview = torch.rand(2, 3, 48, 80)
+    with torch.inference_mode():
+        for gate in net.gates:
+            gate.fill_(0.2)
+        actual = net(preview, (6, 10), half_preview=True)
+        small = net(F.avg_pool2d(preview, 2), (3, 5))
+        for a, s in zip(actual, small, strict=True):
+            expected = F.interpolate(s, scale_factor=2, mode="bilinear", align_corners=False)
+            torch.testing.assert_close(a, expected, atol=0, rtol=0)
+        with pytest.raises(ValueError, match="late refinement"):
+            net(preview, (6, 10), return_features=True, half_preview=True)

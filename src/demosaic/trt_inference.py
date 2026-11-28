@@ -131,7 +131,17 @@ def _plan(directory, cache_key, name, build):
     return data, {"sha256": sha, "compiled": True}
 
 
-def prepare_tensorrt(model, checkpoint, cache, *, tile, batch_size, precision, fp16_encoder=False):
+def prepare_tensorrt(
+    model,
+    checkpoint,
+    cache,
+    *,
+    tile,
+    batch_size,
+    precision,
+    fp16_encoder=False,
+    adaptive_preview=False,
+):
     """Compile once per model, hardware and tile profile. Load only matching local plans."""
     device = next(model.parameters()).device
     if device.type != "cuda" or precision != "float16":
@@ -145,6 +155,8 @@ def prepare_tensorrt(model, checkpoint, cache, *, tile, batch_size, precision, f
         or model.context.backbone.config.hidden_act != "gelu"
     ):
         raise ValueError("TensorRT requires a full-resolution DRUNet with ConvNeXt pyramid context")
+    if adaptive_preview and model.config.late_rgb_refinement != "none":
+        raise ValueError("Adaptive DINO previews require a trunk without late RGB refinement")
     try:
         import tensorrt as trt
     except ImportError as error:
@@ -186,6 +198,7 @@ def prepare_tensorrt(model, checkpoint, cache, *, tile, batch_size, precision, f
     logger = trt.Logger(trt.Logger.ERROR)
     runtime = trt.Runtime(logger)
     engines, artifacts = {}, {}
+    dino_outputs = tuple((f"stage_{i}", torch.float32) for i in range(4))
     specs = (
         (
             "trunk",
@@ -201,9 +214,22 @@ def prepare_tensorrt(model, checkpoint, cache, *, tile, batch_size, precision, f
             padded,
             3,
             ("preview",),
-            tuple((f"stage_{i}", torch.float32) for i in range(4)),
+            dino_outputs,
         ),
     )
+
+    if adaptive_preview:
+        half_tile = tile // 2
+        specs += (
+            (
+                "dino-half",
+                model.context.backbone,
+                half_tile + -half_tile % 32,
+                3,
+                ("preview",),
+                dino_outputs,
+            ),
+        )
 
     trunk_graph = trt_graph.Graph
     trunk_name, trunk_key = "trunk", digest
@@ -218,7 +244,7 @@ def prepare_tensorrt(model, checkpoint, cache, *, tile, batch_size, precision, f
 
     def build(name, module, size, level):
         graph = trunk_graph(logger) if name == "trunk" else trt_graph.Graph(logger)
-        getattr(graph, name)(module, size)
+        getattr(graph, "dino" if name == "dino-half" else name)(module, size)
         return graph.serialize(batch_size, level)
 
     with (directory / "build.lock").open("a") as lock, torch.cuda.device(device):
@@ -234,6 +260,7 @@ def prepare_tensorrt(model, checkpoint, cache, *, tile, batch_size, precision, f
     model.trt_stream = torch.cuda.Stream(device=device)
     model.pretrained_rgb.network.trt_engine = engines["trunk"]
     model.context.trt_engine = engines["dino"]
+    model.context.trt_half_engine = engines.get("dino-half")
     rgb = model.pretrained_rgb
     if importlib.util.find_spec("triton"):
         from .drunet_cuda import output_rgb
@@ -249,6 +276,7 @@ def prepare_tensorrt(model, checkpoint, cache, *, tile, batch_size, precision, f
     model.trt_receipt = {
         **key,
         "plans": artifacts,
+        **({"adaptive_preview": True} if adaptive_preview else {}),
         "first_encoder_residual_dtype": "float16" if half_encoder else "float32",
         **({"fp16_encoder_graph_sha256": policy_hash} if half_encoder else {}),
         "fused_fp32_malvar": rgb.fast_malvar is not None,

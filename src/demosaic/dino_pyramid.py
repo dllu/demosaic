@@ -19,6 +19,7 @@ class DinoPyramidContext(nn.Module):
         from transformers import AutoModel
 
         self.trt_engine = None
+        self.trt_half_engine = None
         self.backbone = AutoModel.from_pretrained(config.dino_model, revision=config.dino_revision)
         if getattr(self.backbone.config, "model_type", None) != "dinov3_convnext":
             raise ValueError("ConvNeXt pyramid requires a DINOv3 ConvNeXt backbone")
@@ -44,19 +45,29 @@ class DinoPyramidContext(nn.Module):
         self.backbone.eval()
         return self
 
-    def forward(self, preview, size, *, return_features=False):
+    def forward(self, preview, size, *, return_features=False, half_preview=False):
         h, w = preview.shape[-2:]
         if (size[0] * 8, size[1] * 8) != (h + -h % 8, w + -w % 8):
             raise ValueError("ConvNeXt pyramid expects the native RGB trunk's padded extent")
+        if half_preview:
+            if return_features or h % 16 or w % 16:
+                raise ValueError("Half DINO previews require aligned tiles without late refinement")
+            preview = F.avg_pool2d(preview, 2)
+            offsets, _ = self._pyramid(preview, (size[0] // 2, size[1] // 2), self.trt_half_engine)
+            return tuple(
+                F.interpolate(value, scale_factor=2, mode="bilinear", align_corners=False)
+                for value in offsets
+            )
+        offsets, features = self._pyramid(preview, size, self.trt_engine)
+        return (offsets, features) if return_features else offsets
+
+    def _pyramid(self, preview, size, engine):
+        h, w = preview.shape[-2:]
         preview = F.pad(preview, (0, -w % 32, 0, -h % 32), mode="replicate")
         with torch.no_grad():
             pixels = (preview - self.mean) / self.std
-            if (
-                self.trt_engine is not None
-                and not self.training
-                and self.trt_engine.accepts(pixels)
-            ):
-                features = self.trt_engine(pixels)
+            if engine is not None and not self.training and engine.accepts(pixels):
+                features = engine(pixels)
             else:
                 # HF returns the input followed by four BCHW stage outputs.
                 features = self.backbone(
@@ -81,8 +92,7 @@ class DinoPyramidContext(nn.Module):
             )
             factor = 4 // (2**index)
             offsets.append(offset[..., : size[0] * factor, : size[1] * factor] * gate)
-        offsets = tuple(offsets)
-        return (offsets, tuple(features)) if return_features else offsets
+        return tuple(offsets), tuple(features)
 
 
 class DinoPackedContext(nn.Module):

@@ -2,6 +2,7 @@
 
 import math
 from dataclasses import asdict, dataclass
+from functools import partial
 
 import torch
 from torch import nn
@@ -774,12 +775,21 @@ class JointDemosaic(nn.Module):
         auxiliary=False,
         normalization_mask=None,
         use_context=True,
+        half_preview=False,
     ):
         batch, phases, height, width = packed.shape
         if phases != 4 or variance.shape != packed.shape:
             raise ValueError("Expected four packed phases and matching variance maps")
         if colors.ndim == 1:
             colors = colors[None].expand(batch, -1)
+        if half_preview and (
+            not use_context
+            or self.config.restoration_backbone != "pretrained-rgb"
+            or not self.config.dino
+            or self.config.dino_feature_fusion != "convnext-pyramid"
+            or self.config.late_rgb_refinement != "none"
+        ):
+            raise ValueError("Half previews require the RGB trunk and its native ConvNeXt pyramid")
         if not use_context and (
             self.config.restoration_backbone != "pretrained-rgb"
             or self.config.late_rgb_refinement != "none"
@@ -791,13 +801,16 @@ class JointDemosaic(nn.Module):
             prediction = self.packed_isotropic(packed, variance, colors, wb, matrix, self.context)
             return (prediction, mosaic(prediction, colors)) if auxiliary else prediction
         if self.config.restoration_backbone == "pretrained-rgb":
+            context = self.context if use_context else None
+            if half_preview and context is not None:
+                context = partial(context, half_preview=True)
             prediction = self.pretrained_rgb(
                 packed,
                 variance,
                 colors,
                 wb,
                 matrix,
-                self.context if use_context else None,
+                context,
                 normalization_mask=normalization_mask,
             )
             return (prediction, mosaic(prediction, colors)) if auxiliary else prediction

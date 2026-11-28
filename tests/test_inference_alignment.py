@@ -375,3 +375,15 @@ def test_partial_clipping_roi_reproduces_irregular_final_interpolation_block():
     )
     torch.testing.assert_close(region, full[:, 23:72, 2021:2242], rtol=0, atol=0)
     assert stats["tiles"] < base["tiles"] and stats["partial_clipping"]["active_grid_locations"] > 0
+
+
+def test_adaptive_preview_keeps_whole_batch_native_at_one_percent_clipping():
+    from demosaic.inference import _allows_half_preview
+
+    below = np.full((40, 40), np.nextafter(np.float32(0.98), np.float32(0)), np.float32)
+    below.flat[:15] = 1
+    at = below.copy()
+    at.flat[15] = np.float32(0.98)
+    assert _allows_half_preview([below, below])
+    assert not _allows_half_preview([below, at])
+    assert not _allows_half_preview([at, below])

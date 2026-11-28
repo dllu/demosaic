@@ -18,6 +18,7 @@ from .precision import COMPUTE_DTYPES, amp_context
 
 HIGHLIGHT_THRESHOLD = 0.98
 CLIPPED_CONTEXT_FRACTION = 1 / 16
+NATIVE_PREVIEW_CLIP_FRACTION = 0.01
 MAX_NEUTRAL_CLIP_RATIO = 2 ** (2 / 3)
 
 
@@ -67,6 +68,14 @@ def validate_sensor_roi(roi, shape):
     if min(x, y) < 0 or min(w, h) < 1 or x + w > shape[1] or y + h > shape[0]:
         raise ValueError("Sensor ROI must fit inside the visible mosaic")
     return x, y, w, h
+
+
+def _allows_half_preview(tiles):
+    """Keep native DINO context when any companion tile has broad sensor clipping."""
+    return all(
+        np.count_nonzero(tile >= HIGHLIGHT_THRESHOLD) < tile.size * NATIVE_PREVIEW_CLIP_FRACTION
+        for tile in tiles
+    )
 
 
 def _tile_intersection(coord, tile, bounds):
@@ -162,11 +171,14 @@ def restore_tiled(
     geometry. Local edits receive aligned surrounding pixels before cropping.
     """
     optional_stats = {}
+    half_engine = getattr(getattr(model, "context", None), "trt_half_engine", None)
     if getattr(model, "trt_receipt", None) is not None:
         trt_engines = {
             "trunk": model.pretrained_rgb.network.trt_engine,
             "dino": model.context.trt_engine,
         }
+        if half_engine is not None:
+            trt_engines["dino-half"] = half_engine
         initial_tiles = {name: engine.tiles for name, engine in trt_engines.items()}
     full_started = time.perf_counter()
     if tile < 32 or tile % 16 or overlap < 0 or overlap % 2 or overlap >= tile:
@@ -332,6 +344,12 @@ def restore_tiled(
         if caller == torch.cuda.default_stream(device):
             model.trt_stream.wait_stream(caller)
             stream_context = torch.cuda.stream(model.trt_stream)
+    adaptive_preview = (
+        half_engine is not None
+        and device.type == "cuda"
+        and amp
+        and model.pretrained_rgb.network.trt_engine.tile == tile
+    )
     with stream_context:
         for (dtype, skip_context), current in batches:
             evaluated_tiles += len(current)
@@ -342,6 +360,13 @@ def restore_tiled(
             if skip_context:
                 skipped_tiles += len(current)
                 predictor = partial(model, use_context=False)
+            elif adaptive_preview and dtype == "float16" and len(current) <= half_engine.batch_size:
+                # Keep the same companion tiles, including when restoring an ROI.
+                # A bright tile retains native context for its entire inference batch.
+                if _allows_half_preview(
+                    raw[y : y + tile, x : x + tile].numpy() for y, x in current
+                ):
+                    predictor = partial(model, half_preview=True)
             # Pack only each active batch on the device, avoiding a second 100 MP
             # host allocation and a full-image pixel-unshuffle pass.
             tiles = pack(
