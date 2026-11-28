@@ -221,13 +221,18 @@ def prepare_tensorrt(model, checkpoint, cache, *, tile, batch_size, precision):
     model.pretrained_rgb.network.trt_engine = engines["trunk"]
     model.context.trt_engine = engines["dino"]
     rgb = model.pretrained_rgb
-    if rgb.physical_anchors and not rgb.center_camera_matrix and importlib.util.find_spec("triton"):
-        from .projection_cuda import project_measurements
+    if importlib.util.find_spec("triton"):
+        from .drunet_cuda import output_rgb
 
-        rgb.fast_measurement_projection = project_measurements
+        rgb.network.fast_output_rgb = output_rgb
+        if rgb.physical_anchors and not rgb.center_camera_matrix:
+            from .projection_cuda import project_measurements
+
+            rgb.fast_measurement_projection = project_measurements
     model.trt_receipt = {
         **key,
         "plans": artifacts,
+        "ordered_fp32_tail": rgb.network.fast_output_rgb is not None,
         "anchored_fp32_projection": rgb.fast_measurement_projection is not None,
         "setup_seconds": time.perf_counter() - start,
     }

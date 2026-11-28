@@ -106,3 +106,30 @@ def test_sparse_measurement_projection_preserves_fp32_order(layout):
         torch.testing.assert_close(actual, expected, rtol=0, atol=0)
         torch.testing.assert_close(actual, adapter(condition), rtol=2e-5, atol=2e-6)
         assert actual.is_contiguous(memory_format=torch.channels_last)
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="requires NVIDIA CUDA")
+@pytest.mark.parametrize("channels_last", [True, False])
+def test_output_rgb_preserves_native_skip_and_ordered_fp32_taps(channels_last):
+    pytest.importorskip("triton")
+    from demosaic.drunet_cuda import output_rgb
+
+    generator = torch.Generator().manual_seed(1331)
+    layout = torch.channels_last if channels_last else torch.contiguous_format
+    batch, height, width = 2, 13, 21
+    shape = (batch, 64, height, width)
+    hidden = torch.randn(shape, generator=generator).half().cuda().contiguous(memory_format=layout)
+    skip = torch.randn(shape, generator=generator).cuda().contiguous(memory_format=layout)
+    weights = torch.randn(3, 64, 3, 3, generator=generator).cuda().contiguous(memory_format=layout)
+    features = torch.nn.functional.pad(hidden.float() + skip, (1, 1, 1, 1))
+    expected = skip.new_zeros(batch, 3, height, width)
+    for y in range(3):
+        for x in range(3):
+            for channel in range(64):
+                expected.addcmul_(
+                    features[:, channel : channel + 1, y : y + height, x : x + width],
+                    weights[None, :, channel, y, x, None, None],
+                )
+    result = output_rgb(hidden, skip, weights)
+    assert result.dtype == torch.float32 and result.is_contiguous(memory_format=torch.channels_last)
+    torch.testing.assert_close(result, expected, atol=0, rtol=0)

@@ -49,6 +49,7 @@ class RgbRestorationTrunk(nn.Module):
     def __init__(self, *, hidden_autocast=False, middle_skip_fp32=False):
         super().__init__()
         self.trt_engine = None
+        self.fast_output_rgb = None
         self.hidden_autocast = hidden_autocast
         self.middle_skip_fp32 = middle_skip_fp32
         self.m_head = nn.Conv2d(4, 64, 3, padding=1, bias=False)
@@ -96,6 +97,8 @@ class RgbRestorationTrunk(nn.Module):
             and self.trt_engine.accepts(x1)
         ):
             (x,) = self.trt_engine(x1, *encoder_offsets, middle_offset)
+            if self.fast_output_rgb is not None and not return_features:
+                return self.fast_output_rgb(x, x1, self.m_tail.weight)
         else:
             x = self.hidden(x1, middle_offset, encoder_offsets)
         with torch.autocast(rgb.device.type, enabled=False), ieee_fp32():

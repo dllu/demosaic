@@ -502,9 +502,7 @@ The JSON sidecar records the threshold and FP32 tile count under `highlight_guar
 For repeated exports on NVIDIA CUDA, `infer`, `benchmark` and the DNG
 batch exporter accept `--tensorrt-cache .cache/tensorrt` with FP16.
 The cache compiles for the selected checkpoint, tile and batch size.
-With Triton installed, eligible FP16 tiles also use the faster FP32 Bayer
-measurement projection. The sidecar records its availability.
-On the GB10, V120 took 18.75 s for a 102 MP frame with warm plans.
+With Triton installed, eligible FP16 tiles also use the faster FP32 Bayer projection and RGB output convolution. The sidecar records their availability. On the GB10, V120 took 18.00 s for a 102 MP frame with cached plans. [Output-stage verification](drunet-output-speed.md)
 [Install TensorRT and check the image differences](v120-tensorrt.md).
 
 Use `--precision float32` to reproduce the FP32 reference policy.

@@ -1,8 +1,8 @@
 # Faster V120 and Corpus 100k inference on the GB10
 
-With the current FP32 projection and cached engines, V120 restores 102 MP in
-**18.75 s** and Corpus 100k in **18.74 s**.
-[Current measurements and quality verification](#faster-fp32-measurement-projection)
+With cached engines and the fused FP32 output convolution, V120 restores 102 MP in
+**18.00 s** and Corpus 100k in **17.41 s**.
+[Current measurements, native crops and quality verification](drunet-output-speed.md)
 
 In the first compiled implementation, V120 restored the 101.996 MP GFX100S platform frame in **19.27 s** using
 cached TensorRT engines, with the same 512-pixel tiles, 64-pixel overlap and
@@ -11,7 +11,7 @@ four-tile batches as eager FP16. The matched tile loop took **18.42 s versus
 37.04012 to 37.04002 dB. Corpus 100k also took 19.27 s with cached engines
 and retained 25.775 dB on two-stop exposure recovery. The ten-second target
 remains open. A faster FP32 measurement projection subsequently cut another
-0.46–0.49 s from the paired tile loops. [Latest measurements](#faster-fp32-measurement-projection) ·
+0.46–0.49 s from the paired tile loops. [Measurement projection review](#faster-fp32-measurement-projection) ·
 [Corpus 100k results](#corpus-100k) ·
 [Full receipts](results/v120-tensorrt-v1/publication.json) ·
 [Frozen code and per-case measurements](results/v120-tensorrt-v1/evidence.tar.xz)
