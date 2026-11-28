@@ -1,7 +1,7 @@
 # Faster V120 and Corpus 100k inference on the GB10
 
-With cached engines and the fused FP32 output convolution, V120 restores 102 MP in
-**18.00 s** and Corpus 100k in **17.41 s**.
+With cached engines and fused FP32 input and output convolutions, V120 restores 102 MP in
+**17.04 s** and Corpus 100k in **16.94 s**.
 [Current measurements, native crops and quality verification](drunet-output-speed.md)
 
 In the first compiled implementation, V120 restored the 101.996 MP GFX100S platform frame in **19.27 s** using

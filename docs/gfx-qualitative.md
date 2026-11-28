@@ -7,7 +7,7 @@ historical boards. Use these reports for the current completed comparisons:
 
 - [V120 residual block removal](v120-residual-depth.md#102-mp-speed-and-standing-gfx-comparisons) keeps coarse fence crossings but shifts foliage color.
 
-- [V120](v120-tensorrt.md#standing-gfx-scenes) and [Corpus 100k TensorRT FP16](v120-tensorrt.md#corpus-100k) change the four DSCF3879 native views by at most one displayed code. The largest linear differences occur on bright signage for V120 and a platform lamp for Corpus 100k. The [specialized FP32 projection](v120-tensorrt.md#faster-fp32-measurement-projection) and the [fused RGB output](drunet-output-speed.md#standing-gfx-comparisons) reproduce both compiled TIFFs exactly.
+- [V120](v120-tensorrt.md#standing-gfx-scenes) and [Corpus 100k TensorRT FP16](v120-tensorrt.md#corpus-100k) change the four DSCF3879 native views by at most one displayed code. The largest linear differences occur on bright signage for V120 and a platform lamp for Corpus 100k. The [specialized FP32 projection](v120-tensorrt.md#faster-fp32-measurement-projection) and the [fused RGB input and output](drunet-output-speed.md#standing-gfx-comparisons) reproduce both compiled TIFFs exactly.
 
 - [Corpus 100k and V120 clipped-tile inference](clipped-context.md#standing-gfx-scenes) preserves the four ordinary standing views. No DSCF3879 tile qualifies for the bypass.
 

@@ -47,7 +47,7 @@ Keep all 28 DRUNet residual blocks. Removing the leading encoder candidate saved
 For repeated V120 restores on the GB10, add `--tensorrt-cache .cache/tensorrt`
 to the 512/64 FP16 command. The first compiled path saved 28.75% of the
 eager FP16 tile loop. The [faster FP32 measurement projection](v120-tensorrt.md#faster-fp32-measurement-projection)
-saved another 2.49%. The [ordered FP32 RGB convolution](drunet-output-speed.md) saves a further 6.60% on the paired loop with identical RGB16 output. A 102 MP restore took 18.00 s. The fixed photo mean is 0.00010 dB below eager FP16 and all eight
+saved another 2.49%. The [fused FP32 input and output convolutions](drunet-output-speed.md) save a further 9.82% on the paired loop with identical RGB16 output. A 102 MP restore took 17.04 s. The fixed photo mean is 0.00010 dB below eager FP16 and all eight
 standing native views are within one displayed code of eager.
 [Setup, full-frame timing and quality](v120-tensorrt.md)
 
@@ -66,8 +66,8 @@ stored scale. Petal and fabric color improve while fine texture remains soft.
 The DNG exporter supports the same scale and carries it into darktable edits.
 [Exposure edits and native DNG comparisons](dng-headroom.md)
 
-Corpus 100k takes 17.41 s on the platform frame with cached FP16 engines.
-Across 520 tiles, the [fused output convolution](drunet-output-speed.md) cuts the paired loop from 17.80 to 16.64 s. At two stops down the fixed highlight score is 25.77506 dB
+Corpus 100k takes 16.94 s on the platform frame with cached FP16 engines.
+Across 520 tiles, the [fused input and output convolutions](drunet-output-speed.md) cut the paired loop from 17.85 to 16.09 s. At two stops down the fixed highlight score is 25.77506 dB
 with the compiled path and 25.77566 dB with eager FP16. Weak cab crossings
 and soft petal texture persist. Use 512-pixel tiles, 64-pixel overlap and
 batch four. [Current Corpus timing and native comparisons](v120-tensorrt.md#corpus-100k)

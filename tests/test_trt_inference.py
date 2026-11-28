@@ -133,3 +133,42 @@ def test_output_rgb_preserves_native_skip_and_ordered_fp32_taps(channels_last):
     result = output_rgb(hidden, skip, weights)
     assert result.dtype == torch.float32 and result.is_contiguous(memory_format=torch.channels_last)
     torch.testing.assert_close(result, expected, atol=0, rtol=0)
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="requires NVIDIA CUDA")
+@pytest.mark.parametrize("channels_last", [False, True])
+def test_combined_input_head_preserves_bayer_projection_and_fp32_rgb(channels_last):
+    pytest.importorskip("triton")
+    from demosaic.cfa import PATTERNS, color_indices
+    from demosaic.projection_cuda import project_input_head, project_measurements
+
+    layout = torch.channels_last if channels_last else torch.contiguous_format
+    batch, height, width = 4, 13, 21
+    generator = torch.Generator().manual_seed(7331)
+
+    def tensor(channels, h=height, w=width):
+        return torch.randn(batch, channels, h, w, generator=generator).cuda()
+
+    colors = torch.stack([color_indices(p) for p in PATTERNS])
+    phase = 2 * (torch.arange(height)[:, None] % 2) + torch.arange(width) % 2
+    mask = torch.nn.functional.one_hot(colors[:, phase], 3).permute(0, 3, 1, 2).cuda()
+    camera = tensor(15, 1, 1).expand(-1, -1, height, width)
+    condition = torch.cat((tensor(1) * mask, mask, camera), dim=1).contiguous(memory_format=layout)
+    adapter = torch.nn.Conv2d(21, 64, 1).cuda()
+    weights = torch.randn(64, 4, 3, 3, generator=generator).cuda().contiguous(memory_format=layout)
+    rgb = tensor(3).contiguous(memory_format=layout)
+    noise = tensor(1, 1, 1).expand(-1, -1, height, width)
+    padded = torch.nn.functional.pad(torch.cat((rgb, noise), dim=1), (1, 1, 1, 1))
+    with torch.inference_mode():
+        expected = rgb.new_zeros(batch, 64, height, width)
+        for y in range(3):
+            for x in range(3):
+                for channel in range(4):
+                    expected.addcmul_(
+                        padded[:, channel : channel + 1, y : y + height, x : x + width],
+                        weights[None, :, channel, y, x, None, None],
+                    )
+        expected += project_measurements(adapter, condition)
+        result = project_input_head(adapter, condition, rgb, noise, weights)
+        torch.testing.assert_close(result, expected, rtol=0, atol=0)
+        assert result.is_contiguous(memory_format=torch.channels_last)

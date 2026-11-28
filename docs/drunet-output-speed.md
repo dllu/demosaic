@@ -1,8 +1,27 @@
-# Faster FP32 RGB output on the GB10
+# Faster FP32 DRUNet input and output on the GB10
 
-The final DRUNet convolution now reads the FP16 hidden activation and its FP32 skip connection together. On the 102 MP GFX100S platform frame this saved **1.20 s for V120 Small and 1.16 s for Corpus 100k**, with every RGB16 output code identical to the previous compiled path. Use the existing `--precision float16 --tensorrt-cache` command. [Setup](v120-tensorrt.md#run-it) · [Timing and quality receipts](results/ordered-rgb-output-v1/publication.json)
+The input and output kernels together save **9.82% of the V120 tile loop and 9.88% for Corpus 100k** on the standing 102 MP frame, preserving every RGB16 code. Use the existing FP16 command with cached TensorRT engines. [Setup](v120-tensorrt.md#run-it) · [Current timings and verification](#combined-input-and-output-convolutions)
 
-## Full-frame performance
+## Combined input and output convolutions
+
+The compiled path now also computes the input convolution together with the projection of the Bayer measurements. It reads normalized RGB and noise directly, uses 36 FP32 fused multiply-adds in the original row/column/channel order, then adds the independently accumulated measurement projection. This produces one 64-channel tensor for the trunk. The separate convolution, projection and intermediate 64-channel sum previously required additional memory traffic. [Implementation](../src/demosaic/projection_cuda.py)
+
+| 102 MP on GB10 | Before both changes | Both kernels | Paired reduction, 95% interval | Standalone restore | CLI through RGB16 write |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| V120 Small | 18.111 s | 16.333 s | 9.82% [9.53%, 10.09%] | 17.04 s | 20.17 s |
+| Corpus 100k | 17.852 s | 16.089 s | 9.88% [9.52%, 10.21%] | 16.94 s | 20.15 s |
+
+The comparison alternated both implementations on each of the 130 four-tile batches. Both used the same cached plans, Bayer projection, FP16 policy, noise and overlap. CUDA events measured each TensorRT engine call, including any input layout conversion, in both implementations. On V120 those engines alone took **10.21 s for the DRUNet trunk and 2.39 s for the DINO backbone** across the frame. At this tile size the DRUNet trunk alone exceeds the ten-second target. [V120 batch measurements](results/combined-rgb-head-v1/v120-joint-paired.json) · [Corpus batch measurements](results/combined-rgb-head-v1/corpus-joint-paired.json)
+
+With the ordered output kernel already enabled, adding the combined input saved a further 0.62 s for V120 and 0.62 s for Corpus in separate paired measurements. Standalone peak PyTorch CUDA allocation fell from 1.99 GB before either change to 1.59 GB with the output kernel and **1.27 GB with both**. The sidecar fields `tensorrt.combined_fp32_head` and `tensorrt.ordered_fp32_tail` record kernel availability. Models with additional spatial, frequency or global RAW input offsets keep their original input addition order. [Input-stage timing and memory](results/combined-rgb-head-v1/summary.json)
+
+The full replay checked **54,744,055,808 FP32 input features per checkpoint** across the 3,162 fixed photo and camera batches. All feature values and scores matched the prior compiled implementation. The unguarded TIFFs for both models, the guarded V120 TIFF, editable DNG and edited JPEG matched at every channel. A 102 MP V120 ADC-only export with the optional detail stage also matched every stored RGB16 code, and the 600×960 CLI benchmark returned its previous FP32 image hash. [Export audit](results/combined-rgb-head-v1/exports.json) · [ADC and benchmark checks](results/combined-rgb-head-v1/auxiliary.json)
+
+The native triplets and both standing GFX families shown below were checked again with both kernels. All four exact-target crops, eight main-scene crops and eight cab-mesh crops across the two models reproduced the earlier display pixels. [V120 review](results/combined-rgb-head-v1/v120-native.json) · [Corpus review](results/combined-rgb-head-v1/corpus-native.json) · [Source bindings and frozen evidence](results/combined-rgb-head-v1/publication.json)
+
+## Output convolution alone
+
+The final DRUNet convolution reads the FP16 hidden activation and its FP32 skip connection together. On the 102 MP GFX100S platform frame this saved **1.20 s for V120 Small and 1.16 s for Corpus 100k**, with every RGB16 output code identical to the previous compiled path. [Output-stage timing and quality receipts](results/ordered-rgb-output-v1/publication.json)
 
 Each comparison uses the same checkpoint, cached TensorRT engines, four-tile batches, 512-pixel tiles, 64-pixel overlap and automatic TIFF headroom. Each implementation processes every batch from the cached DSCF3879 RAF. Their order alternates across the 130 batches. The timed loop includes packing, neural inference, transfer and overlap blending. The interval resamples blocks of five consecutive batches 5,000 times.
 

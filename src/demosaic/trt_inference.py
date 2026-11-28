@@ -226,12 +226,14 @@ def prepare_tensorrt(model, checkpoint, cache, *, tile, batch_size, precision):
 
         rgb.network.fast_output_rgb = output_rgb
         if rgb.physical_anchors and not rgb.center_camera_matrix:
-            from .projection_cuda import project_measurements
+            from .projection_cuda import project_input_head, project_measurements
 
             rgb.fast_measurement_projection = project_measurements
+            rgb.fast_input_head = project_input_head
     model.trt_receipt = {
         **key,
         "plans": artifacts,
+        "combined_fp32_head": rgb.fast_input_head is not None,
         "ordered_fp32_tail": rgb.network.fast_output_rgb is not None,
         "anchored_fp32_projection": rgb.fast_measurement_projection is not None,
         "setup_seconds": time.perf_counter() - start,

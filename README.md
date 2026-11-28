@@ -7,8 +7,8 @@ conditioning, a pretrained DRUNet trunk, frozen DINOv3 context and tiled 16-bit 
 427-photo FP32 benchmark and has verified 102MP RGB16 exports. Fine foliage, weak
 mesh, neon and dark-field mottle remain weaknesses. The 100MP-in-10-seconds
 speed target is still unmet. On the GB10, V120 restores the 102 MP platform
-frame in **18.00 s with cached TensorRT FP16 engines**. The faster FP32 output
-convolution saves 1.20 s in the paired tile loop with identical RGB16 output.
+frame in **17.04 s with cached TensorRT FP16 engines**. The FP32 input and output
+kernels save 9.82% of the paired tile loop with identical RGB16 output.
 The optional FP32 highlight guard took 50.92 s in its timed run and differed
 from IEEE FP32 by 0.054 DN16 RMS near saturation.
 [TensorRT setup](docs/v120-tensorrt.md#run-it) · [Timing, fixed panels and native crops](docs/drunet-output-speed.md)
@@ -23,8 +23,8 @@ it scores 25.78 dB against the original scene at −2 EV, ahead of V120 on
 results under different camera color responses. [Transfer test](docs/clipped-context.md#transfer-across-camera-color-responses)
 V120 handles unseen cameras and the dahlia crop better. [Headroom comparison](docs/v120-linear-headroom.md#choosing-a-model-for-highlight-editing)
 The cached TensorRT path also restores this 102 MP frame with Corpus 100k in
-17.41 s. Its two-stop recovery score changes by −0.00060 dB versus eager FP16.
-[Corpus 100k timings and native crops](docs/v120-tensorrt.md#corpus-100k) ·
+16.94 s. Its two-stop recovery score changes by −0.00060 dB versus eager FP16.
+[Corpus 100k timings and native crops](docs/drunet-output-speed.md#combined-input-and-output-convolutions) ·
 [Checkpoint and fixed-panel scores](docs/full-corpus-long100k.md).
 
 ## Setup and inference

@@ -82,13 +82,18 @@ class RgbRestorationTrunk(nn.Module):
         middle_offset=None,
         encoder_offsets=None,
         return_features=False,
+        prepared_head=None,
     ):
         # Preserve weak native RGB variations through the first skip even when
         # deep features use BF16/FP16. Absolute RGB is projected in IEEE FP32.
-        with torch.autocast(rgb.device.type, enabled=False), ieee_fp32():
-            x1 = self.m_head(torch.cat((rgb.float(), noise.float()), dim=1))
-            if head_offset is not None:
-                x1 = x1 + head_offset.float()
+        x1 = prepared_head
+        if x1 is None:
+            with torch.autocast(rgb.device.type, enabled=False), ieee_fp32():
+                x1 = self.m_head(torch.cat((rgb.float(), noise.float()), dim=1))
+                if head_offset is not None:
+                    x1 = x1 + head_offset.float()
+        elif head_offset is not None:
+            raise ValueError("A prepared DRUNet head already includes its measurement offset")
         if (
             self.trt_engine is not None
             and not self.training
@@ -427,6 +432,7 @@ class PretrainedRgbDemosaic(nn.Module):
             hidden_autocast=hidden_autocast, middle_skip_fp32=middle_skip_fp32
         )
         self.fast_measurement_projection = None
+        self.fast_input_head = None
         self.measurement_adapter = nn.Conv2d(21, 64, 1)
         nn.init.zeros_(self.measurement_adapter.weight)
         nn.init.zeros_(self.measurement_adapter.bias)
@@ -785,7 +791,24 @@ class PretrainedRgbDemosaic(nn.Module):
                 and self.network.trt_engine.accepts(normalized)
             )
             with torch.autocast(packed.device.type, enabled=False), ieee_fp32():
-                if fast_projection:
+                prepared_head = None
+                if (
+                    fast_projection
+                    and self.fast_input_head is not None
+                    and all(
+                        extra is None
+                        for extra in (self.raw_frequency, self.raw_spatial, self.raw_global)
+                    )
+                ):
+                    prepared_head = self.fast_input_head(
+                        self.measurement_adapter,
+                        condition,
+                        normalized,
+                        noise,
+                        self.network.m_head.weight,
+                    )
+                    head_offset = None
+                elif fast_projection:
                     head_offset = self.fast_measurement_projection(
                         self.measurement_adapter, condition
                     )
@@ -814,6 +837,8 @@ class PretrainedRgbDemosaic(nn.Module):
                 if isinstance(middle_offset, tuple):
                     encoder_kwargs = {"encoder_offsets": middle_offset[:2]}
                     middle_offset = middle_offset[2]
+            if prepared_head is not None:
+                encoder_kwargs["prepared_head"] = prepared_head
             if (
                 self.raw_kernel is not None
                 or self.raw_directional is not None

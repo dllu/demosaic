@@ -18,6 +18,12 @@ def _project(
     row_stride: tl.constexpr,
     column_stride: tl.constexpr,
     block: tl.constexpr,
+    rgb,
+    noise,
+    head_weights,
+    rgb_strides: tl.constexpr,
+    noise_strides: tl.constexpr,
+    head_strides: tl.constexpr,
 ):
     pixels = tl.program_id(0) * block + tl.arange(0, block)
     batch = tl.program_id(1)
@@ -44,12 +50,54 @@ def _project(
         weight = tl.load(columns + channel)
         accum = tl.fma(value, weight[None, :], accum)
     accum += tl.load(bias + channels)[None, :]
+    if head_weights is not None:
+        head = tl.full((block, 64), 0, tl.float32)
+        for dy in tl.static_range(3):
+            for dx in tl.static_range(3):
+                y = pixels // width + dy - 1
+                x = pixels % width + dx - 1
+                inside = valid & (x >= 0) & (y >= 0) & (x < width) & (y < height)
+                for c in tl.static_range(4):
+                    if c == 3:
+                        v = tl.load(
+                            noise
+                            + batch * noise_strides[0]
+                            + y * noise_strides[2]
+                            + x * noise_strides[3],
+                            inside,
+                            0,
+                        )
+                    else:
+                        v = tl.load(
+                            rgb
+                            + batch * rgb_strides[0]
+                            + c * rgb_strides[1]
+                            + y * rgb_strides[2]
+                            + x * rgb_strides[3],
+                            inside,
+                            0,
+                        )
+                    weight = tl.load(
+                        head_weights
+                        + channels * head_strides[0]
+                        + c * head_strides[1]
+                        + dy * head_strides[2]
+                        + dx * head_strides[3]
+                    )
+                    head = tl.fma(v[:, None], weight[None, :], head)
+        accum = head + accum
     destination = result + ((batch * height * width + pixels[:, None]) * 64 + channels[None, :])
     tl.store(destination, accum, valid[:, None])
 
 
 def project_measurements(adapter, condition):
     """Project the anchored 21-channel condition into the native NHWC head."""
+    return project_input_head(adapter, condition, None, None, None)
+
+
+def project_input_head(adapter, condition, rgb, noise, head_weights):
+    """Optionally add the native 3x3 input convolution, with FP32 rounding."""
+
     batch, _, height, width = condition.shape
     result = torch.empty(
         (batch, 64, height, width),
@@ -68,6 +116,12 @@ def project_measurements(adapter, condition):
             width,
             *condition.stride(),
             block,
+            rgb,
+            noise,
+            head_weights,
+            rgb.stride() if rgb is not None else (),
+            noise.stride() if noise is not None else (),
+            head_weights.stride() if head_weights is not None else (),
             num_warps=4,
             enable_fp_fusion=False,
         )
