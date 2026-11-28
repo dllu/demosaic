@@ -1,5 +1,7 @@
 # Preserving V120 highlights in a 16-bit linear TIFF
 
+For white highlights with a cast in a negative exposure edit, the separate [neutral highlights option](neutral-highlights.md) reaches 26.54 dB on the fixed Corpus 100k two-stop panel with full DINO.
+
 V120 estimates some camera-channel intensities above sensor white. The
 ordinary linear TIFF clips these at 1. On the fixed 427 photographs exposed
 two stops brighter, reserving two stops in the TIFF raises mean sRGB PSNR

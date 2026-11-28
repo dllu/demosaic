@@ -17,15 +17,13 @@ from IEEE FP32 by 0.054 DN16 RMS near saturation.
 [PSNR history and camera coverage](docs/performance-history.md) ·
 [Research status](docs/experiments.md) · [All documentation](docs/index.md)
 
-**Use Corpus 100k for highlight editing.** With `--linear-headroom auto`,
-it scores 25.78 dB against the original scene at −2 EV, ahead of V120 on
-415/427 photos. Optional clipped-tile bypass reaches 25.93 dB there, with mixed
-results under different camera color responses. [Transfer test](docs/clipped-context.md#transfer-across-camera-color-responses)
-V120 handles unseen cameras and the dahlia crop better. [Headroom comparison](docs/v120-linear-headroom.md#choosing-a-model-for-highlight-editing)
-The cached TensorRT path also restores this 102 MP frame with Corpus 100k in
-16.94 s. Its two-stop recovery score changes by −0.00060 dB versus eager FP16.
-[Corpus 100k timings and native crops](docs/drunet-output-speed.md#combined-input-and-output-convolutions) ·
-[Checkpoint and fixed-panel scores](docs/full-corpus-long100k.md).
+**Use Corpus 100k for highlight editing.** With cached FP16 engines and
+`--linear-headroom auto`, it scores 25.78 dB at −2 EV on the fixed 427 photos.
+Add `--neutral-highlights` for white subjects with color casts. It reaches
+**26.54 dB** there and gains 0.97 dB on 192 overlapping-tile photos.
+It can turn blue sky gray, so the edit is opt-in.
+[Native gains and losses](docs/neutral-highlights.md) · [Other highlight options](docs/clipped-context.md)
+The ordinary 102 MP Corpus restore took 16.94 s. [Timing and checkpoints](docs/current-model.md)
 
 ## Setup and inference
 
@@ -52,20 +50,19 @@ Use noise coefficients appropriate to your camera and input. For known ADC-only 
 
 ## Representative 100% crops
 
-Both triplets show noisy Malvar → restoration → exact GT at native RGGB ROI
-`[48,48,160,160]`, with shared white balance and matrix. Bark uses V120 EMA SHA256
+Each triplet shows noisy Malvar → restoration → exact GT with one color transform.
+Bark uses native RGGB ROI `[48,48,160,160]` and V120 EMA SHA256
 `a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb`.
 
 Bark at ISO12800, shot/read 0.00256/2.62144e−5, display ×1. [Source and rendering](docs/v120-v121-primary.md#native-exact-gt-triplets).
 
 ![Bark, noisy, V120, exact synthetic GT](docs/images/v120-v121-primary-v1/crop-801b668c1c29105a.png)
 
-Dahlia exposed at ×4, shot/read 0.00008/2.56e−8, display ×0.25 against the original clean scene.
-Corpus 100k EMA `87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760`
-uses `--skip-clipped-context --linear-headroom auto`. Decode the TIFF with its recorded scale.
-[Source and native comparison](docs/clipped-context.md#what-the-native-crops-show).
+Shell at ×4 exposure, shot/read 0.00008/2.56e−8, display ×0.25. Native BGGR ROI
+`[432, 40, 160, 160]`, Corpus 100k EMA `87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760`.
+The optional highlight edit reduces the pink cast. [Source and rendering](docs/neutral-highlights.md#native-exposure-edits)
 
-![Noisy dahlia, Corpus 100k TIFF with highlight bypass, exact pre-clipping GT](docs/images/clipped-context-v1/corpus-dahlia-triplet.png)
+![Noisy shell, Corpus 100k with neutral highlights, exact pre-clipping GT](docs/images/neutral-highlights-v1/corpus-gain-triplet.png)
 
 The standing real-photo tests include sky, building, foliage and coarse fence
 in the [GFX100S scene](docs/gfx-qualitative.md), plus the difficult

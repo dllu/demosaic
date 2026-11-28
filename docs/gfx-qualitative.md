@@ -3,6 +3,8 @@
 **Review map updated November 27, 2026.** This page retains checkpoint-specific
 historical boards. Use these reports for the current completed comparisons:
 
+- [Neutral highlights on V120 and Corpus 100k](neutral-highlights.md#standing-gfx-comparisons) makes bright sign lettering paler at −2 EV. The four fixed main crops look similar after auto-headroom TIFF quantization.
+
 - [ADC-only detail on V120 and Corpus 100k](adc-detail.md#standing-gfx-comparisons) reproduced every stored RGB16 code of each nominal ISO6400 DSCF3879 frame.
 
 - [V120 residual block removal](v120-residual-depth.md#102-mp-speed-and-standing-gfx-comparisons) keeps coarse fence crossings but shifts foliage color.

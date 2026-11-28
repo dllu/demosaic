@@ -92,6 +92,11 @@ def parser():
     infer.add_argument("--black", type=float, default=0)
     infer.add_argument("--white", type=float, default=65535)
     infer.add_argument(
+        "--neutral-highlights",
+        action="store_true",
+        help="Reduce casts in jointly saturated white highlights for exposure edits",
+    )
+    infer.add_argument(
         "--adc-detail",
         action="store_true",
         help="Transfer uncensored Bayer detail when explicitly using --shot 0 --read 0",
@@ -407,6 +412,7 @@ def main(argv=None):
                 guard_highlights=args.guard_highlights,
                 fused_vst=args.fused_vst,
                 skip_clipped_context=args.skip_clipped_context,
+                neutral_highlights=args.neutral_highlights,
                 adc_detail=args.adc_detail and profile is None,
             )
         stats["adc_detail"]["requested"] = args.adc_detail

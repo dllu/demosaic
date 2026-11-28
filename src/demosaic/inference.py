@@ -78,6 +78,7 @@ def restore_tiled(
     fused_vst=False,
     skip_clipped_context=False,
     adc_detail=False,
+    neutral_highlights=False,
 ):
     """Return CPU float32 RGB and timing. `tile`/`overlap` use sensor pixels.
 
@@ -94,8 +95,9 @@ def restore_tiled(
     within two thirds of a stop. The RGB trunk still sees the full Bayer tile.
     With adc_detail and explicit zero shot/read coefficients, apply the bounded
     Bayer residual and constant-cell correction after blending the full frame.
+    neutral_highlights reduces colour casts in jointly saturated white highlights.
     """
-    trt_stats = {}
+    optional_stats = {}
     if getattr(model, "trt_receipt", None) is not None:
         trt_engines = {
             "trunk": model.pretrained_rgb.network.trt_engine,
@@ -304,8 +306,21 @@ def restore_tiled(
             rgb.numpy(), raw[:original_h, :original_w].numpy(), colors.cpu().numpy(), gains
         )
         detail_seconds = time.perf_counter() - detail_started
+    if neutral_highlights:
+        from .highlights import neutral_highlights as apply_neutral_highlights
+
+        highlight_started = time.perf_counter()
+        gains = None if wb is None else torch.as_tensor(wb).detach().cpu().numpy()
+        transform = None if matrix is None else torch.as_tensor(matrix).detach().cpu().numpy()
+        count = apply_neutral_highlights(
+            rgb.numpy(), raw[:original_h, :original_w].numpy(), gains, transform
+        )
+        optional_stats["neutral_highlights"] = {
+            "eligible_pixels": count,
+            "seconds": time.perf_counter() - highlight_started,
+        }
     if getattr(model, "trt_receipt", None) is not None:
-        trt_stats["tensorrt"] = {
+        optional_stats["tensorrt"] = {
             **model.trt_receipt,
             "evaluated_tiles": {
                 name: engine.tiles - initial_tiles[name] for name, engine in trt_engines.items()
@@ -313,7 +328,7 @@ def restore_tiled(
         }
     return rgb, {
         "adc_detail": {"applied": apply_detail, "seconds": detail_seconds},
-        **trt_stats,
+        **optional_stats,
         "seconds": time.perf_counter() - full_started,
         "tile_seconds": tile_seconds,
         "compute_transfer_seconds": compute_seconds,

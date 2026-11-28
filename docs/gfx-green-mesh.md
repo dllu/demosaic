@@ -8,6 +8,7 @@ preserves its original comparison pixels and provenance.
 
 | Review | Relevant outcome |
 | --- | --- |
+| [Neutral highlights on V120 and Corpus 100k](neutral-highlights.md#standing-gfx-comparisons) | All left/right cab crops under both noise profiles match the earlier display pixels. Fine nominal crossings remain incomplete |
 | [ADC-only detail on V120 and Corpus 100k](adc-detail.md#standing-gfx-comparisons) | Both positive-noise profiles bypass the correction. All four cab crops per model match their earlier native panels. Nominal crossings remain incomplete |
 | [V120 residual block removal](v120-residual-depth.md#102-mp-speed-and-standing-gfx-comparisons) | The encoder omission strengthens some right-hand diagonals under the transferred profile. Fine crossings remain incomplete |
 | [V120](v120-tensorrt.md#standing-gfx-scenes) and [Corpus 100k TensorRT FP16](v120-tensorrt.md#corpus-100k) | At ×16 both profiles retain incomplete crossings. Each left/right native crop differs from eager FP16 by at most one sRGB8 code. The [specialized projection](v120-tensorrt.md#faster-fp32-measurement-projection) and the [fused RGB input and output](drunet-output-speed.md#standing-gfx-comparisons) reproduce these compiled crops exactly |

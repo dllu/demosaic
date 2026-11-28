@@ -16,6 +16,8 @@ PYTHONPATH=src uv run python scripts/export_raw_dng.py \
   --linear-headroom auto
 ```
 
+For a negative-exposure edit of white subjects, `--neutral-highlights --linear-headroom auto` reduces casts in jointly clipped areas before the DNG is encoded. Compare the original colors for saturated sky or colored lights. [Full-frame DNG check and exposure comparisons](neutral-highlights.md#full-frame-cost-and-editable-exports)
+
 Quoted globs are expanded by the exporter. By default, every selected input needs
 a matching `photo.raf.xmp` or `photo.xmp` (uppercase `.XMP` also works).
 `--only-with-xmp` filters out inputs without sidecars. Existing outputs cause an

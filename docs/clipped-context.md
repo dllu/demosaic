@@ -1,5 +1,7 @@
 # DINO context on clipped Bayer tiles
 
+For white highlights with a cast in a negative exposure edit, the separate [neutral highlights option](neutral-highlights.md) reaches 26.54 dB on the fixed Corpus 100k two-stop panel with full DINO.
+
 A Bayer tile with broad clipping can lose most of its highlight color in the
 sRGB preview supplied to DINO. The restoration network still has the
 individual sensor readings, noise prior and camera calibration. The optional

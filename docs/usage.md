@@ -508,6 +508,8 @@ With Triton installed, eligible FP16 tiles also use the fused FP32 Bayer/input a
 Use `--precision float32` to reproduce the FP32 reference policy.
 [V120 timing and native comparisons](v120-guarded-precision.md).
 
+For white subjects that turn pink or purple when you lower exposure, use `--neutral-highlights --linear-headroom auto`. This edits jointly saturated pixels whose restored color already displays white. It can desaturate colored skies or lights. The TIFF sidecar records the eligible pixel count and time. [Exposure edits and native crops](neutral-highlights.md)
+
 For an alternative highlight reconstruction, use `--skip-clipped-context --linear-headroom auto`.
 The DINO bypass requires at least 1/16 of the normalized Bayer tile at or
 above 0.98, stochastic sensor noise, and a median-to-minimum white balance
