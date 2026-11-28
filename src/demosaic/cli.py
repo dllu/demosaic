@@ -118,6 +118,13 @@ def parser():
     infer.add_argument("checkpoint", type=Path)
     infer.add_argument("input", type=Path)
     infer.add_argument("output", type=Path)
+    infer.add_argument(
+        "--roi",
+        type=int,
+        nargs=4,
+        metavar=("X", "Y", "WIDTH", "HEIGHT"),
+        help="Export a native visible-sensor region using the full-frame tile grid",
+    )
     infer.add_argument("--preview", type=Path, help="Optional color-managed sRGB16 TIFF")
     infer.add_argument(
         "--linear-headroom",
@@ -369,7 +376,7 @@ def main(argv=None):
                 "(including --refinement-precision float32)"
             )
         from .cfa import color_indices
-        from .inference import load_checkpoint, restore_tiled
+        from .inference import load_checkpoint, restore_tiled, validate_sensor_roi
         from .io import write_preview16, write_rgb16
         from .precision import cudnn_autotune
 
@@ -413,6 +420,7 @@ def main(argv=None):
                 )
                 checkpoint_setup_seconds = time.perf_counter() - model_setup_started
                 raw, metadata, pattern, wb, matrix, flip, input_seconds = input_future.result()
+            roi = validate_sensor_roi(args.roi, raw.shape) if args.roi is not None else None
             configure_tensorrt(args, model, checkpoint)
             if args.cudnn_benchmark and model.config.rgb_hidden_autocast:
                 raise ValueError(
@@ -440,6 +448,7 @@ def main(argv=None):
                 partial_clipping=args.partial_clipping,
                 neutral_highlights=args.neutral_highlights,
                 adc_detail=args.adc_detail and profile is None,
+                roi=None if args.phase_harmonic else roi,
             )
         stats["adc_detail"]["requested"] = args.adc_detail
         stats["cudnn_autotune"] = backend_policy
@@ -459,6 +468,15 @@ def main(argv=None):
                 refine_frequency=args.phase_harmonic_refine_frequency,
             )
             rgb = torch.from_numpy(corrected)
+            if roi is not None:
+                # The harmonic refinement uses a separate global patch grid.
+                x, y, width, height = roi
+                rgb = rgb[:, y : y + height, x : x + width]
+                stats["sensor_roi"] = {
+                    "xywh": list(roi),
+                    "full_grid_tiles": stats["tiles"],
+                    "full_frame_phase_harmonic": True,
+                }
         linear_headroom = (
             max(1.0, float(rgb.max())) if args.linear_headroom == "auto" else args.linear_headroom
         )

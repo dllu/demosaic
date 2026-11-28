@@ -299,3 +299,79 @@ def test_checkpoint_digest_stays_bound_to_deserialized_inode(tmp_path, monkeypat
     _, state = load_checkpoint(path)
     assert state["loaded_sha256"] == digest
     assert path.read_bytes() == b"new inode"
+
+
+class BatchSensitiveModel(torch.nn.Module):
+    """Expose tile context, order, slot and final-batch size in the prediction."""
+
+    def forward(self, packed, *_args):
+        samples = unpack(packed)
+        slot = torch.arange(len(packed))[:, None, None, None]
+        mean = samples.mean((1, 2, 3), keepdim=True)
+        return (samples + mean * 0.05 + slot * 0.01 + len(packed) * 0.001).expand(-1, 3, -1, -1)
+
+
+@pytest.mark.parametrize("roi", [(49, 77, 21, 17), (0, 0, 1, 1), (312, 235, 21, 22)])
+@pytest.mark.parametrize("edit", ["none", "partial_clipping", "adc_detail", "neutral_highlights"])
+def test_sensor_region_matches_full_frame_with_original_batch_slots(roi, edit):
+    torch.set_num_threads(2)
+    raw = np.random.default_rng(123).normal(0.999, 0.01, (257, 333)).clip(0, 1).astype("float32")
+    opts = {
+        "shot": 0 if edit == "adc_detail" else 0.0001,
+        "read": 0,
+        "tile": 64,
+        "overlap": 24,
+        "batch_size": 3,
+        "device": "cpu",
+    }
+    if edit != "none":
+        opts[edit] = True
+    full, base = restore_tiled(BatchSensitiveModel(), raw, color_indices("GRBG"), **opts)
+    region, stats = restore_tiled(
+        BatchSensitiveModel(), raw, color_indices("GRBG"), roi=roi, **opts
+    )
+    x, y, w, h = roi
+    torch.testing.assert_close(region, full[:, y : y + h, x : x + w], rtol=0, atol=0)
+    assert stats["sensor_roi"]["full_grid_tiles"] == base["tiles"]
+    assert stats["sensor_roi"]["xywh"] == list(roi)
+    if edit != "partial_clipping":
+        assert stats["tiles"] < base["tiles"]
+    if edit == "partial_clipping":
+        assert stats[edit]["active_grid_locations"] > 0
+
+
+@pytest.mark.parametrize("roi", [(-1, 2, 5, 5), (5, 2, 0, 3), (3, 1, 5, 61), (0.5, 0, 2, 1)])
+def test_sensor_region_rejects_invalid_visible_extent(roi):
+    with pytest.raises(ValueError, match="Sensor ROI"):
+        restore_tiled(
+            BatchSensitiveModel(),
+            np.zeros((61, 63), np.float32),
+            color_indices("RGGB"),
+            tile=32,
+            overlap=8,
+            shot=0,
+            read=0,
+            device="cpu",
+            roi=roi,
+        )
+
+
+def test_partial_clipping_roi_reproduces_irregular_final_interpolation_block():
+    torch.set_num_threads(2)
+    raw = np.random.default_rng(3).normal(1, 0.005, (127, 2313)).clip(0, 1).astype("float32")
+    opts = {
+        "shot": 0.000025,
+        "read": 0,
+        "tile": 128,
+        "overlap": 24,
+        "batch_size": 3,
+        "device": "cpu",
+        "partial_clipping": True,
+    }
+    full, base = restore_tiled(BatchSensitiveModel(), raw, color_indices("BGGR"), **opts)
+    roi = (2021, 23, 221, 49)
+    region, stats = restore_tiled(
+        BatchSensitiveModel(), raw, color_indices("BGGR"), roi=roi, **opts
+    )
+    torch.testing.assert_close(region, full[:, 23:72, 2021:2242], rtol=0, atol=0)
+    assert stats["tiles"] < base["tiles"] and stats["partial_clipping"]["active_grid_locations"] > 0

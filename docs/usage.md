@@ -509,6 +509,8 @@ For throughput on the GB10, use `--tile 1152 --overlap 64 --batch-size 1` with t
 
 For further throughput with 1152-pixel tiles, add `--trt-fp16-encoder`. This builds a separate DRUNet plan for four FP16 residual sums and uses the same DINO plan. Bright detail can change. Compact Bayer input assembly runs automatically with the existing cached plans. The V120 restore took 12.89 s on the 102 MP platform frame. [Full-frame timings](gb10-bayer-inputs.md#full-frame-speed) · [Encoder quality](gb10-encoder-precision.md)
 
+To inspect native detail, add `--roi X Y WIDTH HEIGHT` to `infer`. Coordinates refer to the visible sensor before orientation. Region inference preserves the full-frame tile grid and batching. A fixed linear headroom reproduces the corresponding TIFF codes. Automatic headroom fits the selected region. [Examples, timings and local edit handling](sensor-roi.md)
+
 For complete export timing, read `end_to_end_seconds` from the TIFF sidecar. `input_read_seconds` overlaps checkpoint setup. `linear_write_seconds` and, when requested, `preview_write_seconds` measure the two output files. [102 MP export measurements](gb10-export.md)
 
 Use `--precision float32` to reproduce the FP32 reference policy.

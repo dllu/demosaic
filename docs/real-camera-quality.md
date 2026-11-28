@@ -1,6 +1,6 @@
 # Real-camera quality and coverage
 
-Reviewed November 19, 2026. **V120 Small is the general recommendation.**
+Reviewed November 27, 2026. **V120 Small is the general recommendation.**
 V131's newer broad review improves photographic scores but reduces the unseen
 camera mean. Scored camera panels and the unscored three-camera gallery below
 are different evidence sets.
@@ -37,10 +37,7 @@ Continuing-wire training loses 0.12905 dB unseen and 0.02246 dB known
 against its matched control, even as exact gap reconstruction improves.
 [Continuing-wire camera review](local-continuing-wire.md#fixed-camera-panels).
 
-The [Q2/Sony/GFX50R gallery](cross-camera-qualitative.md) still covers
-V104/V114/V115 and RawNIND, with no clean reference. Newer qualitative reviews
-cover the protected [GFX main scene](gfx-qualitative.md) and
-[green mesh](gfx-green-mesh.md); separate ISO100 captures are not pixelwise GT.
+The [Q2/Sony/GFX50R gallery](cross-camera-qualitative.md) compares V120 and Corpus against both released RawNIND variants. V131 and V132 share the fixed CPU inputs. The V120 and Corpus full-frame exports show similar results at both tile sizes on the six ROIs. The protected [GFX main scene](gfx-qualitative.md) and [green mesh](gfx-green-mesh.md) have separate ISO100 qualitative references.
 [Model choices](current-model.md) · [Comparable score history](performance-history.md).
 
 ## Historical V114/V115 camera comparison
@@ -63,7 +60,7 @@ set, not training-repeat/general-camera uncertainty. AHD RGB is not exact GT.
 [Full comparisons, hashes, intervals and native evidence](v114-v115-quality.md) ·
 [Current choices](current-model.md) · [GFX gallery](gfx-qualitative.md).
 
-The separate [Q2/Sony/GFX50R gallery](cross-camera-qualitative.md) shows
+The [historical three-camera boards](cross-camera-qualitative.md#historical-v104-v114-and-v115-gallery) show
 V114/V115, V104 and both RawNIND variants. These six fixed low-ISO regions have
 no clean reference or pixelwise score. Tiny/Small look close; soft shadows and
 window edges remain, while concrete texture looks finer than both RawNIND variants.

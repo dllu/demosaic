@@ -1,0 +1,2340 @@
+{
+  "config": {
+    "path": "/home/dllu/proj/demosaic/configs/real-camera-qualitative.json",
+    "sha256": "67fcdceff358843c17083de1a4110c64b85b2989d526b7ded0845dba28d1d2b0"
+  },
+  "prior": {
+    "path": "/home/dllu/proj/demosaic/docs/images/current-cameras-v114-v115/manifest.json",
+    "sha256": "8826c795671677de27e60e56ec5cf42aa7f9a5dcb797c85fb67b63e2a43bd166"
+  },
+  "models": {
+    "v120": {
+      "model": {
+        "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+        "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+      },
+      "step": 20000,
+      "EMA": true,
+      "config": {
+        "restoration_backbone": "pretrained-rgb",
+        "width": 64,
+        "encoder_blocks": [
+          2,
+          2,
+          4
+        ],
+        "middle_blocks": 6,
+        "decoder_blocks": [
+          2,
+          2,
+          2
+        ],
+        "attention": true,
+        "dino": true,
+        "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+        "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+        "dino_lora_rank": 0,
+        "dino_input_adapter": false,
+        "dino_feature_fusion": "convnext-pyramid",
+        "camera_conditioning": true,
+        "noise_modulation": false,
+        "physical_fp32": true,
+        "baseline": "bilinear",
+        "prior_window": 7,
+        "standardized_noise": false,
+        "noise_refinement": false,
+        "refinement_width": 24,
+        "refinement_blocks": 4,
+        "refinement_window": 63,
+        "coarse_refinement_factor": 0,
+        "coarse_refinement_width": 24,
+        "coarse_refinement_blocks": 4,
+        "coarse_refinement_window": 31,
+        "pyramid_refinement": false,
+        "pyramid_measurements": true,
+        "pyramid_width": 24,
+        "pyramid_blocks": 2,
+        "variance_stabilization": true,
+        "physical_anchors": true,
+        "rgb_processing_scale": 1,
+        "packed_detail_prior": false,
+        "rgb_hidden_autocast": false,
+        "rgb_center_camera_matrix": false,
+        "rgb_middle_skip_fp32": true,
+        "adc_cfa_projection": false,
+        "adc_cfa_projection_mode": "malvar",
+        "raw_kernel_reconstruction": false,
+        "raw_kernel_windows": [
+          1,
+          5,
+          17
+        ],
+        "raw_kernel_phase_conditioning": false,
+        "raw_directional_residual": false,
+        "raw_directional_bank_context": false,
+        "raw_directional_bank_detach_input": false,
+        "raw_spectral_residual": false,
+        "raw_frequency_features": false,
+        "raw_frequency_window": 64,
+        "raw_spatial_features": false,
+        "raw_global_features": false,
+        "raw_global_conditioning": "legacy-v1",
+        "late_rgb_refinement": "none",
+        "isotropic_groups": 6,
+        "isotropic_blocks": 8,
+        "isotropic_local_width": 32,
+        "isotropic_raw_gain": 1.0,
+        "isotropic_residual_scale": 1.0
+      },
+      "rows": [
+        {
+          "array": {
+            "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/v120-0.npy",
+            "sha256": "a1d9ba7fe43dd765cd52a134c30732eced85d4ccb7a43e3ee48ce55907dad3e4"
+          },
+          "input": "124d67e1be5beef1b8eb6e77430f996b892e01eb1ba421ece61f4ed138a26954",
+          "source": "78e99e7b845b285f1c5b80afb16cce3f63ba1052a6f2bfb8491ecd6ecc31de4a"
+        },
+        {
+          "array": {
+            "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/v120-1.npy",
+            "sha256": "d2712d808876c31d6370d96a8a2e3dcc2b1b3996f16846f4a3d20a83008e2216"
+          },
+          "input": "4736292101826408a65c98cc90da575e6af4e691c328e119530dec35418b5d92",
+          "source": "01104550e4cde320a53918721a7e1bdf2c9369d01eece0d8cce46c861c816e39"
+        },
+        {
+          "array": {
+            "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/v120-2.npy",
+            "sha256": "c46b0773840aaafc815794145c49aae544be5d64aaae530d817b00c844ddc15b"
+          },
+          "input": "9966fc9d3819dd23a9b00cb4c7c113780bfc128bb3dfb6a214f83411c019a1b6",
+          "source": "f6214285997723a12b142b480fe70d996e5fde44b8c25c8bf352f5b31ad3846e"
+        }
+      ]
+    },
+    "corpus": {
+      "model": {
+        "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-scaling-v3/checkpoint-recovery-v7/work/artifacts/train/long100k/step100000.pt",
+        "sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760"
+      },
+      "step": 100000,
+      "EMA": true,
+      "config": {
+        "restoration_backbone": "pretrained-rgb",
+        "width": 64,
+        "encoder_blocks": [
+          2,
+          2,
+          4
+        ],
+        "middle_blocks": 6,
+        "decoder_blocks": [
+          2,
+          2,
+          2
+        ],
+        "attention": true,
+        "dino": true,
+        "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+        "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+        "dino_lora_rank": 0,
+        "dino_input_adapter": false,
+        "dino_feature_fusion": "convnext-pyramid",
+        "camera_conditioning": true,
+        "noise_modulation": false,
+        "physical_fp32": true,
+        "baseline": "bilinear",
+        "prior_window": 7,
+        "standardized_noise": false,
+        "noise_refinement": false,
+        "refinement_width": 24,
+        "refinement_blocks": 4,
+        "refinement_window": 63,
+        "coarse_refinement_factor": 0,
+        "coarse_refinement_width": 24,
+        "coarse_refinement_blocks": 4,
+        "coarse_refinement_window": 31,
+        "pyramid_refinement": false,
+        "pyramid_measurements": true,
+        "pyramid_width": 24,
+        "pyramid_blocks": 2,
+        "variance_stabilization": true,
+        "physical_anchors": true,
+        "rgb_processing_scale": 1,
+        "packed_detail_prior": false,
+        "rgb_hidden_autocast": false,
+        "rgb_center_camera_matrix": false,
+        "rgb_middle_skip_fp32": true,
+        "adc_cfa_projection": false,
+        "adc_cfa_projection_mode": "malvar",
+        "raw_kernel_reconstruction": false,
+        "raw_kernel_windows": [
+          1,
+          5,
+          17
+        ],
+        "raw_kernel_phase_conditioning": false,
+        "raw_directional_residual": false,
+        "raw_directional_bank_context": false,
+        "raw_directional_bank_detach_input": false,
+        "raw_spectral_residual": false,
+        "raw_frequency_features": false,
+        "raw_frequency_window": 64,
+        "raw_spatial_features": false,
+        "raw_global_features": false,
+        "raw_global_conditioning": "legacy-v1",
+        "late_rgb_refinement": "none",
+        "isotropic_groups": 6,
+        "isotropic_blocks": 8,
+        "isotropic_local_width": 32,
+        "isotropic_raw_gain": 1.0,
+        "isotropic_residual_scale": 1.0
+      },
+      "rows": [
+        {
+          "array": {
+            "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/corpus-0.npy",
+            "sha256": "19e102526d98a25b93cf0596adcb4bf3f62bc8dea536678030ad89a7fad866bf"
+          },
+          "input": "124d67e1be5beef1b8eb6e77430f996b892e01eb1ba421ece61f4ed138a26954",
+          "source": "78e99e7b845b285f1c5b80afb16cce3f63ba1052a6f2bfb8491ecd6ecc31de4a"
+        },
+        {
+          "array": {
+            "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/corpus-1.npy",
+            "sha256": "bdddd28bc392a87a52ccdaa9fa2cdc189680098464e48ee011acf5dde9ef5fa9"
+          },
+          "input": "4736292101826408a65c98cc90da575e6af4e691c328e119530dec35418b5d92",
+          "source": "01104550e4cde320a53918721a7e1bdf2c9369d01eece0d8cce46c861c816e39"
+        },
+        {
+          "array": {
+            "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/corpus-2.npy",
+            "sha256": "4728625f1848c23c53a6bc2188a91fc3a13e0af5358fb7400f3fbbed42fdf589"
+          },
+          "input": "9966fc9d3819dd23a9b00cb4c7c113780bfc128bb3dfb6a214f83411c019a1b6",
+          "source": "f6214285997723a12b142b480fe70d996e5fde44b8c25c8bf352f5b31ad3846e"
+        }
+      ]
+    },
+    "v131": {
+      "model": {
+        "path": "/home/dllu/proj/demosaic/.cache/experiments/raw-spatial-continuation-v2/work/artifacts/train/V131/last.pt",
+        "sha256": "4d78e6302f6e72d68acb03fe58eb7106763b8129ccb059747ef5d2cfbd3ec1e1"
+      },
+      "step": 20000,
+      "EMA": true,
+      "config": {
+        "restoration_backbone": "pretrained-rgb",
+        "width": 64,
+        "encoder_blocks": [
+          2,
+          2,
+          4
+        ],
+        "middle_blocks": 6,
+        "decoder_blocks": [
+          2,
+          2,
+          2
+        ],
+        "attention": true,
+        "dino": true,
+        "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+        "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+        "dino_lora_rank": 0,
+        "dino_input_adapter": false,
+        "dino_feature_fusion": "convnext-pyramid",
+        "camera_conditioning": true,
+        "noise_modulation": false,
+        "physical_fp32": true,
+        "baseline": "bilinear",
+        "prior_window": 7,
+        "standardized_noise": false,
+        "noise_refinement": false,
+        "refinement_width": 24,
+        "refinement_blocks": 4,
+        "refinement_window": 63,
+        "coarse_refinement_factor": 0,
+        "coarse_refinement_width": 24,
+        "coarse_refinement_blocks": 4,
+        "coarse_refinement_window": 31,
+        "pyramid_refinement": false,
+        "pyramid_measurements": true,
+        "pyramid_width": 24,
+        "pyramid_blocks": 2,
+        "variance_stabilization": true,
+        "physical_anchors": true,
+        "rgb_processing_scale": 1,
+        "packed_detail_prior": false,
+        "rgb_hidden_autocast": false,
+        "rgb_center_camera_matrix": false,
+        "rgb_middle_skip_fp32": true,
+        "adc_cfa_projection": false,
+        "adc_cfa_projection_mode": "malvar",
+        "raw_kernel_reconstruction": false,
+        "raw_kernel_windows": [
+          1,
+          5,
+          17
+        ],
+        "raw_kernel_phase_conditioning": false,
+        "raw_directional_residual": false,
+        "raw_directional_bank_context": false,
+        "raw_directional_bank_detach_input": false,
+        "raw_spectral_residual": false,
+        "raw_frequency_features": false,
+        "raw_frequency_window": 64,
+        "raw_spatial_features": false,
+        "raw_global_features": false,
+        "raw_global_conditioning": "legacy-v1",
+        "late_rgb_refinement": "none",
+        "isotropic_groups": 6,
+        "isotropic_blocks": 8,
+        "isotropic_local_width": 32,
+        "isotropic_raw_gain": 1.0,
+        "isotropic_residual_scale": 1.0
+      },
+      "rows": [
+        {
+          "array": {
+            "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/v131-0.npy",
+            "sha256": "b080d986a6481df671a4e44876438232ce5a993b851d74a5de7c00e672be9ebd"
+          },
+          "input": "124d67e1be5beef1b8eb6e77430f996b892e01eb1ba421ece61f4ed138a26954",
+          "source": "78e99e7b845b285f1c5b80afb16cce3f63ba1052a6f2bfb8491ecd6ecc31de4a"
+        },
+        {
+          "array": {
+            "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/v131-1.npy",
+            "sha256": "c892d0be94b16b8ca017d309047981efdc46058ce1adb30b739f61cb0597290b"
+          },
+          "input": "4736292101826408a65c98cc90da575e6af4e691c328e119530dec35418b5d92",
+          "source": "01104550e4cde320a53918721a7e1bdf2c9369d01eece0d8cce46c861c816e39"
+        },
+        {
+          "array": {
+            "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/v131-2.npy",
+            "sha256": "0b8a6e0e5edc3d83fe13cf15062c8213d10acc7c941700bdd2d4c0b5dc27b27c"
+          },
+          "input": "9966fc9d3819dd23a9b00cb4c7c113780bfc128bb3dfb6a214f83411c019a1b6",
+          "source": "f6214285997723a12b142b480fe70d996e5fde44b8c25c8bf352f5b31ad3846e"
+        }
+      ]
+    },
+    "v132": {
+      "model": {
+        "path": "/mnt/external/demosaic/models/v132-final20000.pt",
+        "sha256": "6a0bf916ab4e179dda5dc3349971e93ef4b89a6f9136cd01363090e615ffbc77"
+      },
+      "step": 20000,
+      "EMA": true,
+      "config": {
+        "restoration_backbone": "pretrained-rgb",
+        "width": 64,
+        "encoder_blocks": [
+          2,
+          2,
+          4
+        ],
+        "middle_blocks": 6,
+        "decoder_blocks": [
+          2,
+          2,
+          2
+        ],
+        "attention": true,
+        "dino": true,
+        "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+        "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+        "dino_lora_rank": 0,
+        "dino_input_adapter": false,
+        "dino_feature_fusion": "convnext-pyramid",
+        "camera_conditioning": true,
+        "noise_modulation": false,
+        "physical_fp32": true,
+        "baseline": "bilinear",
+        "prior_window": 7,
+        "standardized_noise": false,
+        "noise_refinement": false,
+        "refinement_width": 24,
+        "refinement_blocks": 4,
+        "refinement_window": 63,
+        "coarse_refinement_factor": 0,
+        "coarse_refinement_width": 24,
+        "coarse_refinement_blocks": 4,
+        "coarse_refinement_window": 31,
+        "pyramid_refinement": false,
+        "pyramid_measurements": true,
+        "pyramid_width": 24,
+        "pyramid_blocks": 2,
+        "variance_stabilization": true,
+        "physical_anchors": true,
+        "rgb_processing_scale": 1,
+        "packed_detail_prior": false,
+        "rgb_hidden_autocast": false,
+        "rgb_center_camera_matrix": false,
+        "rgb_middle_skip_fp32": true,
+        "adc_cfa_projection": false,
+        "adc_cfa_projection_mode": "malvar",
+        "raw_kernel_reconstruction": false,
+        "raw_kernel_windows": [
+          1,
+          5,
+          17
+        ],
+        "raw_kernel_phase_conditioning": false,
+        "raw_directional_residual": false,
+        "raw_directional_bank_context": false,
+        "raw_directional_bank_detach_input": false,
+        "raw_spectral_residual": false,
+        "raw_frequency_features": false,
+        "raw_frequency_window": 64,
+        "raw_spatial_features": true,
+        "raw_global_features": false,
+        "raw_global_conditioning": "legacy-v1",
+        "late_rgb_refinement": "none",
+        "isotropic_groups": 6,
+        "isotropic_blocks": 8,
+        "isotropic_local_width": 32,
+        "isotropic_raw_gain": 1.0,
+        "isotropic_residual_scale": 1.0
+      },
+      "rows": [
+        {
+          "array": {
+            "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/v132-0.npy",
+            "sha256": "1d7198d8d7e58e8c5e933f8024ff2c67250e8eefd270da1d13ce82d115aa8258"
+          },
+          "input": "124d67e1be5beef1b8eb6e77430f996b892e01eb1ba421ece61f4ed138a26954",
+          "source": "78e99e7b845b285f1c5b80afb16cce3f63ba1052a6f2bfb8491ecd6ecc31de4a"
+        },
+        {
+          "array": {
+            "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/v132-1.npy",
+            "sha256": "cabd41b23000fff77d23ae29d2c1e8da841026ee9b30b5b2ce54a228a6074ab1"
+          },
+          "input": "4736292101826408a65c98cc90da575e6af4e691c328e119530dec35418b5d92",
+          "source": "01104550e4cde320a53918721a7e1bdf2c9369d01eece0d8cce46c861c816e39"
+        },
+        {
+          "array": {
+            "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/v132-2.npy",
+            "sha256": "23f4a65732a79c31fc78d0c2b3f6ab576559f3d467dafde1068fb24390a2d122"
+          },
+          "input": "9966fc9d3819dd23a9b00cb4c7c113780bfc128bb3dfb6a214f83411c019a1b6",
+          "source": "f6214285997723a12b142b480fe70d996e5fde44b8c25c8bf352f5b31ad3846e"
+        }
+      ]
+    }
+  },
+  "comparators": [
+    {
+      "label": "V104, step 20000",
+      "source": "/mnt/external/demosaic/models/v104-final20000.pt",
+      "sha256": "8a3a7d94f2b1465cbdddbeec201fb37a2f69b12c74f9298527a94e3a7bbf6300",
+      "compute_precision": "float32",
+      "device": "cpu",
+      "memory_format": "channels_last",
+      "model_config": {
+        "restoration_backbone": "pretrained-rgb",
+        "width": 64,
+        "encoder_blocks": [
+          2,
+          2,
+          4
+        ],
+        "middle_blocks": 6,
+        "decoder_blocks": [
+          2,
+          2,
+          2
+        ],
+        "attention": true,
+        "dino": true,
+        "dino_model": "facebook/dinov3-convnext-tiny-pretrain-lvd1689m",
+        "dino_revision": "10d30274b4d445111e2d5bf75ac93bbd94db274b",
+        "dino_lora_rank": 0,
+        "dino_input_adapter": false,
+        "dino_feature_fusion": "convnext-pyramid",
+        "camera_conditioning": true,
+        "noise_modulation": false,
+        "physical_fp32": true,
+        "baseline": "bilinear",
+        "prior_window": 7,
+        "standardized_noise": false,
+        "noise_refinement": false,
+        "refinement_width": 24,
+        "refinement_blocks": 4,
+        "refinement_window": 63,
+        "coarse_refinement_factor": 0,
+        "coarse_refinement_width": 24,
+        "coarse_refinement_blocks": 4,
+        "coarse_refinement_window": 31,
+        "pyramid_refinement": false,
+        "pyramid_measurements": true,
+        "pyramid_width": 24,
+        "pyramid_blocks": 2,
+        "variance_stabilization": true,
+        "physical_anchors": true,
+        "rgb_processing_scale": 1,
+        "packed_detail_prior": false,
+        "rgb_hidden_autocast": false,
+        "rgb_center_camera_matrix": false,
+        "rgb_middle_skip_fp32": true,
+        "adc_cfa_projection": false,
+        "adc_cfa_projection_mode": "malvar",
+        "raw_kernel_reconstruction": false,
+        "raw_kernel_windows": [
+          1,
+          5,
+          17
+        ],
+        "raw_kernel_phase_conditioning": false,
+        "raw_directional_residual": false,
+        "raw_directional_bank_context": false,
+        "raw_directional_bank_detach_input": false,
+        "raw_spectral_residual": false,
+        "late_rgb_refinement": "none",
+        "isotropic_groups": 6,
+        "isotropic_blocks": 8,
+        "isotropic_local_width": 32,
+        "isotropic_raw_gain": 1.0,
+        "isotropic_residual_scale": 1.0
+      }
+    },
+    {
+      "label": "V114",
+      "checkpoint": {
+        "path": "/mnt/external/demosaic/models/v114-final20000.pt",
+        "sha256": "2285c84b7015bcf122e71b890723f80aaf216bde849256c77f070c2493f9d2d2"
+      },
+      "expected_backbone": {
+        "model": "facebook/dinov3-convnext-tiny-pretrain-lvd1689m",
+        "revision": "10d30274b4d445111e2d5bf75ac93bbd94db274b",
+        "sha256": "370a84c2d9e1d216757422c0a25ceb82a0a106083ba8ca545d9b267e704540fd"
+      },
+      "model_hash_before_after": "4dbbd176451e5510e978160d01d5450271af176d7d3e453a6018e48f11d92aaa",
+      "EMA_tensors_exact": 91,
+      "actual_backbone_sha256": "370a84c2d9e1d216757422c0a25ceb82a0a106083ba8ca545d9b267e704540fd",
+      "model_config": {
+        "restoration_backbone": "pretrained-rgb",
+        "width": 64,
+        "encoder_blocks": [
+          2,
+          2,
+          4
+        ],
+        "middle_blocks": 6,
+        "decoder_blocks": [
+          2,
+          2,
+          2
+        ],
+        "attention": true,
+        "dino": true,
+        "dino_model": "facebook/dinov3-convnext-tiny-pretrain-lvd1689m",
+        "dino_revision": "10d30274b4d445111e2d5bf75ac93bbd94db274b",
+        "dino_lora_rank": 0,
+        "dino_input_adapter": false,
+        "dino_feature_fusion": "convnext-pyramid",
+        "camera_conditioning": true,
+        "noise_modulation": false,
+        "physical_fp32": true,
+        "baseline": "bilinear",
+        "prior_window": 7,
+        "standardized_noise": false,
+        "noise_refinement": false,
+        "refinement_width": 24,
+        "refinement_blocks": 4,
+        "refinement_window": 63,
+        "coarse_refinement_factor": 0,
+        "coarse_refinement_width": 24,
+        "coarse_refinement_blocks": 4,
+        "coarse_refinement_window": 31,
+        "pyramid_refinement": false,
+        "pyramid_measurements": true,
+        "pyramid_width": 24,
+        "pyramid_blocks": 2,
+        "variance_stabilization": true,
+        "physical_anchors": true,
+        "rgb_processing_scale": 1,
+        "packed_detail_prior": false,
+        "rgb_hidden_autocast": false,
+        "rgb_center_camera_matrix": false,
+        "rgb_middle_skip_fp32": true,
+        "adc_cfa_projection": false,
+        "adc_cfa_projection_mode": "malvar",
+        "raw_kernel_reconstruction": false,
+        "raw_kernel_windows": [
+          1,
+          5,
+          17
+        ],
+        "raw_kernel_phase_conditioning": false,
+        "raw_directional_residual": false,
+        "raw_directional_bank_context": false,
+        "raw_directional_bank_detach_input": false,
+        "raw_spectral_residual": false,
+        "late_rgb_refinement": "none",
+        "isotropic_groups": 6,
+        "isotropic_blocks": 8,
+        "isotropic_local_width": 32,
+        "isotropic_raw_gain": 1.0,
+        "isotropic_residual_scale": 1.0
+      }
+    },
+    {
+      "label": "V115",
+      "checkpoint": {
+        "path": "/mnt/external/demosaic/V112-continuations-20261024-v2/V115/train/V115/last.pt",
+        "sha256": "fee5d05c599cb32f5a1e587c31979f040a06152c8e14676481eee83a4ce04d84"
+      },
+      "expected_backbone": {
+        "model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+        "revision": "421020015aa4266363db803b6049a529999afb1e",
+        "sha256": "691963f0f796aac860d818d59d9d14287a4675612829fbe9467c7f5df8ce5b14"
+      },
+      "model_hash_before_after": "e381803262287f87523dfcda121a325878593fa846a77d629bdc87a8581a41df",
+      "EMA_tensors_exact": 91,
+      "actual_backbone_sha256": "691963f0f796aac860d818d59d9d14287a4675612829fbe9467c7f5df8ce5b14",
+      "model_config": {
+        "restoration_backbone": "pretrained-rgb",
+        "width": 64,
+        "encoder_blocks": [
+          2,
+          2,
+          4
+        ],
+        "middle_blocks": 6,
+        "decoder_blocks": [
+          2,
+          2,
+          2
+        ],
+        "attention": true,
+        "dino": true,
+        "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+        "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+        "dino_lora_rank": 0,
+        "dino_input_adapter": false,
+        "dino_feature_fusion": "convnext-pyramid",
+        "camera_conditioning": true,
+        "noise_modulation": false,
+        "physical_fp32": true,
+        "baseline": "bilinear",
+        "prior_window": 7,
+        "standardized_noise": false,
+        "noise_refinement": false,
+        "refinement_width": 24,
+        "refinement_blocks": 4,
+        "refinement_window": 63,
+        "coarse_refinement_factor": 0,
+        "coarse_refinement_width": 24,
+        "coarse_refinement_blocks": 4,
+        "coarse_refinement_window": 31,
+        "pyramid_refinement": false,
+        "pyramid_measurements": true,
+        "pyramid_width": 24,
+        "pyramid_blocks": 2,
+        "variance_stabilization": true,
+        "physical_anchors": true,
+        "rgb_processing_scale": 1,
+        "packed_detail_prior": false,
+        "rgb_hidden_autocast": false,
+        "rgb_center_camera_matrix": false,
+        "rgb_middle_skip_fp32": true,
+        "adc_cfa_projection": false,
+        "adc_cfa_projection_mode": "malvar",
+        "raw_kernel_reconstruction": false,
+        "raw_kernel_windows": [
+          1,
+          5,
+          17
+        ],
+        "raw_kernel_phase_conditioning": false,
+        "raw_directional_residual": false,
+        "raw_directional_bank_context": false,
+        "raw_directional_bank_detach_input": false,
+        "raw_spectral_residual": false,
+        "late_rgb_refinement": "none",
+        "isotropic_groups": 6,
+        "isotropic_blocks": 8,
+        "isotropic_local_width": 32,
+        "isotropic_raw_gain": 1.0,
+        "isotropic_residual_scale": 1.0
+      }
+    },
+    {
+      "label": "RawNIND pre-upsampled",
+      "checkpoint": {
+        "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/three-camera-V114-V115-CPU-v1/reference/utnet2-bayer.pt",
+        "sha256": "3d8d5fab966f790f4adbaf1786ca1ee81cb027d9cd45220787247b0af99fd814"
+      },
+      "directory": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/three-camera-V114-V115-CPU-v1/reference",
+      "gain_mode": "cfa-channel",
+      "clip_input": false,
+      "model_hash_before_after": "3304b0c69ea2cb84b400597aa501bb6f2ed26ab0809e26068e10bc597605afc3",
+      "reference_config": {
+        "in_channels": 4,
+        "funit": 32,
+        "activation": "LeakyReLU",
+        "preupsample": true
+      }
+    },
+    {
+      "label": "RawNIND:CFA-channel",
+      "gain_mode": "cfa-channel",
+      "precision": "IEEE float32",
+      "device": "cpu",
+      "sha256": "c1f7de3de24cb12f4803ee65e11cfb467e9a5b80c3cb7126746ef026106c15e0"
+    }
+  ],
+  "captures": {
+    "q2": {
+      "source": {
+        "path": "/home/dllu/proj/demosaic/.cache/real-camera-qualitative/2021-06-11-19-48-11_L1000122_addf0e21e71ad60bb16a75f7f0490ece80f68fa4.dng",
+        "sha256": "78e99e7b845b285f1c5b80afb16cce3f63ba1052a6f2bfb8491ecd6ecc31de4a"
+      },
+      "noise": {
+        "shot": 4.372832896220782e-05,
+        "read": 1.6048777837313756e-07
+      },
+      "display": 2.0,
+      "context": [
+        250,
+        4054,
+        512,
+        512
+      ],
+      "pattern": "GBRG",
+      "white_balance": [
+        1.9765623807907104,
+        1.0,
+        1.5419921875
+      ],
+      "matrix": [
+        [
+          1.2486980365881155,
+          -0.06457115493095107,
+          -0.18412688165716443
+        ],
+        [
+          -0.09512700077260573,
+          1.1885042279444495,
+          -0.09337722717184385
+        ],
+        [
+          0.013758207840115224,
+          -0.29287099976587055,
+          1.2791127919257554
+        ]
+      ],
+      "floats_and_exports": {
+        "Bilinear": {
+          "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/three-camera-V114-V115-CPU-v1/work/camera-output/capture-0-method-0-linear-f32.npy",
+          "sha256": "f4dc45df288f2819fcbd9e7329f951c162ddfa06df39265f220c08973f249f32"
+        },
+        "Malvar 2004, WB": {
+          "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/three-camera-V114-V115-CPU-v1/work/camera-output/capture-0-method-1-linear-f32.npy",
+          "sha256": "6439b520db7bd285c9167a7903382590ef555bfe15bc2af2abf6389cf5aa7d7a"
+        },
+        "RawNIND:CFA-channel": {
+          "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/three-camera-V114-V115-CPU-v1/work/camera-output/capture-0-method-3-linear-f32.npy",
+          "sha256": "28077743b914216c3541b994d689c55a36d16a5c0b8756444b8811f14bb77e90"
+        },
+        "V104, step 20000": {
+          "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/three-camera-V114-V115-CPU-v1/work/camera-output/capture-0-V104-linear-f32.npy",
+          "sha256": "63f047d055b17273cd83eb67ebc5417a21f2b53a1c4afeca4bc300b258b956ce"
+        },
+        "V114": {
+          "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/three-camera-V114-V115-CPU-v1/work/camera-output/capture-0-V114-linear-f32.npy",
+          "sha256": "1ac35766b0bfa45a86aadd92fc5b975be016324a2fb565b818f9fec78ebae60f"
+        },
+        "V115": {
+          "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/three-camera-V114-V115-CPU-v1/work/camera-output/capture-0-V115-linear-f32.npy",
+          "sha256": "d92fac06c19c5937b6bf653eed685870e8bef1e85f0a8c058ab430db7a7f1059"
+        },
+        "RawNIND pre-upsampled": {
+          "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/three-camera-V114-V115-CPU-v1/work/camera-output/capture-0-RawNIND-preup-linear-f32.npy",
+          "sha256": "e0ad41d3eb60693503f5c9186268a6bdfb1dcf8fb011385e8cbbb0c7b85a4415"
+        },
+        "v120": {
+          "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/v120-0.npy",
+          "sha256": "a1d9ba7fe43dd765cd52a134c30732eced85d4ccb7a43e3ee48ce55907dad3e4"
+        },
+        "corpus": {
+          "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/corpus-0.npy",
+          "sha256": "19e102526d98a25b93cf0596adcb4bf3f62bc8dea536678030ad89a7fad866bf"
+        },
+        "v131": {
+          "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/v131-0.npy",
+          "sha256": "b080d986a6481df671a4e44876438232ce5a993b851d74a5de7c00e672be9ebd"
+        },
+        "v132": {
+          "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/v132-0.npy",
+          "sha256": "1d7198d8d7e58e8c5e933f8024ff2c67250e8eefd270da1d13ce82d115aa8258"
+        },
+        "q2-v120-512": {
+          "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/q2-v120-512-roi.tif",
+          "sha256": "1b1401fed1848fb4b0bdb062df06559cdda65550fec71c3e99112e2009086627"
+        },
+        "q2-v120-1152": {
+          "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/q2-v120-1152-roi.tif",
+          "sha256": "206b4b44be609b5aaba35e955d31eb2cd40a00cfcd86bf32f9979204008fb8c9"
+        },
+        "q2-corpus-512": {
+          "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/q2-corpus-512-roi.tif",
+          "sha256": "e797b4b037d41623e69019dd5776b4af11814a87ece2beb1004cf8db89f15f8f"
+        },
+        "q2-corpus-1152": {
+          "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/q2-corpus-1152-roi.tif",
+          "sha256": "949940d1ecd0735ffd7517015ab2e4b3b0e1c00b8ee613611b978107972a9491"
+        }
+      },
+      "regions": [
+        {
+          "roi_sensor": [
+            314,
+            4118,
+            160,
+            160
+          ],
+          "region": "upper-left",
+          "diff_sRGB8": {
+            "V120 vs Corpus": {
+              "mean_abs": 0.130859375,
+              "rms": 0.36174490321219455,
+              "p99": 1.0,
+              "peak": 1.0
+            },
+            "V120 vs RawNIND preup": {
+              "mean_abs": 0.5308072916666666,
+              "rms": 0.7997395409340051,
+              "p99": 2.0,
+              "peak": 5.0
+            },
+            "V120 vs V115": {
+              "mean_abs": 0.0839453125,
+              "rms": 0.2897331746624815,
+              "p99": 1.0,
+              "peak": 1.0
+            },
+            "v120 context vs full512": {
+              "mean_abs": 0.0990234375,
+              "rms": 0.3146798968793526,
+              "p99": 1.0,
+              "peak": 1.0
+            },
+            "corpus context vs full512": {
+              "mean_abs": 0.0898828125,
+              "rms": 0.29980462388028645,
+              "p99": 1.0,
+              "peak": 1.0
+            },
+            "v120 full512 vs 1152": {
+              "mean_abs": 0.2698828125,
+              "rms": 0.5196277714223263,
+              "p99": 1.0,
+              "peak": 2.0
+            },
+            "corpus full512 vs 1152": {
+              "mean_abs": 0.30020833333333335,
+              "rms": 0.5479839945959493,
+              "p99": 1.0,
+              "peak": 2.0
+            }
+          }
+        },
+        {
+          "roi_sensor": [
+            506,
+            4310,
+            160,
+            160
+          ],
+          "region": "lower-right",
+          "diff_sRGB8": {
+            "V120 vs Corpus": {
+              "mean_abs": 0.17489583333333333,
+              "rms": 0.4190452938923588,
+              "p99": 1.0,
+              "peak": 2.0
+            },
+            "V120 vs RawNIND preup": {
+              "mean_abs": 0.607109375,
+              "rms": 0.9258020171721382,
+              "p99": 3.0,
+              "peak": 8.0
+            },
+            "V120 vs V115": {
+              "mean_abs": 0.07380208333333334,
+              "rms": 0.2716653885450507,
+              "p99": 1.0,
+              "peak": 1.0
+            },
+            "v120 context vs full512": {
+              "mean_abs": 0.13380208333333332,
+              "rms": 0.36586085697525317,
+              "p99": 1.0,
+              "peak": 2.0
+            },
+            "corpus context vs full512": {
+              "mean_abs": 0.1671875,
+              "rms": 0.4091721825833227,
+              "p99": 1.0,
+              "peak": 2.0
+            },
+            "v120 full512 vs 1152": {
+              "mean_abs": 0.09529947916666667,
+              "rms": 0.3087061372351814,
+              "p99": 1.0,
+              "peak": 1.0
+            },
+            "corpus full512 vs 1152": {
+              "mean_abs": 0.14912760416666668,
+              "rms": 0.38617043409182256,
+              "p99": 1.0,
+              "peak": 1.0
+            }
+          }
+        }
+      ],
+      "boards": {
+        "current": {
+          "board": {
+            "path": "/home/dllu/proj/demosaic/docs/images/sensor-roi-v1/q2-current.png",
+            "sha256": "54489189ed42398b86e813b40691224e1ed42bfa5e35ad76c58f38fd9d6dbfbe"
+          },
+          "rows": [
+            [
+              {
+                "label": "Noisy Malvar",
+                "xywh": [
+                  8,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "1a3c532423df13f15d4e8886f5d60226fdcfe7e9475eb2d573a0bb9b63535a48"
+              },
+              {
+                "label": "V115 Small",
+                "xywh": [
+                  176,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "cdeb353d01f57eb3d182641db3a68c31c2a24b1127733ec47687ade34a772437"
+              },
+              {
+                "label": "V120 Small",
+                "xywh": [
+                  344,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "b6093d2a502e244b21395e0eddceaaa15b5e5a2dad75869fcdc52d6cb48e43f5"
+              },
+              {
+                "label": "Corpus 100k",
+                "xywh": [
+                  512,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "892d16e2000fb1402e55ec8db307eb5d08aac96442bf7242cc0cba86d61c21b7"
+              },
+              {
+                "label": "RawNIND pre-upsampled",
+                "xywh": [
+                  680,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "8170c369da64a18cf183e938626ef1f33af40d256bdbaba40742aa770bb42d80"
+              },
+              {
+                "label": "RawNIND half-res",
+                "xywh": [
+                  848,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "4909e320154068567b6f4b39dc28f1eb8814920727a919f6984384896f1d6bf5"
+              }
+            ],
+            [
+              {
+                "label": "Noisy Malvar",
+                "xywh": [
+                  8,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "b7811b921878de6170ceb05f201886619339192673d2cb93337efdbe256a709f"
+              },
+              {
+                "label": "V115 Small",
+                "xywh": [
+                  176,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "b449dbba2837284204c9f8278a7b9fed68d26e3531a868a7e97813a1e8b3af87"
+              },
+              {
+                "label": "V120 Small",
+                "xywh": [
+                  344,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "678dc95ca3b15d2aee9fb8177f63585260781cc5c286dc038b2c51c99c0b8c0a"
+              },
+              {
+                "label": "Corpus 100k",
+                "xywh": [
+                  512,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "d7dca799614aed01a77cb756c0f912f8e50df4f154e1e44cf2b601758441db3f"
+              },
+              {
+                "label": "RawNIND pre-upsampled",
+                "xywh": [
+                  680,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "99ea25ceaa4e0c552e64fc80a3435da16062e537ad0f08cb71b64ecdd8fbecbe"
+              },
+              {
+                "label": "RawNIND half-res",
+                "xywh": [
+                  848,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "d6bcaa0e4fbeb50f59a7d75fcb8df01d12eb36adc140ea8d7075fcf1a0a60c98"
+              }
+            ]
+          ]
+        },
+        "continuations": {
+          "board": {
+            "path": "/home/dllu/proj/demosaic/docs/images/sensor-roi-v1/q2-continuations.png",
+            "sha256": "87f6389222e708a7a4abf4ac976393f8d1d4e1564e670cdb90d1c39985dfa83a"
+          },
+          "rows": [
+            [
+              {
+                "label": "Noisy Malvar",
+                "xywh": [
+                  8,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "1a3c532423df13f15d4e8886f5d60226fdcfe7e9475eb2d573a0bb9b63535a48"
+              },
+              {
+                "label": "V120 Small",
+                "xywh": [
+                  176,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "b6093d2a502e244b21395e0eddceaaa15b5e5a2dad75869fcdc52d6cb48e43f5"
+              },
+              {
+                "label": "V131",
+                "xywh": [
+                  344,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "7b6fe07a5572cb26445c953e9021bd058a6baea1b47aa0fe2b80e84889cdd6b5"
+              },
+              {
+                "label": "V132",
+                "xywh": [
+                  512,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "5cfea1826c3e6f111687cac5046780501573c30fa6bc4a7bdf8e6afadd3e7624"
+              }
+            ],
+            [
+              {
+                "label": "Noisy Malvar",
+                "xywh": [
+                  8,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "b7811b921878de6170ceb05f201886619339192673d2cb93337efdbe256a709f"
+              },
+              {
+                "label": "V120 Small",
+                "xywh": [
+                  176,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "678dc95ca3b15d2aee9fb8177f63585260781cc5c286dc038b2c51c99c0b8c0a"
+              },
+              {
+                "label": "V131",
+                "xywh": [
+                  344,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "10c12e3d2e47ad8e4a879c1006b3fc001c392d6500fa1e82c233a5dc1f9949b2"
+              },
+              {
+                "label": "V132",
+                "xywh": [
+                  512,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "58d8b8e0fb0b2acdef58c99b1095578a05a68a98e99c6504278a06e5deb50414"
+              }
+            ]
+          ]
+        },
+        "exports": {
+          "board": {
+            "path": "/home/dllu/proj/demosaic/docs/images/sensor-roi-v1/q2-exports.png",
+            "sha256": "35bff700693a4e9815915d73cea0e336e5978e750d82329fa8f50b6872859ef7"
+          },
+          "rows": [
+            [
+              {
+                "label": "Noisy Malvar",
+                "xywh": [
+                  8,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "1a3c532423df13f15d4e8886f5d60226fdcfe7e9475eb2d573a0bb9b63535a48"
+              },
+              {
+                "label": "V120 / 512",
+                "xywh": [
+                  176,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "633fc3440881e10135c29795f9f2ae2c2056e08875cc68d22565b3dbf03e370f"
+              },
+              {
+                "label": "V120 / 1152",
+                "xywh": [
+                  344,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "dbc1c2b432ddc6217a420512318fa7640459bca1870088e0b9fa3d8a98128673"
+              },
+              {
+                "label": "Corpus / 512",
+                "xywh": [
+                  512,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "b4c3b1294298c4db8cef3b7129f6b892f20c125debd49cd033c827f06968bfe2"
+              },
+              {
+                "label": "Corpus / 1152",
+                "xywh": [
+                  680,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "9e70797b16aa7ab1b73835b939d1c8d3bb7b738b998b6cd3561e21cae5786489"
+              }
+            ],
+            [
+              {
+                "label": "Noisy Malvar",
+                "xywh": [
+                  8,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "b7811b921878de6170ceb05f201886619339192673d2cb93337efdbe256a709f"
+              },
+              {
+                "label": "V120 / 512",
+                "xywh": [
+                  176,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "52ead6a905f10af1b4c5cd4f046e9478dd4b6c92eb29f0b41fab2ef16b0f714f"
+              },
+              {
+                "label": "V120 / 1152",
+                "xywh": [
+                  344,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "38a7c5f37e10ba9bbfa70a26a2e17bea98c197b7c6039e4691f38b4c3aacc15e"
+              },
+              {
+                "label": "Corpus / 512",
+                "xywh": [
+                  512,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "4a4c857abafd2b677485f40c3b09c184bb0515f9db07b197cc25acbb29b53da1"
+              },
+              {
+                "label": "Corpus / 1152",
+                "xywh": [
+                  680,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "81102afb4d131a4b3bb70e3b4b86d56a52337f1076a35b736a93854e31819213"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    "a7rii": {
+      "source": {
+        "path": "/home/dllu/proj/demosaic/.cache/real-camera-qualitative/2019-10-13-21-38-20_DSC02083_bd0b79a49a75536a6a06c6e783772555b458b89d.arw",
+        "sha256": "01104550e4cde320a53918721a7e1bdf2c9369d01eece0d8cce46c861c816e39"
+      },
+      "noise": {
+        "shot": 8.19833843920702e-05,
+        "read": 1.2061987546279834e-07
+      },
+      "display": 1,
+      "context": [
+        3984,
+        2978,
+        512,
+        512
+      ],
+      "pattern": "RGGB",
+      "white_balance": [
+        2.74609375,
+        1.0,
+        1.41796875
+      ],
+      "matrix": [
+        [
+          1.7435892297682514,
+          -0.5660201930118276,
+          -0.17756903675642394
+        ],
+        [
+          -0.1791506511827845,
+          1.6220624622720643,
+          -0.4429118110892798
+        ],
+        [
+          -0.0013247590471994687,
+          -0.38987250821605224,
+          1.3911972672632518
+        ]
+      ],
+      "floats_and_exports": {
+        "Bilinear": {
+          "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/three-camera-V114-V115-CPU-v1/work/camera-output/capture-1-method-0-linear-f32.npy",
+          "sha256": "2d21e80623f28a8c97ef8954df74f4ef37af41956d7913e639fde50ff1569532"
+        },
+        "Malvar 2004, WB": {
+          "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/three-camera-V114-V115-CPU-v1/work/camera-output/capture-1-method-1-linear-f32.npy",
+          "sha256": "3a359517a326910b24d6623a8892831f31765c94193e4e4677903c2163f2da86"
+        },
+        "RawNIND:CFA-channel": {
+          "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/three-camera-V114-V115-CPU-v1/work/camera-output/capture-1-method-3-linear-f32.npy",
+          "sha256": "02b85f237375e2a1ada0fe8c1ac24e0692317e6af833ebd0fa8edffab53f88a6"
+        },
+        "V104, step 20000": {
+          "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/three-camera-V114-V115-CPU-v1/work/camera-output/capture-1-V104-linear-f32.npy",
+          "sha256": "d0b79c1d55e2697477561883227bc9fe1114aa0ff88cf7bafe241282ff096b34"
+        },
+        "V114": {
+          "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/three-camera-V114-V115-CPU-v1/work/camera-output/capture-1-V114-linear-f32.npy",
+          "sha256": "4dea0ed77863c787c12cff35867df25e37e5eafb6d57774f9b1f0b06c729f0bf"
+        },
+        "V115": {
+          "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/three-camera-V114-V115-CPU-v1/work/camera-output/capture-1-V115-linear-f32.npy",
+          "sha256": "dd45533223cef23a4b2d28156b4917f32a2857bbde4f43086e0f0b931322822a"
+        },
+        "RawNIND pre-upsampled": {
+          "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/three-camera-V114-V115-CPU-v1/work/camera-output/capture-1-RawNIND-preup-linear-f32.npy",
+          "sha256": "dc984afd99c595926075933ea26cc0574a23e684f58a1afcbc83090afbcf5452"
+        },
+        "v120": {
+          "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/v120-1.npy",
+          "sha256": "d2712d808876c31d6370d96a8a2e3dcc2b1b3996f16846f4a3d20a83008e2216"
+        },
+        "corpus": {
+          "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/corpus-1.npy",
+          "sha256": "bdddd28bc392a87a52ccdaa9fa2cdc189680098464e48ee011acf5dde9ef5fa9"
+        },
+        "v131": {
+          "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/v131-1.npy",
+          "sha256": "c892d0be94b16b8ca017d309047981efdc46058ce1adb30b739f61cb0597290b"
+        },
+        "v132": {
+          "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/v132-1.npy",
+          "sha256": "cabd41b23000fff77d23ae29d2c1e8da841026ee9b30b5b2ce54a228a6074ab1"
+        },
+        "a7rii-v120-512": {
+          "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/a7rii-v120-512-roi.tif",
+          "sha256": "1afcace272e4c06b5c8481fdab36feabfafd6adb3e33f1a80b9fbd9ca1a4a1f4"
+        },
+        "a7rii-v120-1152": {
+          "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/a7rii-v120-1152-roi.tif",
+          "sha256": "edb697fcccd9079064399d95e042837df27a260218c44fd7cfe46cd76b1b83ce"
+        },
+        "a7rii-corpus-512": {
+          "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/a7rii-corpus-512-roi.tif",
+          "sha256": "d6546b5802e15503f43ff082e73d2b5263be838abb0f104d575c2b6e8bcf9b65"
+        },
+        "a7rii-corpus-1152": {
+          "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/a7rii-corpus-1152-roi.tif",
+          "sha256": "50f74ebe48da9a97514d3b0a6fb895e64e9cba0d3f076a36ede58c9853efc07b"
+        }
+      },
+      "regions": [
+        {
+          "roi_sensor": [
+            4048,
+            3042,
+            160,
+            160
+          ],
+          "region": "upper-left",
+          "diff_sRGB8": {
+            "V120 vs Corpus": {
+              "mean_abs": 0.06317708333333333,
+              "rms": 0.2513505188642612,
+              "p99": 1.0,
+              "peak": 1.0
+            },
+            "V120 vs RawNIND preup": {
+              "mean_abs": 0.4702864583333333,
+              "rms": 0.8616995077558457,
+              "p99": 3.0,
+              "peak": 13.0
+            },
+            "V120 vs V115": {
+              "mean_abs": 0.06477864583333333,
+              "rms": 0.25451649422647116,
+              "p99": 1.0,
+              "peak": 1.0
+            },
+            "v120 context vs full512": {
+              "mean_abs": 0.07735677083333334,
+              "rms": 0.27897225817871807,
+              "p99": 1.0,
+              "peak": 2.0
+            },
+            "corpus context vs full512": {
+              "mean_abs": 0.06859375,
+              "rms": 0.26200349870437484,
+              "p99": 1.0,
+              "peak": 2.0
+            },
+            "v120 full512 vs 1152": {
+              "mean_abs": 0.059375,
+              "rms": 0.24393689416185763,
+              "p99": 1.0,
+              "peak": 2.0
+            },
+            "corpus full512 vs 1152": {
+              "mean_abs": 0.05322916666666667,
+              "rms": 0.23071446999845213,
+              "p99": 1.0,
+              "peak": 1.0
+            }
+          }
+        },
+        {
+          "roi_sensor": [
+            4240,
+            3234,
+            160,
+            160
+          ],
+          "region": "lower-right",
+          "diff_sRGB8": {
+            "V120 vs Corpus": {
+              "mean_abs": 0.09005208333333334,
+              "rms": 0.30073694208283314,
+              "p99": 1.0,
+              "peak": 4.0
+            },
+            "V120 vs RawNIND preup": {
+              "mean_abs": 0.93140625,
+              "rms": 1.5773791554347356,
+              "p99": 6.0,
+              "peak": 22.0
+            },
+            "V120 vs V115": {
+              "mean_abs": 0.0612890625,
+              "rms": 0.24798668479040026,
+              "p99": 1.0,
+              "peak": 3.0
+            },
+            "v120 context vs full512": {
+              "mean_abs": 0.07911458333333334,
+              "rms": 0.2814119903865742,
+              "p99": 1.0,
+              "peak": 2.0
+            },
+            "corpus context vs full512": {
+              "mean_abs": 0.0747265625,
+              "rms": 0.2740276369881938,
+              "p99": 1.0,
+              "peak": 3.0
+            },
+            "v120 full512 vs 1152": {
+              "mean_abs": 0.05610677083333333,
+              "rms": 0.23719827325116288,
+              "p99": 1.0,
+              "peak": 2.0
+            },
+            "corpus full512 vs 1152": {
+              "mean_abs": 0.052682291666666665,
+              "rms": 0.2301494079940246,
+              "p99": 1.0,
+              "peak": 2.0
+            }
+          }
+        }
+      ],
+      "boards": {
+        "current": {
+          "board": {
+            "path": "/home/dllu/proj/demosaic/docs/images/sensor-roi-v1/a7rii-current.png",
+            "sha256": "a1099ce8d70a07088ec42509097ee7ade0240970a5e653ca8ba8f3c7ba03106a"
+          },
+          "rows": [
+            [
+              {
+                "label": "Noisy Malvar",
+                "xywh": [
+                  8,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "2b9d81d49f042eabf7f1f9ecb7ea073ad15e991a90d8db5749a017de5adf47e8"
+              },
+              {
+                "label": "V115 Small",
+                "xywh": [
+                  176,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "bd620d60bbaf1355b0ce7a0d3216f2879f66be0677f107add97402980900e8d6"
+              },
+              {
+                "label": "V120 Small",
+                "xywh": [
+                  344,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "2b870e013d6e90c23f88dff4335232279e2d8555fd9f21f01e9effe2c504b43a"
+              },
+              {
+                "label": "Corpus 100k",
+                "xywh": [
+                  512,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "20b5fa3d2f69f240ece10442ab985cda6ab26e9ceff93136f8d583a40480e1d0"
+              },
+              {
+                "label": "RawNIND pre-upsampled",
+                "xywh": [
+                  680,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "c36c5343c580fa21ccdec654563493607c1767ce6bc5ec87c12058eb20af7dfe"
+              },
+              {
+                "label": "RawNIND half-res",
+                "xywh": [
+                  848,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "6b9b753853883646996e5f292758f36d18189caf6c904154cacc6b9c25bd3cd3"
+              }
+            ],
+            [
+              {
+                "label": "Noisy Malvar",
+                "xywh": [
+                  8,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "109e4eea30ad721350f4bca2dd92fe3be146b6c11124cc09c79581664fe3261a"
+              },
+              {
+                "label": "V115 Small",
+                "xywh": [
+                  176,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "beebab822848b8d0699732a963f9cb98c73b7f1da4a733ccdb5e3e831d0732ff"
+              },
+              {
+                "label": "V120 Small",
+                "xywh": [
+                  344,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "818f7d9be868e245b713799daa4773ac9ab596eb7efe3cb1add33e02ddf511cc"
+              },
+              {
+                "label": "Corpus 100k",
+                "xywh": [
+                  512,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "05b30235658485c5f522824ae0e84c78ca3b680b1dbcc005e5707222ac6b556b"
+              },
+              {
+                "label": "RawNIND pre-upsampled",
+                "xywh": [
+                  680,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "2d6b7a3fd9b5d8abe83b191027418741bf0809299b0357e961eae644330fcac7"
+              },
+              {
+                "label": "RawNIND half-res",
+                "xywh": [
+                  848,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "6987b202c877efc3dc99aa9c3eaff573f658484c8b6386ff123895806e91a1fe"
+              }
+            ]
+          ]
+        },
+        "continuations": {
+          "board": {
+            "path": "/home/dllu/proj/demosaic/docs/images/sensor-roi-v1/a7rii-continuations.png",
+            "sha256": "417eb6d9da5954c11394a1912e883c715f9654fd04f153bacb6e6fc206f3a2e4"
+          },
+          "rows": [
+            [
+              {
+                "label": "Noisy Malvar",
+                "xywh": [
+                  8,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "2b9d81d49f042eabf7f1f9ecb7ea073ad15e991a90d8db5749a017de5adf47e8"
+              },
+              {
+                "label": "V120 Small",
+                "xywh": [
+                  176,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "2b870e013d6e90c23f88dff4335232279e2d8555fd9f21f01e9effe2c504b43a"
+              },
+              {
+                "label": "V131",
+                "xywh": [
+                  344,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "b4fecf7bf258f9bf947e4099ddfddc532223a6411e1eddaf5e6f8deb2baa8aa6"
+              },
+              {
+                "label": "V132",
+                "xywh": [
+                  512,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "02dd0478d1fb5bf85c78e12699884f7a0d44416a52b4b4821ac3a1e8c2ff751a"
+              }
+            ],
+            [
+              {
+                "label": "Noisy Malvar",
+                "xywh": [
+                  8,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "109e4eea30ad721350f4bca2dd92fe3be146b6c11124cc09c79581664fe3261a"
+              },
+              {
+                "label": "V120 Small",
+                "xywh": [
+                  176,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "818f7d9be868e245b713799daa4773ac9ab596eb7efe3cb1add33e02ddf511cc"
+              },
+              {
+                "label": "V131",
+                "xywh": [
+                  344,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "5dd793aa040ee90748f2e081551817c1a959336c3998e59e5ae480aed4a03a9a"
+              },
+              {
+                "label": "V132",
+                "xywh": [
+                  512,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "02530b64c1e696e87501bcdf8fb0586af9267190567286952705b4adae83cb95"
+              }
+            ]
+          ]
+        },
+        "exports": {
+          "board": {
+            "path": "/home/dllu/proj/demosaic/docs/images/sensor-roi-v1/a7rii-exports.png",
+            "sha256": "ff41f45345b2e6684bcc06f9d706887322b249b296d8757ef29d849d19e8754b"
+          },
+          "rows": [
+            [
+              {
+                "label": "Noisy Malvar",
+                "xywh": [
+                  8,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "2b9d81d49f042eabf7f1f9ecb7ea073ad15e991a90d8db5749a017de5adf47e8"
+              },
+              {
+                "label": "V120 / 512",
+                "xywh": [
+                  176,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "e4801d2a9d3e1eebe31a32c89534c02b22663194e2c49832b16f7c30a130e647"
+              },
+              {
+                "label": "V120 / 1152",
+                "xywh": [
+                  344,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "71733e3a39a6550c8e6ac7c8a74e55cac567f8a1b0d994b5e30c018568e2dfc2"
+              },
+              {
+                "label": "Corpus / 512",
+                "xywh": [
+                  512,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "322e4aa3a22c3cbc004dd2e9fda09b88db9552662ced6e06fe21d680f2a4e1dc"
+              },
+              {
+                "label": "Corpus / 1152",
+                "xywh": [
+                  680,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "960e246d6b5f1e5c08ccaa278a68d8f8de4b926f8bcd1e860a071a4911ed2b7f"
+              }
+            ],
+            [
+              {
+                "label": "Noisy Malvar",
+                "xywh": [
+                  8,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "109e4eea30ad721350f4bca2dd92fe3be146b6c11124cc09c79581664fe3261a"
+              },
+              {
+                "label": "V120 / 512",
+                "xywh": [
+                  176,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "4be4d84030550e12245556c213dff8f24492cc6c894daaba3e603c1a7543e48e"
+              },
+              {
+                "label": "V120 / 1152",
+                "xywh": [
+                  344,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "d5831c02961087f2c312c645e072740169f9a6899b1d1e1e1534e40a9b369f96"
+              },
+              {
+                "label": "Corpus / 512",
+                "xywh": [
+                  512,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "5dd244e0639bc930e1115ebd9b3b4d11419c71b7b89d06f20dac87215eb0eb53"
+              },
+              {
+                "label": "Corpus / 1152",
+                "xywh": [
+                  680,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "01c9f23817432f9dd1995d283b4c97b8e1f1b429209eb4726e262823a5b38d96"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    "gfx50r": {
+      "source": {
+        "path": "/home/dllu/proj/demosaic/.cache/real-camera-qualitative/2019-05-19-15-15-05_DSCF2416_a2b2c8996d79eff8da71d668ada86d5dc8d58459.raf",
+        "sha256": "f6214285997723a12b142b480fe70d996e5fde44b8c25c8bf352f5b31ad3846e"
+      },
+      "noise": {
+        "shot": 1.9414241387097276e-05,
+        "read": 1.6413062836047303e-07
+      },
+      "display": 2.0,
+      "context": [
+        1656,
+        1552,
+        512,
+        512
+      ],
+      "pattern": "RGGB",
+      "white_balance": [
+        1.6920529801324504,
+        1.0,
+        1.6821192052980132
+      ],
+      "matrix": [
+        [
+          1.474794070769569,
+          -0.19416920770899534,
+          -0.28062486306057394
+        ],
+        [
+          -0.23507562604513235,
+          1.6967978053199106,
+          -0.4617221792747782
+        ],
+        [
+          -0.0026595712410704,
+          -0.4699886543873294,
+          1.4726482256283997
+        ]
+      ],
+      "floats_and_exports": {
+        "Bilinear": {
+          "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/three-camera-V114-V115-CPU-v1/work/camera-output/capture-2-method-0-linear-f32.npy",
+          "sha256": "2424475d1cc9796e800d59f483b4e7c20b23ccd6626cd493c369b4bf0498d745"
+        },
+        "Malvar 2004, WB": {
+          "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/three-camera-V114-V115-CPU-v1/work/camera-output/capture-2-method-1-linear-f32.npy",
+          "sha256": "6f9719fc04196023fc73a54bb7249fb247f977098e76df1eb48cbfb7e081543a"
+        },
+        "RawNIND:CFA-channel": {
+          "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/three-camera-V114-V115-CPU-v1/work/camera-output/capture-2-method-3-linear-f32.npy",
+          "sha256": "61b2b44190812c71de27d4467d6f696876f17eb534946fba81dabab821976252"
+        },
+        "V104, step 20000": {
+          "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/three-camera-V114-V115-CPU-v1/work/camera-output/capture-2-V104-linear-f32.npy",
+          "sha256": "2d94ed2f67c3babe29fa8871b7257851d551c6f57655e2e3a3de9b7ee7e7e353"
+        },
+        "V114": {
+          "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/three-camera-V114-V115-CPU-v1/work/camera-output/capture-2-V114-linear-f32.npy",
+          "sha256": "b3bebab3719cfddebdcb1cf7ae6c77a3ea75df8979c419c18a61b2ed732a3837"
+        },
+        "V115": {
+          "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/three-camera-V114-V115-CPU-v1/work/camera-output/capture-2-V115-linear-f32.npy",
+          "sha256": "bff3396fb3ce5650aad2a8f4fffe53ac85d2e9727c1dab4c610601edef76e44f"
+        },
+        "RawNIND pre-upsampled": {
+          "path": "/home/dllu/proj/demosaic/.cache/current-quality-20261023-v1/three-camera-V114-V115-CPU-v1/work/camera-output/capture-2-RawNIND-preup-linear-f32.npy",
+          "sha256": "479c415aea77953b87d6434c78d77ad519e693ac8ae28e02852b992b1605dfdf"
+        },
+        "v120": {
+          "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/v120-2.npy",
+          "sha256": "c46b0773840aaafc815794145c49aae544be5d64aaae530d817b00c844ddc15b"
+        },
+        "corpus": {
+          "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/corpus-2.npy",
+          "sha256": "4728625f1848c23c53a6bc2188a91fc3a13e0af5358fb7400f3fbbed42fdf589"
+        },
+        "v131": {
+          "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/v131-2.npy",
+          "sha256": "0b8a6e0e5edc3d83fe13cf15062c8213d10acc7c941700bdd2d4c0b5dc27b27c"
+        },
+        "v132": {
+          "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/v132-2.npy",
+          "sha256": "23f4a65732a79c31fc78d0c2b3f6ab576559f3d467dafde1068fb24390a2d122"
+        },
+        "gfx50r-v120-512": {
+          "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/gfx50r-v120-512-roi.tif",
+          "sha256": "fef6f76256e3e2291d1c5aa10aa0d2c2aed32f76c7e2a2ee21c8b5654086d504"
+        },
+        "gfx50r-v120-1152": {
+          "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/gfx50r-v120-1152-roi.tif",
+          "sha256": "38ac7d603b99e5f4855e61bc813133ef8a10922f1127730d09757828c758193c"
+        },
+        "gfx50r-corpus-512": {
+          "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/gfx50r-corpus-512-roi.tif",
+          "sha256": "287f0d2a9407d06abefec76f48f77b5dde09ea35d622de8feae5078deec20fe3"
+        },
+        "gfx50r-corpus-1152": {
+          "path": "/home/dllu/proj/demosaic/.cache/three-camera-current/gfx50r-corpus-1152-roi.tif",
+          "sha256": "4fc2ee1f0a2a3b88b9d5ebea56a920e1bd73427bdd33c079da27ce90cd09c1d2"
+        }
+      },
+      "regions": [
+        {
+          "roi_sensor": [
+            1720,
+            1616,
+            160,
+            160
+          ],
+          "region": "upper-left",
+          "diff_sRGB8": {
+            "V120 vs Corpus": {
+              "mean_abs": 0.10723958333333333,
+              "rms": 0.3289028478644314,
+              "p99": 1.0,
+              "peak": 2.0
+            },
+            "V120 vs RawNIND preup": {
+              "mean_abs": 1.7685286458333334,
+              "rms": 2.763793531995471,
+              "p99": 11.0,
+              "peak": 34.0
+            },
+            "V120 vs V115": {
+              "mean_abs": 0.0662890625,
+              "rms": 0.25746662405057474,
+              "p99": 1.0,
+              "peak": 1.0
+            },
+            "v120 context vs full512": {
+              "mean_abs": 0.04411458333333333,
+              "rms": 0.21003471935214266,
+              "p99": 1.0,
+              "peak": 1.0
+            },
+            "corpus context vs full512": {
+              "mean_abs": 0.0391796875,
+              "rms": 0.19793859527641394,
+              "p99": 1.0,
+              "peak": 1.0
+            },
+            "v120 full512 vs 1152": {
+              "mean_abs": 0.03920572916666667,
+              "rms": 0.19800436653434356,
+              "p99": 1.0,
+              "peak": 1.0
+            },
+            "corpus full512 vs 1152": {
+              "mean_abs": 0.036471354166666664,
+              "rms": 0.1909747474580518,
+              "p99": 1.0,
+              "peak": 1.0
+            }
+          }
+        },
+        {
+          "roi_sensor": [
+            1912,
+            1808,
+            160,
+            160
+          ],
+          "region": "lower-right",
+          "diff_sRGB8": {
+            "V120 vs Corpus": {
+              "mean_abs": 0.153828125,
+              "rms": 0.39409706926086113,
+              "p99": 1.0,
+              "peak": 3.0
+            },
+            "V120 vs RawNIND preup": {
+              "mean_abs": 3.3622005208333334,
+              "rms": 4.545474798723818,
+              "p99": 14.0,
+              "peak": 50.0
+            },
+            "V120 vs V115": {
+              "mean_abs": 0.089765625,
+              "rms": 0.29965257660608674,
+              "p99": 1.0,
+              "peak": 2.0
+            },
+            "v120 context vs full512": {
+              "mean_abs": 0.05653645833333333,
+              "rms": 0.23777396479289598,
+              "p99": 1.0,
+              "peak": 1.0
+            },
+            "corpus context vs full512": {
+              "mean_abs": 0.0487890625,
+              "rms": 0.22088246308840365,
+              "p99": 1.0,
+              "peak": 1.0
+            },
+            "v120 full512 vs 1152": {
+              "mean_abs": 0.05255208333333333,
+              "rms": 0.22924241172464865,
+              "p99": 1.0,
+              "peak": 1.0
+            },
+            "corpus full512 vs 1152": {
+              "mean_abs": 0.0441796875,
+              "rms": 0.21018964651000296,
+              "p99": 1.0,
+              "peak": 1.0
+            }
+          }
+        }
+      ],
+      "boards": {
+        "current": {
+          "board": {
+            "path": "/home/dllu/proj/demosaic/docs/images/sensor-roi-v1/gfx50r-current.png",
+            "sha256": "0ea3447a6fa3fa8ecdde8165ee0e7fa9fe706c879da1630aa44886aa8f32d095"
+          },
+          "rows": [
+            [
+              {
+                "label": "Noisy Malvar",
+                "xywh": [
+                  8,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "c94c88b601ddadacbc54fb2038b3222f351b7894948d70ac6806e3dcdf99aa95"
+              },
+              {
+                "label": "V115 Small",
+                "xywh": [
+                  176,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "5e3c6f559437c5d9bd9ad5dab17c550e8860a5612db14bd320f805a05ea25b00"
+              },
+              {
+                "label": "V120 Small",
+                "xywh": [
+                  344,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "e0207f51de01660eda4fc14bfd99a70ea32aa9c9e37d0354304725dea2161109"
+              },
+              {
+                "label": "Corpus 100k",
+                "xywh": [
+                  512,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "adfe5704e01ceca6ae7570bb8561eaea351f979b55fbe62e04e927f82fd77b88"
+              },
+              {
+                "label": "RawNIND pre-upsampled",
+                "xywh": [
+                  680,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "649138c21710ba7042fa1b8895b1ea3b4234d77f6ce17b48fa0879d2d22c2c1e"
+              },
+              {
+                "label": "RawNIND half-res",
+                "xywh": [
+                  848,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "120a2c88f08834d91df256d1aedfc0d7fd0ed14be415494605d3d1bc119282b2"
+              }
+            ],
+            [
+              {
+                "label": "Noisy Malvar",
+                "xywh": [
+                  8,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "b0c2b0c2fa47332be126055c8f7d5f44ee9682b3d66dce0f1b1c68178e6587af"
+              },
+              {
+                "label": "V115 Small",
+                "xywh": [
+                  176,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "82b3437560ac3416d2037c7a820c606ad622b714ef921a5cb6b6ca9e7b72fe95"
+              },
+              {
+                "label": "V120 Small",
+                "xywh": [
+                  344,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "f3497af27a60a2d20defd335b9a2483cb9fdf484d9b8f9e2441ca4b632e68ef3"
+              },
+              {
+                "label": "Corpus 100k",
+                "xywh": [
+                  512,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "e0a1f97004a7f1334548830f9a763ffade513288cdc6af1a3741f816522d6e2d"
+              },
+              {
+                "label": "RawNIND pre-upsampled",
+                "xywh": [
+                  680,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "fbc37286de8a36d84aed2e23d64b803d5dc1adff76d66b29ad7500f0434c5ed3"
+              },
+              {
+                "label": "RawNIND half-res",
+                "xywh": [
+                  848,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "2473f1a2794c9171b5ef71ecedaf9900ae3e94112a63359f1c4412d1ea9794ea"
+              }
+            ]
+          ]
+        },
+        "continuations": {
+          "board": {
+            "path": "/home/dllu/proj/demosaic/docs/images/sensor-roi-v1/gfx50r-continuations.png",
+            "sha256": "5cba9179084ce3cf2ef3d75c55a804e41c8171db08109f8fc20f5040af511b0c"
+          },
+          "rows": [
+            [
+              {
+                "label": "Noisy Malvar",
+                "xywh": [
+                  8,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "c94c88b601ddadacbc54fb2038b3222f351b7894948d70ac6806e3dcdf99aa95"
+              },
+              {
+                "label": "V120 Small",
+                "xywh": [
+                  176,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "e0207f51de01660eda4fc14bfd99a70ea32aa9c9e37d0354304725dea2161109"
+              },
+              {
+                "label": "V131",
+                "xywh": [
+                  344,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "78c4289357108417c6d571d506c0133ef684fccb1fc518d8f49c8d799f0c023f"
+              },
+              {
+                "label": "V132",
+                "xywh": [
+                  512,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "c7f5b2cf9e7c01298818c7bb2fb6987e6f3c7c3fea917a49160a4ac65a07c259"
+              }
+            ],
+            [
+              {
+                "label": "Noisy Malvar",
+                "xywh": [
+                  8,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "b0c2b0c2fa47332be126055c8f7d5f44ee9682b3d66dce0f1b1c68178e6587af"
+              },
+              {
+                "label": "V120 Small",
+                "xywh": [
+                  176,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "f3497af27a60a2d20defd335b9a2483cb9fdf484d9b8f9e2441ca4b632e68ef3"
+              },
+              {
+                "label": "V131",
+                "xywh": [
+                  344,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "3be5711721ea37ddc4c5b5cc4d5cb848a000bec9eb55add3a1bfe701eb39edf1"
+              },
+              {
+                "label": "V132",
+                "xywh": [
+                  512,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "9a4bcc26e0fc5170ebfeab175be5444fd2828400e7ce2f0e0408320765b305ae"
+              }
+            ]
+          ]
+        },
+        "exports": {
+          "board": {
+            "path": "/home/dllu/proj/demosaic/docs/images/sensor-roi-v1/gfx50r-exports.png",
+            "sha256": "f4dda2147d135d8281cff2137c184b70179b5c0ff50785c6f46044234ee418bb"
+          },
+          "rows": [
+            [
+              {
+                "label": "Noisy Malvar",
+                "xywh": [
+                  8,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "c94c88b601ddadacbc54fb2038b3222f351b7894948d70ac6806e3dcdf99aa95"
+              },
+              {
+                "label": "V120 / 512",
+                "xywh": [
+                  176,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "ee998de94a2340389018195ce819aafa478a6ac5c98f93ef2413226a80243063"
+              },
+              {
+                "label": "V120 / 1152",
+                "xywh": [
+                  344,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "2507d4360f6824209a40fa0bea797265238899905d6a5fedbcc82994ae019706"
+              },
+              {
+                "label": "Corpus / 512",
+                "xywh": [
+                  512,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "a6a85b15093d607725ba10e5a2a26f0b4531e70498666d17156bf1d05d74a9cf"
+              },
+              {
+                "label": "Corpus / 1152",
+                "xywh": [
+                  680,
+                  24,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "9f43135ef04e2b1675adc8512a4412584459faf3ebe9c70de9bbee5e98a3350d"
+              }
+            ],
+            [
+              {
+                "label": "Noisy Malvar",
+                "xywh": [
+                  8,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "b0c2b0c2fa47332be126055c8f7d5f44ee9682b3d66dce0f1b1c68178e6587af"
+              },
+              {
+                "label": "V120 / 512",
+                "xywh": [
+                  176,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "eac219de284b4b3a8d362b1be739d5ad472536df0df7084cbe4444739b2cfdc9"
+              },
+              {
+                "label": "V120 / 1152",
+                "xywh": [
+                  344,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "dc32d00a5909aae32ceb0b4c7a5ff91b6c04061a7a49db898d11d23441629a83"
+              },
+              {
+                "label": "Corpus / 512",
+                "xywh": [
+                  512,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "d8512353e99d564a00a4d6e362b1707229540b4a5349a81f0b5c2fe376a3dba6"
+              },
+              {
+                "label": "Corpus / 1152",
+                "xywh": [
+                  680,
+                  216,
+                  160,
+                  160
+                ],
+                "pixel_sha256": "45721646550d59a6c937a29c6babd5883e99f8fb240a95ebbaab7d0fe2890cbe"
+              }
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

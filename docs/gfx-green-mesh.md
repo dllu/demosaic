@@ -8,6 +8,7 @@ preserves its original comparison pixels and provenance.
 
 | Review | Relevant outcome |
 | --- | --- |
+| [Native region export on V120 and Corpus](sensor-roi.md#standing-gfx-checks) | Each left/right crop matches its full-grid display under both established noise priors at 512 and 1152 pixels. The boards include both camera JPEGs |
 | [Compact Bayer inputs on V120 and Corpus 100k](gb10-bayer-inputs.md#standing-gfx-comparisons) | Both tile sizes reproduce the earlier left/right crops under both priors. Missing crossings and directional background texture remain visible beside both camera JPEGs |
 | [Partial clipping on V120 and Corpus](partial-clipping.md#standing-gfx-comparisons) | Left/right display pixels match the baseline under both cab noise priors. Both camera JPEGs are included and weak crossings remain incomplete |
 | [FP16 encoder on V120 and Corpus 100k](gb10-encoder-precision.md#standing-gfx-comparisons) | Left and right under both priors at 512 and 1152 pixels. Nominal crossings remain incomplete and the transferred right cab shows directional texture. Both camera JPEGs included |

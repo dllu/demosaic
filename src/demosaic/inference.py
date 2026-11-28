@@ -2,6 +2,7 @@
 
 import hashlib
 import math
+import operator
 import time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
@@ -57,6 +58,36 @@ def positions(length, tile, stride):
     return starts
 
 
+def validate_sensor_roi(roi, shape):
+    """Return integer xywh in the unrotated, visible input mosaic."""
+    try:
+        x, y, w, h = map(operator.index, roi)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("Sensor ROI requires integer x, y, width and height") from exc
+    if min(x, y) < 0 or min(w, h) < 1 or x + w > shape[1] or y + h > shape[0]:
+        raise ValueError("Sensor ROI must fit inside the visible mosaic")
+    return x, y, w, h
+
+
+def _tile_intersection(coord, tile, bounds):
+    y, x = coord
+    left, top, right, bottom = bounds
+    return x < right and y < bottom and x + tile > left and y + tile > top
+
+
+def _blend_region(accum, normalizer, output, weight, coord, bounds):
+    y, x = coord
+    left, top, right, bottom = bounds
+    x0, x1 = max(x, left), min(x + weight.shape[1], right)
+    y0, y1 = max(y, top), min(y + weight.shape[0], bottom)
+    if x0 >= x1 or y0 >= y1:
+        return
+    dst = np.s_[..., y0 - top : y1 - top, x0 - left : x1 - left]
+    src = np.s_[..., y0 - y : y1 - y, x0 - x : x1 - x]
+    accum[dst].add_(output[src] * weight[src])
+    normalizer[dst].add_(weight[src])
+
+
 def _normalize_tile_blend(rgb, weight, row_starts, col_starts):
     """Divide the FP32 sum in place, reusing one tile-height strip of weights."""
     tile = weight.shape[0]
@@ -108,6 +139,7 @@ def restore_tiled(
     adc_detail=False,
     neutral_highlights=False,
     partial_clipping=False,
+    roi=None,
 ):
     """Return CPU float32 RGB and timing. `tile`/`overlap` use sensor pixels.
 
@@ -126,6 +158,8 @@ def restore_tiled(
     Bayer residual and constant-cell correction after blending the full frame.
     partial_clipping estimates locally flat, partly saturated channels from Bayer samples.
     neutral_highlights reduces colour casts in jointly saturated white highlights.
+    An optional visible-sensor xywh ROI retains the full-frame tile and batch
+    geometry. Local edits receive aligned surrounding pixels before cropping.
     """
     optional_stats = {}
     if getattr(model, "trt_receipt", None) is not None:
@@ -194,6 +228,8 @@ def restore_tiled(
     if raw.ndim != 2 or min(raw.shape) < 2 or not np.isfinite(raw.numpy()).all():
         raise ValueError("Raw must be a finite H×W normalized mosaic")
     original_h, original_w = raw.shape
+    if roi is not None:
+        roi = validate_sensor_roi(roi, raw.shape)
     h = max(tile, (original_h + alignment - 1) // alignment * alignment)
     w = max(tile, (original_w + alignment - 1) // alignment * alignment)
     # Extend CFA values by whole 2×2 cells; replication of individual edge
@@ -208,7 +244,31 @@ def restore_tiled(
     # Positive weights avoid division by zero at the exterior image boundaries.
     edge = torch.hann_window(tile, periodic=False).clamp_min(0.02)
     weight = edge[:, None] * edge[None, :]
-    accum = torch.zeros(3, h, w, dtype=torch.float32)
+    bounds = (0, 0, w, h)
+    region_weights = None
+    apply_detail = bool(adc_detail and shot == 0 and read == 0)
+    if roi is not None:
+        x, y, rw, rh = roi
+        bounds = (x, y, x + rw, y + rh)
+        if apply_detail or partial_clipping or neutral_highlights:
+            # Partial clipping interpolates in 512-pixel blocks. Preserve
+            # their boundaries and neighbours, including the shorter edge
+            # block, to reproduce its FP32 interpolation at the same sites.
+            step, halo = 8, 32
+            if partial_clipping:
+                from .partial_clipping import BLOCK_SIZE
+
+                step = halo = BLOCK_SIZE
+            bounds = (
+                max(0, x // step * step - halo),
+                max(0, y // step * step - halo),
+                min(w, (x + rw + step - 1) // step * step + halo),
+                min(h, (y + rh + step - 1) // step * step + halo),
+            )
+    left, top, right, bottom = bounds
+    accum = torch.zeros(3, bottom - top, right - left, dtype=torch.float32)
+    if bounds != (0, 0, w, h):
+        region_weights = torch.zeros_like(accum[0])
     colors = torch.as_tensor(colors, device=device, dtype=torch.long)
     model.eval()
     if hasattr(model, "set_noise"):
@@ -255,6 +315,15 @@ def restore_tiled(
     else:
         runs = [((precision, False), coords)]
     batches = ((policy, group) for policy, run in runs for group in batched(run, batch_size))
+    if region_weights is not None:
+        # Numerical kernels can depend on batch size and slot, including on
+        # the short final batch. Keep every companion of a contributing tile.
+        batches = (
+            (policy, group)
+            for policy, group in batches
+            if any(_tile_intersection(coord, tile, bounds) for coord in group)
+        )
+    evaluated_tiles = 0
     stream_context = nullcontext()
     if getattr(model, "trt_receipt", None) is not None and device.type == "cuda":
         # TensorRT synchronizes more often on the legacy default stream.
@@ -265,6 +334,7 @@ def restore_tiled(
             stream_context = torch.cuda.stream(model.trt_stream)
     with stream_context:
         for (dtype, skip_context), current in batches:
+            evaluated_tiles += len(current)
             compute_started = time.perf_counter()
             if guard_highlights and dtype == "float32":
                 guarded_tiles += len(current)
@@ -316,32 +386,40 @@ def restore_tiled(
             outputs = outputs.float().cpu()
             compute_seconds += time.perf_counter() - compute_started
             blend_started = time.perf_counter()
-            for output, (y, x) in zip(outputs, current):
-                accum[:, y : y + tile, x : x + tile].add_(output * weight)
+            if region_weights is None:
+                for output, (y, x) in zip(outputs, current):
+                    accum[:, y : y + tile, x : x + tile].add_(output * weight)
+            else:
+                for output, coord in zip(outputs, current):
+                    _blend_region(accum, region_weights, output, weight, coord, bounds)
             blend_seconds += time.perf_counter() - blend_started
     if device.type == "cuda":
         torch.cuda.synchronize(device)
     normalization_started = time.perf_counter()
-    _normalize_tile_blend(accum, weight, row_starts, col_starts)
+    if region_weights is None:
+        _normalize_tile_blend(accum, weight, row_starts, col_starts)
+        normalizer_bytes = tile * w * accum.element_size()
+    else:
+        accum.div_(region_weights)
+        normalizer_bytes = region_weights.numel() * region_weights.element_size()
     normalization_seconds = time.perf_counter() - normalization_started
     tile_seconds = time.perf_counter() - started
-    rgb = accum[:, :original_h, :original_w]
-    apply_detail = bool(adc_detail and shot == 0 and read == 0)
+    valid_h, valid_w = min(original_h, bottom) - top, min(original_w, right) - left
+    rgb = accum[:, :valid_h, :valid_w]
+    raw = raw[top:bottom, left:right]
     detail_seconds = 0.0
     if apply_detail:
         from .adc_detail import apply_adc_detail
 
         detail_started = time.perf_counter()
         gains = None if wb is None else torch.as_tensor(wb).detach().cpu().numpy()
-        apply_adc_detail(
-            rgb.numpy(), raw[:original_h, :original_w].numpy(), colors.cpu().numpy(), gains
-        )
+        apply_adc_detail(rgb.numpy(), raw[:valid_h, :valid_w].numpy(), colors.cpu().numpy(), gains)
         detail_seconds = time.perf_counter() - detail_started
     if partial_clipping:
         from .partial_clipping import correct_partial_clipping
 
         correction_started = time.perf_counter()
-        even_h, even_w = original_h + original_h % 2, original_w + original_w % 2
+        even_h, even_w = valid_h + valid_h % 2, valid_w + valid_w % 2
         locations = correct_partial_clipping(
             accum[:, :even_h, :even_w],
             raw[:even_h, :even_w],
@@ -361,7 +439,7 @@ def restore_tiled(
         gains = None if wb is None else torch.as_tensor(wb).detach().cpu().numpy()
         transform = None if matrix is None else torch.as_tensor(matrix).detach().cpu().numpy()
         count = apply_neutral_highlights(
-            rgb.numpy(), raw[:original_h, :original_w].numpy(), gains, transform
+            rgb.numpy(), raw[:valid_h, :valid_w].numpy(), gains, transform
         )
         optional_stats["neutral_highlights"] = {
             "eligible_pixels": count,
@@ -374,6 +452,14 @@ def restore_tiled(
                 name: engine.tiles - initial_tiles[name] for name, engine in trt_engines.items()
             },
         }
+    if roi is not None:
+        x, y, rw, rh = roi
+        rgb = rgb[:, y - top : y - top + rh, x - left : x - left + rw]
+        optional_stats["sensor_roi"] = {
+            "xywh": list(roi),
+            "blend_xywh": [left, top, right - left, bottom - top],
+            "full_grid_tiles": len(coords),
+        }
     return rgb, {
         "adc_detail": {"applied": apply_detail, "seconds": detail_seconds},
         **optional_stats,
@@ -382,10 +468,10 @@ def restore_tiled(
         "compute_transfer_seconds": compute_seconds,
         "blend_seconds": blend_seconds,
         "normalization_seconds": normalization_seconds,
-        "normalizer_bytes": tile * w * rgb.element_size(),
-        "processed_megapixels": len(coords) * tile * tile / 1e6,
+        "normalizer_bytes": normalizer_bytes,
+        "processed_megapixels": evaluated_tiles * tile * tile / 1e6,
         "megapixels": original_h * original_w / 1e6,
-        "tiles": len(coords),
+        "tiles": evaluated_tiles,
         "tile": tile,
         "overlap": overlap,
         "tile_grid_alignment": alignment,

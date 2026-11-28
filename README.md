@@ -70,7 +70,7 @@ The standing real-photo tests include sky, building, foliage and coarse fence
 in the [GFX100S scene](docs/gfx-qualitative.md), plus the difficult
 [green cab mesh](docs/gfx-green-mesh.md). Separate ISO100 captures are qualitative
 references, not exact GT. The [Q2/Sony/GFX50R gallery](docs/cross-camera-qualitative.md)
-currently covers V104/V114/V115; newer models have not been published on that panel.
+compares V120 and Corpus with both RawNIND variants and shows native crops from both export profiles.
 An experimental 64-pixel Bayer fit makes both cab wire directions clearer.
 The native nominal ISO6400 comparison uses shot/read `0.00128/6.5536e-6`
 and display ×16. The ISO100 panel is a separate AHD reference.

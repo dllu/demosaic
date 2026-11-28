@@ -1,11 +1,26 @@
-# Q2, Sony a7R II and GFX50R: V104/V114/V115 gallery
+# Leica Q2, Sony a7R II and GFX50R at native resolution
 
-**Historical model coverage; checked November 17, 2026.** This page has no
-published V120/V131/V132 results on these three captures. V120 is the
-[current general recommendation](current-model.md); newer
-[GFX comparisons](gfx-qualitative.md) cover a different scene and do not update
-this panel. The original images, reference definitions and receipts below
-remain unchanged.
+**Reviewed November 27, 2026.** V120 Small and Corpus 100k keep the narrow concrete joint and finer surface variation on the GFX50R. Both released RawNIND outputs show a wider, softer joint and coarser shading on that wall. The Leica’s dark rock contours and the Sony’s window edges remain soft across methods. The six fixed regions have no clean reference. Differences in visible texture cannot establish how much of it is true detail.
+
+## Current comparisons
+
+Each row of a board is one unscaled 160 × 160 crop. The first column is the noisy WB-aware Malvar rendering. In the fixed-context boards, every method receives the same 512 × 512 Bayer input and runs in CPU FP32. RawNIND uses its released pre-upsampled or half-resolution weights with the established input-only CFA-channel gain. V115, V120, V131, V132 and Corpus use their own final EMA weights. All prior comparator panels were rendered again from their saved floats and checked against the original display pixels. [Inputs, checkpoint identities and panel hashes](results/sensor-roi-v1/gallery.json)
+
+| Camera | V115, V120, Corpus and both RawNIND variants | V120 and two continuations | V120 and Corpus full exports at 512 and 1152 |
+| --- | --- | --- | --- |
+| Leica Q2, ISO100 | [Dark rocks](images/sensor-roi-v1/q2-current.png) | [V120, V131, V132](images/sensor-roi-v1/q2-continuations.png) | [Full-frame grid](images/sensor-roi-v1/q2-exports.png) |
+| Sony a7R II, ISO400 | [Fuselage and windows](images/sensor-roi-v1/a7rii-current.png) | [V120, V131, V132](images/sensor-roi-v1/a7rii-continuations.png) | [Full-frame grid](images/sensor-roi-v1/a7rii-exports.png) |
+| GFX50R, ISO100 | [Concrete texture and joints](images/sensor-roi-v1/gfx50r-current.png) | [V120, V131, V132](images/sensor-roi-v1/gfx50r-continuations.png) | [Full-frame grid](images/sensor-roi-v1/gfx50r-exports.png) |
+
+![GFX50R concrete, two native regions across noisy Malvar, V115 Small, V120 Small, Corpus 100k and both RawNIND variants](images/sensor-roi-v1/gfx50r-current.png)
+
+The Leica boards retain the bright fleck and broad diagonal relief after the fine grain disappears. The Sony fuselage line is faint even in the noisy input. V120 and Corpus smooth the surface and preserve the small glint, while window outlines remain broad. On the concrete, the difference between V120 and pre-upsampled RawNIND is 2.76 and 4.55 sRGB8 codes RMS in the upper-left and lower-right regions. The V120–Corpus differences there are 0.33 and 0.39 codes. These measure disagreement between images. V131 and V132 show little visible separation from V120 in the fixed views.
+
+The export boards use the same sensor coordinates and display settings in full, decoded RGB16 TIFFs. The 512-pixel profile uses standard TensorRT FP16 with batch four. The 1152-pixel profile uses the FP16 encoder with batch one. Both use 64-pixel overlap, single view, full DINO and the published noise coefficients. Changing the profile moved the six selected crops by at most two display codes per channel on each checkpoint. The two checkpoints need 1–16 tiles to export the 512 × 512 context with the native region option. Every output sample matched its full-frame TIFF at the same headroom. [Export measurements and command](sensor-roi.md) · [Fixed inputs and display](#fixed-inputs-and-display)
+
+The Q2, Sony and GFX50R captures are owner-provided development photographs. The scored 72/90 camera panels and the separate [platform](gfx-qualitative.md) and [fine cab mesh](gfx-green-mesh.md) reviews have their own sources and targets.
+
+## Historical V104, V114 and V115 gallery
 
 **V114 Tiny and V115 Small were compared on all three cameras,**
 alongside retained V104 and both released RawNIND variants. Tiny/Small look
@@ -82,7 +97,7 @@ These are 512-pixel context restorations, not full-frame results.
 WB, camera matrix and display exposure are identical across methods. Sony uses
 ×1 to avoid clipping its white fuselage in the display; Q2/GFX50R use ×2.
 No resizing, sharpening or method-specific exposure fitting is applied.
-All inference is CPU FP32. Joint models use their final EMAs; RawNIND uses the
+All inference in this historical comparison is CPU FP32. Joint models use their final EMAs; RawNIND uses the
 released weights. Full hashes and effective configurations are in the manifest:
 
 | Method | Selected endpoint | Checkpoint SHA256 prefix |

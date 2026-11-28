@@ -1324,9 +1324,7 @@ V120; later-numbered wave heads train small components over frozen parents.
 They do not form one release sequence or one continuous training run.
 
 The [real-camera overview](real-camera-quality.md) distinguishes scored panels
-from unscored galleries. The Q2/Sony/GFX50R gallery still ends at V114/V115;
-newer GFX reviews do not fill that camera-coverage gap. Independent low-ISO
-captures differ in aperture, exposure and motion and are not exact RGB GT.
+from unscored galleries. V120 and Corpus retain finer-looking GFX50R concrete than both RawNIND variants. Q2 dark rocks and Sony window edges stay soft with all four current joint checkpoints. The [three-camera gallery](cross-camera-qualitative.md) includes V131 and V132 in matched CPU contexts and full-frame export comparisons for V120 and Corpus.
 
 [Active research and grouped results](experiments.md) ·
 [Detailed choices before this cleanup](history/before-2026-11-17-cleanup/current-model.md) ·

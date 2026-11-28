@@ -6,6 +6,8 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
+BLOCK_SIZE = 512
+
 
 def _offset_grid(rgb, raw, colors, sigma):
     height, width = raw.shape
@@ -56,7 +58,7 @@ def correct_partial_clipping(rgb, raw, colors, shot, read, device):
         raise ValueError("Partial clipping requires a Bayer pattern")
     shape = ((height + 7) // 8, (width + 7) // 8)
     grid = torch.zeros((1, 3, *shape), dtype=torch.float32)
-    block = 512
+    block = BLOCK_SIZE
     samples = raw.numpy()
     active = 0
     for y in range(0, height, block):

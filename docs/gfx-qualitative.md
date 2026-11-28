@@ -3,6 +3,8 @@
 **Review map updated November 27, 2026.** This page retains checkpoint-specific
 historical boards. Use these reports for the current completed comparisons:
 
+- [Native region export on V120 and Corpus](sensor-roi.md#standing-gfx-checks) reproduces all four platform TIFF crops at both tile sizes and the partly clipped lamp with the correction enabled.
+
 - [Compact Bayer inputs on V120 and Corpus 100k](gb10-bayer-inputs.md#standing-gfx-comparisons) reproduce every platform TIFF sample at 512 and 1152 pixels. The coarse diamonds remain visible and fine foliage stays soft.
 
 - [Partial clipping on V120 and Corpus](partial-clipping.md#standing-gfx-comparisons) preserves all four established display crops. The largest-change window on the platform contains a pale violet lamp.
