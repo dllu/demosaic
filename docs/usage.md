@@ -514,6 +514,8 @@ For complete export timing, read `end_to_end_seconds` from the TIFF sidecar. `in
 Use `--precision float32` to reproduce the FP32 reference policy.
 [V120 timing and native comparisons](v120-guarded-precision.md).
 
+For a color cast on a nearly uniform, low-noise highlight, add `--partial-clipping`. Set the shot/read coefficients and sensor white level to match the input. The edit uses both the fraction of clipped Bayer sites and the values of nearby unclipped sites. Check the backdrop color and reflections before keeping it. The sidecar records the number of affected grid locations and the processing time. [Measured gains and losses](partial-clipping.md)
+
 For white subjects that turn pink or purple when you lower exposure, use `--neutral-highlights --linear-headroom auto`. This edits jointly saturated pixels whose restored color already displays white. It can desaturate colored skies or lights. The TIFF sidecar records the eligible pixel count and time. [Exposure edits and native crops](neutral-highlights.md)
 
 For an alternative highlight reconstruction, use `--skip-clipped-context --linear-headroom auto`.

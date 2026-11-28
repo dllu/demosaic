@@ -107,6 +107,7 @@ def restore_tiled(
     skip_clipped_context=False,
     adc_detail=False,
     neutral_highlights=False,
+    partial_clipping=False,
 ):
     """Return CPU float32 RGB and timing. `tile`/`overlap` use sensor pixels.
 
@@ -123,6 +124,7 @@ def restore_tiled(
     within two thirds of a stop. The RGB trunk still sees the full Bayer tile.
     With adc_detail and explicit zero shot/read coefficients, apply the bounded
     Bayer residual and constant-cell correction after blending the full frame.
+    partial_clipping estimates locally flat, partly saturated channels from Bayer samples.
     neutral_highlights reduces colour casts in jointly saturated white highlights.
     """
     optional_stats = {}
@@ -335,6 +337,23 @@ def restore_tiled(
             rgb.numpy(), raw[:original_h, :original_w].numpy(), colors.cpu().numpy(), gains
         )
         detail_seconds = time.perf_counter() - detail_started
+    if partial_clipping:
+        from .partial_clipping import correct_partial_clipping
+
+        correction_started = time.perf_counter()
+        even_h, even_w = original_h + original_h % 2, original_w + original_w % 2
+        locations = correct_partial_clipping(
+            accum[:, :even_h, :even_w],
+            raw[:even_h, :even_w],
+            colors.reshape(-1),
+            shot,
+            read,
+            device,
+        )
+        optional_stats["partial_clipping"] = {
+            "active_grid_locations": locations,
+            "seconds": time.perf_counter() - correction_started,
+        }
     if neutral_highlights:
         from .highlights import neutral_highlights as apply_neutral_highlights
 

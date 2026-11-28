@@ -18,6 +18,8 @@ PYTHONPATH=src uv run python scripts/export_raw_dng.py \
 
 With cached TensorRT FP16 engines, `--trt-fp16-encoder` also works for DNG and JPEG export. Both 1152-pixel GFX DNGs matched the corresponding linear TIFF on LibRaw decode. [Encoder comparison](gb10-encoder-precision.md#standing-gfx-comparisons)
 
+For nearly uniform, partly clipped color at low ISO, `--partial-clipping` applies the sensor estimate before DNG encoding. The tested 102 MP Corpus DNG reproduced the edited TIFF in LibRaw. [Native examples and export cost](partial-clipping.md)
+
 For a negative-exposure edit of white subjects, `--neutral-highlights --linear-headroom auto` reduces casts in jointly clipped areas before the DNG is encoded. Compare the original colors for saturated sky or colored lights. [Full-frame DNG check and exposure comparisons](neutral-highlights.md#full-frame-cost-and-editable-exports)
 
 Quoted globs are expanded by the exporter. By default, every selected input needs

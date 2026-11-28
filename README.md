@@ -22,6 +22,7 @@ highlight edits and lost 0.018 dB at ISO100. Keep 512 pixels for low-noise detai
 Add `--neutral-highlights` for white subjects with color casts. It reaches
 **26.54 dB** there and gains 0.97 dB on 192 overlapping-tile photos.
 It can turn blue sky gray, so the edit is opt-in.
+For low-noise, partly clipped backgrounds, `--partial-clipping` gained 0.164 dB on 128 ISO100 photos with V120. It can shift a white backdrop toward pink. [Native examples](docs/partial-clipping.md#native-exact-reference-comparisons)
 [Native gains and losses](docs/neutral-highlights.md) · [Other highlight options](docs/clipped-context.md)
 The faster encoder restores 102 MP in 13.66 s at 1152 pixels. [Timings and clipping differences](docs/gb10-encoder-precision.md)
 

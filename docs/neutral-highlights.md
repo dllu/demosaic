@@ -39,6 +39,8 @@ The initial 96 validation photographs favored half-strength neutralization over 
 
 The ×4 ISO400 and ISO6400 draws use shot/read `0.00008/2.56e−8` and `0.00128/6.5536e−6`. The ×2 ISO100 draw uses `0.00002/1.6e−9`, and nominal ADC-only uses zero shot/read. Cameras, Bayer orders, source crops, noise seeds and per-photo scores are bound in the [evaluation archive](results/neutral-highlights-v1/evidence.tar.xz).
 
+A separate [partial-clipping edit](partial-clipping.md) uses the proportion of saturated sites within each Bayer phase. It targets low-noise flat highlights and can also change tinted backgrounds.
+
 ## Native exposure edits
 
 All triplets show noisy Malvar, the restored auto-scaled 16-bit output, and exact pre-clipping GT. The shared scene exposure is ×4, shot/read `0.00008/2.56e−8`, black fraction 0.03 and display ×0.25. Pixels are native and use identical coordinates and color transforms across methods. Examples show the largest full-canvas gain or loss per checkpoint on the overlapping panel. Inside each canvas the ROI maximizes the corresponding signed local error change. V120 EMA SHA256 `a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb`. Corpus 100k EMA SHA256 `87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760`. [Per-crop CFA, camera, scale and source provenance](results/neutral-highlights-v1/native.json)

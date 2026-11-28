@@ -78,6 +78,8 @@ with the compiled path and 25.77566 dB with eager FP16. Weak cab crossings
 and soft petal texture persist. Choose 512-pixel tiles, 64-pixel overlap and
 batch four for general detail. [512-pixel Corpus timing and native comparisons](v120-tensorrt.md#corpus-100k)
 
+For a cast in a flat low-noise highlight, `--partial-clipping` estimates each partly clipped channel from the Bayer samples. In 128 additional ISO100 photos the mean gain was 0.164 dB for V120 and 0.134 dB for Corpus. A radio backdrop lost its cyan cast, but a camera backdrop turned slightly pink. Keep this edit optional. [Photo extremes, cameras and full-frame cost](partial-clipping.md)
+
 For white subjects with a colored cast after pulling exposure down, add `--neutral-highlights --linear-headroom auto`. Corpus scores 26.54 dB on fixed two-stop recovery, V120 25.96 dB. The optional edit desaturates some blue skies. [Native comparisons, varied cameras and full-frame cost](neutral-highlights.md)
 
 Earlier Corpus studies found that reducing overlap to 32 saved another 8.9%

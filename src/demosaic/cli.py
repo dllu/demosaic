@@ -223,6 +223,11 @@ def parser():
             help="Compile and cache FP16 DRUNet and DINO engines in this directory",
         )
         command.add_argument(
+            "--partial-clipping",
+            action="store_true",
+            help="Estimate flat, partly clipped sensor channels from nearby Bayer samples",
+        )
+        command.add_argument(
             "--trt-fp16-encoder",
             action="store_true",
             help="Use FP16 residual sums in the first hidden DRUNet encoder stage",
@@ -432,6 +437,7 @@ def main(argv=None):
                 guard_highlights=args.guard_highlights,
                 fused_vst=args.fused_vst,
                 skip_clipped_context=args.skip_clipped_context,
+                partial_clipping=args.partial_clipping,
                 neutral_highlights=args.neutral_highlights,
                 adc_detail=args.adc_detail and profile is None,
             )
@@ -561,6 +567,7 @@ def main(argv=None):
             "device": args.device,
             "precision": args.precision,
             "self_ensemble": args.self_ensemble,
+            "partial_clipping": args.partial_clipping,
             "fused_vst": args.fused_vst,
             "skip_clipped_context": args.skip_clipped_context,
         }

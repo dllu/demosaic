@@ -85,6 +85,8 @@ The largest ordinary-condition loss in this checkpoint’s 64-photo set was 43.4
 
 The V120 shoreline stays soft under both encoders. In the Corpus highlight-loss crop, both turn a blue sky and white cloud into a nearly uniform mauve patch. The FP16 and standard crops look much closer to each other than either does to the exact reference. In the worst ordinary V120 crop the pale background keeps a slight tint under both policies.
 
+The [partial-clipping follow-up](partial-clipping.md) uses the measured green sites in this photo to correct the white backdrop and tests the edit on 128 additional ISO100 photos.
+
 ### Low-noise color on a white background
 
 The same ISO100 photo accounts for nearly all of the mean ISO100 loss on the separate 12-photo set. V120 fell from 36.704 to 36.578 dB and Corpus from 38.617 to 38.091 dB. Both standard encoders gave the white backdrop a faint green cast. The FP16 encoder strengthens it slightly. In the Corpus crop the standard and optional mean display RGB values are (250.7, 255.0, 248.9) and (250.2, 255.0, 248.2), against exact (255, 255, 255).
