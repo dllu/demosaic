@@ -505,6 +505,8 @@ The cache compiles for the selected checkpoint, tile and batch size.
 With Triton installed, eligible FP16 tiles also use the fused FP32 Bayer/input and RGB output convolutions. The sidecar records their availability. On the GB10, V120 took 17.04 s for a 102 MP frame with cached plans. [Timing and output verification](drunet-output-speed.md)
 [Install TensorRT and check the image differences](v120-tensorrt.md).
 
+For throughput on the GB10, use `--tile 1152 --overlap 64 --batch-size 1` with the same cached-engine FP16 command. Both V120 and Corpus 100k need fewer overlapping predictions. Larger tiles improve mean two-stop recovery but can smooth low-noise detail and fine mesh. For ordinary detail-sensitive work, use 512/64/batch four. [Full-frame measurements and comparison crops](gb10-tile-geometry.md)
+
 Use `--precision float32` to reproduce the FP32 reference policy.
 [V120 timing and native comparisons](v120-guarded-precision.md).
 

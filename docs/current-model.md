@@ -51,6 +51,8 @@ saved another 2.49%. The [fused FP32 input and output convolutions](drunet-outpu
 standing native views are within one displayed code of eager.
 [Setup, full-frame timing and quality](v120-tensorrt.md)
 
+The larger tiles took 13.96 s for V120 and 14.33 s for Corpus on the 102 MP platform frame. For higher throughput, use `--tile 1152 --overlap 64 --batch-size 1` with the compiled path for either checkpoint. The larger field of view improves two-stop recovery on two separate photo sets but costs some ISO100 detail. Sky remains smooth on the platform scene and several fine fence wires soften. The shared blend now needs 22.78 MiB of normalization memory at tile 512 or 51.25 MiB at tile 1152 on the 102 MP frame. [Timings, measured cameras and comparison crops](gb10-tile-geometry.md)
+
 For V120 on the GB10, the [full-frame precision comparison](v120-guarded-precision.md)
 measures 28.27 s with plain FP16 and 56.33 s with the optional highlight
 guard versus 129.13 s for autotuned FP32. The guard cuts near-saturation
@@ -69,8 +71,8 @@ The DNG exporter supports the same scale and carries it into darktable edits.
 Corpus 100k takes 16.94 s on the platform frame with cached FP16 engines.
 Across 520 tiles, the [fused input and output convolutions](drunet-output-speed.md) cut the paired loop from 17.85 to 16.09 s. At two stops down the fixed highlight score is 25.77506 dB
 with the compiled path and 25.77566 dB with eager FP16. Weak cab crossings
-and soft petal texture persist. Use 512-pixel tiles, 64-pixel overlap and
-batch four. [Current Corpus timing and native comparisons](v120-tensorrt.md#corpus-100k)
+and soft petal texture persist. Choose 512-pixel tiles, 64-pixel overlap and
+batch four for general detail. [512-pixel Corpus timing and native comparisons](v120-tensorrt.md#corpus-100k)
 
 For white subjects with a colored cast after pulling exposure down, add `--neutral-highlights --linear-headroom auto`. Corpus scores 26.54 dB on fixed two-stop recovery, V120 25.96 dB. The optional edit desaturates some blue skies. [Native comparisons, varied cameras and full-frame cost](neutral-highlights.md)
 

@@ -1,5 +1,7 @@
 # Faster FP32 DRUNet input and output on the GB10
 
+For more throughput at 64-pixel overlap, 1152-pixel tiles reduce the neural input from 136.31 to 116.79 MP. Highlight recovery improves on average, with some low-noise texture costs. [Larger-tile timing and native comparisons](gb10-tile-geometry.md)
+
 The input and output kernels together save **9.82% of the V120 tile loop and 9.88% for Corpus 100k** on the standing 102 MP frame, preserving every RGB16 code. Use the existing FP16 command with cached TensorRT engines. [Setup](v120-tensorrt.md#run-it) · [Current timings and verification](#combined-input-and-output-convolutions)
 
 ## Combined input and output convolutions

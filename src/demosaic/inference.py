@@ -56,6 +56,33 @@ def positions(length, tile, stride):
     return starts
 
 
+def _normalize_tile_blend(rgb, weight, row_starts, col_starts):
+    """Divide the FP32 sum in place, reusing one tile-height strip of weights."""
+    tile = weight.shape[0]
+    height, width = rgb.shape[-2:]
+    normalizer = rgb.new_empty((tile, width))
+    previous_geometry = None
+    first = 0
+    for index, top in enumerate(row_starts):
+        stop = row_starts[index + 1] if index + 1 < len(row_starts) else height
+        while row_starts[first] + tile <= top:
+            first += 1
+        offsets = tuple(top - start for start in row_starts[first : index + 1])
+        rows = stop - top
+        geometry = rows, offsets
+        strip = normalizer[:rows]
+        if geometry != previous_geometry:
+            strip.zero_()
+            # Match the row-major FP32 additions, including irregular final overlaps.
+            for offset in offsets:
+                count = min(rows, tile - offset)
+                partial_weight = weight[offset : offset + count]
+                for left in col_starts:
+                    strip[:count, left : left + tile].add_(partial_weight)
+            previous_geometry = geometry
+        rgb[:, top:stop].div_(strip)
+
+
 @torch.inference_mode()
 def restore_tiled(
     model,
@@ -173,12 +200,12 @@ def restore_tiled(
         rows = torch.where(rows < original_h, rows, 2 * ((original_h - 2) // 2) + rows % 2)
         cols = torch.where(cols < original_w, cols, 2 * ((original_w - 2) // 2) + cols % 2)
         raw = raw.index_select(0, rows).index_select(1, cols)
-    coords = [(y, x) for y in positions(h, tile, stride) for x in positions(w, tile, stride)]
+    row_starts, col_starts = positions(h, tile, stride), positions(w, tile, stride)
+    coords = [(y, x) for y in row_starts for x in col_starts]
     # Positive weights avoid division by zero at the exterior image boundaries.
     edge = torch.hann_window(tile, periodic=False).clamp_min(0.02)
     weight = edge[:, None] * edge[None, :]
     accum = torch.zeros(3, h, w, dtype=torch.float32)
-    norm = torch.zeros(h, w, dtype=torch.float32)
     colors = torch.as_tensor(colors, device=device, dtype=torch.long)
     model.eval()
     if hasattr(model, "set_noise"):
@@ -288,11 +315,12 @@ def restore_tiled(
             blend_started = time.perf_counter()
             for output, (y, x) in zip(outputs, current):
                 accum[:, y : y + tile, x : x + tile].add_(output * weight)
-                norm[y : y + tile, x : x + tile].add_(weight)
             blend_seconds += time.perf_counter() - blend_started
     if device.type == "cuda":
         torch.cuda.synchronize(device)
-    accum.div_(norm.clamp_min_(1e-12))
+    normalization_started = time.perf_counter()
+    _normalize_tile_blend(accum, weight, row_starts, col_starts)
+    normalization_seconds = time.perf_counter() - normalization_started
     tile_seconds = time.perf_counter() - started
     rgb = accum[:, :original_h, :original_w]
     apply_detail = bool(adc_detail and shot == 0 and read == 0)
@@ -333,6 +361,9 @@ def restore_tiled(
         "tile_seconds": tile_seconds,
         "compute_transfer_seconds": compute_seconds,
         "blend_seconds": blend_seconds,
+        "normalization_seconds": normalization_seconds,
+        "normalizer_bytes": tile * w * rgb.element_size(),
+        "processed_megapixels": len(coords) * tile * tile / 1e6,
         "megapixels": original_h * original_w / 1e6,
         "tiles": len(coords),
         "tile": tile,

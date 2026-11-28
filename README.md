@@ -7,11 +7,10 @@ conditioning, a pretrained DRUNet trunk, frozen DINOv3 context and tiled 16-bit 
 427-photo FP32 benchmark and has verified 102MP RGB16 exports. Fine foliage, weak
 mesh, neon and dark-field mottle remain weaknesses. The 100MP-in-10-seconds
 speed target is still unmet. On the GB10, V120 restores the 102 MP platform
-frame in **17.04 s with cached TensorRT FP16 engines**. The FP32 input and output
-kernels save 9.82% of the paired tile loop with identical RGB16 output.
-The optional FP32 highlight guard took 50.92 s in its timed run and differed
-from IEEE FP32 by 0.054 DN16 RMS near saturation.
-[TensorRT setup](docs/v120-tensorrt.md#run-it) · [Timing, fixed panels and native crops](docs/drunet-output-speed.md)
+frame in **13.96 s** with cached TensorRT FP16 engines and 1152-pixel tiles.
+This saves 21.2% of the paired tile loop and gains 0.18 dB on 64 two-stop
+exposure edits. Use the 512-pixel quickstart for low-noise detail and weak mesh.
+[TensorRT setup](docs/v120-tensorrt.md#run-it) · [Speed, memory and native comparisons](docs/gb10-tile-geometry.md)
 
 [Model choices and tradeoffs](docs/current-model.md) ·
 [PSNR history and camera coverage](docs/performance-history.md) ·
@@ -23,7 +22,7 @@ Add `--neutral-highlights` for white subjects with color casts. It reaches
 **26.54 dB** there and gains 0.97 dB on 192 overlapping-tile photos.
 It can turn blue sky gray, so the edit is opt-in.
 [Native gains and losses](docs/neutral-highlights.md) · [Other highlight options](docs/clipped-context.md)
-The ordinary 102 MP Corpus restore took 16.94 s. [Timing and checkpoints](docs/current-model.md)
+The 1152-pixel profile restores 102 MP in 14.33 s. [Timing and checkpoints](docs/gb10-tile-geometry.md)
 
 ## Setup and inference
 
@@ -41,7 +40,7 @@ uv run demosaic infer /mnt/external/demosaic/models/v120-final20000.pt photo.raf
 ```
 
 For faster repeat exports, install TensorRT 11 and add `--tensorrt-cache .cache/tensorrt`.
-[Setup and first-run cost](docs/v120-tensorrt.md#run-it)
+For the throughput profile, change to `--tile 1152 --overlap 64 --batch-size 1`. [Setup and first-run cost](docs/v120-tensorrt.md#run-it)
 Use noise coefficients appropriate to your camera and input. For known ADC-only mosaics,
 `--adc-detail --shot 0 --read 0` improves fixed-panel PSNR by 0.233 dB with V120 and 0.194 dB with Corpus. [Native comparisons](docs/adc-detail.md)
 [Usage and noise conditioning](docs/usage.md) · [Editable DNG and JPEG export](docs/dng-export.md) ·

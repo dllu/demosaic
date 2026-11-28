@@ -3,6 +3,8 @@
 **Review map updated November 27, 2026.** This page retains checkpoint-specific
 historical boards. Use these reports for the current completed comparisons:
 
+- [512 and 1152-pixel tiles on V120 and Corpus 100k](gb10-tile-geometry.md#standing-gfx-comparisons) preserve smooth sky and the main fence pattern. Larger tiles change leaf outlines and soften some thin crossings.
+
 - [Neutral highlights on V120 and Corpus 100k](neutral-highlights.md#standing-gfx-comparisons) makes bright sign lettering paler at −2 EV. The four fixed main crops look similar after auto-headroom TIFF quantization.
 
 - [ADC-only detail on V120 and Corpus 100k](adc-detail.md#standing-gfx-comparisons) reproduced every stored RGB16 code of each nominal ISO6400 DSCF3879 frame.

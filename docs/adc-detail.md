@@ -2,6 +2,8 @@
 
 Use `--adc-detail --shot 0 --read 0` on simulated or otherwise known ADC-only mosaics. On the fixed 427-photo ADC condition, this gains **0.233 dB with V120 Small** and **0.194 dB with Corpus 100k**. The stronger result for these inputs is Corpus 100k at **38.574 dB**. V120 remains the general noisy-camera recommendation. Both TIFF inference and editable DNG export support the option. [Model choices](current-model.md) · [Machine scores](results/adc-detail-v1/summary.json)
 
+For this option, keep 512-pixel tiles when detail is the priority. Enlarging the tile to 1152 reduces mean ADC-detail PSNR by 0.098 dB for V120 and 0.080 dB for Corpus on 64 held-out photos. [Larger-canvas measurements](gb10-tile-geometry.md#photo-quality)
+
 ## Photo quality
 
 Each row compares the same EMA, full-resolution DRUNet and frozen DINOv3 with cached TensorRT FP16. Scores average rendered sRGB PSNR over photos, with the outer eight pixels excluded. The fixed panel averages all four Bayer orders within each photo. Each varied-camera test uses one deterministic camera, white balance and Bayer order per photo. Intervals resample whole photos 5,000 times.

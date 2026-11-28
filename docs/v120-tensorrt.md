@@ -1,8 +1,10 @@
 # Faster V120 and Corpus 100k inference on the GB10
 
-With cached engines and fused FP32 input and output convolutions, V120 restores 102 MP in
+At 1152 pixels and batch one, the GB10 processes the 102 MP frame in 88 tiles. Use 512 pixels and batch four for general work where fine detail matters. [Larger-tile speed, memory and native quality](gb10-tile-geometry.md)
+
+With 512-pixel tiles, cached engines and fused FP32 input and output convolutions, V120 restores 102 MP in
 **17.04 s** and Corpus 100k in **16.94 s**.
-[Current measurements, native crops and quality verification](drunet-output-speed.md)
+[512-pixel measurements, native crops and quality verification](drunet-output-speed.md)
 
 In the first compiled implementation, V120 restored the 101.996 MP GFX100S platform frame in **19.27 s** using
 cached TensorRT engines, with the same 512-pixel tiles, 64-pixel overlap and

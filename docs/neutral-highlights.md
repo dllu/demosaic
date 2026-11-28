@@ -2,6 +2,8 @@
 
 Use `--neutral-highlights --linear-headroom auto` to reduce color casts in bright whites that will be pulled down in an edit. Corpus 100k reaches **26.54 dB** on two-stop recovery across the fixed 427 photographs, up from 25.78 with the same weights and full DINO. V120 rises from 25.13 to 25.96 dB. The original full-color reconstruction remains preferable for some genuinely colored lights and skies. [TIFF setup](usage.md) · [DNG export](dng-export.md) · [Scores and paired intervals](results/neutral-highlights-v1/scores.json)
 
+With this edit active on 64 larger held-out photos, switching from 512 to 1152-pixel tiles gains another 0.169 dB for V120 and 0.178 dB for Corpus. [Tile geometry comparison](gb10-tile-geometry.md#photo-quality)
+
 ## How the edit works
 
 Each complete 2×2 Bayer cell gets a weight from its lowest sensor sample. The weight starts at zero at 0.96 sensor white and reaches one at 0.995. Bilinear interpolation places that weight at each pixel center. The restored linear RGB, after white balance and the camera matrix, supplies a second weight. All three display channels must exceed reference white. The weight rises continuously through the next one eighth of a stop.
