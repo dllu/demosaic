@@ -7,6 +7,8 @@ explicit shot=read=0 profiles. This optional export is specific to V114;
 [V120 Small is the general noisy-RAW recommendation](current-model.md).
 [Complete current evidence, export and native review](results/v114-adc-sites-current-v1.json).
 
+For V120 Small and Corpus 100k, TIFF and DNG export now support [ADC detail with flat-color recovery](adc-detail.md). The results below use the V114 checkpoint.
+
 ## Current V114 results
 
 | ADC-only measure | V114 | V114 + observed sites |

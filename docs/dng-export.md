@@ -39,6 +39,8 @@ It uses eight exact sensor rotations/reflections per tile and averages linear
 camera RGB before DNG/JPEG output. Hot-pixel correction still runs first. The
 batch manifest and each DNG's inference provenance record the selected policy.
 
+For simulated or otherwise known ADC-only input, add `--adc-detail --shot 0 --read 0`. The manifest records activation per frame. Estimated RAW noise and positive shot/read profiles bypass the option. [Quality, runtime and native comparisons](adc-detail.md)
+
 ## V120 batch timing
 
 On the GB10 with cached DSCF3879 (102 MP), the V120 FP16 batch exported

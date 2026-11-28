@@ -91,6 +91,11 @@ def parser():
     infer.add_argument("--pattern", choices=("RGGB", "BGGR", "GRBG", "GBRG"), default="RGGB")
     infer.add_argument("--black", type=float, default=0)
     infer.add_argument("--white", type=float, default=65535)
+    infer.add_argument(
+        "--adc-detail",
+        action="store_true",
+        help="Transfer uncensored Bayer detail when explicitly using --shot 0 --read 0",
+    )
     infer.add_argument("--shot", type=float, help="Var(y|x) = shot*x + read")
     infer.add_argument("--read", type=float, help="Normalized read-noise variance")
     infer.add_argument(
@@ -402,7 +407,9 @@ def main(argv=None):
                 guard_highlights=args.guard_highlights,
                 fused_vst=args.fused_vst,
                 skip_clipped_context=args.skip_clipped_context,
+                adc_detail=args.adc_detail and profile is None,
             )
+        stats["adc_detail"]["requested"] = args.adc_detail
         stats["cudnn_autotune"] = backend_policy
         stats["phase_harmonic"] = {"enabled": False}
         if args.phase_harmonic:

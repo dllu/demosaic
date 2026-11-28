@@ -1,0 +1,221 @@
+{
+  "scope": "Inference-only. Public 16-bit simulated ADC-only comparisons, positive-noise TIFF and mesh bypass checks. No training or seven-condition PSNR claim.",
+  "parent_commit": "5a812d9c",
+  "weights": "EMA, full-resolution V120 Small and Corpus 100k, DINOv3 ConvNeXt-Small, TensorRT FP16; FP32 physical path, single view",
+  "models": {
+    "v120": {
+      "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+      "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+    },
+    "corpus": {
+      "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-scaling-v3/checkpoint-recovery-v7/work/artifacts/train/long100k/step100000.pt",
+      "sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760"
+    }
+  },
+  "records": {
+    "corpus-native": {
+      "path": "docs/results/adc-detail-v1/corpus-native.json",
+      "sha256": "f76918b19fce0910f185d36a2876f514b2212c5fb1d3d4b5151e2519a20c052a"
+    },
+    "summary": {
+      "path": "docs/results/adc-detail-v1/summary.json",
+      "sha256": "d86b79599ff46f73302e5ad8ed3c0d550390b9823b5741abc1e3222795d662ff"
+    },
+    "v120-native": {
+      "path": "docs/results/adc-detail-v1/v120-native.json",
+      "sha256": "65a039c95fce7c0fa23d082e70b86d676be6733023507f50b3687dac1fbf8db7"
+    }
+  },
+  "archive": {
+    "path": "docs/results/adc-detail-v1/evidence.tar.xz",
+    "sha256": "f6d8da4343c51b02af82f5883440036a8d84189e370efe2d71f51a686b6857c4"
+  },
+  "archive_layout": "Repository-relative file paths. The .cache/adc-transfer directory contains selection locks, driver scripts, input bindings, per-image measurements, native manifests, integration receipts and summary builder report.py. Large sources, models and TIFFs are externally hash-bound.",
+  "summary_keys": {
+    "canonical": "427 fixed photos x four CFA orders under ADC-only",
+    "separate": "96 camera-varied photos after the ratio lock",
+    "fresh": "96 further, disjoint camera-varied photos after the constant-cell lock",
+    "flat": "Shipped ratio with constant-cell restoration",
+    "ratio": "Initial locked ratio without constant-cell restoration",
+    "delta": "Method minus ordinary. Higher PSNR and lower error metrics are better. Bootstrap uses 5000 source-paired resamples, seed 27112."
+  },
+  "sources": {
+    "canonical": {
+      "path": ".cache/experiments/scene-primary-canonical-inputs-v1/full/result.json",
+      "sha256": "64cacba459e09a90eb2727bf85b876f295ab21e13135585cbc501cc7738e3b09"
+    },
+    "faint": {
+      "path": ".cache/experiments/full427-faint-adc-v1/plan.json",
+      "sha256": "2ef4a50c012a4550f6c56f3c915f609aab3b15d915749c059a69617576b1ab1d"
+    },
+    "grid": {
+      "path": "/mnt/external/demosaic/evaluation/prospective-color-grid-20261017-v1/plan.json",
+      "sha256": "93aad6a67b9f4a9a59d76aae8371018a6aa16a8861c4b28c902f243879fdd18a"
+    },
+    "existing_development_and_confirmation": {
+      "path": ".cache/v120-block-depth/plan.json",
+      "sha256": "21b33d71e4f67ac4d990bd42820e0bf0b8bc67de5098d1783023aaf3fd14e040"
+    },
+    "fresh": {
+      "path": ".cache/adc-transfer/fresh.json",
+      "sha256": "fb6701b592cd5fca5717ba2170ba3b851a2b50b1b581f848933ed0f665a8e1c5"
+    },
+    "initial_lock": {
+      "path": ".cache/adc-transfer/lock.json",
+      "sha256": "6530260d1ba51340a90b148ea9dd2fe2a99240b450bc3ff698c698039bf35777"
+    },
+    "flat_lock": {
+      "path": ".cache/adc-transfer/flat_lock.json",
+      "sha256": "9e594fade4ba51aea72185cc8cee32f1d9064a2c55a9a578bfc65d1a4c5dd83d"
+    },
+    "main_GFX": {
+      "path": "configs/gfx-qualitative-20231231.json",
+      "sha256": "23efd86ccf2b39ec8b37af21d7d7908c19b868a890544a454c88bdb6a056399a"
+    },
+    "cab_mesh": {
+      "path": "configs/gfx-green-mesh-20231231.json",
+      "sha256": "c998ceade0eeb509a11af97806161dbddaaa4bbc5e16cefff14884f6c9d5369f"
+    }
+  },
+  "timing": {
+    "checkpoint": {
+      "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+      "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+    },
+    "input": {
+      "path": "/home/dllu/proj/demosaic/.cache/adc-transfer/adc-102mp.npy",
+      "sha256": "0620fd6631bb9a2036466f3c96b3a05bf92d26a4cb2d74c40c4007d7adbbdc73"
+    },
+    "policy": "V120, TensorRT FP16, 512/64 batch 4, cached engines, one in-process warmup, one frame, decode and write excluded",
+    "rows": [
+      {
+        "flag": false,
+        "seconds": 17.724404027918354,
+        "component": 0.0,
+        "tile": 17.680877086007968,
+        "float_sha256": "eaa842f4f052240371f55b6e0e03f88f373ac2393f4986b11afa37678cca5cbd"
+      },
+      {
+        "flag": true,
+        "seconds": 18.120695419143885,
+        "component": 0.2918531158939004,
+        "tile": 17.73849970800802,
+        "float_sha256": "d010bcad41c87f2b5bbd1282e6c28561277ad9ef97eb26893af60490e43519f7"
+      },
+      {
+        "flag": true,
+        "seconds": 18.171252774074674,
+        "component": 0.2821786890272051,
+        "tile": 17.849654513178393,
+        "float_sha256": "d010bcad41c87f2b5bbd1282e6c28561277ad9ef97eb26893af60490e43519f7"
+      },
+      {
+        "flag": false,
+        "seconds": 17.9630219519604,
+        "component": 0.0,
+        "tile": 17.92182477703318,
+        "float_sha256": "eaa842f4f052240371f55b6e0e03f88f373ac2393f4986b11afa37678cca5cbd"
+      }
+    ]
+  },
+  "component_timing": {
+    "shape": [
+      8746,
+      11662
+    ],
+    "rows": [
+      {
+        "method": "parallel",
+        "seconds": 0.32857083599083126,
+        "sha256": "fcd63a4a92d32fc31370aef3471d4bf19d4de9ed15db4a4b873a41c11c76277e"
+      },
+      {
+        "method": "serial",
+        "seconds": 1.0175599169451743,
+        "sha256": "fcd63a4a92d32fc31370aef3471d4bf19d4de9ed15db4a4b873a41c11c76277e"
+      },
+      {
+        "method": "serial",
+        "seconds": 1.0002657428849488,
+        "sha256": "fcd63a4a92d32fc31370aef3471d4bf19d4de9ed15db4a4b873a41c11c76277e"
+      },
+      {
+        "method": "parallel",
+        "seconds": 0.3457104950211942,
+        "sha256": "fcd63a4a92d32fc31370aef3471d4bf19d4de9ed15db4a4b873a41c11c76277e"
+      },
+      {
+        "method": "parallel",
+        "seconds": 0.2947598488535732,
+        "sha256": "fcd63a4a92d32fc31370aef3471d4bf19d4de9ed15db4a4b873a41c11c76277e"
+      },
+      {
+        "method": "serial",
+        "seconds": 1.04274677997455,
+        "sha256": "fcd63a4a92d32fc31370aef3471d4bf19d4de9ed15db4a4b873a41c11c76277e"
+      }
+    ],
+    "scope": "Post-blend correction only on synthetic camera values, repeatable input and mixed constant regions. Copies and hashes excluded.",
+    "reference": {
+      "path": "/home/dllu/proj/demosaic/.cache/adc-transfer/serial.py",
+      "sha256": "6e8a215d3c63804b01490af89f36f36e0e8cac23cb0e286b3a4657f6c8949a9e"
+    }
+  },
+  "cli": {
+    "input": {
+      "path": "/home/dllu/proj/demosaic/.cache/adc-transfer/adc-102mp.npy",
+      "sha256": "0620fd6631bb9a2036466f3c96b3a05bf92d26a4cb2d74c40c4007d7adbbdc73"
+    },
+    "output": {
+      "path": "/home/dllu/proj/demosaic/.cache/adc-transfer/adc-on.tif",
+      "sha256": "7d13ba61f756c715ae93c82170d20a8d70437b978bde0782413b94c799c244e6"
+    },
+    "headroom": 1.2497260570526123,
+    "fixture": "First separate 96 source, even native bin4 pixel extent repeated to 11662x8746, linear RGB interpreted as identity camera with RGGB, 16-bit black 0. Throughput and measured-site check only.",
+    "valid_sites": 101989706,
+    "different_codes": 0,
+    "on": {
+      "path": "/home/dllu/proj/demosaic/.cache/adc-transfer/adc-on.json",
+      "sha256": "9bc15a7dcc89b66e890afa37a0144079d4dd424b9e9bf009004ef672e9e7c224"
+    },
+    "off": {
+      "path": "/home/dllu/proj/demosaic/.cache/adc-transfer/adc-off.json",
+      "sha256": "a8a24de3d86e1488bd80f2522330c761ba8b97585bf23a0c3fe82fc3cbb8944b"
+    },
+    "dng": {
+      "explicit": {
+        "receipt": {
+          "path": "/home/dllu/proj/demosaic/.cache/adc-transfer/dng-explicit/export-tiny.json",
+          "sha256": "d608879eddace64db9eb905e428c03afda13e4da0b035ba240edf5cfea95f0bc"
+        },
+        "image": {
+          "path": "/home/dllu/proj/demosaic/.cache/adc-transfer/dng-explicit/photo-tiny.dng",
+          "sha256": "398e541b8c2ed2bd69cc6034a5d82c1bbc734d118d927003a80a1c1ce8157f11"
+        },
+        "detail": {
+          "applied": true,
+          "seconds": 0.0010699389968067408,
+          "requested": true
+        },
+        "noise_method": "explicit"
+      },
+      "estimated": {
+        "receipt": {
+          "path": "/home/dllu/proj/demosaic/.cache/adc-transfer/dng-estimated/export-tiny.json",
+          "sha256": "071645d0e83df26a34bcfba7911c64beeea96fe14fb73f44a48b3ad699da804e"
+        },
+        "image": {
+          "path": "/home/dllu/proj/demosaic/.cache/adc-transfer/dng-estimated/photo-tiny.dng",
+          "sha256": "d82e842eb02900190dd6f5fc4a03f02d154bc4b2cb3be2e2900d1e9c85d02df6"
+        },
+        "detail": {
+          "applied": false,
+          "seconds": 0.0,
+          "requested": true
+        },
+        "noise_method": "nominal-ISO-fallback"
+      }
+    }
+  },
+  "tests": "........................................................................ [ 56%]\n.......................................................                  [100%]\n127 passed in 9.23s"
+}

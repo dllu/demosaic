@@ -77,6 +77,7 @@ def restore_tiled(
     guard_highlights=False,
     fused_vst=False,
     skip_clipped_context=False,
+    adc_detail=False,
 ):
     """Return CPU float32 RGB and timing. `tile`/`overlap` use sensor pixels.
 
@@ -91,6 +92,8 @@ def restore_tiled(
     positive-noise tiles with at least 1/16 of samples at or above 0.98 bypass
     the DINO preview if the first two neutral channel clipping points fall
     within two thirds of a stop. The RGB trunk still sees the full Bayer tile.
+    With adc_detail and explicit zero shot/read coefficients, apply the bounded
+    Bayer residual and constant-cell correction after blending the full frame.
     """
     trt_stats = {}
     if getattr(model, "trt_receipt", None) is not None:
@@ -289,6 +292,18 @@ def restore_tiled(
         torch.cuda.synchronize(device)
     accum.div_(norm.clamp_min_(1e-12))
     tile_seconds = time.perf_counter() - started
+    rgb = accum[:, :original_h, :original_w]
+    apply_detail = bool(adc_detail and shot == 0 and read == 0)
+    detail_seconds = 0.0
+    if apply_detail:
+        from .adc_detail import apply_adc_detail
+
+        detail_started = time.perf_counter()
+        gains = None if wb is None else torch.as_tensor(wb).detach().cpu().numpy()
+        apply_adc_detail(
+            rgb.numpy(), raw[:original_h, :original_w].numpy(), colors.cpu().numpy(), gains
+        )
+        detail_seconds = time.perf_counter() - detail_started
     if getattr(model, "trt_receipt", None) is not None:
         trt_stats["tensorrt"] = {
             **model.trt_receipt,
@@ -296,7 +311,8 @@ def restore_tiled(
                 name: engine.tiles - initial_tiles[name] for name, engine in trt_engines.items()
             },
         }
-    return accum[:, :original_h, :original_w], {
+    return rgb, {
+        "adc_detail": {"applied": apply_detail, "seconds": detail_seconds},
         **trt_stats,
         "seconds": time.perf_counter() - full_started,
         "tile_seconds": tile_seconds,

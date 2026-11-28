@@ -3,6 +3,8 @@
 **Review map updated November 27, 2026.** This page retains checkpoint-specific
 historical boards. Use these reports for the current completed comparisons:
 
+- [ADC-only detail on V120 and Corpus 100k](adc-detail.md#standing-gfx-comparisons) reproduced every stored RGB16 code of each nominal ISO6400 DSCF3879 frame.
+
 - [V120 residual block removal](v120-residual-depth.md#102-mp-speed-and-standing-gfx-comparisons) keeps coarse fence crossings but shifts foliage color.
 
 - [V120](v120-tensorrt.md#standing-gfx-scenes) and [Corpus 100k TensorRT FP16](v120-tensorrt.md#corpus-100k) change the four DSCF3879 native views by at most one displayed code. The largest linear differences occur on bright signage for V120 and a platform lamp for Corpus 100k. The [specialized FP32 projection](v120-tensorrt.md#faster-fp32-measurement-projection) reproduces both compiled TIFFs exactly.

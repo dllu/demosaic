@@ -75,6 +75,11 @@ def parser():
     root.add_argument("--only-with-xmp", action="store_true")
     root.add_argument("--suffix", help="Filename suffix; defaults to the checkpoint stem")
     root.add_argument("--darktable-cli", default="darktable-cli")
+    root.add_argument(
+        "--adc-detail",
+        action="store_true",
+        help="Transfer uncensored Bayer detail when explicitly using --shot 0 --read 0",
+    )
     root.add_argument("--shot", type=float)
     root.add_argument("--read", type=float)
     root.add_argument("--tile", type=int, default=512)
@@ -267,7 +272,9 @@ def run(args):
                 guard_highlights=args.guard_highlights,
                 fused_vst=args.fused_vst,
                 skip_clipped_context=args.skip_clipped_context,
+                adc_detail=args.adc_detail and args.shot is not None,
             )
+            stats["adc_detail"]["requested"] = args.adc_detail
             del raw
             scale = (
                 max(1.0, float(rgb.max()))

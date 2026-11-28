@@ -10,11 +10,7 @@ restoration and frozen official DINOv3 ConvNeXt-Small features. The
 cover full427 photos,known/unseen measured-camera and complete 102MP GFX output.
 Continue quality work with the [reviewed corpus and zero-blur recipe](quality-first-training.md).
 Earlier measurements below retain their checkpoint labels.
-For explicit shot=read=0 inputs, the separately tested
-[V114 observed-site ADC export](adc-consistency.md#current-export-and-verification) gains
-.23563 dB across 427 sources/four CFAs with unchanged learned weights. All 1,708
-cases improve; positive-noise profiles bypass the correction. Its report includes
-actual serialized-export triplets and the increased flat-field spatial variation.
+For known ADC-only inputs, add `--adc-detail --shot 0 --read 0` to TIFF inference or DNG export. Corpus 100k reaches 38.574 dB and V120 reaches 38.151 dB on the fixed ADC condition. Positive coefficients and estimated profiles bypass the correction. The sidecar records activation and time. [Native crops and color tradeoffs](adc-detail.md) · [Earlier V114 observed-site export](adc-consistency.md#current-export-and-verification)
 V114 Tiny retains a slightly lower tested ADC maximum; V115 Small has a slightly
 higher known-camera mean and V117 a higher photo mean. The model guide records
 these useful alternatives. The [V122/V123 frequency experiment](v122-v123-quality.md)

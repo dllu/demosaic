@@ -8,6 +8,8 @@ It gains 0.65 dB over V120 on two-stop exposure recovery, improving 415/427
 photos. V120 retains a better gradient on the dahlia and scores 0.03046 dB
 higher on unseen measured CFA. [Native comparison](v120-linear-headroom.md#choosing-a-model-for-highlight-editing)
 
+For known ADC-only mosaics, Corpus 100k with `--adc-detail --shot 0 --read 0` leads these two models at 38.574 dB on the fixed ADC condition. V120 reaches 38.151 dB. Both gain on two independent 96-photo tests and recover more faint contrast. Mean photo chroma error increases slightly. [ADC results and native crops](adc-detail.md)
+
 On heavily clipped tiles, omitting DINO can improve edited highlights.
 With automatic TIFF headroom, the Corpus 100k dahlia improves from 27.70
 to 29.06 dB. V120 reaches 29.59 dB. The optional rule accounts for the

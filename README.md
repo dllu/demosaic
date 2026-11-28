@@ -44,7 +44,8 @@ uv run demosaic infer /mnt/external/demosaic/models/v120-final20000.pt photo.raf
 
 For faster repeat exports, install TensorRT 11 and add `--tensorrt-cache .cache/tensorrt`.
 [Setup and first-run cost](docs/v120-tensorrt.md#run-it)
-Use noise coefficients appropriate to your camera and input.
+Use noise coefficients appropriate to your camera and input. For known ADC-only mosaics,
+`--adc-detail --shot 0 --read 0` improves fixed-panel PSNR by 0.233 dB with V120 and 0.194 dB with Corpus. [Native comparisons](docs/adc-detail.md)
 [Usage and noise conditioning](docs/usage.md) · [Editable DNG and JPEG export](docs/dng-export.md) ·
 [Optional detail stages](docs/current-model.md#experimental-detail-components) ·
 [Hot-pixel repair](docs/hot-pixel-clusters.md)
