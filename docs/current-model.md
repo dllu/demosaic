@@ -42,6 +42,8 @@ worst raw mean bias765.7 DN16 versus V12055.5; physical corrections repair most
 of it. These costs keep the completed control experimental.
 [Research status](experiments.md).
 
+For throughput on the GB10, add `--trt-fp16-encoder` to the cached FP16 command. Use this option at 1152 pixels, where the tile loop was 3.9% shorter for V120 and 4.7% shorter for Corpus. At 512 pixels V120 took 2.0% longer and Corpus took 2.0% less time. Fixed 427-photo PSNR moved -0.00002 and -0.00001 dB. On one ISO100 white backdrop, the losses reached 0.13/0.53 dB. Differences grow near saturation. Use standard encoder precision to reproduce the earlier reconstruction. [Full-photo, camera and native comparisons](gb10-encoder-precision.md)
+
 Keep all 28 DRUNet residual blocks. Removing the leading encoder candidate saved 0.23 s over 102 MP but moved two-stop highlight recovery in opposite directions on the fixed and varied-camera panels. [V120 depth study](v120-residual-depth.md)
 
 For repeated V120 restores on the GB10, add `--tensorrt-cache .cache/tensorrt`
@@ -53,7 +55,7 @@ standing native views are within one displayed code of eager.
 
 Including RAW input, checkpoint setup and both the linear and sRGB16 TIFFs, 1152-pixel exports took 18.18 s for V120 and 18.54 s for Corpus (medians of three). The shared writer preserved every stored channel in both TIFFs and the decoded linear DNG. [Measured export costs](gb10-export.md)
 
-The larger tiles took 13.96 s for V120 and 14.33 s for Corpus on the 102 MP platform frame. For higher throughput, use `--tile 1152 --overlap 64 --batch-size 1` with the compiled path for either checkpoint. The larger field of view improves two-stop recovery on two separate photo sets but costs some ISO100 detail. Sky remains smooth on the platform scene and several fine fence wires soften. The shared blend now needs 22.78 MiB of normalization memory at tile 512 or 51.25 MiB at tile 1152 on the 102 MP frame. [Timings, measured cameras and comparison crops](gb10-tile-geometry.md)
+With standard encoder precision, the larger tiles took 13.96 s for V120 and 14.33 s for Corpus on the 102 MP platform frame. Use `--tile 1152 --overlap 64 --batch-size 1` with the compiled path for either checkpoint. The larger field of view improves two-stop recovery on two separate photo sets but costs some ISO100 detail. Sky remains smooth on the platform scene and several fine fence wires soften. The shared blend now needs 22.78 MiB of normalization memory at tile 512 or 51.25 MiB at tile 1152 on the 102 MP frame. [Timings, measured cameras and comparison crops](gb10-tile-geometry.md)
 
 For V120 on the GB10, the [full-frame precision comparison](v120-guarded-precision.md)
 measures 28.27 s with plain FP16 and 56.33 s with the optional highlight

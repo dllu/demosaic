@@ -58,6 +58,8 @@ def _read_inference_input(args, profile):
 
 
 def configure_tensorrt(args, model, checkpoint):
+    if args.trt_fp16_encoder and args.tensorrt_cache is None:
+        raise ValueError("--trt-fp16-encoder requires --tensorrt-cache")
     if args.tensorrt_cache is not None:
         from .trt_inference import prepare_tensorrt
 
@@ -68,6 +70,7 @@ def configure_tensorrt(args, model, checkpoint):
             tile=args.tile,
             batch_size=args.batch_size,
             precision=args.precision,
+            fp16_encoder=args.trt_fp16_encoder,
         )
 
 
@@ -218,6 +221,11 @@ def parser():
             "--tensorrt-cache",
             type=Path,
             help="Compile and cache FP16 DRUNet and DINO engines in this directory",
+        )
+        command.add_argument(
+            "--trt-fp16-encoder",
+            action="store_true",
+            help="Use FP16 residual sums in the first hidden DRUNet encoder stage",
         )
         command.add_argument(
             "--skip-clipped-context",

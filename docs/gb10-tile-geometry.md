@@ -12,6 +12,8 @@ uv run demosaic infer /mnt/external/demosaic/models/v120-final20000.pt photo.raf
   --shot 0.00128 --read 0.0000065536
 ```
 
+An optional FP16 first encoder stage further reduces tile-loop time at 1152 pixels for both models. At 512 pixels the same change slows V120 and speeds up Corpus. [Matched speed, fixed quality panels and both fence comparisons](gb10-encoder-precision.md)
+
 ## Speed and memory
 
 The timing table measures the implementation at the time of the tile study. Subsequent changes shortened RAW loading and RGB16 export for both tile profiles. Complete 1152-pixel TIFF and preview runs are in the [export benchmark](gb10-export.md#complete-raw-exports).

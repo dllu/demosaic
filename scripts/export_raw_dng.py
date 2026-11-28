@@ -104,6 +104,11 @@ def parser():
         help="Optional eight-view quality mode; eight model evaluations per tile",
     )
     root.add_argument(
+        "--trt-fp16-encoder",
+        action="store_true",
+        help="Use FP16 residual sums in the first hidden DRUNet encoder stage",
+    )
+    root.add_argument(
         "--tensorrt-cache", type=Path, help="Cache the optional FP16 DRUNet and DINO engines"
     )
     root.add_argument("--device", default="cuda")

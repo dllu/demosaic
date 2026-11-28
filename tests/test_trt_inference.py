@@ -172,3 +172,39 @@ def test_combined_input_head_preserves_bayer_projection_and_fp32_rgb(channels_la
         result = project_input_head(adapter, condition, rgb, noise, weights)
         torch.testing.assert_close(result, expected, rtol=0, atol=0)
         assert result.is_contiguous(memory_format=torch.channels_last)
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="requires NVIDIA CUDA")
+def test_half_encoder_changes_only_first_stage_residual_sums():
+    trt = pytest.importorskip("tensorrt")
+    from demosaic.pretrained_rgb import RgbRestorationTrunk
+    from demosaic.trt_graph import Graph
+    from demosaic.trt_half_encoder import HalfEncoderGraph
+
+    net = RgbRestorationTrunk()
+    logger = trt.Logger(trt.Logger.ERROR)
+
+    def sum_types(graph_class):
+        graph = graph_class(logger)
+        graph.trunk(net, 32)
+        assert graph.network.get_input(0).dtype == trt.float32
+        assert graph.network.get_output(0).dtype == trt.float16
+        sums = []
+        for i in range(graph.network.num_layers):
+            layer = graph.network.get_layer(i)
+            if layer.type == trt.LayerType.ELEMENTWISE:
+                sums.append(layer.get_output(0).dtype)
+        return sums
+
+    base, half = sum_types(Graph), sum_types(HalfEncoderGraph)
+    assert base[:4] == [trt.float32] * 4
+    assert half[:4] == [trt.float16] * 4
+    assert base[4:] == half[4:]
+
+
+def test_half_encoder_requires_trt_cache():
+    from demosaic.cli import configure_tensorrt, parser
+
+    args = parser().parse_args(["infer", "model.pt", "raw.raf", "out.tif", "--trt-fp16-encoder"])
+    with pytest.raises(ValueError, match="requires --tensorrt-cache"):
+        configure_tensorrt(args, None, None)

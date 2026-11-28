@@ -507,6 +507,8 @@ With Triton installed, eligible FP16 tiles also use the fused FP32 Bayer/input a
 
 For throughput on the GB10, use `--tile 1152 --overlap 64 --batch-size 1` with the same cached-engine FP16 command. Both V120 and Corpus 100k need fewer overlapping predictions. Larger tiles improve mean two-stop recovery but can smooth low-noise detail and fine mesh. For ordinary detail-sensitive work, use 512/64/batch four. [Full-frame measurements and comparison crops](gb10-tile-geometry.md)
 
+For further throughput with 1152-pixel tiles, add `--trt-fp16-encoder`. This builds a separate DRUNet plan for four FP16 residual sums and uses the same DINO plan. At 512 pixels this slows V120 by 2.0%. Bright detail can change. The measured V120 1152-pixel restore took 13.40 s. [Matched speed and quality](gb10-encoder-precision.md)
+
 For complete export timing, read `end_to_end_seconds` from the TIFF sidecar. `input_read_seconds` overlaps checkpoint setup. `linear_write_seconds` and, when requested, `preview_write_seconds` measure the two output files. [102 MP export measurements](gb10-export.md)
 
 Use `--precision float32` to reproduce the FP32 reference policy.

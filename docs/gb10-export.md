@@ -2,6 +2,8 @@
 
 The inference CLI now decodes the RAW while loading the model. The TIFF and DNG writers quantize large images on four CPU workers. On the GB10, exporting a linear TIFF and its sRGB preview saved 1.08 seconds outside restoration with V120 Small and 1.17 seconds with Corpus 100k, comparing medians. The trained weights, tile size and reconstruction were held fixed. No new command-line options are needed. [Quickstart](../README.md#setup-and-inference)
 
+An optional FP16 first encoder stage further reduces tile-loop time at 1152 pixels for both models. At 512 pixels the same change slows V120 and speeds up Corpus. [Matched speed, fixed quality panels and both fence comparisons](gb10-encoder-precision.md)
+
 ## Complete RAW exports
 
 Each fresh process read the cached DSCF3879 RAF (11,662 × 8,746), loaded its EMA checkpoint, restored the image with cached TensorRT FP16 engines, and wrote a native linear-camera RGB16 TIFF. The preview cases also wrote an ICC-tagged sRGB16 TIFF. All used 1152-pixel tiles, overlap 64, batch one, full DRUNet and DINO, fused VST, auto headroom and nominal ISO6400 shot/read 0.00128/6.5536e−6. The comparison uses the frozen implementation at `a90c69d2`. Each timing begins inside the CLI and ends after the image files are written. OS page-cache writes use atomic replacement without an explicit fsync.

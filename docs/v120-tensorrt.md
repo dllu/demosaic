@@ -18,6 +18,8 @@ remains open. A faster FP32 measurement projection subsequently cut another
 [Full receipts](results/v120-tensorrt-v1/publication.json) ·
 [Frozen code and per-case measurements](results/v120-tensorrt-v1/evidence.tar.xz)
 
+An optional FP16 first encoder stage further reduces tile-loop time at 1152 pixels for both models. At 512 pixels the same change slows V120 and speeds up Corpus. [Matched speed, fixed quality panels and both fence comparisons](gb10-encoder-precision.md)
+
 ## Run it
 
 Use the ordinary project setup, then install the full TensorRT 11 Python

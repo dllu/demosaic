@@ -6,12 +6,12 @@ conditioning, a pretrained DRUNet trunk, frozen DINOv3 context and tiled 16-bit 
 **Use V120 Small for general inference.** It scores 37.04008 dB on the fixed
 427-photo FP32 benchmark and has verified 102MP RGB16 exports. Fine foliage, weak
 mesh, neon and dark-field mottle remain weaknesses. The 100MP-in-10-seconds
-speed target is still unmet. On the GB10, V120 restores the 102 MP platform
-frame in **13.96 s** with cached TensorRT FP16 engines and 1152-pixel tiles.
-This saves 21.2% of the paired tile loop and gains 0.18 dB on 64 two-stop
-exposure edits. Use the 512-pixel quickstart for low-noise detail and weak mesh.
-With an sRGB16 preview, the complete V120 export took **18.18 s** (median of three).
-[TensorRT setup](docs/v120-tensorrt.md#run-it) · [Tile quality](docs/gb10-tile-geometry.md) · [Export timings](docs/gb10-export.md)
+speed target is still unmet. With cached TensorRT FP16 engines, 1152-pixel tiles
+and `--trt-fp16-encoder`, V120 restored the 102 MP platform frame in **13.40 s**
+(15.74 s through the linear TIFF). The encoder option moved fixed-photo
+PSNR by -0.00002 dB. Against the 512-pixel quickstart, this profile gained 0.178 dB on 64 two-stop
+highlight edits and lost 0.018 dB at ISO100. Keep 512 pixels for low-noise detail and weak mesh.
+[Encoder speed and native crops](docs/gb10-encoder-precision.md) · [Tile quality](docs/gb10-tile-geometry.md) · [Preview export](docs/gb10-export.md)
 
 [Model choices and tradeoffs](docs/current-model.md) ·
 [PSNR history and camera coverage](docs/performance-history.md) ·
@@ -23,7 +23,7 @@ Add `--neutral-highlights` for white subjects with color casts. It reaches
 **26.54 dB** there and gains 0.97 dB on 192 overlapping-tile photos.
 It can turn blue sky gray, so the edit is opt-in.
 [Native gains and losses](docs/neutral-highlights.md) · [Other highlight options](docs/clipped-context.md)
-The 1152-pixel profile restores 102 MP in 14.33 s. [Timing and checkpoints](docs/gb10-tile-geometry.md)
+The faster encoder restores 102 MP in 13.66 s at 1152 pixels. [Timings and clipping differences](docs/gb10-encoder-precision.md)
 
 ## Setup and inference
 
@@ -41,7 +41,7 @@ uv run demosaic infer /mnt/external/demosaic/models/v120-final20000.pt photo.raf
 ```
 
 For faster repeat exports, install TensorRT 11 and add `--tensorrt-cache .cache/tensorrt`.
-For the throughput profile, change to `--tile 1152 --overlap 64 --batch-size 1`. [Setup and first-run cost](docs/v120-tensorrt.md#run-it)
+For the throughput profile, use `--tile 1152 --overlap 64 --batch-size 1 --trt-fp16-encoder`. [Setup and first-run cost](docs/v120-tensorrt.md#run-it)
 Use noise coefficients appropriate to your camera and input. For known ADC-only mosaics,
 `--adc-detail --shot 0 --read 0` improves fixed-panel PSNR by 0.233 dB with V120 and 0.194 dB with Corpus. [Native comparisons](docs/adc-detail.md)
 [Usage and noise conditioning](docs/usage.md) · [Editable DNG and JPEG export](docs/dng-export.md) ·

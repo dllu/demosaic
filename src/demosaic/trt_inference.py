@@ -130,7 +130,7 @@ def _plan(directory, cache_key, name, build):
     return data, {"sha256": sha, "compiled": True}
 
 
-def prepare_tensorrt(model, checkpoint, cache, *, tile, batch_size, precision):
+def prepare_tensorrt(model, checkpoint, cache, *, tile, batch_size, precision, fp16_encoder=False):
     """Compile once per model, hardware and tile profile. Load only matching local plans."""
     device = next(model.parameters()).device
     if device.type != "cuda" or precision != "float16":
@@ -140,7 +140,6 @@ def prepare_tensorrt(model, checkpoint, cache, *, tile, batch_size, precision):
     if (
         model.config.restoration_backbone != "pretrained-rgb"
         or model.config.rgb_processing_scale != 1
-        or model.config.rgb_hidden_autocast
         or not isinstance(model.context, DinoPyramidContext)
         or model.context.backbone.config.hidden_act != "gelu"
     ):
@@ -205,8 +204,19 @@ def prepare_tensorrt(model, checkpoint, cache, *, tile, batch_size, precision):
         ),
     )
 
+    trunk_graph = trt_graph.Graph
+    trunk_name, trunk_key = "trunk", digest
+    half_encoder = fp16_encoder or model.config.rgb_hidden_autocast
+    if half_encoder:
+        from . import trt_half_encoder
+
+        trunk_graph = trt_half_encoder.HalfEncoderGraph
+        policy_hash = hashlib.sha256(Path(trt_half_encoder.__file__).read_bytes()).hexdigest()
+        trunk_name = "trunk-fp16-encoder"
+        trunk_key = f"{digest}:{policy_hash}"
+
     def build(name, module, size, level):
-        graph = trt_graph.Graph(logger)
+        graph = trunk_graph(logger) if name == "trunk" else trt_graph.Graph(logger)
         getattr(graph, name)(module, size)
         return graph.serialize(batch_size, level)
 
@@ -214,7 +224,10 @@ def prepare_tensorrt(model, checkpoint, cache, *, tile, batch_size, precision):
         fcntl.flock(lock, fcntl.LOCK_EX)
         for name, module, size, level, inputs, outputs in specs:
             data, artifacts[name] = _plan(
-                directory, digest, name, partial(build, name, module, size, level)
+                directory,
+                trunk_key if name == "trunk" else digest,
+                trunk_name if name == "trunk" else name,
+                partial(build, name, module, size, level),
             )
             engines[name] = Engine(runtime, data, device, size, batch_size, inputs, outputs)
     model.trt_stream = torch.cuda.Stream(device=device)
@@ -233,6 +246,8 @@ def prepare_tensorrt(model, checkpoint, cache, *, tile, batch_size, precision):
     model.trt_receipt = {
         **key,
         "plans": artifacts,
+        "first_encoder_residual_dtype": "float16" if half_encoder else "float32",
+        **({"fp16_encoder_graph_sha256": policy_hash} if half_encoder else {}),
         "combined_fp32_head": rgb.fast_input_head is not None,
         "ordered_fp32_tail": rgb.network.fast_output_rgb is not None,
         "anchored_fp32_projection": rgb.fast_measurement_projection is not None,

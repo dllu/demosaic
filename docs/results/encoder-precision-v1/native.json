@@ -1,0 +1,4971 @@
+{
+  "v120": {
+    "large": {
+      "checkpoint": {
+        "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+        "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+      },
+      "engine": {
+        "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+        "checkpoint_sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb",
+        "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+        "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+        "gpu": "NVIDIA GB10",
+        "capability": [
+          12,
+          1
+        ],
+        "cuda": "13.0",
+        "tensorrt": "11.4.0.106",
+        "tile": 1152,
+        "batch_size": 1,
+        "plans": {
+          "trunk": {
+            "sha256": "78d93c1483b5fd2159c106a8e1b9eb0098b9585211e4b1034977bbf5fea65be1",
+            "compiled": false
+          },
+          "dino": {
+            "sha256": "2816310ba8c8de68cf057fc210d4f27bb54fc5dbdf26d95ad2105c30cebd477b",
+            "compiled": false
+          }
+        },
+        "first_encoder_residual_dtype": "float16",
+        "combined_fp32_head": true,
+        "ordered_fp32_tail": true,
+        "anchored_fp32_projection": true,
+        "setup_seconds": 0.255686106858775
+      },
+      "sets": {
+        "main": {
+          "source": {
+            "path": "/home/dllu/proj/demosaic/.cache/gfx-qualitative-20231231/2023-12-31-17-13-27_DSCF3879_0412de8b8eaac075351e2fe2605cd2558376d7f4.raf",
+            "sha256": "15b98ea5d27a88a698cc8fd350fa433ff953aa570b379d7feab975c4a8b60634"
+          },
+          "noise": {
+            "shot": 0.00128,
+            "read": 6.553600000000001e-06
+          },
+          "images": [
+            {
+              "path": "/home/dllu/proj/demosaic/.cache/export-speed/new-v120-run.tif",
+              "sha256": "2e3909e70944881abbaf97b78a5d02b0af234bad7fa0358593739d3d326edbf7"
+            },
+            {
+              "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/v120-main-1152.tif",
+              "sha256": "71b7d438a0a7e25262780017e851f60268eaa6a74a7ce61377b2dca52ecaa614"
+            }
+          ],
+          "scales": [
+            2.794736862182617,
+            2.7956576347351074
+          ],
+          "difference": {
+            "rms_DN16": 2.2439030136135063,
+            "max_DN16": 1065.125,
+            "bright_rms_DN16": 54.38654808552838,
+            "bright_pixels": 147338,
+            "peak_box": [
+              5760,
+              4000,
+              160,
+              160
+            ]
+          },
+          "rows": [
+            {
+              "id": "main-overcast-sky",
+              "ROI": [
+                5800,
+                1400,
+                160,
+                160
+              ],
+              "display": 4.0,
+              "reference": {
+                "path": "/home/dllu/proj/demosaic/.cache/trunk-geometry/v120-main-overcast-sky.png",
+                "sha256": "2ce4986edd848f7c3f8885a72612f797641e584a06790f4275e60bc14dd5674a"
+              },
+              "rms_srgb8": 0.19148542155126763,
+              "max_srgb8": 1.0,
+              "board": {
+                "image": {
+                  "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/v120-main-overcast-sky.png",
+                  "sha256": "f697aa58e830260b2f1b48c3f625ace257ba5e02bc8d85c33278a882779a8e94"
+                },
+                "panels": [
+                  {
+                    "name": "Noisy Malvar",
+                    "png_xywh": [
+                      8,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP32 encoder",
+                    "png_xywh": [
+                      176,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP16 encoder",
+                    "png_xywh": [
+                      344,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "ISO100 AHD reference",
+                    "png_xywh": [
+                      512,
+                      24,
+                      160,
+                      160
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "main-building-detail",
+              "ROI": [
+                5790,
+                2690,
+                160,
+                160
+              ],
+              "display": 4.0,
+              "reference": {
+                "path": "/home/dllu/proj/demosaic/.cache/trunk-geometry/v120-main-building-detail.png",
+                "sha256": "72eea8bf3ae00060c7e3432421bea3f9c5ed7f41da8395089bbe8112a98150ac"
+              },
+              "rms_srgb8": 0.1862807580866401,
+              "max_srgb8": 1.0,
+              "board": {
+                "image": {
+                  "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/v120-main-building-detail.png",
+                  "sha256": "0fbe19c5891cdee3cb1dbd4e777f230089d8bea13198c1e8ba154bb32f3fd1a0"
+                },
+                "panels": [
+                  {
+                    "name": "Noisy Malvar",
+                    "png_xywh": [
+                      8,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP32 encoder",
+                    "png_xywh": [
+                      176,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP16 encoder",
+                    "png_xywh": [
+                      344,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "ISO100 AHD reference",
+                    "png_xywh": [
+                      512,
+                      24,
+                      160,
+                      160
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "main-foliage",
+              "ROI": [
+                8890,
+                5570,
+                160,
+                160
+              ],
+              "display": 4.0,
+              "reference": {
+                "path": "/home/dllu/proj/demosaic/.cache/trunk-geometry/v120-main-foliage.png",
+                "sha256": "bef0ce05ac7b17643817ce2d7fe093e2dda482381a4be5ec1291633463339a27"
+              },
+              "rms_srgb8": 0.17922721845002598,
+              "max_srgb8": 2.0,
+              "board": {
+                "image": {
+                  "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/v120-main-foliage.png",
+                  "sha256": "5e56285a290238e2f0f3b6bea2edfb7e24c7aabc87efb083597984850ac73220"
+                },
+                "panels": [
+                  {
+                    "name": "Noisy Malvar",
+                    "png_xywh": [
+                      8,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP32 encoder",
+                    "png_xywh": [
+                      176,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP16 encoder",
+                    "png_xywh": [
+                      344,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "ISO100 AHD reference",
+                    "png_xywh": [
+                      512,
+                      24,
+                      160,
+                      160
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "main-chain-link-fence",
+              "ROI": [
+                2240,
+                6000,
+                160,
+                160
+              ],
+              "display": 4.0,
+              "reference": {
+                "path": "/home/dllu/proj/demosaic/.cache/trunk-geometry/v120-main-chain-link-fence.png",
+                "sha256": "90c457ab27d8ea772eb31dd2f26d1364cd576296eec8ee7c4d93fe9a3e4b00d8"
+              },
+              "rms_srgb8": 0.19290811716116735,
+              "max_srgb8": 1.0,
+              "board": {
+                "image": {
+                  "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/v120-main-chain-link-fence.png",
+                  "sha256": "1f48c281eb575c32c84b3437b5262b37c4c26f39b2577c8df985330ee7e6d836"
+                },
+                "panels": [
+                  {
+                    "name": "Noisy Malvar",
+                    "png_xywh": [
+                      8,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP32 encoder",
+                    "png_xywh": [
+                      176,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP16 encoder",
+                    "png_xywh": [
+                      344,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "ISO100 AHD reference",
+                    "png_xywh": [
+                      512,
+                      24,
+                      160,
+                      160
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "mesh-nominal": {
+          "source": {
+            "path": "/home/dllu/proj/demosaic/.cache/gfx-qualitative-20231231/2023-12-31-17-07-56_DSCF3842_7af769eaa6d030dfad426b272c29c286df13c88b.raf",
+            "sha256": "6b62382150df3d336e2847cfda2a83593e6223295d03f4e481c5326aee72ae7e"
+          },
+          "noise": {
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "method": "Disclosed nominal ISO6400 Sensor prior, not measured camera calibration. Reuses established DSCF3842 input-only estimate that was unreliable due insufficient intensity span. No parameter sweep/output selection."
+          },
+          "images": [
+            {
+              "path": "/home/dllu/proj/demosaic/.cache/export-speed/new-v120-mesh-nominal.tif",
+              "sha256": "8147a1267798a922b19706106cca309ead882211682b42ea80e7625ca1c41548"
+            },
+            {
+              "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/v120-cab-nominal.tif",
+              "sha256": "df6a8e9aaf6c97c03a74bf66512fd38113c767b79968aa22ae7f5bc22dfd55ca"
+            }
+          ],
+          "scales": [
+            2.4762942790985107,
+            2.4729228019714355
+          ],
+          "difference": {
+            "rms_DN16": 2.4123672666011577,
+            "max_DN16": 535.0078125,
+            "bright_rms_DN16": 49.01661408165753,
+            "bright_pixels": 201240,
+            "peak_box": [
+              5120,
+              2880,
+              160,
+              160
+            ]
+          },
+          "rows": [
+            {
+              "id": "mesh-nominal-fine-green-mesh-left",
+              "ROI": [
+                806,
+                6489,
+                160,
+                160
+              ],
+              "display": 16.0,
+              "reference": {
+                "path": "/home/dllu/proj/demosaic/.cache/trunk-geometry/v120-mesh-nominal-fine-green-mesh-left.png",
+                "sha256": "66c86441a27711c81c86e50d13b64f9ceec24022e77a91a81efd7a5bde81b1d8"
+              },
+              "rms_srgb8": 0.3427827300200522,
+              "max_srgb8": 1.0,
+              "board": {
+                "image": {
+                  "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/v120-mesh-nominal-fine-green-mesh-left.png",
+                  "sha256": "5a65d00f466e8d59cc5b6fb5a96e1bc22282afbc044388869a82eb1b71735e67"
+                },
+                "panels": [
+                  {
+                    "name": "Noisy Malvar",
+                    "png_xywh": [
+                      8,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP32 encoder",
+                    "png_xywh": [
+                      176,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP16 encoder",
+                    "png_xywh": [
+                      344,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "ISO100 AHD reference",
+                    "png_xywh": [
+                      512,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "SOOC ISO6400 JPEG",
+                    "png_xywh": [
+                      680,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "SOOC ISO100 JPEG",
+                    "png_xywh": [
+                      848,
+                      24,
+                      160,
+                      160
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "mesh-nominal-fine-green-mesh-right",
+              "ROI": [
+                1026,
+                6449,
+                160,
+                160
+              ],
+              "display": 16.0,
+              "reference": {
+                "path": "/home/dllu/proj/demosaic/.cache/trunk-geometry/v120-mesh-nominal-fine-green-mesh-right.png",
+                "sha256": "7cbe9ea8be630970e85565c22527ee31e88851b59ade569509dfad2e68a5e6cd"
+              },
+              "rms_srgb8": 0.35122553295567793,
+              "max_srgb8": 1.0,
+              "board": {
+                "image": {
+                  "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/v120-mesh-nominal-fine-green-mesh-right.png",
+                  "sha256": "80666ea08f1b49a11e6deecc1232a585ad73ff081bfe2c38bd9b8f93de3cb2d4"
+                },
+                "panels": [
+                  {
+                    "name": "Noisy Malvar",
+                    "png_xywh": [
+                      8,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP32 encoder",
+                    "png_xywh": [
+                      176,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP16 encoder",
+                    "png_xywh": [
+                      344,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "ISO100 AHD reference",
+                    "png_xywh": [
+                      512,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "SOOC ISO6400 JPEG",
+                    "png_xywh": [
+                      680,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "SOOC ISO100 JPEG",
+                    "png_xywh": [
+                      848,
+                      24,
+                      160,
+                      160
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "mesh-profile3879": {
+          "source": {
+            "path": "/home/dllu/proj/demosaic/.cache/gfx-qualitative-20231231/2023-12-31-17-07-56_DSCF3842_7af769eaa6d030dfad426b272c29c286df13c88b.raf",
+            "sha256": "6b62382150df3d336e2847cfda2a83593e6223295d03f4e481c5326aee72ae7e"
+          },
+          "noise": {
+            "shot": 0.0014635775921166604,
+            "read": 1.0715704128646712e-06,
+            "source": "input Haar fit",
+            "method": "Fixed unmodified input-Haar profile from nearbyDSCF3879, camera/ISO-matched, establishedOct17beforethismeshcase. Not fitted to3842 outputs, reference, JPEG ornewnoiseestimates; notdedicatedflat/darkcalibration."
+          },
+          "images": [
+            {
+              "path": "/home/dllu/proj/demosaic/.cache/export-speed/new-v120-mesh-profile3879.tif",
+              "sha256": "0758c1df3d5f77b51052a4b0658c80900f3a4401677fa32667f658b58c1755bb"
+            },
+            {
+              "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/v120-cab-transferred.tif",
+              "sha256": "6bcbe7a510bfd64da1e55c2e392e6bfba4d8872683aebd718878ebcf6c885d22"
+            }
+          ],
+          "scales": [
+            2.501437187194824,
+            2.497390031814575
+          ],
+          "difference": {
+            "rms_DN16": 2.6424450023442487,
+            "max_DN16": 1286.0546875,
+            "bright_rms_DN16": 54.42260655214864,
+            "bright_pixels": 201104,
+            "peak_box": [
+              5440,
+              3840,
+              160,
+              160
+            ]
+          },
+          "rows": [
+            {
+              "id": "mesh-profile3879-fine-green-mesh-left",
+              "ROI": [
+                806,
+                6489,
+                160,
+                160
+              ],
+              "display": 16.0,
+              "reference": {
+                "path": "/home/dllu/proj/demosaic/.cache/trunk-geometry/v120-mesh-profile3879-fine-green-mesh-left.png",
+                "sha256": "3ed081691df4477ef824a5204d2cfaccd2ace0c1c19255f44a136f0b8f580042"
+              },
+              "rms_srgb8": 0.37257899050626386,
+              "max_srgb8": 1.0,
+              "board": {
+                "image": {
+                  "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/v120-mesh-profile3879-fine-green-mesh-left.png",
+                  "sha256": "91d470d352b217b7ed3c93fcc5158371c5fc23552177c94c621984285e18132a"
+                },
+                "panels": [
+                  {
+                    "name": "Noisy Malvar",
+                    "png_xywh": [
+                      8,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP32 encoder",
+                    "png_xywh": [
+                      176,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP16 encoder",
+                    "png_xywh": [
+                      344,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "ISO100 AHD reference",
+                    "png_xywh": [
+                      512,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "SOOC ISO6400 JPEG",
+                    "png_xywh": [
+                      680,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "SOOC ISO100 JPEG",
+                    "png_xywh": [
+                      848,
+                      24,
+                      160,
+                      160
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "mesh-profile3879-fine-green-mesh-right",
+              "ROI": [
+                1026,
+                6449,
+                160,
+                160
+              ],
+              "display": 16.0,
+              "reference": {
+                "path": "/home/dllu/proj/demosaic/.cache/trunk-geometry/v120-mesh-profile3879-fine-green-mesh-right.png",
+                "sha256": "3fce3d65faf20fead6999aa097bc67a98c5074815004af757294066d741354f9"
+              },
+              "rms_srgb8": 0.37505207971693744,
+              "max_srgb8": 1.0,
+              "board": {
+                "image": {
+                  "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/v120-mesh-profile3879-fine-green-mesh-right.png",
+                  "sha256": "8660ca43d1d0c40cfce830168ef730f0c95bb340c002768ec73c704a8727016b"
+                },
+                "panels": [
+                  {
+                    "name": "Noisy Malvar",
+                    "png_xywh": [
+                      8,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP32 encoder",
+                    "png_xywh": [
+                      176,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP16 encoder",
+                    "png_xywh": [
+                      344,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "ISO100 AHD reference",
+                    "png_xywh": [
+                      512,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "SOOC ISO6400 JPEG",
+                    "png_xywh": [
+                      680,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "SOOC ISO100 JPEG",
+                    "png_xywh": [
+                      848,
+                      24,
+                      160,
+                      160
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "boards": {
+        "nominal": {
+          "image": {
+            "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/v120-bright-nominal.png",
+            "sha256": "d5e7701577878255173fc0f703f6db59cd33b3aee2c9b68c02a126686d9b3c37"
+          },
+          "panels": [
+            {
+              "name": "Noisy Malvar",
+              "png_xywh": [
+                8,
+                24,
+                160,
+                160
+              ]
+            },
+            {
+              "name": "FP32 encoder",
+              "png_xywh": [
+                176,
+                24,
+                160,
+                160
+              ]
+            },
+            {
+              "name": "FP16 encoder",
+              "png_xywh": [
+                344,
+                24,
+                160,
+                160
+              ]
+            }
+          ]
+        },
+        "pull": {
+          "image": {
+            "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/v120-bright-pull.png",
+            "sha256": "ec6d50acc69983eb414673c0163cd2c251cbd40e046b4741d4fd8f089682c43e"
+          },
+          "panels": [
+            {
+              "name": "Noisy Malvar",
+              "png_xywh": [
+                8,
+                24,
+                160,
+                160
+              ]
+            },
+            {
+              "name": "FP32 encoder",
+              "png_xywh": [
+                176,
+                24,
+                160,
+                160
+              ]
+            },
+            {
+              "name": "FP16 encoder",
+              "png_xywh": [
+                344,
+                24,
+                160,
+                160
+              ]
+            }
+          ]
+        },
+        "main": {
+          "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/v120-main.png",
+          "sha256": "b5d95bc3a2413a00e1184ce42b00065f4a7f292165a1d61272891e74060aa2b7"
+        },
+        "mesh": {
+          "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/v120-mesh.png",
+          "sha256": "66ba575735225c8e452991ad57abf52d00b439285b440a962d04d50d8775117c"
+        }
+      },
+      "exact": [
+        {
+          "prior": {
+            "path": "/home/dllu/proj/demosaic/docs/images/gb10-tile-geometry-v1/v120-typical-dark-triplet.png",
+            "sha256": "d161631c1f849dba594236ff2b4b4f4262751582f63aed6b9b1c5a96c3c2ee1d"
+          },
+          "case": {
+            "photo": {
+              "attribution": null,
+              "author": "C messier",
+              "bin_factor": 4,
+              "cache": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/36/36f40f43740c298e20c3a7ef6603812d72dd7dc0.npy",
+              "cache_sha256": "7e494d00aa57169aff6985397c109f9c4c38d7b8262a843e8fce1632d3d9efea",
+              "color_space": "linear-sRGB",
+              "credit": "Own work",
+              "download_path": "images/36/f4/36f40f43740c298e20c3a7ef6603812d72dd7dc0.jpg",
+              "dtype": "uint16",
+              "height": 2514,
+              "id": "36f40f43740c298e20c3a7ef6603812d72dd7dc0",
+              "license": "CC BY-SA 4.0",
+              "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+              "original_url": "https://upload.wikimedia.org/wikipedia/commons/b/b5/%CE%95%CE%BB%CE%B1%CF%86%CE%BF%CE%BD%CE%AE%CF%83%CE%B9_1294.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+              "page_url": "https://commons.wikimedia.org/wiki/File:%CE%95%CE%BB%CE%B1%CF%86%CE%BF%CE%BD%CE%AE%CF%83%CE%B9_1294.jpg",
+              "sha1": "36f40f43740c298e20c3a7ef6603812d72dd7dc0",
+              "sha1_hex": "36f40f43740c298e20c3a7ef6603812d72dd7dc0",
+              "shape": [
+                628,
+                942,
+                3
+              ],
+              "split": "test",
+              "title": "File:\u0395\u03bb\u03b1\u03c6\u03bf\u03bd\u03ae\u03c3\u03b9 1294.jpg",
+              "width": 3771
+            },
+            "clean": {
+              "path": "/home/dllu/proj/demosaic/.cache/trunk-geometry/clean/36f40f43740c298e20c3a7ef6603812d72dd7dc0.npy",
+              "sha256": "0bfa2e5209b44a35bcef7c7398ac3b54c1d5f595d62212d74978e8470c6f2cb8"
+            },
+            "bin_factor": 2,
+            "xywh": [
+              142,
+              52,
+              1600,
+              1152
+            ]
+          },
+          "recipe": {
+            "pattern": "BGGR",
+            "wb": [
+              2.470846942819548,
+              1.0,
+              2.2075597709811223
+            ],
+            "camera_inverse": [
+              [
+                0.5545800361019274,
+                0.2900682160121254,
+                0.15535174788594722
+              ],
+              [
+                0.14950863747074644,
+                0.7456828731888588,
+                0.10480848934039474
+              ],
+              [
+                0.046259006238854004,
+                0.07794068239992785,
+                0.8758003113612182
+              ]
+            ],
+            "exposure": 1.0,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 2811093070532503168
+          },
+          "ROI": [
+            720,
+            496,
+            160,
+            160
+          ],
+          "display": 1.0,
+          "name": "typical-dark",
+          "scales": [
+            1.0,
+            1.0
+          ],
+          "rms_srgb8": 0.09901862198596786,
+          "max_srgb8": 1.0,
+          "comparison": {
+            "image": {
+              "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/v120-typical-dark.png",
+              "sha256": "97e30265ea2e1e69ac2a5ebb02949915459f7f59e0608e2607584273eb85b359"
+            },
+            "panels": [
+              {
+                "name": "Noisy Malvar",
+                "png_xywh": [
+                  8,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP32 encoder",
+                "png_xywh": [
+                  176,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP16 encoder",
+                "png_xywh": [
+                  344,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "Exact clean GT",
+                "png_xywh": [
+                  512,
+                  24,
+                  160,
+                  160
+                ]
+              }
+            ]
+          },
+          "triplet": {
+            "image": {
+              "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/v120-typical-dark-triplet.png",
+              "sha256": "e8b17cda506f8c377605b5ce88b808a7302264679d0f9ccb77f60d14004fe788"
+            },
+            "panels": [
+              {
+                "name": "Noisy Malvar",
+                "png_xywh": [
+                  8,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP16 encoder",
+                "png_xywh": [
+                  176,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "Exact clean GT",
+                "png_xywh": [
+                  344,
+                  24,
+                  160,
+                  160
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "prior": {
+            "path": "/home/dllu/proj/demosaic/docs/images/gb10-tile-geometry-v1/v120-gain-triplet.png",
+            "sha256": "e36f67bff9462d0e4710154f77c637d25cd0c4eca6f5f75517e22384a6c7c739"
+          },
+          "case": {
+            "photo": {
+              "attribution": "Coyau / Wikimedia Commons",
+              "author": "Coyau",
+              "bin_factor": 4,
+              "cache": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/73/73671761edca663664a9fb52048db7bd3d7dbc7e.npy",
+              "cache_sha256": "6208e6db4f24cc9f50069912ec36c0a896af87484c3196cb02f1a0874f09b614",
+              "color_space": "linear-sRGB",
+              "credit": "Own work",
+              "download_path": "images/73/67/73671761edca663664a9fb52048db7bd3d7dbc7e.jpg",
+              "dtype": "uint16",
+              "height": 3456,
+              "id": "73671761edca663664a9fb52048db7bd3d7dbc7e",
+              "license": "CC BY-SA 3.0",
+              "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+              "original_url": "https://upload.wikimedia.org/wikipedia/commons/4/42/Chou-rave_08.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+              "page_url": "https://commons.wikimedia.org/wiki/File:Chou-rave_08.jpg",
+              "sha1": "73671761edca663664a9fb52048db7bd3d7dbc7e",
+              "sha1_hex": "73671761edca663664a9fb52048db7bd3d7dbc7e",
+              "shape": [
+                864,
+                1152,
+                3
+              ],
+              "split": "test",
+              "title": "File:Chou-rave 08.jpg",
+              "width": 4608
+            },
+            "clean": {
+              "path": "/home/dllu/proj/demosaic/.cache/trunk-geometry/clean/73671761edca663664a9fb52048db7bd3d7dbc7e.npy",
+              "sha256": "22c636dffd2e411741e7997440232bca3bf1453ff42c83faa1bd50294a80a182"
+            },
+            "bin_factor": 2,
+            "xywh": [
+              352,
+              288,
+              1600,
+              1152
+            ]
+          },
+          "recipe": {
+            "pattern": "BGGR",
+            "wb": [
+              0.7244042382926053,
+              1.0,
+              2.695743379106522
+            ],
+            "camera_inverse": [
+              [
+                0.8812307994192685,
+                0.08620921176724072,
+                0.032559988813490696
+              ],
+              [
+                0.05076584663729479,
+                0.8253953360493127,
+                0.12383881731339257
+              ],
+              [
+                0.08578022105739351,
+                0.17132484291238126,
+                0.7428949360302253
+              ]
+            ],
+            "exposure": 4.0,
+            "shot": 8e-05,
+            "read": 2.56e-08,
+            "black": 0.03,
+            "noise_seed": 485025762253316508
+          },
+          "ROI": [
+            1432,
+            184,
+            160,
+            160
+          ],
+          "display": 0.25,
+          "name": "gain",
+          "scales": [
+            3.434522867202759,
+            3.435879707336426
+          ],
+          "rms_srgb8": 0.5938596390001035,
+          "max_srgb8": 1.0,
+          "comparison": {
+            "image": {
+              "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/v120-gain.png",
+              "sha256": "88f728d7a2b5777b8b56705be0b5edd6f853caa29d2fa1304b11a85b0b8d2968"
+            },
+            "panels": [
+              {
+                "name": "Noisy Malvar",
+                "png_xywh": [
+                  8,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP32 encoder",
+                "png_xywh": [
+                  176,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP16 encoder",
+                "png_xywh": [
+                  344,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "Exact clean GT",
+                "png_xywh": [
+                  512,
+                  24,
+                  160,
+                  160
+                ]
+              }
+            ]
+          },
+          "triplet": {
+            "image": {
+              "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/v120-gain-triplet.png",
+              "sha256": "3ca6b14de9f53bb7854d32d28b07c845f40648d722956d274c15cbfd5ec21d23"
+            },
+            "panels": [
+              {
+                "name": "Noisy Malvar",
+                "png_xywh": [
+                  8,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP16 encoder",
+                "png_xywh": [
+                  176,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "Exact clean GT",
+                "png_xywh": [
+                  344,
+                  24,
+                  160,
+                  160
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "prior": {
+            "path": "/home/dllu/proj/demosaic/docs/images/gb10-tile-geometry-v1/v120-loss-triplet.png",
+            "sha256": "6a7f0c88589be4dc39d311371feafbcb0f14acaec6f2205e586864329b11b4f7"
+          },
+          "case": {
+            "photo": {
+              "attribution": null,
+              "author": "Bernard Gagnon",
+              "bin_factor": 4,
+              "cache": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/b0/b0d5c397561b64903c61d88776ede2723663fdd4.npy",
+              "cache_sha256": "db4ae1cd72985eaed459be6556102ef6f189b27860f62e5beb06bd8f9c77bde8",
+              "color_space": "linear-sRGB",
+              "credit": "Own work",
+              "download_path": "images/b0/d5/b0d5c397561b64903c61d88776ede2723663fdd4.jpg",
+              "dtype": "uint16",
+              "height": 2606,
+              "id": "b0d5c397561b64903c61d88776ede2723663fdd4",
+              "license": "CC BY-SA 4.0",
+              "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+              "original_url": "https://upload.wikimedia.org/wikipedia/commons/d/d9/Marabou_stork_in_Chobe_National_Park_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+              "page_url": "https://commons.wikimedia.org/wiki/File:Marabou_stork_in_Chobe_National_Park_01.jpg",
+              "sha1": "b0d5c397561b64903c61d88776ede2723663fdd4",
+              "sha1_hex": "b0d5c397561b64903c61d88776ede2723663fdd4",
+              "shape": [
+                651,
+                977,
+                3
+              ],
+              "split": "test",
+              "title": "File:Marabou stork in Chobe National Park 01.jpg",
+              "width": 3909
+            },
+            "clean": {
+              "path": "/home/dllu/proj/demosaic/.cache/trunk-geometry/clean/b0d5c397561b64903c61d88776ede2723663fdd4.npy",
+              "sha256": "24b0d41b451e2a5729e966da14da6ede6b9e0852317b008c716f1debd81cb3bb"
+            },
+            "bin_factor": 2,
+            "xywh": [
+              176,
+              74,
+              1600,
+              1152
+            ]
+          },
+          "recipe": {
+            "pattern": "BGGR",
+            "wb": [
+              0.6896696395203565,
+              1.0,
+              1.734552358489965
+            ],
+            "camera_inverse": [
+              [
+                0.6164636302113766,
+                0.18856755272679157,
+                0.19496881706183186
+              ],
+              [
+                0.1699129619729158,
+                0.6275326790981621,
+                0.20255435892892212
+              ],
+              [
+                0.0161943521185824,
+                0.038747764204961004,
+                0.9450578836764566
+              ]
+            ],
+            "exposure": 1.0,
+            "shot": 2e-05,
+            "read": 1.6e-09,
+            "black": 0.03,
+            "noise_seed": 2872742848193847356
+          },
+          "ROI": [
+            1352,
+            56,
+            160,
+            160
+          ],
+          "display": 1.0,
+          "name": "loss",
+          "scales": [
+            1.7208058834075928,
+            1.721637487411499
+          ],
+          "rms_srgb8": 0.1278324913053537,
+          "max_srgb8": 1.0,
+          "comparison": {
+            "image": {
+              "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/v120-loss.png",
+              "sha256": "af3b5b2b5b4949f392a0c90104bd8f6a6fbbf9801e9af0334aca61738f32ec9d"
+            },
+            "panels": [
+              {
+                "name": "Noisy Malvar",
+                "png_xywh": [
+                  8,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP32 encoder",
+                "png_xywh": [
+                  176,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP16 encoder",
+                "png_xywh": [
+                  344,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "Exact clean GT",
+                "png_xywh": [
+                  512,
+                  24,
+                  160,
+                  160
+                ]
+              }
+            ]
+          },
+          "triplet": {
+            "image": {
+              "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/v120-loss-triplet.png",
+              "sha256": "f4d201161ee50fac28d12f66d67e7f1721335405945cfe6d0e0c1623fe983f08"
+            },
+            "panels": [
+              {
+                "name": "Noisy Malvar",
+                "png_xywh": [
+                  8,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP16 encoder",
+                "png_xywh": [
+                  176,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "Exact clean GT",
+                "png_xywh": [
+                  344,
+                  24,
+                  160,
+                  160
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "small": {
+      "checkpoint": {
+        "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+        "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+      },
+      "files": [
+        {
+          "path": "/home/dllu/proj/demosaic/.cache/trunk-geometry/v120-baseline-final.tif",
+          "sha256": "6e1a656fd3676e8db5283346f7785f97726da8e4f3e44d2bd91987c28b476937"
+        },
+        {
+          "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/v120-main-512.tif",
+          "sha256": "ac8a04c9beae3bd247c01ad3daff200ba77824e6bfd70c0b92f99df51edda426"
+        }
+      ],
+      "groups": {
+        "main": {
+          "rows": [
+            {
+              "id": "main-overcast-sky",
+              "ROI": [
+                5800,
+                1400,
+                160,
+                160
+              ],
+              "display": 4.0,
+              "board": {
+                "image": {
+                  "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/v120-512-main-overcast-sky.png",
+                  "sha256": "0206fa431f0dd2139cc37b25ed3c4bb5b437d284748d79f4502859f95a2efc65"
+                },
+                "panels": [
+                  {
+                    "name": "Noisy Malvar",
+                    "png_xywh": [
+                      8,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP32 encoder",
+                    "png_xywh": [
+                      176,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP16 encoder",
+                    "png_xywh": [
+                      344,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "ISO100 AHD reference",
+                    "png_xywh": [
+                      512,
+                      24,
+                      160,
+                      160
+                    ]
+                  }
+                ]
+              },
+              "rms_srgb8": 0.16109165351852756,
+              "max_srgb8": 1.0
+            },
+            {
+              "id": "main-building-detail",
+              "ROI": [
+                5790,
+                2690,
+                160,
+                160
+              ],
+              "display": 4.0,
+              "board": {
+                "image": {
+                  "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/v120-512-main-building-detail.png",
+                  "sha256": "75d2615ab652674fd222239b2f9067a3a154d749fded3b8ef5bf7939644f20a4"
+                },
+                "panels": [
+                  {
+                    "name": "Noisy Malvar",
+                    "png_xywh": [
+                      8,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP32 encoder",
+                    "png_xywh": [
+                      176,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP16 encoder",
+                    "png_xywh": [
+                      344,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "ISO100 AHD reference",
+                    "png_xywh": [
+                      512,
+                      24,
+                      160,
+                      160
+                    ]
+                  }
+                ]
+              },
+              "rms_srgb8": 0.14995659094106756,
+              "max_srgb8": 1.0
+            },
+            {
+              "id": "main-foliage",
+              "ROI": [
+                8890,
+                5570,
+                160,
+                160
+              ],
+              "display": 4.0,
+              "board": {
+                "image": {
+                  "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/v120-512-main-foliage.png",
+                  "sha256": "1cf5402ad18462cfee9ce86058310a322dcb3b036ba90c767760f7ed89537f57"
+                },
+                "panels": [
+                  {
+                    "name": "Noisy Malvar",
+                    "png_xywh": [
+                      8,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP32 encoder",
+                    "png_xywh": [
+                      176,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP16 encoder",
+                    "png_xywh": [
+                      344,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "ISO100 AHD reference",
+                    "png_xywh": [
+                      512,
+                      24,
+                      160,
+                      160
+                    ]
+                  }
+                ]
+              },
+              "rms_srgb8": 0.15687375497513917,
+              "max_srgb8": 1.0
+            },
+            {
+              "id": "main-chain-link-fence",
+              "ROI": [
+                2240,
+                6000,
+                160,
+                160
+              ],
+              "display": 4.0,
+              "board": {
+                "image": {
+                  "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/v120-512-main-chain-link-fence.png",
+                  "sha256": "908b149217c8219a546b4f01698338e8b022a92194804fb00293e64118389857"
+                },
+                "panels": [
+                  {
+                    "name": "Noisy Malvar",
+                    "png_xywh": [
+                      8,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP32 encoder",
+                    "png_xywh": [
+                      176,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP16 encoder",
+                    "png_xywh": [
+                      344,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "ISO100 AHD reference",
+                    "png_xywh": [
+                      512,
+                      24,
+                      160,
+                      160
+                    ]
+                  }
+                ]
+              },
+              "rms_srgb8": 0.17089683779013193,
+              "max_srgb8": 1.0
+            }
+          ],
+          "source": {
+            "path": "/home/dllu/proj/demosaic/.cache/gfx-qualitative-20231231/2023-12-31-17-13-27_DSCF3879_0412de8b8eaac075351e2fe2605cd2558376d7f4.raf",
+            "sha256": "15b98ea5d27a88a698cc8fd350fa433ff953aa570b379d7feab975c4a8b60634"
+          },
+          "noise": {
+            "shot": 0.00128,
+            "read": 6.553600000000001e-06
+          },
+          "difference": {
+            "rms_DN16": 1.8324952440223305,
+            "max_DN16": 614.625,
+            "bright_rms_DN16": 43.79117801654306,
+            "bright_pixels": 147298,
+            "peak_box": [
+              2720,
+              1760,
+              160,
+              160
+            ]
+          }
+        },
+        "mesh-nominal": {
+          "rows": [
+            {
+              "id": "mesh-nominal-fine-green-mesh-left",
+              "ROI": [
+                806,
+                6489,
+                160,
+                160
+              ],
+              "display": 16.0,
+              "board": {
+                "image": {
+                  "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/v120-512-mesh-nominal-fine-green-mesh-left.png",
+                  "sha256": "b74042fabc5518e55af6c964b7544bf50a08d9d733179b652a5dc8a479a83a3b"
+                },
+                "panels": [
+                  {
+                    "name": "Noisy Malvar",
+                    "png_xywh": [
+                      8,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP32 encoder",
+                    "png_xywh": [
+                      176,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP16 encoder",
+                    "png_xywh": [
+                      344,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "ISO100 AHD reference",
+                    "png_xywh": [
+                      512,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "SOOC ISO6400 JPEG",
+                    "png_xywh": [
+                      680,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "SOOC ISO100 JPEG",
+                    "png_xywh": [
+                      848,
+                      24,
+                      160,
+                      160
+                    ]
+                  }
+                ]
+              },
+              "rms_srgb8": 0.1555400537910841,
+              "max_srgb8": 1.0
+            },
+            {
+              "id": "mesh-nominal-fine-green-mesh-right",
+              "ROI": [
+                1026,
+                6449,
+                160,
+                160
+              ],
+              "display": 16.0,
+              "board": {
+                "image": {
+                  "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/v120-512-mesh-nominal-fine-green-mesh-right.png",
+                  "sha256": "a3c304fc3274b028e466a89264dea3c5535f84f98f52c14d8a9acebd7c154d4d"
+                },
+                "panels": [
+                  {
+                    "name": "Noisy Malvar",
+                    "png_xywh": [
+                      8,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP32 encoder",
+                    "png_xywh": [
+                      176,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP16 encoder",
+                    "png_xywh": [
+                      344,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "ISO100 AHD reference",
+                    "png_xywh": [
+                      512,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "SOOC ISO6400 JPEG",
+                    "png_xywh": [
+                      680,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "SOOC ISO100 JPEG",
+                    "png_xywh": [
+                      848,
+                      24,
+                      160,
+                      160
+                    ]
+                  }
+                ]
+              },
+              "rms_srgb8": 0.1643326149409585,
+              "max_srgb8": 1.0
+            }
+          ],
+          "source": {
+            "path": "/home/dllu/proj/demosaic/.cache/gfx-qualitative-20231231/2023-12-31-17-07-56_DSCF3842_7af769eaa6d030dfad426b272c29c286df13c88b.raf",
+            "sha256": "6b62382150df3d336e2847cfda2a83593e6223295d03f4e481c5326aee72ae7e"
+          },
+          "noise": {
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "method": "Disclosed nominal ISO6400 Sensor prior, not measured camera calibration. Reuses established DSCF3842 input-only estimate that was unreliable due insufficient intensity span. No parameter sweep/output selection."
+          },
+          "difference": {}
+        },
+        "mesh-profile3879": {
+          "rows": [
+            {
+              "id": "mesh-profile3879-fine-green-mesh-left",
+              "ROI": [
+                806,
+                6489,
+                160,
+                160
+              ],
+              "display": 16.0,
+              "board": {
+                "image": {
+                  "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/v120-512-mesh-profile3879-fine-green-mesh-left.png",
+                  "sha256": "58ba9ddd999f010ac8d2b465a0ec4b1335d9cdbd00df1465e808172703872707"
+                },
+                "panels": [
+                  {
+                    "name": "Noisy Malvar",
+                    "png_xywh": [
+                      8,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP32 encoder",
+                    "png_xywh": [
+                      176,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP16 encoder",
+                    "png_xywh": [
+                      344,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "ISO100 AHD reference",
+                    "png_xywh": [
+                      512,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "SOOC ISO6400 JPEG",
+                    "png_xywh": [
+                      680,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "SOOC ISO100 JPEG",
+                    "png_xywh": [
+                      848,
+                      24,
+                      160,
+                      160
+                    ]
+                  }
+                ]
+              },
+              "rms_srgb8": 0.1358806154926694,
+              "max_srgb8": 1.0
+            },
+            {
+              "id": "mesh-profile3879-fine-green-mesh-right",
+              "ROI": [
+                1026,
+                6449,
+                160,
+                160
+              ],
+              "display": 16.0,
+              "board": {
+                "image": {
+                  "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/v120-512-mesh-profile3879-fine-green-mesh-right.png",
+                  "sha256": "dfd77c63b05a9feb2bff320175447f480e062cf294b74edf9dd1bc608cb1f9b8"
+                },
+                "panels": [
+                  {
+                    "name": "Noisy Malvar",
+                    "png_xywh": [
+                      8,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP32 encoder",
+                    "png_xywh": [
+                      176,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP16 encoder",
+                    "png_xywh": [
+                      344,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "ISO100 AHD reference",
+                    "png_xywh": [
+                      512,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "SOOC ISO6400 JPEG",
+                    "png_xywh": [
+                      680,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "SOOC ISO100 JPEG",
+                    "png_xywh": [
+                      848,
+                      24,
+                      160,
+                      160
+                    ]
+                  }
+                ]
+              },
+              "rms_srgb8": 0.1445629188277547,
+              "max_srgb8": 1.0
+            }
+          ],
+          "source": {
+            "path": "/home/dllu/proj/demosaic/.cache/gfx-qualitative-20231231/2023-12-31-17-07-56_DSCF3842_7af769eaa6d030dfad426b272c29c286df13c88b.raf",
+            "sha256": "6b62382150df3d336e2847cfda2a83593e6223295d03f4e481c5326aee72ae7e"
+          },
+          "noise": {
+            "shot": 0.0014635775921166604,
+            "read": 1.0715704128646712e-06,
+            "source": "input Haar fit",
+            "method": "Fixed unmodified input-Haar profile from nearbyDSCF3879, camera/ISO-matched, establishedOct17beforethismeshcase. Not fitted to3842 outputs, reference, JPEG ornewnoiseestimates; notdedicatedflat/darkcalibration."
+          },
+          "difference": {}
+        }
+      },
+      "boards": {
+        "main": {
+          "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/v120-512-main.png",
+          "sha256": "d4030623783e620ebb39810292693eb00b4269946c84826a25684149dd6d2602"
+        },
+        "mesh": {
+          "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/v120-512-mesh.png",
+          "sha256": "05bf4d6d3daa856ff0ed69f3c9c91e090bd1b482322a9e361d6add70bc80ef00"
+        }
+      }
+    },
+    "outliers": {
+      "checkpoint": {
+        "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+        "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+      },
+      "confirmation": {
+        "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/v120-confirmation.json",
+        "sha256": "af9feb0aa6257857ce7da03bd802671d7b469c954aebcef9b18a3fc273b40848"
+      },
+      "rows": [
+        {
+          "kind": "highlight-loss",
+          "case": {
+            "photo": {
+              "attribution": "Coyau / Wikimedia Commons",
+              "author": "Coyau",
+              "bin_factor": 4,
+              "cache": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/73/73671761edca663664a9fb52048db7bd3d7dbc7e.npy",
+              "cache_sha256": "6208e6db4f24cc9f50069912ec36c0a896af87484c3196cb02f1a0874f09b614",
+              "color_space": "linear-sRGB",
+              "credit": "Own work",
+              "download_path": "images/73/67/73671761edca663664a9fb52048db7bd3d7dbc7e.jpg",
+              "dtype": "uint16",
+              "height": 3456,
+              "id": "73671761edca663664a9fb52048db7bd3d7dbc7e",
+              "license": "CC BY-SA 3.0",
+              "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+              "original_url": "https://upload.wikimedia.org/wikipedia/commons/4/42/Chou-rave_08.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+              "page_url": "https://commons.wikimedia.org/wiki/File:Chou-rave_08.jpg",
+              "sha1": "73671761edca663664a9fb52048db7bd3d7dbc7e",
+              "sha1_hex": "73671761edca663664a9fb52048db7bd3d7dbc7e",
+              "shape": [
+                864,
+                1152,
+                3
+              ],
+              "split": "test",
+              "title": "File:Chou-rave 08.jpg",
+              "width": 4608
+            },
+            "clean": {
+              "path": "/home/dllu/proj/demosaic/.cache/trunk-geometry/clean/73671761edca663664a9fb52048db7bd3d7dbc7e.npy",
+              "sha256": "22c636dffd2e411741e7997440232bca3bf1453ff42c83faa1bd50294a80a182"
+            },
+            "bin_factor": 2,
+            "xywh": [
+              352,
+              288,
+              1600,
+              1152
+            ]
+          },
+          "ROI": [
+            1104,
+            384,
+            160,
+            160
+          ],
+          "condition": "highlight",
+          "recipe": {
+            "pattern": "BGGR",
+            "wb": [
+              0.7244042382926053,
+              1.0,
+              2.695743379106522
+            ],
+            "camera_inverse": [
+              [
+                0.8812307994192685,
+                0.08620921176724072,
+                0.032559988813490696
+              ],
+              [
+                0.05076584663729479,
+                0.8253953360493127,
+                0.12383881731339257
+              ],
+              [
+                0.08578022105739351,
+                0.17132484291238126,
+                0.7428949360302253
+              ]
+            ],
+            "exposure": 4.0,
+            "shot": 8e-05,
+            "read": 2.56e-08,
+            "black": 0.03,
+            "noise_seed": 485025762253316508
+          },
+          "display": 0.25,
+          "rms_srgb8": 0.6087577001566387,
+          "max_srgb8": 1.0,
+          "scores": {
+            "4": {
+              "primary": 17.59372901916504,
+              "band": 17.577194213867188,
+              "interior": 17.59473991394043,
+              "standard": 31.59102439880371,
+              "chroma_MAE": 0.058991141617298126,
+              "gradient_MAE": 0.005215343087911606,
+              "headroom": 3.434522867202759,
+              "tiles": 2,
+              "trt": {
+                "trunk": 2,
+                "dino": 2
+              }
+            },
+            "0": {
+              "primary": 17.549972534179688,
+              "band": 17.534669876098633,
+              "interior": 17.5509090423584,
+              "standard": 31.595966339111328,
+              "chroma_MAE": 0.05942598357796669,
+              "gradient_MAE": 0.005213558673858643,
+              "headroom": 3.435879707336426
+            }
+          },
+          "triplet": {
+            "image": {
+              "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/v120-highlight-loss-triplet.png",
+              "sha256": "f6c72008a3f5a34fe2703815564a5c6cf21e7bf78a6f76fa88356f0dd0af8300"
+            },
+            "panels": [
+              {
+                "name": "Noisy Malvar",
+                "png_xywh": [
+                  8,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP16 encoder",
+                "png_xywh": [
+                  176,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "Exact clean GT",
+                "png_xywh": [
+                  344,
+                  24,
+                  160,
+                  160
+                ]
+              }
+            ]
+          },
+          "comparison": {
+            "image": {
+              "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/v120-highlight-loss.png",
+              "sha256": "a5e83b2c12ab8cf82f76ff204081456b449f200d6ad9d181165c7de70b786280"
+            },
+            "panels": [
+              {
+                "name": "Noisy Malvar",
+                "png_xywh": [
+                  8,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP32 encoder",
+                "png_xywh": [
+                  176,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP16 encoder",
+                "png_xywh": [
+                  344,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "Exact clean GT",
+                "png_xywh": [
+                  512,
+                  24,
+                  160,
+                  160
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "ordinary-loss",
+          "case": {
+            "photo": {
+              "attribution": "Coyau / Wikimedia Commons",
+              "author": "Coyau",
+              "bin_factor": 4,
+              "cache": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/73/73671761edca663664a9fb52048db7bd3d7dbc7e.npy",
+              "cache_sha256": "6208e6db4f24cc9f50069912ec36c0a896af87484c3196cb02f1a0874f09b614",
+              "color_space": "linear-sRGB",
+              "credit": "Own work",
+              "download_path": "images/73/67/73671761edca663664a9fb52048db7bd3d7dbc7e.jpg",
+              "dtype": "uint16",
+              "height": 3456,
+              "id": "73671761edca663664a9fb52048db7bd3d7dbc7e",
+              "license": "CC BY-SA 3.0",
+              "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+              "original_url": "https://upload.wikimedia.org/wikipedia/commons/4/42/Chou-rave_08.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+              "page_url": "https://commons.wikimedia.org/wiki/File:Chou-rave_08.jpg",
+              "sha1": "73671761edca663664a9fb52048db7bd3d7dbc7e",
+              "sha1_hex": "73671761edca663664a9fb52048db7bd3d7dbc7e",
+              "shape": [
+                864,
+                1152,
+                3
+              ],
+              "split": "test",
+              "title": "File:Chou-rave 08.jpg",
+              "width": 4608
+            },
+            "clean": {
+              "path": "/home/dllu/proj/demosaic/.cache/trunk-geometry/clean/73671761edca663664a9fb52048db7bd3d7dbc7e.npy",
+              "sha256": "22c636dffd2e411741e7997440232bca3bf1453ff42c83faa1bd50294a80a182"
+            },
+            "bin_factor": 2,
+            "xywh": [
+              352,
+              288,
+              1600,
+              1152
+            ]
+          },
+          "ROI": [
+            1432,
+            648,
+            160,
+            160
+          ],
+          "condition": "iso100",
+          "recipe": {
+            "pattern": "BGGR",
+            "wb": [
+              0.7244042382926053,
+              1.0,
+              2.695743379106522
+            ],
+            "camera_inverse": [
+              [
+                0.8812307994192685,
+                0.08620921176724072,
+                0.032559988813490696
+              ],
+              [
+                0.05076584663729479,
+                0.8253953360493127,
+                0.12383881731339257
+              ],
+              [
+                0.08578022105739351,
+                0.17132484291238126,
+                0.7428949360302253
+              ]
+            ],
+            "exposure": 1.0,
+            "shot": 2e-05,
+            "read": 1.6e-09,
+            "black": 0.03,
+            "noise_seed": 485025762253316508
+          },
+          "display": 1.0,
+          "rms_srgb8": 0.27371860550572735,
+          "max_srgb8": 1.0,
+          "scores": {
+            "4": {
+              "primary": 43.438316345214844,
+              "band": 43.596763610839844,
+              "interior": 43.428810119628906,
+              "standard": 43.43830490112305,
+              "chroma_MAE": 0.004173083230853081,
+              "gradient_MAE": 0.0037131095305085182,
+              "headroom": 1.3347561359405518,
+              "tiles": 2,
+              "trt": {
+                "trunk": 2,
+                "dino": 2
+              }
+            },
+            "0": {
+              "primary": 43.39964294433594,
+              "band": 43.60863494873047,
+              "interior": 43.38718795776367,
+              "standard": 43.399635314941406,
+              "chroma_MAE": 0.004195743706077337,
+              "gradient_MAE": 0.0037129451520740986,
+              "headroom": 1.3341106176376343
+            }
+          },
+          "triplet": {
+            "image": {
+              "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/v120-ordinary-loss-triplet.png",
+              "sha256": "6dd4ce4a919cce5868bd5e47769ab7af8f88a6981d194755506493582a8b1894"
+            },
+            "panels": [
+              {
+                "name": "Noisy Malvar",
+                "png_xywh": [
+                  8,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP16 encoder",
+                "png_xywh": [
+                  176,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "Exact clean GT",
+                "png_xywh": [
+                  344,
+                  24,
+                  160,
+                  160
+                ]
+              }
+            ]
+          },
+          "comparison": {
+            "image": {
+              "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/v120-ordinary-loss.png",
+              "sha256": "31343a52a01861b94d8b667b1545742046854da6f1dd6540998dbd54a29d83fa"
+            },
+            "panels": [
+              {
+                "name": "Noisy Malvar",
+                "png_xywh": [
+                  8,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP32 encoder",
+                "png_xywh": [
+                  176,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP16 encoder",
+                "png_xywh": [
+                  344,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "Exact clean GT",
+                "png_xywh": [
+                  512,
+                  24,
+                  160,
+                  160
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "factor4_outlier": {
+      "checkpoint": {
+        "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+        "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+      },
+      "large_native": {
+        "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/v120-large_native.json",
+        "sha256": "b0881c3cbc7fa4d126e59a352a27154fff688833239f4c842dc107e3b7ed523e"
+      },
+      "rows": [
+        {
+          "kind": "resonator",
+          "case": {
+            "photo": {
+              "attribution": null,
+              "author": "Mister rf",
+              "bin_factor": 4,
+              "cache": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/cb/cbd248d10f852aad8732c5d4b4cb539df0d10650.npy",
+              "cache_sha256": "0628e38fdf2aa08ee1a386b6ff84697e80d776ee5bb34978725ac3d651d06fe7",
+              "color_space": "linear-sRGB",
+              "credit": "Own work",
+              "download_path": "images/cb/d2/cbd248d10f852aad8732c5d4b4cb539df0d10650.jpg",
+              "dtype": "uint16",
+              "height": 5200,
+              "id": "cbd248d10f852aad8732c5d4b4cb539df0d10650",
+              "license": "CC BY-SA 4.0",
+              "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+              "original_url": "https://upload.wikimedia.org/wikipedia/commons/d/dd/FEM2-018-500-3V-1_disc_flexural_resonators_details_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+              "page_url": "https://commons.wikimedia.org/wiki/File:FEM2-018-500-3V-1_disc_flexural_resonators_details_02.jpg",
+              "sha1": "cbd248d10f852aad8732c5d4b4cb539df0d10650",
+              "sha1_hex": "cbd248d10f852aad8732c5d4b4cb539df0d10650",
+              "shape": [
+                1300,
+                1602,
+                3
+              ],
+              "split": "test",
+              "title": "File:FEM2-018-500-3V-1 disc flexural resonators details 02.jpg",
+              "width": 6410
+            },
+            "clean": {
+              "path": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/cb/cbd248d10f852aad8732c5d4b4cb539df0d10650.npy",
+              "sha256": "0628e38fdf2aa08ee1a386b6ff84697e80d776ee5bb34978725ac3d651d06fe7"
+            },
+            "bin_factor": 4,
+            "xywh": [
+              224,
+              74,
+              1152,
+              1152
+            ]
+          },
+          "ROI": [
+            248,
+            688,
+            160,
+            160
+          ],
+          "condition": "iso100",
+          "recipe": {
+            "pattern": "GBRG",
+            "wb": [
+              1.5464778628031486,
+              1.0,
+              1.2166189287774967
+            ],
+            "camera_inverse": [
+              [
+                0.6969805343498959,
+                0.16145371317926682,
+                0.14156575247083722
+              ],
+              [
+                0.024633940629370778,
+                0.6412967548567133,
+                0.33406930451391587
+              ],
+              [
+                0.09418330823530288,
+                0.20048255365465525,
+                0.7053341381100419
+              ]
+            ],
+            "exposure": 1.0,
+            "shot": 2e-05,
+            "read": 1.6e-09,
+            "black": 0.03,
+            "noise_seed": 2144759553903028273
+          },
+          "display": 1.0,
+          "rms_srgb8": 0.24049644834522332,
+          "max_srgb8": 1.0,
+          "scores": {
+            "4": {
+              "primary": 36.704002380371094,
+              "band": 37.027488708496094,
+              "interior": 36.68571090698242,
+              "standard": 36.70402145385742,
+              "chroma_MAE": 0.007231746334582567,
+              "gradient_MAE": 0.0026002773083746433,
+              "headroom": 1.1619549989700317,
+              "tiles": 1,
+              "trt": {
+                "trunk": 1,
+                "dino": 1
+              }
+            },
+            "0": {
+              "primary": 36.57845687866211,
+              "band": 36.89897918701172,
+              "interior": 36.56032180786133,
+              "standard": 36.57847213745117,
+              "chroma_MAE": 0.00734182633459568,
+              "gradient_MAE": 0.002602044492959976,
+              "headroom": 1.1631481647491455
+            }
+          },
+          "triplet": {
+            "image": {
+              "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/v120-resonator-triplet.png",
+              "sha256": "00f9fc200e1d4c38d699811e1b7604cd8038a0bba93f321c3f72afabd0662832"
+            },
+            "panels": [
+              {
+                "name": "Noisy Malvar",
+                "png_xywh": [
+                  8,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP16 encoder",
+                "png_xywh": [
+                  176,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "Exact clean GT",
+                "png_xywh": [
+                  344,
+                  24,
+                  160,
+                  160
+                ]
+              }
+            ]
+          },
+          "comparison": {
+            "image": {
+              "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/v120-resonator.png",
+              "sha256": "1ad17c27b75da69f2f0e57e0f1d9d6b49ad3387ba2cea203181f929073b5c061"
+            },
+            "panels": [
+              {
+                "name": "Noisy Malvar",
+                "png_xywh": [
+                  8,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP32 encoder",
+                "png_xywh": [
+                  176,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP16 encoder",
+                "png_xywh": [
+                  344,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "Exact clean GT",
+                "png_xywh": [
+                  512,
+                  24,
+                  160,
+                  160
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "corpus": {
+    "large": {
+      "checkpoint": {
+        "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-scaling-v3/checkpoint-recovery-v7/work/artifacts/train/long100k/step100000.pt",
+        "sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760"
+      },
+      "engine": {
+        "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+        "checkpoint_sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760",
+        "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+        "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+        "gpu": "NVIDIA GB10",
+        "capability": [
+          12,
+          1
+        ],
+        "cuda": "13.0",
+        "tensorrt": "11.4.0.106",
+        "tile": 1152,
+        "batch_size": 1,
+        "plans": {
+          "trunk": {
+            "sha256": "80b18286430f0fe3e4e370733683a47ecd30c2bcfc584a59272bedd5c5190651",
+            "compiled": false
+          },
+          "dino": {
+            "sha256": "55bbfbed66be2996b562f1e3956e108f87e5daa2a34668592c5f5e4097f0a867",
+            "compiled": false
+          }
+        },
+        "first_encoder_residual_dtype": "float16",
+        "fp16_encoder_graph_sha256": "f5f254862ed4290c85f2ee7819c19b119d7bf9c13d77ac7be786d0e7e4bca27e",
+        "combined_fp32_head": true,
+        "ordered_fp32_tail": true,
+        "anchored_fp32_projection": true,
+        "setup_seconds": 0.20931234792806208
+      },
+      "sets": {
+        "main": {
+          "source": {
+            "path": "/home/dllu/proj/demosaic/.cache/gfx-qualitative-20231231/2023-12-31-17-13-27_DSCF3879_0412de8b8eaac075351e2fe2605cd2558376d7f4.raf",
+            "sha256": "15b98ea5d27a88a698cc8fd350fa433ff953aa570b379d7feab975c4a8b60634"
+          },
+          "noise": {
+            "shot": 0.00128,
+            "read": 6.553600000000001e-06
+          },
+          "images": [
+            {
+              "path": "/home/dllu/proj/demosaic/.cache/export-speed/new-corpus-run.tif",
+              "sha256": "8215aa78ed381ec826dbea279fc6802a52095ce47a2b30410c3dee77a939304e"
+            },
+            {
+              "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/corpus-main-1152.tif",
+              "sha256": "8dcf61a340a252c595fd9cabb1627b212bb2b5e9cc223da6bd4ca799a06a4b0d"
+            }
+          ],
+          "scales": [
+            2.8881397247314453,
+            2.8868203163146973
+          ],
+          "difference": {
+            "rms_DN16": 2.373386340296349,
+            "max_DN16": 642.640625,
+            "bright_rms_DN16": 57.819251779462114,
+            "bright_pixels": 148155,
+            "peak_box": [
+              5280,
+              2560,
+              160,
+              160
+            ]
+          },
+          "rows": [
+            {
+              "id": "main-overcast-sky",
+              "ROI": [
+                5800,
+                1400,
+                160,
+                160
+              ],
+              "display": 4.0,
+              "reference": {
+                "path": "/home/dllu/proj/demosaic/.cache/trunk-geometry/corpus-main-overcast-sky.png",
+                "sha256": "e05790b0c30e18801bc8c7c2aeb55d08b466f21734b9eed37b5dac5746128f8d"
+              },
+              "rms_srgb8": 0.1879508468545256,
+              "max_srgb8": 1.0,
+              "board": {
+                "image": {
+                  "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/corpus-main-overcast-sky.png",
+                  "sha256": "490e5b51c647c5527308396960e56550883ae46979b36a01581ddf5ccb6bb8a8"
+                },
+                "panels": [
+                  {
+                    "name": "Noisy Malvar",
+                    "png_xywh": [
+                      8,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP32 encoder",
+                    "png_xywh": [
+                      176,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP16 encoder",
+                    "png_xywh": [
+                      344,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "ISO100 AHD reference",
+                    "png_xywh": [
+                      512,
+                      24,
+                      160,
+                      160
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "main-building-detail",
+              "ROI": [
+                5790,
+                2690,
+                160,
+                160
+              ],
+              "display": 4.0,
+              "reference": {
+                "path": "/home/dllu/proj/demosaic/.cache/trunk-geometry/corpus-main-building-detail.png",
+                "sha256": "645406bfe3162f08fd814252096edea2245b809a27cbb6941d19245b42a084b3"
+              },
+              "rms_srgb8": 0.2008445709165838,
+              "max_srgb8": 1.0,
+              "board": {
+                "image": {
+                  "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/corpus-main-building-detail.png",
+                  "sha256": "7d6f10fcc2b82900b687334a037237509a84aa1ac105024b73ea0fd4216274e8"
+                },
+                "panels": [
+                  {
+                    "name": "Noisy Malvar",
+                    "png_xywh": [
+                      8,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP32 encoder",
+                    "png_xywh": [
+                      176,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP16 encoder",
+                    "png_xywh": [
+                      344,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "ISO100 AHD reference",
+                    "png_xywh": [
+                      512,
+                      24,
+                      160,
+                      160
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "main-foliage",
+              "ROI": [
+                8890,
+                5570,
+                160,
+                160
+              ],
+              "display": 4.0,
+              "reference": {
+                "path": "/home/dllu/proj/demosaic/.cache/trunk-geometry/corpus-main-foliage.png",
+                "sha256": "857ea3bf4319be94e6f31415d870bf1b0fda22fd7d40d69ee67a4dc1b7414b61"
+              },
+              "rms_srgb8": 0.18977783063361223,
+              "max_srgb8": 2.0,
+              "board": {
+                "image": {
+                  "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/corpus-main-foliage.png",
+                  "sha256": "c8f381724ba5aafbfb40aa76fc928e3d594331978ad430b055d44838f1a69771"
+                },
+                "panels": [
+                  {
+                    "name": "Noisy Malvar",
+                    "png_xywh": [
+                      8,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP32 encoder",
+                    "png_xywh": [
+                      176,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP16 encoder",
+                    "png_xywh": [
+                      344,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "ISO100 AHD reference",
+                    "png_xywh": [
+                      512,
+                      24,
+                      160,
+                      160
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "main-chain-link-fence",
+              "ROI": [
+                2240,
+                6000,
+                160,
+                160
+              ],
+              "display": 4.0,
+              "reference": {
+                "path": "/home/dllu/proj/demosaic/.cache/trunk-geometry/corpus-main-chain-link-fence.png",
+                "sha256": "6fc6ed89561d2259cfb79285153664394d2fea26cf6e03f63847f783f0fcd302"
+              },
+              "rms_srgb8": 0.20181468397187224,
+              "max_srgb8": 1.0,
+              "board": {
+                "image": {
+                  "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/corpus-main-chain-link-fence.png",
+                  "sha256": "c6dd00c1cf2a4b48efd203a3c0587e8496f02240622215e0e2c45c29cb234797"
+                },
+                "panels": [
+                  {
+                    "name": "Noisy Malvar",
+                    "png_xywh": [
+                      8,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP32 encoder",
+                    "png_xywh": [
+                      176,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP16 encoder",
+                    "png_xywh": [
+                      344,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "ISO100 AHD reference",
+                    "png_xywh": [
+                      512,
+                      24,
+                      160,
+                      160
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "mesh-nominal": {
+          "source": {
+            "path": "/home/dllu/proj/demosaic/.cache/gfx-qualitative-20231231/2023-12-31-17-07-56_DSCF3842_7af769eaa6d030dfad426b272c29c286df13c88b.raf",
+            "sha256": "6b62382150df3d336e2847cfda2a83593e6223295d03f4e481c5326aee72ae7e"
+          },
+          "noise": {
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "method": "Disclosed nominal ISO6400 Sensor prior, not measured camera calibration. Reuses established DSCF3842 input-only estimate that was unreliable due insufficient intensity span. No parameter sweep/output selection."
+          },
+          "images": [
+            {
+              "path": "/home/dllu/proj/demosaic/.cache/export-speed/new-corpus-mesh-nominal.tif",
+              "sha256": "871836693422c84a6e07de185dde67ef063e0026a04ee5f37edd2e4a759eff54"
+            },
+            {
+              "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/corpus-cab-nominal.tif",
+              "sha256": "791e272e242b05634c80b756562823fc92b5e858a2f19870253d5c0706b00e62"
+            }
+          ],
+          "scales": [
+            2.52667236328125,
+            2.527045488357544
+          ],
+          "difference": {
+            "rms_DN16": 5.094045846740864,
+            "max_DN16": 1082.6484375,
+            "bright_rms_DN16": 112.99091271046477,
+            "bright_pixels": 202226,
+            "peak_box": [
+              4160,
+              2560,
+              160,
+              160
+            ]
+          },
+          "rows": [
+            {
+              "id": "mesh-nominal-fine-green-mesh-left",
+              "ROI": [
+                806,
+                6489,
+                160,
+                160
+              ],
+              "display": 16.0,
+              "reference": {
+                "path": "/home/dllu/proj/demosaic/.cache/trunk-geometry/corpus-mesh-nominal-fine-green-mesh-left.png",
+                "sha256": "51d9877deb62ab33e6441712104caa93d08d27df010570e640038d54b3f682f2"
+              },
+              "rms_srgb8": 0.1991518474263629,
+              "max_srgb8": 2.0,
+              "board": {
+                "image": {
+                  "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/corpus-mesh-nominal-fine-green-mesh-left.png",
+                  "sha256": "a87589d14be9a5238a13e69ac10361b9247b3f184c74b2acc2c3ad80e54e68f1"
+                },
+                "panels": [
+                  {
+                    "name": "Noisy Malvar",
+                    "png_xywh": [
+                      8,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP32 encoder",
+                    "png_xywh": [
+                      176,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP16 encoder",
+                    "png_xywh": [
+                      344,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "ISO100 AHD reference",
+                    "png_xywh": [
+                      512,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "SOOC ISO6400 JPEG",
+                    "png_xywh": [
+                      680,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "SOOC ISO100 JPEG",
+                    "png_xywh": [
+                      848,
+                      24,
+                      160,
+                      160
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "mesh-nominal-fine-green-mesh-right",
+              "ROI": [
+                1026,
+                6449,
+                160,
+                160
+              ],
+              "display": 16.0,
+              "reference": {
+                "path": "/home/dllu/proj/demosaic/.cache/trunk-geometry/corpus-mesh-nominal-fine-green-mesh-right.png",
+                "sha256": "51be553b3e34702c756be7877d101cbede58a05bc03d60bad3fdaf10d416a1e6"
+              },
+              "rms_srgb8": 0.18690879014464068,
+              "max_srgb8": 1.0,
+              "board": {
+                "image": {
+                  "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/corpus-mesh-nominal-fine-green-mesh-right.png",
+                  "sha256": "51210f45b6f3355b10723cf0b422560f6ded3ee271b9581d1c30fa6b09e0f7ef"
+                },
+                "panels": [
+                  {
+                    "name": "Noisy Malvar",
+                    "png_xywh": [
+                      8,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP32 encoder",
+                    "png_xywh": [
+                      176,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP16 encoder",
+                    "png_xywh": [
+                      344,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "ISO100 AHD reference",
+                    "png_xywh": [
+                      512,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "SOOC ISO6400 JPEG",
+                    "png_xywh": [
+                      680,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "SOOC ISO100 JPEG",
+                    "png_xywh": [
+                      848,
+                      24,
+                      160,
+                      160
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "mesh-profile3879": {
+          "source": {
+            "path": "/home/dllu/proj/demosaic/.cache/gfx-qualitative-20231231/2023-12-31-17-07-56_DSCF3842_7af769eaa6d030dfad426b272c29c286df13c88b.raf",
+            "sha256": "6b62382150df3d336e2847cfda2a83593e6223295d03f4e481c5326aee72ae7e"
+          },
+          "noise": {
+            "shot": 0.0014635775921166604,
+            "read": 1.0715704128646712e-06,
+            "source": "input Haar fit",
+            "method": "Fixed unmodified input-Haar profile from nearbyDSCF3879, camera/ISO-matched, establishedOct17beforethismeshcase. Not fitted to3842 outputs, reference, JPEG ornewnoiseestimates; notdedicatedflat/darkcalibration."
+          },
+          "images": [
+            {
+              "path": "/home/dllu/proj/demosaic/.cache/export-speed/new-corpus-mesh-profile3879.tif",
+              "sha256": "65acf8e4dc3ccee9e7d7d873ffe9867e327cc8855b4f0634430bf6d1cdf4ca02"
+            },
+            {
+              "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/corpus-cab-transferred.tif",
+              "sha256": "dfc11bcd62cac97b9e35bc28a963a8d86fdd950cae198dafe1e907b1011a17a4"
+            }
+          ],
+          "scales": [
+            2.570037841796875,
+            2.570674419403076
+          ],
+          "difference": {
+            "rms_DN16": 2.7137472291588067,
+            "max_DN16": 650.8359375,
+            "bright_rms_DN16": 58.23477224748161,
+            "bright_pixels": 202063,
+            "peak_box": [
+              4160,
+              2560,
+              160,
+              160
+            ]
+          },
+          "rows": [
+            {
+              "id": "mesh-profile3879-fine-green-mesh-left",
+              "ROI": [
+                806,
+                6489,
+                160,
+                160
+              ],
+              "display": 16.0,
+              "reference": {
+                "path": "/home/dllu/proj/demosaic/.cache/trunk-geometry/corpus-mesh-profile3879-fine-green-mesh-left.png",
+                "sha256": "f284e152c42b72250710234347329f9314be12cc08b61f69aa11dfdd3fb3901c"
+              },
+              "rms_srgb8": 0.19219808575182706,
+              "max_srgb8": 1.0,
+              "board": {
+                "image": {
+                  "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/corpus-mesh-profile3879-fine-green-mesh-left.png",
+                  "sha256": "bd75c4c8a3ecd14791a502ecdc04bfefbffc16b3dc104b67f2bbf7fe416c0c8b"
+                },
+                "panels": [
+                  {
+                    "name": "Noisy Malvar",
+                    "png_xywh": [
+                      8,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP32 encoder",
+                    "png_xywh": [
+                      176,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP16 encoder",
+                    "png_xywh": [
+                      344,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "ISO100 AHD reference",
+                    "png_xywh": [
+                      512,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "SOOC ISO6400 JPEG",
+                    "png_xywh": [
+                      680,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "SOOC ISO100 JPEG",
+                    "png_xywh": [
+                      848,
+                      24,
+                      160,
+                      160
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "mesh-profile3879-fine-green-mesh-right",
+              "ROI": [
+                1026,
+                6449,
+                160,
+                160
+              ],
+              "display": 16.0,
+              "reference": {
+                "path": "/home/dllu/proj/demosaic/.cache/trunk-geometry/corpus-mesh-profile3879-fine-green-mesh-right.png",
+                "sha256": "18b8945873421788855fa38cc33be9fe87631f03692b6a42e5afa14877e43795"
+              },
+              "rms_srgb8": 0.19111106064275818,
+              "max_srgb8": 1.0,
+              "board": {
+                "image": {
+                  "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/corpus-mesh-profile3879-fine-green-mesh-right.png",
+                  "sha256": "be897ebcae71c3ae3841e855e3ff446d6959f969a360a757fa1d4b0b492e414b"
+                },
+                "panels": [
+                  {
+                    "name": "Noisy Malvar",
+                    "png_xywh": [
+                      8,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP32 encoder",
+                    "png_xywh": [
+                      176,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP16 encoder",
+                    "png_xywh": [
+                      344,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "ISO100 AHD reference",
+                    "png_xywh": [
+                      512,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "SOOC ISO6400 JPEG",
+                    "png_xywh": [
+                      680,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "SOOC ISO100 JPEG",
+                    "png_xywh": [
+                      848,
+                      24,
+                      160,
+                      160
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "boards": {
+        "nominal": {
+          "image": {
+            "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/corpus-bright-nominal.png",
+            "sha256": "7c54e0815121999134354ff35104e220f2f37a3a178c8dd493a0669d181d14a4"
+          },
+          "panels": [
+            {
+              "name": "Noisy Malvar",
+              "png_xywh": [
+                8,
+                24,
+                160,
+                160
+              ]
+            },
+            {
+              "name": "FP32 encoder",
+              "png_xywh": [
+                176,
+                24,
+                160,
+                160
+              ]
+            },
+            {
+              "name": "FP16 encoder",
+              "png_xywh": [
+                344,
+                24,
+                160,
+                160
+              ]
+            }
+          ]
+        },
+        "pull": {
+          "image": {
+            "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/corpus-bright-pull.png",
+            "sha256": "a451d0ec33ad98d31b4ec585503621edc15836184ce3da5298e4328bcbeca4bf"
+          },
+          "panels": [
+            {
+              "name": "Noisy Malvar",
+              "png_xywh": [
+                8,
+                24,
+                160,
+                160
+              ]
+            },
+            {
+              "name": "FP32 encoder",
+              "png_xywh": [
+                176,
+                24,
+                160,
+                160
+              ]
+            },
+            {
+              "name": "FP16 encoder",
+              "png_xywh": [
+                344,
+                24,
+                160,
+                160
+              ]
+            }
+          ]
+        },
+        "main": {
+          "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/corpus-main.png",
+          "sha256": "67f68fc63a2e308bc0785f9516d8b753a9c0b4e36feff2e432d7490ae775025c"
+        },
+        "mesh": {
+          "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/corpus-mesh.png",
+          "sha256": "7f2f9ece36d6c85ab1019cfc604f844f87837e118fb35d9980662961ed2c2b9b"
+        }
+      },
+      "exact": [
+        {
+          "prior": {
+            "path": "/home/dllu/proj/demosaic/docs/images/gb10-tile-geometry-v1/corpus-typical-dark-triplet.png",
+            "sha256": "ab238f13f53f47318d0056da1c5508bd60444e2e3a6214b093d8f756aa43d01f"
+          },
+          "case": {
+            "photo": {
+              "attribution": "Photograph by Rama, Wikimedia Commons, Cc-by-sa-2.0-fr",
+              "author": "Photograph by Rama, Wikimedia Commons, Cc-by-sa-2.0-fr",
+              "bin_factor": 4,
+              "cache": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/62/62bb1941c3080e77659879080352e38ca1148c77.npy",
+              "cache_sha256": "fee5bd3da3ad421a6c291345472307aee0337f66f81e8ef85afec3c6ba2365dd",
+              "color_space": "linear-sRGB",
+              "credit": "Rama Own work",
+              "download_path": "images/62/bb/62bb1941c3080e77659879080352e38ca1148c77.jpg",
+              "dtype": "uint16",
+              "height": 5616,
+              "id": "62bb1941c3080e77659879080352e38ca1148c77",
+              "license": "CC BY-SA 2.0 fr",
+              "license_url": "https://creativecommons.org/licenses/by-sa/2.0/fr/deed.en",
+              "original_url": "https://upload.wikimedia.org/wikipedia/commons/3/33/Isis-Hathor_and_Horus-MBA_Lyon_H1536-IMG_0165.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+              "page_url": "https://commons.wikimedia.org/wiki/File:Isis-Hathor_and_Horus-MBA_Lyon_H1536-IMG_0165.jpg",
+              "sha1": "62bb1941c3080e77659879080352e38ca1148c77",
+              "sha1_hex": "62bb1941c3080e77659879080352e38ca1148c77",
+              "shape": [
+                1404,
+                936,
+                3
+              ],
+              "split": "test",
+              "title": "File:Isis-Hathor and Horus-MBA Lyon H1536-IMG 0165.jpg",
+              "width": 3744
+            },
+            "clean": {
+              "path": "/home/dllu/proj/demosaic/.cache/trunk-geometry/clean/62bb1941c3080e77659879080352e38ca1148c77.npy",
+              "sha256": "d5a17eb754f737db60f32a4fda1be36aaef3ce4e6da8ce2d7271f0828b6b0adc"
+            },
+            "bin_factor": 2,
+            "xywh": [
+              360,
+              604,
+              1152,
+              1600
+            ]
+          },
+          "recipe": {
+            "pattern": "RGGB",
+            "wb": [
+              1.6588520691800066,
+              1.0,
+              2.4638154307631503
+            ],
+            "camera_inverse": [
+              [
+                0.8287587627534392,
+                0.08234908116773913,
+                0.08889215607882162
+              ],
+              [
+                0.05366278211404164,
+                0.8765119426464445,
+                0.06982527523951389
+              ],
+              [
+                0.04485200591993329,
+                0.1032564512690514,
+                0.8518915428110153
+              ]
+            ],
+            "exposure": 1.0,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 4042508170994204235
+          },
+          "ROI": [
+            496,
+            720,
+            160,
+            160
+          ],
+          "display": 1.0,
+          "name": "typical-dark",
+          "scales": [
+            1.2165162563323975,
+            1.2165464162826538
+          ],
+          "rms_srgb8": 0.0733321496116585,
+          "max_srgb8": 1.0,
+          "comparison": {
+            "image": {
+              "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/corpus-typical-dark.png",
+              "sha256": "5debb1392d91284a7eb8d8fa9b13b0726050c9c58dd292b076a7e09a2762377b"
+            },
+            "panels": [
+              {
+                "name": "Noisy Malvar",
+                "png_xywh": [
+                  8,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP32 encoder",
+                "png_xywh": [
+                  176,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP16 encoder",
+                "png_xywh": [
+                  344,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "Exact clean GT",
+                "png_xywh": [
+                  512,
+                  24,
+                  160,
+                  160
+                ]
+              }
+            ]
+          },
+          "triplet": {
+            "image": {
+              "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/corpus-typical-dark-triplet.png",
+              "sha256": "5c643632ca5117191577106caa80cec038681b1171d6fdee90f1a462cf0ae6e3"
+            },
+            "panels": [
+              {
+                "name": "Noisy Malvar",
+                "png_xywh": [
+                  8,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP16 encoder",
+                "png_xywh": [
+                  176,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "Exact clean GT",
+                "png_xywh": [
+                  344,
+                  24,
+                  160,
+                  160
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "prior": {
+            "path": "/home/dllu/proj/demosaic/docs/images/gb10-tile-geometry-v1/corpus-gain-triplet.png",
+            "sha256": "974fa61f8b707790502beb9226477ebdcdf5a72cbd080e92f343be7077cdb80e"
+          },
+          "case": {
+            "photo": {
+              "attribution": "Friedrich Haag",
+              "author": "Friedrich Haag",
+              "bin_factor": 4,
+              "cache": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/17/1756bf181bd65cdad439556dec0f58b161221172.npy",
+              "cache_sha256": "6c5ca86021ed35b750284a87b8f44ab1524075cb462814c69ee996c6c6a7f40d",
+              "color_space": "linear-sRGB",
+              "credit": "Self-photographed",
+              "download_path": "images/17/56/1756bf181bd65cdad439556dec0f58b161221172.jpg",
+              "dtype": "uint16",
+              "height": 3567,
+              "id": "1756bf181bd65cdad439556dec0f58b161221172",
+              "license": "CC BY-SA 4.0",
+              "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+              "original_url": "https://upload.wikimedia.org/wikipedia/commons/4/4f/M%C3%BCnsing_Am_Kirchberg_2_034_2023_04_26.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+              "page_url": "https://commons.wikimedia.org/wiki/File:M%C3%BCnsing_Am_Kirchberg_2_034_2023_04_26.jpg",
+              "sha1": "1756bf181bd65cdad439556dec0f58b161221172",
+              "sha1_hex": "1756bf181bd65cdad439556dec0f58b161221172",
+              "shape": [
+                891,
+                1257,
+                3
+              ],
+              "split": "test",
+              "title": "File:M\u00fcnsing Am Kirchberg 2 034 2023 04 26.jpg",
+              "width": 5029
+            },
+            "clean": {
+              "path": "/home/dllu/proj/demosaic/.cache/trunk-geometry/clean/1756bf181bd65cdad439556dec0f58b161221172.npy",
+              "sha256": "6c039d5e4e30bc246aa78a10c89e962e7eb8e0ea873fd3763061a387aa45f6e6"
+            },
+            "bin_factor": 2,
+            "xywh": [
+              456,
+              314,
+              1600,
+              1152
+            ]
+          },
+          "recipe": {
+            "pattern": "BGGR",
+            "wb": [
+              2.340166570289087,
+              1.0,
+              1.5516860048415602
+            ],
+            "camera_inverse": [
+              [
+                0.8961474189487797,
+                0.07035405680028926,
+                0.03349852425093104
+              ],
+              [
+                0.11410544591421162,
+                0.7945004332314185,
+                0.09139412085436992
+              ],
+              [
+                0.057467005397385876,
+                0.04960845496659717,
+                0.8929245396360169
+              ]
+            ],
+            "exposure": 4.0,
+            "shot": 8e-05,
+            "read": 2.56e-08,
+            "black": 0.03,
+            "noise_seed": 158792368504799458
+          },
+          "ROI": [
+            1376,
+            8,
+            160,
+            160
+          ],
+          "display": 0.25,
+          "name": "gain",
+          "scales": [
+            2.1988863945007324,
+            2.1972169876098633
+          ],
+          "rms_srgb8": 0.2804618586664979,
+          "max_srgb8": 1.0,
+          "comparison": {
+            "image": {
+              "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/corpus-gain.png",
+              "sha256": "7011fc30a72a5c03421bd807604de9eb1d3f9b71fb6d54f11f83ecbeba6c6b28"
+            },
+            "panels": [
+              {
+                "name": "Noisy Malvar",
+                "png_xywh": [
+                  8,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP32 encoder",
+                "png_xywh": [
+                  176,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP16 encoder",
+                "png_xywh": [
+                  344,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "Exact clean GT",
+                "png_xywh": [
+                  512,
+                  24,
+                  160,
+                  160
+                ]
+              }
+            ]
+          },
+          "triplet": {
+            "image": {
+              "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/corpus-gain-triplet.png",
+              "sha256": "048b5eb0b97ce09ea8bd03d5d8366223c6995f61901ae7802fae5ea8be294741"
+            },
+            "panels": [
+              {
+                "name": "Noisy Malvar",
+                "png_xywh": [
+                  8,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP16 encoder",
+                "png_xywh": [
+                  176,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "Exact clean GT",
+                "png_xywh": [
+                  344,
+                  24,
+                  160,
+                  160
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "prior": {
+            "path": "/home/dllu/proj/demosaic/docs/images/gb10-tile-geometry-v1/corpus-loss-triplet.png",
+            "sha256": "a8adf6ef452c47ed9a3c9b9130994dd42477cf091cacd93e6ac2ebd6a4ecb95e"
+          },
+          "case": {
+            "photo": {
+              "attribution": "Coyau / Wikimedia Commons",
+              "author": "Coyau",
+              "bin_factor": 4,
+              "cache": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/73/73671761edca663664a9fb52048db7bd3d7dbc7e.npy",
+              "cache_sha256": "6208e6db4f24cc9f50069912ec36c0a896af87484c3196cb02f1a0874f09b614",
+              "color_space": "linear-sRGB",
+              "credit": "Own work",
+              "download_path": "images/73/67/73671761edca663664a9fb52048db7bd3d7dbc7e.jpg",
+              "dtype": "uint16",
+              "height": 3456,
+              "id": "73671761edca663664a9fb52048db7bd3d7dbc7e",
+              "license": "CC BY-SA 3.0",
+              "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+              "original_url": "https://upload.wikimedia.org/wikipedia/commons/4/42/Chou-rave_08.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+              "page_url": "https://commons.wikimedia.org/wiki/File:Chou-rave_08.jpg",
+              "sha1": "73671761edca663664a9fb52048db7bd3d7dbc7e",
+              "sha1_hex": "73671761edca663664a9fb52048db7bd3d7dbc7e",
+              "shape": [
+                864,
+                1152,
+                3
+              ],
+              "split": "test",
+              "title": "File:Chou-rave 08.jpg",
+              "width": 4608
+            },
+            "clean": {
+              "path": "/home/dllu/proj/demosaic/.cache/trunk-geometry/clean/73671761edca663664a9fb52048db7bd3d7dbc7e.npy",
+              "sha256": "22c636dffd2e411741e7997440232bca3bf1453ff42c83faa1bd50294a80a182"
+            },
+            "bin_factor": 2,
+            "xywh": [
+              352,
+              288,
+              1600,
+              1152
+            ]
+          },
+          "recipe": {
+            "pattern": "BGGR",
+            "wb": [
+              0.7244042382926053,
+              1.0,
+              2.695743379106522
+            ],
+            "camera_inverse": [
+              [
+                0.8812307994192685,
+                0.08620921176724072,
+                0.032559988813490696
+              ],
+              [
+                0.05076584663729479,
+                0.8253953360493127,
+                0.12383881731339257
+              ],
+              [
+                0.08578022105739351,
+                0.17132484291238126,
+                0.7428949360302253
+              ]
+            ],
+            "exposure": 1.0,
+            "shot": 2e-05,
+            "read": 1.6e-09,
+            "black": 0.03,
+            "noise_seed": 485025762253316508
+          },
+          "ROI": [
+            1360,
+            192,
+            160,
+            160
+          ],
+          "display": 1.0,
+          "name": "loss",
+          "scales": [
+            1.3231908082962036,
+            1.3230113983154297
+          ],
+          "rms_srgb8": 0.2584509141016917,
+          "max_srgb8": 1.0,
+          "comparison": {
+            "image": {
+              "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/corpus-loss.png",
+              "sha256": "1b98b622f66783aaa9eb549abac50593645e91dcc1c750267f565d988e9fee06"
+            },
+            "panels": [
+              {
+                "name": "Noisy Malvar",
+                "png_xywh": [
+                  8,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP32 encoder",
+                "png_xywh": [
+                  176,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP16 encoder",
+                "png_xywh": [
+                  344,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "Exact clean GT",
+                "png_xywh": [
+                  512,
+                  24,
+                  160,
+                  160
+                ]
+              }
+            ]
+          },
+          "triplet": {
+            "image": {
+              "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/corpus-loss-triplet.png",
+              "sha256": "f5430bca7a69938cc3daf1014a6c70636dbf21ac2f6e02f2fa102ddb066db5ba"
+            },
+            "panels": [
+              {
+                "name": "Noisy Malvar",
+                "png_xywh": [
+                  8,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP16 encoder",
+                "png_xywh": [
+                  176,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "Exact clean GT",
+                "png_xywh": [
+                  344,
+                  24,
+                  160,
+                  160
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "small": {
+      "checkpoint": {
+        "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-scaling-v3/checkpoint-recovery-v7/work/artifacts/train/long100k/step100000.pt",
+        "sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760"
+      },
+      "files": [
+        {
+          "path": "/home/dllu/proj/demosaic/.cache/trunk-geometry/corpus-baseline-final.tif",
+          "sha256": "0397c847328d19d23b233e06dcb766d071441cab7251b1f8318bcddaee30f176"
+        },
+        {
+          "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/corpus-main-512.tif",
+          "sha256": "2ab3f12011eb3aa11d0c7e4eb4dd0436ada3d1ff42c712246677b98fa46708ee"
+        }
+      ],
+      "groups": {
+        "main": {
+          "rows": [
+            {
+              "id": "main-overcast-sky",
+              "ROI": [
+                5800,
+                1400,
+                160,
+                160
+              ],
+              "display": 4.0,
+              "board": {
+                "image": {
+                  "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/corpus-512-main-overcast-sky.png",
+                  "sha256": "bd0a34e1b0b6c87b911318f266b1150cfcdea7674230d78648d682e5c884efd9"
+                },
+                "panels": [
+                  {
+                    "name": "Noisy Malvar",
+                    "png_xywh": [
+                      8,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP32 encoder",
+                    "png_xywh": [
+                      176,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP16 encoder",
+                    "png_xywh": [
+                      344,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "ISO100 AHD reference",
+                    "png_xywh": [
+                      512,
+                      24,
+                      160,
+                      160
+                    ]
+                  }
+                ]
+              },
+              "rms_srgb8": 0.26073314103376527,
+              "max_srgb8": 1.0
+            },
+            {
+              "id": "main-building-detail",
+              "ROI": [
+                5790,
+                2690,
+                160,
+                160
+              ],
+              "display": 4.0,
+              "board": {
+                "image": {
+                  "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/corpus-512-main-building-detail.png",
+                  "sha256": "a667dc81bce2bdde8176c50de5cbfbc3f7fa696371579f09fadf83ad51e40866"
+                },
+                "panels": [
+                  {
+                    "name": "Noisy Malvar",
+                    "png_xywh": [
+                      8,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP32 encoder",
+                    "png_xywh": [
+                      176,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP16 encoder",
+                    "png_xywh": [
+                      344,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "ISO100 AHD reference",
+                    "png_xywh": [
+                      512,
+                      24,
+                      160,
+                      160
+                    ]
+                  }
+                ]
+              },
+              "rms_srgb8": 0.2413611574660126,
+              "max_srgb8": 1.0
+            },
+            {
+              "id": "main-foliage",
+              "ROI": [
+                8890,
+                5570,
+                160,
+                160
+              ],
+              "display": 4.0,
+              "board": {
+                "image": {
+                  "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/corpus-512-main-foliage.png",
+                  "sha256": "28bdb73f1d70615a09f91ae6fb48eca471795ae6bf459b0691ab7091622962da"
+                },
+                "panels": [
+                  {
+                    "name": "Noisy Malvar",
+                    "png_xywh": [
+                      8,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP32 encoder",
+                    "png_xywh": [
+                      176,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP16 encoder",
+                    "png_xywh": [
+                      344,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "ISO100 AHD reference",
+                    "png_xywh": [
+                      512,
+                      24,
+                      160,
+                      160
+                    ]
+                  }
+                ]
+              },
+              "rms_srgb8": 0.2647227323068421,
+              "max_srgb8": 1.0
+            },
+            {
+              "id": "main-chain-link-fence",
+              "ROI": [
+                2240,
+                6000,
+                160,
+                160
+              ],
+              "display": 4.0,
+              "board": {
+                "image": {
+                  "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/corpus-512-main-chain-link-fence.png",
+                  "sha256": "55ce877d08fca42b496723ebb5be3486c8c975308025ab6bab14c3fdef436f87"
+                },
+                "panels": [
+                  {
+                    "name": "Noisy Malvar",
+                    "png_xywh": [
+                      8,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP32 encoder",
+                    "png_xywh": [
+                      176,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP16 encoder",
+                    "png_xywh": [
+                      344,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "ISO100 AHD reference",
+                    "png_xywh": [
+                      512,
+                      24,
+                      160,
+                      160
+                    ]
+                  }
+                ]
+              },
+              "rms_srgb8": 0.2837389865704042,
+              "max_srgb8": 1.0
+            }
+          ],
+          "source": {
+            "path": "/home/dllu/proj/demosaic/.cache/gfx-qualitative-20231231/2023-12-31-17-13-27_DSCF3879_0412de8b8eaac075351e2fe2605cd2558376d7f4.raf",
+            "sha256": "15b98ea5d27a88a698cc8fd350fa433ff953aa570b379d7feab975c4a8b60634"
+          },
+          "noise": {
+            "shot": 0.00128,
+            "read": 6.553600000000001e-06
+          },
+          "difference": {
+            "rms_DN16": 2.7267109892555568,
+            "max_DN16": 759.859375,
+            "bright_rms_DN16": 65.66007412014456,
+            "bright_pixels": 148115,
+            "peak_box": [
+              2720,
+              1760,
+              160,
+              160
+            ]
+          }
+        },
+        "mesh-nominal": {
+          "rows": [
+            {
+              "id": "mesh-nominal-fine-green-mesh-left",
+              "ROI": [
+                806,
+                6489,
+                160,
+                160
+              ],
+              "display": 16.0,
+              "board": {
+                "image": {
+                  "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/corpus-512-mesh-nominal-fine-green-mesh-left.png",
+                  "sha256": "56ae43d219d30bd810b12b72dfe9661c4d026aa3a594415a7823cfd7849d4ebc"
+                },
+                "panels": [
+                  {
+                    "name": "Noisy Malvar",
+                    "png_xywh": [
+                      8,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP32 encoder",
+                    "png_xywh": [
+                      176,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP16 encoder",
+                    "png_xywh": [
+                      344,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "ISO100 AHD reference",
+                    "png_xywh": [
+                      512,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "SOOC ISO6400 JPEG",
+                    "png_xywh": [
+                      680,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "SOOC ISO100 JPEG",
+                    "png_xywh": [
+                      848,
+                      24,
+                      160,
+                      160
+                    ]
+                  }
+                ]
+              },
+              "rms_srgb8": 0.15819621255474692,
+              "max_srgb8": 1.0
+            },
+            {
+              "id": "mesh-nominal-fine-green-mesh-right",
+              "ROI": [
+                1026,
+                6449,
+                160,
+                160
+              ],
+              "display": 16.0,
+              "board": {
+                "image": {
+                  "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/corpus-512-mesh-nominal-fine-green-mesh-right.png",
+                  "sha256": "6a3c08cf2ff474e11a35ba07d5459430a2a5be1cd8e4ff79cc5fd18ecbb7a41e"
+                },
+                "panels": [
+                  {
+                    "name": "Noisy Malvar",
+                    "png_xywh": [
+                      8,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP32 encoder",
+                    "png_xywh": [
+                      176,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP16 encoder",
+                    "png_xywh": [
+                      344,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "ISO100 AHD reference",
+                    "png_xywh": [
+                      512,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "SOOC ISO6400 JPEG",
+                    "png_xywh": [
+                      680,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "SOOC ISO100 JPEG",
+                    "png_xywh": [
+                      848,
+                      24,
+                      160,
+                      160
+                    ]
+                  }
+                ]
+              },
+              "rms_srgb8": 0.16649730978807636,
+              "max_srgb8": 1.0
+            }
+          ],
+          "source": {
+            "path": "/home/dllu/proj/demosaic/.cache/gfx-qualitative-20231231/2023-12-31-17-07-56_DSCF3842_7af769eaa6d030dfad426b272c29c286df13c88b.raf",
+            "sha256": "6b62382150df3d336e2847cfda2a83593e6223295d03f4e481c5326aee72ae7e"
+          },
+          "noise": {
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "method": "Disclosed nominal ISO6400 Sensor prior, not measured camera calibration. Reuses established DSCF3842 input-only estimate that was unreliable due insufficient intensity span. No parameter sweep/output selection."
+          },
+          "difference": {}
+        },
+        "mesh-profile3879": {
+          "rows": [
+            {
+              "id": "mesh-profile3879-fine-green-mesh-left",
+              "ROI": [
+                806,
+                6489,
+                160,
+                160
+              ],
+              "display": 16.0,
+              "board": {
+                "image": {
+                  "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/corpus-512-mesh-profile3879-fine-green-mesh-left.png",
+                  "sha256": "05d56c47938f6f5e52543c0f9355591c4bae226b024678c531dab7ac44a170f5"
+                },
+                "panels": [
+                  {
+                    "name": "Noisy Malvar",
+                    "png_xywh": [
+                      8,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP32 encoder",
+                    "png_xywh": [
+                      176,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP16 encoder",
+                    "png_xywh": [
+                      344,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "ISO100 AHD reference",
+                    "png_xywh": [
+                      512,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "SOOC ISO6400 JPEG",
+                    "png_xywh": [
+                      680,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "SOOC ISO100 JPEG",
+                    "png_xywh": [
+                      848,
+                      24,
+                      160,
+                      160
+                    ]
+                  }
+                ]
+              },
+              "rms_srgb8": 0.13443554837418065,
+              "max_srgb8": 1.0
+            },
+            {
+              "id": "mesh-profile3879-fine-green-mesh-right",
+              "ROI": [
+                1026,
+                6449,
+                160,
+                160
+              ],
+              "display": 16.0,
+              "board": {
+                "image": {
+                  "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/corpus-512-mesh-profile3879-fine-green-mesh-right.png",
+                  "sha256": "05e900e99d0f89bdb5f2d68617bdbc81a602f15af4e12a5eef0b42cd80ea3656"
+                },
+                "panels": [
+                  {
+                    "name": "Noisy Malvar",
+                    "png_xywh": [
+                      8,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP32 encoder",
+                    "png_xywh": [
+                      176,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "FP16 encoder",
+                    "png_xywh": [
+                      344,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "ISO100 AHD reference",
+                    "png_xywh": [
+                      512,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "SOOC ISO6400 JPEG",
+                    "png_xywh": [
+                      680,
+                      24,
+                      160,
+                      160
+                    ]
+                  },
+                  {
+                    "name": "SOOC ISO100 JPEG",
+                    "png_xywh": [
+                      848,
+                      24,
+                      160,
+                      160
+                    ]
+                  }
+                ]
+              },
+              "rms_srgb8": 0.14653106894671405,
+              "max_srgb8": 1.0
+            }
+          ],
+          "source": {
+            "path": "/home/dllu/proj/demosaic/.cache/gfx-qualitative-20231231/2023-12-31-17-07-56_DSCF3842_7af769eaa6d030dfad426b272c29c286df13c88b.raf",
+            "sha256": "6b62382150df3d336e2847cfda2a83593e6223295d03f4e481c5326aee72ae7e"
+          },
+          "noise": {
+            "shot": 0.0014635775921166604,
+            "read": 1.0715704128646712e-06,
+            "source": "input Haar fit",
+            "method": "Fixed unmodified input-Haar profile from nearbyDSCF3879, camera/ISO-matched, establishedOct17beforethismeshcase. Not fitted to3842 outputs, reference, JPEG ornewnoiseestimates; notdedicatedflat/darkcalibration."
+          },
+          "difference": {}
+        }
+      },
+      "boards": {
+        "main": {
+          "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/corpus-512-main.png",
+          "sha256": "2b060a0f01d633aea24f929ea3c1f30d242e7585d990e33306c2a0798d8064ec"
+        },
+        "mesh": {
+          "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/corpus-512-mesh.png",
+          "sha256": "085a3f1e4332c23ea1b5eecf9af8b304c3890ef6ebf434b91e7a74ae8f6466e3"
+        }
+      }
+    },
+    "outliers": {
+      "checkpoint": {
+        "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-scaling-v3/checkpoint-recovery-v7/work/artifacts/train/long100k/step100000.pt",
+        "sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760"
+      },
+      "confirmation": {
+        "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/corpus-confirmation.json",
+        "sha256": "9189ccb1f408f4e14fe21aa3215a71294fc7a40d86509a67237df3e20027ef67"
+      },
+      "rows": [
+        {
+          "kind": "highlight-loss",
+          "case": {
+            "photo": {
+              "attribution": null,
+              "author": "Yarl",
+              "bin_factor": 4,
+              "cache": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/6b/6bffe5a2a4476ef0e64b6bf77a94178d195c3587.npy",
+              "cache_sha256": "30e711deecdab31ab88bdc7a34eb869d51cd723f7958440f93516b41bf2ad3f1",
+              "color_space": "linear-sRGB",
+              "credit": "Own work",
+              "download_path": "images/6b/ff/6bffe5a2a4476ef0e64b6bf77a94178d195c3587.jpg",
+              "dtype": "uint16",
+              "height": 2304,
+              "id": "6bffe5a2a4476ef0e64b6bf77a94178d195c3587",
+              "license": "CC BY-SA 3.0",
+              "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+              "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/19/Nowy_Lipsk_-_Houses.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+              "page_url": "https://commons.wikimedia.org/wiki/File:Nowy_Lipsk_-_Houses.jpg",
+              "sha1": "6bffe5a2a4476ef0e64b6bf77a94178d195c3587",
+              "sha1_hex": "6bffe5a2a4476ef0e64b6bf77a94178d195c3587",
+              "shape": [
+                576,
+                864,
+                3
+              ],
+              "split": "test",
+              "title": "File:Nowy Lipsk - Houses.jpg",
+              "width": 3456
+            },
+            "clean": {
+              "path": "/home/dllu/proj/demosaic/.cache/trunk-geometry/clean/6bffe5a2a4476ef0e64b6bf77a94178d195c3587.npy",
+              "sha256": "7afecbe9887ad57f8ab0bb33452e3bb7f7378acebfc26479dd218d30cc868b56"
+            },
+            "bin_factor": 2,
+            "xywh": [
+              64,
+              0,
+              1600,
+              1152
+            ]
+          },
+          "ROI": [
+            16,
+            88,
+            160,
+            160
+          ],
+          "condition": "highlight",
+          "recipe": {
+            "pattern": "GBRG",
+            "wb": [
+              1.4818288932001127,
+              1.0,
+              0.7394779269115378
+            ],
+            "camera_inverse": [
+              [
+                0.4610004872333847,
+                0.34535839562629167,
+                0.19364111714032364
+              ],
+              [
+                0.13644755878359438,
+                0.5417965026622165,
+                0.32175593855418916
+              ],
+              [
+                0.11450240323472104,
+                0.008132142547355238,
+                0.8773654542179237
+              ]
+            ],
+            "exposure": 4.0,
+            "shot": 8e-05,
+            "read": 2.56e-08,
+            "black": 0.03,
+            "noise_seed": 2238974935515061291
+          },
+          "display": 0.25,
+          "rms_srgb8": 1.4677123994502466,
+          "max_srgb8": 4.0,
+          "scores": {
+            "4": {
+              "primary": 20.330123901367188,
+              "band": 21.121540069580078,
+              "interior": 20.286113739013672,
+              "standard": 28.987825393676758,
+              "chroma_MAE": 0.05038658156991005,
+              "gradient_MAE": 0.018168658018112183,
+              "headroom": 2.568619728088379,
+              "tiles": 2,
+              "trt": {
+                "trunk": 2,
+                "dino": 2
+              }
+            },
+            "0": {
+              "primary": 20.298053741455078,
+              "band": 21.114912033081055,
+              "interior": 20.252763748168945,
+              "standard": 28.982336044311523,
+              "chroma_MAE": 0.05064054951071739,
+              "gradient_MAE": 0.018169142305850983,
+              "headroom": 2.5690479278564453
+            }
+          },
+          "triplet": {
+            "image": {
+              "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/corpus-highlight-loss-triplet.png",
+              "sha256": "d885098ff4e2417f4ca4a461d096dadac2a015b9d5044b231572434d25df238b"
+            },
+            "panels": [
+              {
+                "name": "Noisy Malvar",
+                "png_xywh": [
+                  8,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP16 encoder",
+                "png_xywh": [
+                  176,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "Exact clean GT",
+                "png_xywh": [
+                  344,
+                  24,
+                  160,
+                  160
+                ]
+              }
+            ]
+          },
+          "comparison": {
+            "image": {
+              "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/corpus-highlight-loss.png",
+              "sha256": "8f170a3d0d9c1d13469d6d71327c06f9f073a98a1712edd81629c4b8125eabfc"
+            },
+            "panels": [
+              {
+                "name": "Noisy Malvar",
+                "png_xywh": [
+                  8,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP32 encoder",
+                "png_xywh": [
+                  176,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP16 encoder",
+                "png_xywh": [
+                  344,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "Exact clean GT",
+                "png_xywh": [
+                  512,
+                  24,
+                  160,
+                  160
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "ordinary-loss",
+          "case": {
+            "photo": {
+              "attribution": "Coyau / Wikimedia Commons",
+              "author": "Coyau",
+              "bin_factor": 4,
+              "cache": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/73/73671761edca663664a9fb52048db7bd3d7dbc7e.npy",
+              "cache_sha256": "6208e6db4f24cc9f50069912ec36c0a896af87484c3196cb02f1a0874f09b614",
+              "color_space": "linear-sRGB",
+              "credit": "Own work",
+              "download_path": "images/73/67/73671761edca663664a9fb52048db7bd3d7dbc7e.jpg",
+              "dtype": "uint16",
+              "height": 3456,
+              "id": "73671761edca663664a9fb52048db7bd3d7dbc7e",
+              "license": "CC BY-SA 3.0",
+              "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+              "original_url": "https://upload.wikimedia.org/wikipedia/commons/4/42/Chou-rave_08.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+              "page_url": "https://commons.wikimedia.org/wiki/File:Chou-rave_08.jpg",
+              "sha1": "73671761edca663664a9fb52048db7bd3d7dbc7e",
+              "sha1_hex": "73671761edca663664a9fb52048db7bd3d7dbc7e",
+              "shape": [
+                864,
+                1152,
+                3
+              ],
+              "split": "test",
+              "title": "File:Chou-rave 08.jpg",
+              "width": 4608
+            },
+            "clean": {
+              "path": "/home/dllu/proj/demosaic/.cache/trunk-geometry/clean/73671761edca663664a9fb52048db7bd3d7dbc7e.npy",
+              "sha256": "22c636dffd2e411741e7997440232bca3bf1453ff42c83faa1bd50294a80a182"
+            },
+            "bin_factor": 2,
+            "xywh": [
+              352,
+              288,
+              1600,
+              1152
+            ]
+          },
+          "ROI": [
+            1152,
+            944,
+            160,
+            160
+          ],
+          "condition": "iso100",
+          "recipe": {
+            "pattern": "BGGR",
+            "wb": [
+              0.7244042382926053,
+              1.0,
+              2.695743379106522
+            ],
+            "camera_inverse": [
+              [
+                0.8812307994192685,
+                0.08620921176724072,
+                0.032559988813490696
+              ],
+              [
+                0.05076584663729479,
+                0.8253953360493127,
+                0.12383881731339257
+              ],
+              [
+                0.08578022105739351,
+                0.17132484291238126,
+                0.7428949360302253
+              ]
+            ],
+            "exposure": 1.0,
+            "shot": 2e-05,
+            "read": 1.6e-09,
+            "black": 0.03,
+            "noise_seed": 485025762253316508
+          },
+          "display": 1.0,
+          "rms_srgb8": 0.3422505174089101,
+          "max_srgb8": 2.0,
+          "scores": {
+            "4": {
+              "primary": 42.143211364746094,
+              "band": 41.89260482788086,
+              "interior": 42.15900802612305,
+              "standard": 42.14319610595703,
+              "chroma_MAE": 0.004780959337949753,
+              "gradient_MAE": 0.0036728924605995417,
+              "headroom": 1.3231908082962036,
+              "tiles": 2,
+              "trt": {
+                "trunk": 2,
+                "dino": 2
+              }
+            },
+            "0": {
+              "primary": 42.08502960205078,
+              "band": 41.82494354248047,
+              "interior": 42.101444244384766,
+              "standard": 42.08501434326172,
+              "chroma_MAE": 0.004816712811589241,
+              "gradient_MAE": 0.003672771854326129,
+              "headroom": 1.3230113983154297
+            }
+          },
+          "triplet": {
+            "image": {
+              "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/corpus-ordinary-loss-triplet.png",
+              "sha256": "4bd14433632d63671794a4434ab89c40bcd0dc2536fc7110faffb5de8bf98b0d"
+            },
+            "panels": [
+              {
+                "name": "Noisy Malvar",
+                "png_xywh": [
+                  8,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP16 encoder",
+                "png_xywh": [
+                  176,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "Exact clean GT",
+                "png_xywh": [
+                  344,
+                  24,
+                  160,
+                  160
+                ]
+              }
+            ]
+          },
+          "comparison": {
+            "image": {
+              "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/corpus-ordinary-loss.png",
+              "sha256": "7eb2363d698c71248b02a68c8d7725c747f0d0ab572284c6b0bef181b1d1e191"
+            },
+            "panels": [
+              {
+                "name": "Noisy Malvar",
+                "png_xywh": [
+                  8,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP32 encoder",
+                "png_xywh": [
+                  176,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP16 encoder",
+                "png_xywh": [
+                  344,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "Exact clean GT",
+                "png_xywh": [
+                  512,
+                  24,
+                  160,
+                  160
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "factor4_outlier": {
+      "checkpoint": {
+        "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-scaling-v3/checkpoint-recovery-v7/work/artifacts/train/long100k/step100000.pt",
+        "sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760"
+      },
+      "large_native": {
+        "path": "/home/dllu/proj/demosaic/.cache/encoder-precision/corpus-large_native.json",
+        "sha256": "6c7b907478ce8982e957e1cc4bafe3decb409765e0c24895e3218f4165a898c3"
+      },
+      "rows": [
+        {
+          "kind": "resonator",
+          "case": {
+            "photo": {
+              "attribution": null,
+              "author": "Mister rf",
+              "bin_factor": 4,
+              "cache": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/cb/cbd248d10f852aad8732c5d4b4cb539df0d10650.npy",
+              "cache_sha256": "0628e38fdf2aa08ee1a386b6ff84697e80d776ee5bb34978725ac3d651d06fe7",
+              "color_space": "linear-sRGB",
+              "credit": "Own work",
+              "download_path": "images/cb/d2/cbd248d10f852aad8732c5d4b4cb539df0d10650.jpg",
+              "dtype": "uint16",
+              "height": 5200,
+              "id": "cbd248d10f852aad8732c5d4b4cb539df0d10650",
+              "license": "CC BY-SA 4.0",
+              "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+              "original_url": "https://upload.wikimedia.org/wikipedia/commons/d/dd/FEM2-018-500-3V-1_disc_flexural_resonators_details_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+              "page_url": "https://commons.wikimedia.org/wiki/File:FEM2-018-500-3V-1_disc_flexural_resonators_details_02.jpg",
+              "sha1": "cbd248d10f852aad8732c5d4b4cb539df0d10650",
+              "sha1_hex": "cbd248d10f852aad8732c5d4b4cb539df0d10650",
+              "shape": [
+                1300,
+                1602,
+                3
+              ],
+              "split": "test",
+              "title": "File:FEM2-018-500-3V-1 disc flexural resonators details 02.jpg",
+              "width": 6410
+            },
+            "clean": {
+              "path": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/cb/cbd248d10f852aad8732c5d4b4cb539df0d10650.npy",
+              "sha256": "0628e38fdf2aa08ee1a386b6ff84697e80d776ee5bb34978725ac3d651d06fe7"
+            },
+            "bin_factor": 4,
+            "xywh": [
+              224,
+              74,
+              1152,
+              1152
+            ]
+          },
+          "ROI": [
+            224,
+            696,
+            160,
+            160
+          ],
+          "condition": "iso100",
+          "recipe": {
+            "pattern": "GBRG",
+            "wb": [
+              1.5464778628031486,
+              1.0,
+              1.2166189287774967
+            ],
+            "camera_inverse": [
+              [
+                0.6969805343498959,
+                0.16145371317926682,
+                0.14156575247083722
+              ],
+              [
+                0.024633940629370778,
+                0.6412967548567133,
+                0.33406930451391587
+              ],
+              [
+                0.09418330823530288,
+                0.20048255365465525,
+                0.7053341381100419
+              ]
+            ],
+            "exposure": 1.0,
+            "shot": 2e-05,
+            "read": 1.6e-09,
+            "black": 0.03,
+            "noise_seed": 2144759553903028273
+          },
+          "display": 1.0,
+          "rms_srgb8": 0.641287766919033,
+          "max_srgb8": 2.0,
+          "scores": {
+            "4": {
+              "primary": 38.6174430847168,
+              "band": 38.51349639892578,
+              "interior": 38.623634338378906,
+              "standard": 38.617462158203125,
+              "chroma_MAE": 0.00576965743675828,
+              "gradient_MAE": 0.002484516240656376,
+              "headroom": 1.1506870985031128,
+              "tiles": 1,
+              "trt": {
+                "trunk": 1,
+                "dino": 1
+              }
+            },
+            "0": {
+              "primary": 38.09055709838867,
+              "band": 37.982933044433594,
+              "interior": 38.09696960449219,
+              "standard": 38.090576171875,
+              "chroma_MAE": 0.006121054757386446,
+              "gradient_MAE": 0.0024852901697158813,
+              "headroom": 1.1581268310546875
+            }
+          },
+          "triplet": {
+            "image": {
+              "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/corpus-resonator-triplet.png",
+              "sha256": "5f1326ad7aee87bf8efe7201b5830c02c8d5477a43a70212bbd81c3ce15a9eec"
+            },
+            "panels": [
+              {
+                "name": "Noisy Malvar",
+                "png_xywh": [
+                  8,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP16 encoder",
+                "png_xywh": [
+                  176,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "Exact clean GT",
+                "png_xywh": [
+                  344,
+                  24,
+                  160,
+                  160
+                ]
+              }
+            ]
+          },
+          "comparison": {
+            "image": {
+              "path": "/home/dllu/proj/demosaic/docs/images/encoder-precision-v1/corpus-resonator.png",
+              "sha256": "3091413a8f69b98bfc10161271b5c0747b6893e533bc15e0e112c8b32f07f8a8"
+            },
+            "panels": [
+              {
+                "name": "Noisy Malvar",
+                "png_xywh": [
+                  8,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP32 encoder",
+                "png_xywh": [
+                  176,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "FP16 encoder",
+                "png_xywh": [
+                  344,
+                  24,
+                  160,
+                  160
+                ]
+              },
+              {
+                "name": "Exact clean GT",
+                "png_xywh": [
+                  512,
+                  24,
+                  160,
+                  160
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
