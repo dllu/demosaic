@@ -42,14 +42,14 @@ worst raw mean bias765.7 DN16 versus V12055.5; physical corrections repair most
 of it. These costs keep the completed control experimental.
 [Research status](experiments.md).
 
-For throughput on the GB10, use cached TensorRT with 1152-pixel tiles, batch one and `--trt-fp16-encoder`. V120 and Corpus restored the 102 MP frame in 12.89 s and 13.09 s. Compact Bayer input assembly also speeds up the standard 512-pixel profile and reproduces the tested predictions at both sizes. The optional encoder precision itself moved fixed 427-photo PSNR by −0.00002/−0.00001 dB, with losses of 0.13/0.53 dB on one ISO100 white backdrop. Keep 512-pixel tiles and standard precision for low-noise detail. [Full-frame speed and memory](gb10-bayer-inputs.md#full-frame-speed) · [Encoder quality](gb10-encoder-precision.md)
+For throughput on the GB10, use cached TensorRT with 1152-pixel tiles, batch one and `--trt-fp16-encoder`. V120 and Corpus restored the 102 MP frame in 12.52 s and 12.68 s. Fused FP32 Malvar interpolation reduces GPU forward time on the standard 512-pixel profile and reproduces the tested predictions at both sizes. The optional encoder precision itself moved fixed 427-photo PSNR by −0.00002/−0.00001 dB, with losses of 0.13/0.53 dB on one ISO100 white backdrop. Keep 512-pixel tiles and standard precision for low-noise detail. [Full-frame speed and memory](gb10-malvar.md#full-frame-speed) · [Encoder quality](gb10-encoder-precision.md)
 
 Keep all 28 DRUNet residual blocks. Removing the leading encoder candidate saved 0.23 s over 102 MP but moved two-stop highlight recovery in opposite directions on the fixed and varied-camera panels. [V120 depth study](v120-residual-depth.md)
 
 For repeated V120 restores on the GB10, add `--tensorrt-cache .cache/tensorrt`
 to the 512/64 FP16 command. The first compiled path saved 28.75% of the
 eager FP16 tile loop. The [faster FP32 measurement projection](v120-tensorrt.md#faster-fp32-measurement-projection)
-saved another 2.49%. The [fused FP32 input and output convolutions](drunet-output-speed.md) save a further 9.82% on the paired loop with identical RGB16 output. Compact Bayer assembly brings the 512-pixel restore to 16.66 s on DSCF3879. The fixed photo mean is 0.00010 dB below eager FP16 and all eight
+saved another 2.49%. The [fused FP32 input and output convolutions](drunet-output-speed.md) save a further 9.82% on the paired loop with identical RGB16 output. With fused Malvar interpolation the 512-pixel restore takes 16.33 s on DSCF3879. The fixed photo mean is 0.00010 dB below eager FP16 and all eight
 standing native views are within one displayed code of eager.
 [Setup, full-frame timing and quality](v120-tensorrt.md)
 
@@ -72,7 +72,7 @@ stored scale. Petal and fabric color improve while fine texture remains soft.
 The DNG exporter supports the same scale and carries it into darktable edits.
 [Exposure edits and native DNG comparisons](dng-headroom.md)
 
-At 512 pixels Corpus 100k takes 16.55 s on the platform frame with compact Bayer inputs and cached FP16 engines. [Matched timing](gb10-bayer-inputs.md#full-frame-speed)
+At 512 pixels Corpus 100k takes 16.30 s on the platform frame with fused Malvar interpolation and cached FP16 engines. [Matched timing](gb10-malvar.md#full-frame-speed)
 Across 520 tiles, the [fused input and output convolutions](drunet-output-speed.md) cut the paired loop from 17.85 to 16.09 s. At two stops down the fixed highlight score is 25.77506 dB
 with the compiled path and 25.77566 dB with eager FP16. Weak cab crossings
 and soft petal texture persist. Choose 512-pixel tiles, 64-pixel overlap and

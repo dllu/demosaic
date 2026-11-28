@@ -456,6 +456,7 @@ class PretrainedRgbDemosaic(nn.Module):
         self.network = RgbRestorationTrunk(
             hidden_autocast=hidden_autocast, middle_skip_fp32=middle_skip_fp32
         )
+        self.fast_malvar = None
         self.fast_measurement_projection = None
         self.fast_input_head = None
         self.measurement_adapter = nn.Conv2d(21, 64, 1)
@@ -770,10 +771,18 @@ class PretrainedRgbDemosaic(nn.Module):
             )
             if colors.ndim == 1:
                 colors = colors[None].expand(len(packed), -1)
+            interpolate = malvar
+            if (
+                self.fast_malvar is not None
+                and not self.training
+                and self.network.trt_engine is not None
+                and self.network.trt_engine.accepts(packed, packed_bayer=True)
+            ):
+                interpolate = self.fast_malvar
             if context is not None:
                 # Foundation features retain the ordinary camera/WB rendering;
                 # stabilized coordinates are only for the restoration trunk.
-                preview = malvar(packed, colors, wb)
+                preview = interpolate(packed, colors, wb)
             transformed, interpolated = [], []
             for b, (transform, scale, _) in enumerate(profiles):
                 raw = packed[b : b + 1]
@@ -781,7 +790,7 @@ class PretrainedRgbDemosaic(nn.Module):
                     z = transform(raw) if transform is not None else (raw.double() / scale).float()
                 transformed.append(z)
                 balance = None if transform is not None or wb is None else wb[b : b + 1]
-                interpolated.append(malvar(z, colors[b : b + 1], balance))
+                interpolated.append(interpolate(z, colors[b : b + 1], balance))
             packed = torch.cat(transformed)
             if len(self._noise_profiles) == 1:
                 variance = packed.new_full((len(packed), 1, 1, 1), float(profiles[0][2]))

@@ -8,6 +8,7 @@ preserves its original comparison pixels and provenance.
 
 | Review | Relevant outcome |
 | --- | --- |
+| [Fused Malvar interpolation on V120 and Corpus 100k](gb10-malvar.md#standing-gfx-checks) | Both tile sizes match the left and right display crops under both noise priors. The fine crossings remain incomplete beside the camera JPEGs |
 | [Native region export on V120 and Corpus](sensor-roi.md#standing-gfx-checks) | Each left/right crop matches its full-grid display under both established noise priors at 512 and 1152 pixels. The boards include both camera JPEGs |
 | [Compact Bayer inputs on V120 and Corpus 100k](gb10-bayer-inputs.md#standing-gfx-comparisons) | Both tile sizes reproduce the earlier left/right crops under both priors. Missing crossings and directional background texture remain visible beside both camera JPEGs |
 | [Partial clipping on V120 and Corpus](partial-clipping.md#standing-gfx-comparisons) | Left/right display pixels match the baseline under both cab noise priors. Both camera JPEGs are included and weak crossings remain incomplete |

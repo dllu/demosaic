@@ -29,7 +29,7 @@ The output is a cropped RGB16 TIFF. The optional sRGB16 preview uses the same re
 | GFX50R | Corpus 100k | 512 | 266 → 12 | 9.25 → 1.31 | 11.70 → 3.39 |
 | GFX50R | Corpus 100k | 1152 | 48 → 1 | 7.58 → 1.07 | 10.03 → 3.13 |
 
-Each number is a single CLI run with cached TensorRT plans, four PyTorch CPU threads and the original input-only noise estimate. The 512 profile uses overlap 64, batch four and standard encoder precision. The 1152 profile uses overlap 64, batch one and the FP16 encoder. The clocks include model and RAW setup only in the last column. Full and region process the same grid at each profile. Different tile sizes can yield different pixels. These region timings address inspecting a small area. The latest complete 102 MP V120 restore took 12.89 s. [Full-frame benchmark](gb10-bayer-inputs.md#full-frame-speed) · [Timing and export identities](results/sensor-roi-v1/regions.json)
+Each number is a single CLI run with cached TensorRT plans, four PyTorch CPU threads and the original input-only noise estimate. The 512 profile uses overlap 64, batch four and standard encoder precision. The 1152 profile uses overlap 64, batch one and the FP16 encoder. The clocks include model and RAW setup only in the last column. Full and region process the same grid at each profile. Different tile sizes can yield different pixels. These region timings address inspecting a small area. With fused Malvar interpolation the complete 102 MP V120 restore took 12.52 s. [Full-frame benchmark](gb10-malvar.md#full-frame-speed) · [Timing and export identities](results/sensor-roi-v1/regions.json)
 
 ## Why the region matches
 

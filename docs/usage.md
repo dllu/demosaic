@@ -502,12 +502,12 @@ The JSON sidecar records the threshold and FP32 tile count under `highlight_guar
 For repeated exports on NVIDIA CUDA, `infer`, `benchmark` and the DNG
 batch exporter accept `--tensorrt-cache .cache/tensorrt` with FP16.
 The cache compiles for the selected checkpoint, tile and batch size.
-With Triton installed, eligible FP16 tiles also use the fused FP32 Bayer/input and RGB output convolutions. The sidecar records their availability. On the GB10 with compact input assembly and 512-pixel tiles, V120 restored 102 MP in 16.66 s. [Current timings](gb10-bayer-inputs.md#full-frame-speed) · [Fused convolutions](drunet-output-speed.md)
+With Triton installed, eligible FP16 tiles use fused FP32 Malvar interpolation and fused input and output convolutions. The sidecar records their availability. On the GB10 with 512-pixel tiles, V120 restored 102 MP in 16.33 s. [Current timings](gb10-malvar.md#full-frame-speed) · [Fused convolutions](drunet-output-speed.md)
 [Install TensorRT and check the image differences](v120-tensorrt.md).
 
 For throughput on the GB10, use `--tile 1152 --overlap 64 --batch-size 1` with the same cached-engine FP16 command. Both V120 and Corpus 100k need fewer overlapping predictions. Larger tiles improve mean two-stop recovery but can smooth low-noise detail and fine mesh. For ordinary detail-sensitive work, use 512/64/batch four. [Full-frame measurements and comparison crops](gb10-tile-geometry.md)
 
-For further throughput with 1152-pixel tiles, add `--trt-fp16-encoder`. This builds a separate DRUNet plan for four FP16 residual sums and uses the same DINO plan. Bright detail can change. Compact Bayer input assembly runs automatically with the existing cached plans. The V120 restore took 12.89 s on the 102 MP platform frame. [Full-frame timings](gb10-bayer-inputs.md#full-frame-speed) · [Encoder quality](gb10-encoder-precision.md)
+For further throughput with 1152-pixel tiles, add `--trt-fp16-encoder`. This builds a separate DRUNet plan for four FP16 residual sums and uses the same DINO plan. Bright detail can change. Fused FP32 Malvar interpolation runs automatically with the existing cached plans. The V120 restore took 12.52 s on the 102 MP platform frame. [Full-frame timings](gb10-malvar.md#full-frame-speed) · [Encoder quality](gb10-encoder-precision.md)
 
 To inspect native detail, add `--roi X Y WIDTH HEIGHT` to `infer`. Coordinates refer to the visible sensor before orientation. Region inference preserves the full-frame tile grid and batching. A fixed linear headroom reproduces the corresponding TIFF codes. Automatic headroom fits the selected region. [Examples, timings and local edit handling](sensor-roi.md)
 

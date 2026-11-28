@@ -242,3 +242,30 @@ def test_packed_projection_reproduces_dense_head_for_mixed_bayer_patterns(layout
             lambda cond: project_input_head(adapter, cond, rgb, noise, weight),
         ]:
             torch.testing.assert_close(prepare(compact), prepare(dense), rtol=0, atol=0)
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="requires NVIDIA CUDA")
+@pytest.mark.parametrize("cells", [(2, 2), (7, 19), (128, 128), (256, 256)])
+@pytest.mark.parametrize("layout", [torch.contiguous_format, torch.channels_last])
+def test_fused_malvar_matches_reflected_fp32_filters(cells, layout):
+    pytest.importorskip("triton")
+    from demosaic.cfa import PATTERNS, color_indices, malvar
+    from demosaic.malvar_cuda import malvar as fused_malvar
+
+    gen = torch.Generator(device="cuda").manual_seed(26041)
+    packed = torch.randn(4, 4, *cells, device="cuda", generator=gen).contiguous(
+        memory_format=layout
+    )
+    colors = torch.stack([color_indices(pattern, device="cuda") for pattern in PATTERNS])
+    gains = torch.rand(4, 3, device="cuda", generator=gen) + 0.4
+    # Include mixed CFA batches, signed sensor values, distinct colour gains,
+    # broadcast calibration and a strided packed view with a nonzero offset.
+    with torch.inference_mode(), torch.autocast("cuda", dtype=torch.float16):
+        for samples, labels, wb in [
+            (packed, colors, None),
+            (packed, colors, gains),
+            (packed[:, :, :, 1::2] if cells[1] >= 4 else packed, colors[0], gains[0]),
+        ]:
+            torch.testing.assert_close(
+                fused_malvar(samples, labels, wb), malvar(samples, labels, wb), rtol=0, atol=0
+            )

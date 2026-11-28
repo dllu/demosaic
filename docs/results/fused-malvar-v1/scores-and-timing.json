@@ -1,0 +1,3113 @@
+{
+  "checkpoints": {
+    "v120": {
+      "EMA": {
+        "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+        "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+      },
+      "fixed": {
+        "prior": {
+          "path": "/home/dllu/proj/demosaic/docs/results/v120-tensorrt-v1/panel.json",
+          "sha256": "426484d88e359d3c516fd9398ab7538d7facd83ecc2173b590e6596c7f24c7b7"
+        },
+        "observations": 12566,
+        "recovery": 1772,
+        "scores": {
+          "photo": {
+            "sources": 427,
+            "observations": 11956,
+            "before": 37.040020764811295,
+            "after": 37.040020764811295,
+            "delta": 0.0,
+            "range": [
+              0.0,
+              0.0
+            ],
+            "max_abs": 0.0
+          },
+          "adc-only": {
+            "sources": 427,
+            "observations": 1708,
+            "before": 37.91792990173054,
+            "after": 37.91792990173054,
+            "delta": 0.0,
+            "range": [
+              0.0,
+              0.0
+            ],
+            "max_abs": 0.0
+          },
+          "iso100-prior": {
+            "sources": 427,
+            "observations": 1708,
+            "before": 39.12073133812576,
+            "after": 39.12073133812576,
+            "delta": 0.0,
+            "range": [
+              0.0,
+              0.0
+            ],
+            "max_abs": 0.0
+          },
+          "iso1600-prior": {
+            "sources": 427,
+            "observations": 1708,
+            "before": 37.49882760260088,
+            "after": 37.49882760260088,
+            "delta": 0.0,
+            "range": [
+              0.0,
+              0.0
+            ],
+            "max_abs": 0.0
+          },
+          "iso12800-prior": {
+            "sources": 427,
+            "observations": 1708,
+            "before": 33.842132649879545,
+            "after": 33.842132649879545,
+            "delta": 0.0,
+            "range": [
+              0.0,
+              0.0
+            ],
+            "max_abs": 0.0
+          },
+          "shadows": {
+            "sources": 427,
+            "observations": 1708,
+            "before": 40.14852793155286,
+            "after": 40.14852793155286,
+            "delta": 0.0,
+            "range": [
+              0.0,
+              0.0
+            ],
+            "max_abs": 0.0
+          },
+          "highlights": {
+            "sources": 427,
+            "observations": 1708,
+            "before": 34.821422362495085,
+            "after": 34.821422362495085,
+            "delta": 0.0,
+            "range": [
+              0.0,
+              0.0
+            ],
+            "max_abs": 0.0
+          },
+          "highlight-recovery": {
+            "sources": 427,
+            "observations": 1708,
+            "before": 25.126291137110154,
+            "after": 25.126291137110154,
+            "delta": 0.0,
+            "range": [
+              0.0,
+              0.0
+            ],
+            "max_abs": 0.0
+          },
+          "legacy-noise": {
+            "sources": 427,
+            "observations": 1708,
+            "before": 35.9305735672944,
+            "after": 35.9305735672944,
+            "delta": 0.0,
+            "range": [
+              0.0,
+              0.0
+            ],
+            "max_abs": 0.0
+          },
+          "known": {
+            "sources": 72,
+            "observations": 72,
+            "before": 54.313093980153404,
+            "after": 54.313093980153404,
+            "delta": 0.0,
+            "range": [
+              0.0,
+              0.0
+            ],
+            "max_abs": 0.0
+          },
+          "unseen": {
+            "sources": 90,
+            "observations": 90,
+            "before": 54.00810284084744,
+            "after": 54.00810284084744,
+            "delta": 0.0,
+            "range": [
+              0.0,
+              0.0
+            ],
+            "max_abs": 0.0
+          }
+        },
+        "rows": {
+          "path": "/home/dllu/proj/demosaic/.cache/malvar-native/v120-fixed.jsonl",
+          "sha256": "43f596c296a095bbdd5e53aa599128d42f4861dd7623be12483adb84a0af2c6f"
+        }
+      },
+      "timing": {
+        "512": {
+          "standalone": {
+            "dense": {
+              "trials": [
+                {
+                  "implementation": "dense",
+                  "control_driver": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/base_cli.py",
+                    "sha256": "1722b9716b223b55cd84a335fba38eb943b5dd98e2206a0dabecf9cd6272f2f3"
+                  },
+                  "sidecar": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/v120-512-dense.json",
+                    "sha256": "3f95a600dd7832418ab826819d92e82bf322281625d1fddb1f850e3b0f4f7812"
+                  },
+                  "tiff": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/v120-512-dense.tif",
+                    "sha256": "d52ce54bd034ce4afc21e4f9456ba364c0dea2827ce93206421fb2233c8aeaa8"
+                  },
+                  "seconds": 16.35036010085605,
+                  "end_to_end_seconds": 18.729632842820138,
+                  "peak_cuda_gb": 1.174649856,
+                  "compute_transfer_seconds": 15.884164364775643,
+                  "tiles": 520,
+                  "normalization_seconds": 0.055112925823777914,
+                  "blend_seconds": 0.36359676881693304,
+                  "linear_headroom": 2.7192506790161133
+                },
+                {
+                  "implementation": "dense",
+                  "control_driver": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/base_cli.py",
+                    "sha256": "1722b9716b223b55cd84a335fba38eb943b5dd98e2206a0dabecf9cd6272f2f3"
+                  },
+                  "sidecar": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/repeat/v120-512-dense.json",
+                    "sha256": "efd9268ba6339e3f33dced796f0c3f8a8ceb7a2767b4592ffd5b0564604cd1b0"
+                  },
+                  "tiff": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/repeat/v120-512-dense.tif",
+                    "sha256": "d52ce54bd034ce4afc21e4f9456ba364c0dea2827ce93206421fb2233c8aeaa8"
+                  },
+                  "seconds": 16.61954490817152,
+                  "end_to_end_seconds": 19.044208529870957,
+                  "peak_cuda_gb": 1.174649856,
+                  "compute_transfer_seconds": 16.128422304755077,
+                  "tiles": 520,
+                  "normalization_seconds": 0.03724179300479591,
+                  "blend_seconds": 0.4091719884891063,
+                  "linear_headroom": 2.7192506790161133
+                }
+              ],
+              "mean_restore_s": 16.484952504513785,
+              "mean_through_tiff_s": 18.886920686345547
+            },
+            "fused": {
+              "trials": [
+                {
+                  "implementation": "fused",
+                  "control_driver": null,
+                  "sidecar": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/v120-512-fused.json",
+                    "sha256": "1be85c137301749a6135edfbbd5cd5594a4ba9c7053680dda4979f7e9b511e47"
+                  },
+                  "tiff": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/v120-512-fused.tif",
+                    "sha256": "d52ce54bd034ce4afc21e4f9456ba364c0dea2827ce93206421fb2233c8aeaa8"
+                  },
+                  "seconds": 16.349918582011014,
+                  "end_to_end_seconds": 18.847632172051817,
+                  "peak_cuda_gb": 1.174649856,
+                  "compute_transfer_seconds": 15.94421886303462,
+                  "tiles": 520,
+                  "normalization_seconds": 0.034409282030537724,
+                  "blend_seconds": 0.29264799202792346,
+                  "linear_headroom": 2.7192506790161133
+                },
+                {
+                  "implementation": "fused",
+                  "control_driver": null,
+                  "sidecar": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/repeat/v120-512-fused.json",
+                    "sha256": "4559394dbd715bf1c592884c2a21abc61d068b0be5da2ab1ee3710c050f58a1a"
+                  },
+                  "tiff": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/repeat/v120-512-fused.tif",
+                    "sha256": "d52ce54bd034ce4afc21e4f9456ba364c0dea2827ce93206421fb2233c8aeaa8"
+                  },
+                  "seconds": 16.302076512016356,
+                  "end_to_end_seconds": 18.83270056801848,
+                  "peak_cuda_gb": 1.174649856,
+                  "compute_transfer_seconds": 15.827556832227856,
+                  "tiles": 520,
+                  "normalization_seconds": 0.03889056504704058,
+                  "blend_seconds": 0.3889291980303824,
+                  "linear_headroom": 2.7192506790161133
+                }
+              ],
+              "mean_restore_s": 16.325997547013685,
+              "mean_through_tiff_s": 18.84016637003515
+            }
+          },
+          "paired": {
+            "forward": {
+              "dense_seconds": 14.557079521179197,
+              "fused_seconds": 14.24278650665283,
+              "fraction_saved": 0.021590389340739646,
+              "block5_ci95": [
+                0.01965397667657178,
+                0.023652547389519163
+              ]
+            },
+            "wall": {
+              "dense_seconds": 15.243362007662654,
+              "fused_seconds": 14.3946342933923,
+              "fraction_saved": 0.05567851198729701,
+              "block5_ci95": [
+                0.05155148347095744,
+                0.059573837276782615
+              ]
+            }
+          },
+          "float_samples": 408944640,
+          "RGB16_codes": 305987556,
+          "reference_tiff": {
+            "path": "/home/dllu/proj/demosaic/.cache/compact-proxy/v120-main-512.tif",
+            "sha256": "d52ce54bd034ce4afc21e4f9456ba364c0dea2827ce93206421fb2233c8aeaa8"
+          },
+          "batches": 130,
+          "pair_source": {
+            "path": "/home/dllu/proj/demosaic/.cache/malvar-native/v120-512-pair.json",
+            "sha256": "9da0cb3ebc54adb4f0ac91446383f7c01aa9bfcd45a23c82e3acdf54aa6bca13"
+          }
+        },
+        "1152": {
+          "standalone": {
+            "dense": {
+              "trials": [
+                {
+                  "implementation": "dense",
+                  "control_driver": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/initial_control.py",
+                    "sha256": "5cf0eb587f854ae4a73b41e7d7c05a9277f14f122edad187d1dd3a88b0fa0bb1"
+                  },
+                  "sidecar": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/v120-1152-dense.json",
+                    "sha256": "9ac8f3f8d15aa22c6c0f2cf5101b5f7fb7e2b06317438998aa35be5c5c1619e7"
+                  },
+                  "tiff": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/v120-1152-dense.tif",
+                    "sha256": "ef77dbd8a0ebeead812761dafa5c54a66f3b9e57f8da246bea45699960fb260b"
+                  },
+                  "seconds": 12.746601170161739,
+                  "end_to_end_seconds": 15.040390592999756,
+                  "peak_cuda_gb": 1.390838784,
+                  "compute_transfer_seconds": 12.401174370897934,
+                  "tiles": 88,
+                  "normalization_seconds": 0.0403985979501158,
+                  "blend_seconds": 0.2583470386452973,
+                  "linear_headroom": 2.7956576347351074
+                },
+                {
+                  "implementation": "dense",
+                  "control_driver": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/base_cli.py",
+                    "sha256": "1722b9716b223b55cd84a335fba38eb943b5dd98e2206a0dabecf9cd6272f2f3"
+                  },
+                  "sidecar": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/repeat/v120-1152-dense.json",
+                    "sha256": "7131e7e1853aa74e497d23d3aef9c867e2277ff20c5373e5f921c32d7edca722"
+                  },
+                  "tiff": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/repeat/v120-1152-dense.tif",
+                    "sha256": "ef77dbd8a0ebeead812761dafa5c54a66f3b9e57f8da246bea45699960fb260b"
+                  },
+                  "seconds": 12.91433306504041,
+                  "end_to_end_seconds": 15.426481100032106,
+                  "peak_cuda_gb": 1.390838784,
+                  "compute_transfer_seconds": 12.573357689660043,
+                  "tiles": 88,
+                  "normalization_seconds": 0.0416417729575187,
+                  "blend_seconds": 0.2503904209006578,
+                  "linear_headroom": 2.7956576347351074
+                }
+              ],
+              "mean_restore_s": 12.830467117601074,
+              "mean_through_tiff_s": 15.233435846515931
+            },
+            "fused": {
+              "trials": [
+                {
+                  "implementation": "fused",
+                  "control_driver": null,
+                  "sidecar": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/v120-1152-fused.json",
+                    "sha256": "2a2059e846ac620f6781a90de1fe2c2d74a1066088a480dfc3fc05d8c974897a"
+                  },
+                  "tiff": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/v120-1152-fused.tif",
+                    "sha256": "ef77dbd8a0ebeead812761dafa5c54a66f3b9e57f8da246bea45699960fb260b"
+                  },
+                  "seconds": 12.48635665513575,
+                  "end_to_end_seconds": 15.008861575974151,
+                  "peak_cuda_gb": 1.395147776,
+                  "compute_transfer_seconds": 12.150403721956536,
+                  "tiles": 88,
+                  "normalization_seconds": 0.04140826407819986,
+                  "blend_seconds": 0.24855667911469936,
+                  "linear_headroom": 2.7956576347351074
+                },
+                {
+                  "implementation": "fused",
+                  "control_driver": null,
+                  "sidecar": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/repeat/v120-1152-fused.json",
+                    "sha256": "15f8139fc6dea2477c594cb9ce995e0bdcc3a3b0d063ead0fa8829a1d9fa6d42"
+                  },
+                  "tiff": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/repeat/v120-1152-fused.tif",
+                    "sha256": "ef77dbd8a0ebeead812761dafa5c54a66f3b9e57f8da246bea45699960fb260b"
+                  },
+                  "seconds": 12.551393243018538,
+                  "end_to_end_seconds": 14.970608436036855,
+                  "peak_cuda_gb": 1.395147776,
+                  "compute_transfer_seconds": 12.20216598850675,
+                  "tiles": 88,
+                  "normalization_seconds": 0.04246718296781182,
+                  "blend_seconds": 0.25873687374405563,
+                  "linear_headroom": 2.7956576347351074
+                }
+              ],
+              "mean_restore_s": 12.518874949077144,
+              "mean_through_tiff_s": 14.989735006005503
+            }
+          },
+          "paired": {
+            "forward": {
+              "dense_seconds": 11.354886596679687,
+              "fused_seconds": 11.100057723999024,
+              "fraction_saved": 0.022442220845708682,
+              "block5_ci95": [
+                0.01863208260579027,
+                0.02616775269483342
+              ]
+            },
+            "wall": {
+              "dense_seconds": 11.87353578186594,
+              "fused_seconds": 11.198020027717575,
+              "fraction_saved": 0.05689255218989253,
+              "block5_ci95": [
+                0.047034261976770894,
+                0.06587588288562113
+              ]
+            }
+          },
+          "float_samples": 350355456,
+          "RGB16_codes": 305987556,
+          "reference_tiff": {
+            "path": "/home/dllu/proj/demosaic/.cache/compact-proxy/v120-main-1152.tif",
+            "sha256": "ef77dbd8a0ebeead812761dafa5c54a66f3b9e57f8da246bea45699960fb260b"
+          },
+          "batches": 88,
+          "pair_source": {
+            "path": "/home/dllu/proj/demosaic/.cache/malvar-native/v120-1152-pair.json",
+            "sha256": "452d072427de94fafacbc439dbe7d657bf5027a2a0ec93c06e19c0f421d0b1ba"
+          }
+        }
+      }
+    },
+    "corpus": {
+      "EMA": {
+        "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-scaling-v3/checkpoint-recovery-v7/work/artifacts/train/long100k/step100000.pt",
+        "sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760"
+      },
+      "fixed": {
+        "prior": {
+          "path": "/home/dllu/proj/demosaic/docs/results/v120-tensorrt-v1/corpus-panel.json",
+          "sha256": "e31429be4b8f2286f0b5165857662acbd164c78f3fa543df7c303b39e6ac32ca"
+        },
+        "observations": 12566,
+        "recovery": 1772,
+        "scores": {
+          "photo": {
+            "sources": 427,
+            "observations": 11956,
+            "before": 37.24728895948658,
+            "after": 37.24728895948658,
+            "delta": 0.0,
+            "range": [
+              0.0,
+              0.0
+            ],
+            "max_abs": 0.0
+          },
+          "adc-only": {
+            "sources": 427,
+            "observations": 1708,
+            "before": 38.38042255196136,
+            "after": 38.38042255196136,
+            "delta": 0.0,
+            "range": [
+              0.0,
+              0.0
+            ],
+            "max_abs": 0.0
+          },
+          "iso100-prior": {
+            "sources": 427,
+            "observations": 1708,
+            "before": 39.38385851656804,
+            "after": 39.38385851656804,
+            "delta": 0.0,
+            "range": [
+              0.0,
+              0.0
+            ],
+            "max_abs": 0.0
+          },
+          "iso1600-prior": {
+            "sources": 427,
+            "observations": 1708,
+            "before": 37.65479174821662,
+            "after": 37.65479174821662,
+            "delta": 0.0,
+            "range": [
+              0.0,
+              0.0
+            ],
+            "max_abs": 0.0
+          },
+          "iso12800-prior": {
+            "sources": 427,
+            "observations": 1708,
+            "before": 33.9272828727472,
+            "after": 33.9272828727472,
+            "delta": 0.0,
+            "range": [
+              0.0,
+              0.0
+            ],
+            "max_abs": 0.0
+          },
+          "shadows": {
+            "sources": 427,
+            "observations": 1708,
+            "before": 40.216162596709275,
+            "after": 40.216162596709275,
+            "delta": 0.0,
+            "range": [
+              0.0,
+              0.0
+            ],
+            "max_abs": 0.0
+          },
+          "highlights": {
+            "sources": 427,
+            "observations": 1708,
+            "before": 35.12765478138622,
+            "after": 35.12765478138622,
+            "delta": 0.0,
+            "range": [
+              0.0,
+              0.0
+            ],
+            "max_abs": 0.0
+          },
+          "highlight-recovery": {
+            "sources": 427,
+            "observations": 1708,
+            "before": 25.77506228018142,
+            "after": 25.77506228018142,
+            "delta": 0.0,
+            "range": [
+              0.0,
+              0.0
+            ],
+            "max_abs": 0.0
+          },
+          "legacy-noise": {
+            "sources": 427,
+            "observations": 1708,
+            "before": 36.040849648817364,
+            "after": 36.040849648817364,
+            "delta": 0.0,
+            "range": [
+              0.0,
+              0.0
+            ],
+            "max_abs": 0.0
+          },
+          "known": {
+            "sources": 72,
+            "observations": 72,
+            "before": 54.337146282196045,
+            "after": 54.337146282196045,
+            "delta": 0.0,
+            "range": [
+              0.0,
+              0.0
+            ],
+            "max_abs": 0.0
+          },
+          "unseen": {
+            "sources": 90,
+            "observations": 90,
+            "before": 53.978371641370984,
+            "after": 53.978371641370984,
+            "delta": 0.0,
+            "range": [
+              0.0,
+              0.0
+            ],
+            "max_abs": 0.0
+          }
+        },
+        "rows": {
+          "path": "/home/dllu/proj/demosaic/.cache/malvar-native/corpus-fixed.jsonl",
+          "sha256": "411af00749495316a2eac365a8b60d7d8b9931cb6717fffa70daa4605b302cf4"
+        }
+      },
+      "timing": {
+        "512": {
+          "standalone": {
+            "dense": {
+              "trials": [
+                {
+                  "implementation": "dense",
+                  "control_driver": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/base_cli.py",
+                    "sha256": "1722b9716b223b55cd84a335fba38eb943b5dd98e2206a0dabecf9cd6272f2f3"
+                  },
+                  "sidecar": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/corpus-512-dense.json",
+                    "sha256": "b9941fbf67f4cf891949dfb0955ad6dfeba6a491d33f59bfd506558469ebf6ea"
+                  },
+                  "tiff": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/corpus-512-dense.tif",
+                    "sha256": "b50d7a2591cca621563a807f9ab5e4f2174ec4e78411602700225f86be34bcdb"
+                  },
+                  "seconds": 16.408241546945646,
+                  "end_to_end_seconds": 18.873682181118056,
+                  "peak_cuda_gb": 1.174649856,
+                  "compute_transfer_seconds": 15.888018518220633,
+                  "tiles": 520,
+                  "normalization_seconds": 0.03945762803778052,
+                  "blend_seconds": 0.42064435849897563,
+                  "linear_headroom": 2.7238845825195312
+                },
+                {
+                  "implementation": "dense",
+                  "control_driver": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/base_cli.py",
+                    "sha256": "1722b9716b223b55cd84a335fba38eb943b5dd98e2206a0dabecf9cd6272f2f3"
+                  },
+                  "sidecar": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/repeat/corpus-512-dense.json",
+                    "sha256": "f5c96162b554f7d3e46bc9e5a294070f7cc483cbff1861b8ef7f2f1165f95cb7"
+                  },
+                  "tiff": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/repeat/corpus-512-dense.tif",
+                    "sha256": "b50d7a2591cca621563a807f9ab5e4f2174ec4e78411602700225f86be34bcdb"
+                  },
+                  "seconds": 16.34267124091275,
+                  "end_to_end_seconds": 18.860170271946117,
+                  "peak_cuda_gb": 1.174649856,
+                  "compute_transfer_seconds": 15.865329566644505,
+                  "tiles": 520,
+                  "normalization_seconds": 0.047190492041409016,
+                  "blend_seconds": 0.3830822592135519,
+                  "linear_headroom": 2.7238845825195312
+                }
+              ],
+              "mean_restore_s": 16.3754563939292,
+              "mean_through_tiff_s": 18.866926226532087
+            },
+            "fused": {
+              "trials": [
+                {
+                  "implementation": "fused",
+                  "control_driver": null,
+                  "sidecar": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/corpus-512-fused.json",
+                    "sha256": "948c923ece599d52bbf3ba8ae2d98981f269ce97c5284c00cccc0c56781cd11b"
+                  },
+                  "tiff": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/corpus-512-fused.tif",
+                    "sha256": "b50d7a2591cca621563a807f9ab5e4f2174ec4e78411602700225f86be34bcdb"
+                  },
+                  "seconds": 16.461543434066698,
+                  "end_to_end_seconds": 18.981509312987328,
+                  "peak_cuda_gb": 1.174649856,
+                  "compute_transfer_seconds": 15.882177195744589,
+                  "tiles": 520,
+                  "normalization_seconds": 0.051362894009798765,
+                  "blend_seconds": 0.43571798084303737,
+                  "linear_headroom": 2.7238845825195312
+                },
+                {
+                  "implementation": "fused",
+                  "control_driver": null,
+                  "sidecar": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/repeat/corpus-512-fused.json",
+                    "sha256": "6e43a9a4709a5997d645a2a93e454acdba46e763100188fd2b3e9939be5fc98b"
+                  },
+                  "tiff": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/repeat/corpus-512-fused.tif",
+                    "sha256": "b50d7a2591cca621563a807f9ab5e4f2174ec4e78411602700225f86be34bcdb"
+                  },
+                  "seconds": 16.134811819996685,
+                  "end_to_end_seconds": 18.777838222915307,
+                  "peak_cuda_gb": 1.174649856,
+                  "compute_transfer_seconds": 15.657019117614254,
+                  "tiles": 520,
+                  "normalization_seconds": 0.04318036907352507,
+                  "blend_seconds": 0.3865872663445771,
+                  "linear_headroom": 2.7238845825195312
+                }
+              ],
+              "mean_restore_s": 16.29817762703169,
+              "mean_through_tiff_s": 18.879673767951317
+            }
+          },
+          "paired": {
+            "forward": {
+              "dense_seconds": 14.353141006469727,
+              "fused_seconds": 14.026320945739744,
+              "fraction_saved": 0.02276993311656783,
+              "block5_ci95": [
+                0.020568483673620745,
+                0.025092644096353447
+              ]
+            },
+            "wall": {
+              "dense_seconds": 15.029679730534554,
+              "fused_seconds": 14.163838227046654,
+              "fraction_saved": 0.05760877936266606,
+              "block5_ci95": [
+                0.05362353521364088,
+                0.061407608092078785
+              ]
+            }
+          },
+          "float_samples": 408944640,
+          "RGB16_codes": 305987556,
+          "reference_tiff": {
+            "path": "/home/dllu/proj/demosaic/.cache/compact-proxy/corpus-main-512.tif",
+            "sha256": "b50d7a2591cca621563a807f9ab5e4f2174ec4e78411602700225f86be34bcdb"
+          },
+          "batches": 130,
+          "pair_source": {
+            "path": "/home/dllu/proj/demosaic/.cache/malvar-native/corpus-512-pair.json",
+            "sha256": "4a0bf4852c96f8d2a25df3d83abbe553833ed9afc4057bbe4c966291e71b380f"
+          }
+        },
+        "1152": {
+          "standalone": {
+            "dense": {
+              "trials": [
+                {
+                  "implementation": "dense",
+                  "control_driver": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/base_cli.py",
+                    "sha256": "1722b9716b223b55cd84a335fba38eb943b5dd98e2206a0dabecf9cd6272f2f3"
+                  },
+                  "sidecar": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/corpus-1152-dense.json",
+                    "sha256": "df7144602fb5dda4b7a6b6f531d4461f651ad9e4315275eb19b0bbc84ba1c3d9"
+                  },
+                  "tiff": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/corpus-1152-dense.tif",
+                    "sha256": "f33850c8d48bf0fc9bbe8712d63104d1dac5266d0e42ff1e6ab6097f20ab0e60"
+                  },
+                  "seconds": 13.03969724709168,
+                  "end_to_end_seconds": 15.614091149996966,
+                  "peak_cuda_gb": 1.390838784,
+                  "compute_transfer_seconds": 12.669049470219761,
+                  "tiles": 88,
+                  "normalization_seconds": 0.04109552386216819,
+                  "blend_seconds": 0.283335818676278,
+                  "linear_headroom": 2.8868203163146973
+                },
+                {
+                  "implementation": "dense",
+                  "control_driver": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/base_cli.py",
+                    "sha256": "1722b9716b223b55cd84a335fba38eb943b5dd98e2206a0dabecf9cd6272f2f3"
+                  },
+                  "sidecar": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/repeat/corpus-1152-dense.json",
+                    "sha256": "3a9b6c0caeb96384d6f9d8a980595aa134009a6295fb8f9c089376a2d992cc23"
+                  },
+                  "tiff": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/repeat/corpus-1152-dense.tif",
+                    "sha256": "f33850c8d48bf0fc9bbe8712d63104d1dac5266d0e42ff1e6ab6097f20ab0e60"
+                  },
+                  "seconds": 13.143637112807482,
+                  "end_to_end_seconds": 15.732148190960288,
+                  "peak_cuda_gb": 1.390838784,
+                  "compute_transfer_seconds": 12.792601429624483,
+                  "tiles": 88,
+                  "normalization_seconds": 0.038534900173544884,
+                  "blend_seconds": 0.2625525752082467,
+                  "linear_headroom": 2.8868203163146973
+                }
+              ],
+              "mean_restore_s": 13.091667179949582,
+              "mean_through_tiff_s": 15.673119670478627
+            },
+            "fused": {
+              "trials": [
+                {
+                  "implementation": "fused",
+                  "control_driver": null,
+                  "sidecar": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/corpus-1152-fused.json",
+                    "sha256": "263de9f2919a31d6c173016ca60e9d6f9dd42864af2d19a9fddd48a807794159"
+                  },
+                  "tiff": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/corpus-1152-fused.tif",
+                    "sha256": "f33850c8d48bf0fc9bbe8712d63104d1dac5266d0e42ff1e6ab6097f20ab0e60"
+                  },
+                  "seconds": 12.653591175097972,
+                  "end_to_end_seconds": 15.249122813809663,
+                  "peak_cuda_gb": 1.395147776,
+                  "compute_transfer_seconds": 12.310106329619884,
+                  "tiles": 88,
+                  "normalization_seconds": 0.04336537001654506,
+                  "blend_seconds": 0.2524891986977309,
+                  "linear_headroom": 2.8868203163146973
+                },
+                {
+                  "implementation": "fused",
+                  "control_driver": null,
+                  "sidecar": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/repeat/corpus-1152-fused.json",
+                    "sha256": "004d25a5b21139a3c64d811e2d5b32f1d8d8cc03bc17dd6b71de2eed230139a5"
+                  },
+                  "tiff": {
+                    "path": "/home/dllu/proj/demosaic/.cache/malvar-native/repeat/corpus-1152-fused.tif",
+                    "sha256": "f33850c8d48bf0fc9bbe8712d63104d1dac5266d0e42ff1e6ab6097f20ab0e60"
+                  },
+                  "seconds": 12.711914676940069,
+                  "end_to_end_seconds": 15.237038844032213,
+                  "peak_cuda_gb": 1.395147776,
+                  "compute_transfer_seconds": 12.410302616888657,
+                  "tiles": 88,
+                  "normalization_seconds": 0.04093428188934922,
+                  "blend_seconds": 0.21663246350362897,
+                  "linear_headroom": 2.8868203163146973
+                }
+              ],
+              "mean_restore_s": 12.68275292601902,
+              "mean_through_tiff_s": 15.243080828920938
+            }
+          },
+          "paired": {
+            "forward": {
+              "dense_seconds": 11.545591842651367,
+              "fused_seconds": 11.271317054748536,
+              "fraction_saved": 0.02375580149036738,
+              "block5_ci95": [
+                0.021401059124616675,
+                0.026120021448272593
+              ]
+            },
+            "wall": {
+              "dense_seconds": 12.066926557105035,
+              "fused_seconds": 11.365411449456587,
+              "fraction_saved": 0.05813535901860556,
+              "block5_ci95": [
+                0.05377411438043534,
+                0.0624295765755872
+              ]
+            }
+          },
+          "float_samples": 350355456,
+          "RGB16_codes": 305987556,
+          "reference_tiff": {
+            "path": "/home/dllu/proj/demosaic/.cache/compact-proxy/corpus-main-1152.tif",
+            "sha256": "f33850c8d48bf0fc9bbe8712d63104d1dac5266d0e42ff1e6ab6097f20ab0e60"
+          },
+          "batches": 88,
+          "pair_source": {
+            "path": "/home/dllu/proj/demosaic/.cache/malvar-native/corpus-1152-pair.json",
+            "sha256": "58c95b81f20218be998128ffa19b46273684821da192129204b9e37863e14490"
+          }
+        }
+      }
+    }
+  },
+  "micro": [
+    {
+      "batch": 4,
+      "tile": 512,
+      "wb": false,
+      "changed": 0,
+      "max_abs": 0.0,
+      "ms": [
+        1.0351999998092651,
+        0.09008000046014786
+      ]
+    },
+    {
+      "batch": 4,
+      "tile": 512,
+      "wb": true,
+      "changed": 0,
+      "max_abs": 0.0,
+      "ms": [
+        1.1386880278587341,
+        0.09334399923682213
+      ]
+    },
+    {
+      "batch": 1,
+      "tile": 1152,
+      "wb": false,
+      "changed": 0,
+      "max_abs": 0.0,
+      "ms": [
+        1.4046399593353271,
+        0.1101439967751503
+      ]
+    },
+    {
+      "batch": 1,
+      "tile": 1152,
+      "wb": true,
+      "changed": 0,
+      "max_abs": 0.0,
+      "ms": [
+        1.5456960201263428,
+        0.11614399775862694
+      ]
+    },
+    {
+      "batch": 1,
+      "tile": 512,
+      "wb": false,
+      "changed": 0,
+      "max_abs": 0.0,
+      "ms": [
+        0.2786400020122528,
+        0.034144001081585884
+      ]
+    },
+    {
+      "batch": 1,
+      "tile": 512,
+      "wb": true,
+      "changed": 0,
+      "max_abs": 0.0,
+      "ms": [
+        0.3048959970474243,
+        0.03598399832844734
+      ]
+    },
+    {
+      "batch": 4,
+      "tile": 256,
+      "wb": false,
+      "changed": 0,
+      "max_abs": 0.0,
+      "ms": [
+        0.2736800014972687,
+        0.03081599995493889
+      ]
+    },
+    {
+      "batch": 4,
+      "tile": 256,
+      "wb": true,
+      "changed": 0,
+      "max_abs": 0.0,
+      "ms": [
+        0.30713601410388947,
+        0.03115200065076351
+      ]
+    },
+    {
+      "batch": 2,
+      "tile": 22,
+      "wb": false,
+      "changed": 0,
+      "max_abs": 0.0,
+      "ms": [
+        0.21796800196170807,
+        0.0220320001244545
+      ]
+    },
+    {
+      "batch": 2,
+      "tile": 22,
+      "wb": true,
+      "changed": 0,
+      "max_abs": 0.0,
+      "ms": [
+        0.244719997048378,
+        0.024287999607622623
+      ]
+    }
+  ],
+  "profile": {
+    "source": {
+      "path": "/home/dllu/proj/demosaic/.cache/gfx-qualitative-20231231/2023-12-31-17-13-27_DSCF3879_0412de8b8eaac075351e2fe2605cd2558376d7f4.raf",
+      "sha256": "15b98ea5d27a88a698cc8fd350fa433ff953aa570b379d7feab975c4a8b60634"
+    },
+    "checkpoint": {
+      "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+      "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+    },
+    "results": {
+      "512": {
+        "rows": [
+          {
+            "coords": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                448
+              ],
+              [
+                0,
+                896
+              ],
+              [
+                0,
+                1344
+              ]
+            ],
+            "ms": {
+              "Malvar": 0.22227200586348772,
+              "physical features": 0.584991991519928,
+              "input projection and head": 1.985759973526001,
+              "DINO engine": 18.42995262145996,
+              "DINO with pyramid": 23.869823455810547,
+              "DRUNet engine": 77.41788482666016,
+              "RGB output": 4.936639785766602,
+              "whole": 111.26195526123047
+            },
+            "calls": {
+              "Malvar": 5,
+              "physical features": 1,
+              "input projection and head": 1,
+              "DINO engine": 1,
+              "DINO with pyramid": 1,
+              "DRUNet engine": 1,
+              "RGB output": 1,
+              "whole": 1
+            }
+          },
+          {
+            "coords": [
+              [
+                448,
+                8064
+              ],
+              [
+                448,
+                8512
+              ],
+              [
+                448,
+                8960
+              ],
+              [
+                448,
+                9408
+              ]
+            ],
+            "ms": {
+              "Malvar": 0.1544959992170334,
+              "physical features": 0.5141440033912659,
+              "input projection and head": 1.9714239835739136,
+              "DINO engine": 18.868223190307617,
+              "DINO with pyramid": 24.188831329345703,
+              "DRUNet engine": 75.20467376708984,
+              "RGB output": 4.2742719650268555,
+              "whole": 108.45382690429688
+            },
+            "calls": {
+              "Malvar": 5,
+              "physical features": 1,
+              "input projection and head": 1,
+              "DINO engine": 1,
+              "DINO with pyramid": 1,
+              "DRUNet engine": 1,
+              "RGB output": 1,
+              "whole": 1
+            }
+          },
+          {
+            "coords": [
+              [
+                1344,
+                6272
+              ],
+              [
+                1344,
+                6720
+              ],
+              [
+                1344,
+                7168
+              ],
+              [
+                1344,
+                7616
+              ]
+            ],
+            "ms": {
+              "Malvar": 0.14438400324434042,
+              "physical features": 0.4413439929485321,
+              "input projection and head": 1.9632320404052734,
+              "DINO engine": 18.54038429260254,
+              "DINO with pyramid": 23.91254425048828,
+              "DRUNet engine": 76.33209228515625,
+              "RGB output": 4.843679904937744,
+              "whole": 109.78297424316406
+            },
+            "calls": {
+              "Malvar": 5,
+              "physical features": 1,
+              "input projection and head": 1,
+              "DINO engine": 1,
+              "DINO with pyramid": 1,
+              "DRUNet engine": 1,
+              "RGB output": 1,
+              "whole": 1
+            }
+          },
+          {
+            "coords": [
+              [
+                2240,
+                2688
+              ],
+              [
+                2240,
+                3136
+              ],
+              [
+                2240,
+                3584
+              ],
+              [
+                2240,
+                4032
+              ]
+            ],
+            "ms": {
+              "Malvar": 0.13699199818074703,
+              "physical features": 0.41996800899505615,
+              "input projection and head": 1.9550080299377441,
+              "DINO engine": 18.43712043762207,
+              "DINO with pyramid": 23.70243263244629,
+              "DRUNet engine": 77.556640625,
+              "RGB output": 4.307104110717773,
+              "whole": 110.2042236328125
+            },
+            "calls": {
+              "Malvar": 5,
+              "physical features": 1,
+              "input projection and head": 1,
+              "DINO engine": 1,
+              "DINO with pyramid": 1,
+              "DRUNet engine": 1,
+              "RGB output": 1,
+              "whole": 1
+            }
+          },
+          {
+            "coords": [
+              [
+                3136,
+                896
+              ],
+              [
+                3136,
+                1344
+              ],
+              [
+                3136,
+                1792
+              ],
+              [
+                3136,
+                2240
+              ]
+            ],
+            "ms": {
+              "Malvar": 0.14086400344967842,
+              "physical features": 0.3861759901046753,
+              "input projection and head": 1.9528319835662842,
+              "DINO engine": 18.624704360961914,
+              "DINO with pyramid": 23.88991928100586,
+              "DRUNet engine": 76.38931274414062,
+              "RGB output": 4.899839878082275,
+              "whole": 109.80131530761719
+            },
+            "calls": {
+              "Malvar": 5,
+              "physical features": 1,
+              "input projection and head": 1,
+              "DINO engine": 1,
+              "DINO with pyramid": 1,
+              "DRUNet engine": 1,
+              "RGB output": 1,
+              "whole": 1
+            }
+          },
+          {
+            "coords": [
+              [
+                3584,
+                10752
+              ],
+              [
+                3584,
+                11150
+              ],
+              [
+                4032,
+                0
+              ],
+              [
+                4032,
+                448
+              ]
+            ],
+            "ms": {
+              "Malvar": 0.13897600211203098,
+              "physical features": 0.38918399810791016,
+              "input projection and head": 1.956063985824585,
+              "DINO engine": 18.41360092163086,
+              "DINO with pyramid": 23.673856735229492,
+              "DRUNet engine": 76.84483337402344,
+              "RGB output": 4.280416011810303,
+              "whole": 109.41836547851562
+            },
+            "calls": {
+              "Malvar": 5,
+              "physical features": 1,
+              "input projection and head": 1,
+              "DINO engine": 1,
+              "DINO with pyramid": 1,
+              "DRUNet engine": 1,
+              "RGB output": 1,
+              "whole": 1
+            }
+          },
+          {
+            "coords": [
+              [
+                4480,
+                7168
+              ],
+              [
+                4480,
+                7616
+              ],
+              [
+                4480,
+                8064
+              ],
+              [
+                4480,
+                8512
+              ]
+            ],
+            "ms": {
+              "Malvar": 0.20496000163257122,
+              "physical features": 0.4957759976387024,
+              "input projection and head": 2.038975954055786,
+              "DINO engine": 18.18934440612793,
+              "DINO with pyramid": 23.487232208251953,
+              "DRUNet engine": 77.08448028564453,
+              "RGB output": 4.62662410736084,
+              "whole": 110.38652801513672
+            },
+            "calls": {
+              "Malvar": 5,
+              "physical features": 1,
+              "input projection and head": 1,
+              "DINO engine": 1,
+              "DINO with pyramid": 1,
+              "DRUNet engine": 1,
+              "RGB output": 1,
+              "whole": 1
+            }
+          },
+          {
+            "coords": [
+              [
+                5376,
+                5376
+              ],
+              [
+                5376,
+                5824
+              ],
+              [
+                5376,
+                6272
+              ],
+              [
+                5376,
+                6720
+              ]
+            ],
+            "ms": {
+              "Malvar": 0.20678399875760078,
+              "physical features": 0.47705599665641785,
+              "input projection and head": 1.9663039445877075,
+              "DINO engine": 18.406431198120117,
+              "DINO with pyramid": 23.664447784423828,
+              "DRUNet engine": 76.50825500488281,
+              "RGB output": 4.293791770935059,
+              "whole": 109.2929916381836
+            },
+            "calls": {
+              "Malvar": 5,
+              "physical features": 1,
+              "input projection and head": 1,
+              "DINO engine": 1,
+              "DINO with pyramid": 1,
+              "DRUNet engine": 1,
+              "RGB output": 1,
+              "whole": 1
+            }
+          },
+          {
+            "coords": [
+              [
+                6272,
+                3584
+              ],
+              [
+                6272,
+                4032
+              ],
+              [
+                6272,
+                4480
+              ],
+              [
+                6272,
+                4928
+              ]
+            ],
+            "ms": {
+              "Malvar": 0.1914240075275302,
+              "physical features": 0.48502400517463684,
+              "input projection and head": 2.4405438899993896,
+              "DINO engine": 18.46236801147461,
+              "DINO with pyramid": 24.240224838256836,
+              "DRUNet engine": 76.37907409667969,
+              "RGB output": 4.289728164672852,
+              "whole": 110.23197174072266
+            },
+            "calls": {
+              "Malvar": 5,
+              "physical features": 1,
+              "input projection and head": 1,
+              "DINO engine": 1,
+              "DINO with pyramid": 1,
+              "DRUNet engine": 1,
+              "RGB output": 1,
+              "whole": 1
+            }
+          },
+          {
+            "coords": [
+              [
+                7168,
+                0
+              ],
+              [
+                7168,
+                448
+              ],
+              [
+                7168,
+                896
+              ],
+              [
+                7168,
+                1344
+              ]
+            ],
+            "ms": {
+              "Malvar": 0.14348799921572208,
+              "physical features": 0.39529600739479065,
+              "input projection and head": 1.9591039419174194,
+              "DINO engine": 18.403295516967773,
+              "DINO with pyramid": 23.799808502197266,
+              "DRUNet engine": 75.45037078857422,
+              "RGB output": 4.284575939178467,
+              "whole": 108.18524932861328
+            },
+            "calls": {
+              "Malvar": 5,
+              "physical features": 1,
+              "input projection and head": 1,
+              "DINO engine": 1,
+              "DINO with pyramid": 1,
+              "DRUNet engine": 1,
+              "RGB output": 1,
+              "whole": 1
+            }
+          },
+          {
+            "coords": [
+              [
+                7616,
+                9856
+              ],
+              [
+                7616,
+                10304
+              ],
+              [
+                7616,
+                10752
+              ],
+              [
+                7616,
+                11150
+              ]
+            ],
+            "ms": {
+              "Malvar": 0.14281600061804056,
+              "physical features": 0.38201600313186646,
+              "input projection and head": 2.316864013671875,
+              "DINO engine": 18.629215240478516,
+              "DINO with pyramid": 24.593503952026367,
+              "DRUNet engine": 76.43113708496094,
+              "RGB output": 4.2863359451293945,
+              "whole": 110.50150299072266
+            },
+            "calls": {
+              "Malvar": 5,
+              "physical features": 1,
+              "input projection and head": 1,
+              "DINO engine": 1,
+              "DINO with pyramid": 1,
+              "DRUNet engine": 1,
+              "RGB output": 1,
+              "whole": 1
+            }
+          },
+          {
+            "coords": [
+              [
+                8234,
+                8064
+              ],
+              [
+                8234,
+                8512
+              ],
+              [
+                8234,
+                8960
+              ],
+              [
+                8234,
+                9408
+              ]
+            ],
+            "ms": {
+              "Malvar": 0.13820800185203552,
+              "physical features": 0.37702399492263794,
+              "input projection and head": 1.9519679546356201,
+              "DINO engine": 18.414527893066406,
+              "DINO with pyramid": 23.80294418334961,
+              "DRUNet engine": 75.44441223144531,
+              "RGB output": 4.269120216369629,
+              "whole": 108.131103515625
+            },
+            "calls": {
+              "Malvar": 5,
+              "physical features": 1,
+              "input projection and head": 1,
+              "DINO engine": 1,
+              "DINO with pyramid": 1,
+              "DRUNet engine": 1,
+              "RGB output": 1,
+              "whole": 1
+            }
+          }
+        ],
+        "means": {
+          "Malvar": 0.16380533513923487,
+          "physical features": 0.44566666583220166,
+          "input projection and head": 2.0381733079751334,
+          "DINO engine": 18.484930674235027,
+          "DINO with pyramid": 23.902130762736004,
+          "DRUNet engine": 76.42026392618816,
+          "RGB output": 4.4660106499989825,
+          "whole": 109.63766733805339
+        },
+        "engine": {
+          "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+          "checkpoint_sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb",
+          "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+          "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+          "gpu": "NVIDIA GB10",
+          "capability": [
+            12,
+            1
+          ],
+          "cuda": "13.0",
+          "tensorrt": "11.4.0.106",
+          "tile": 512,
+          "batch_size": 4,
+          "plans": {
+            "trunk": {
+              "sha256": "4756ed801b643bb275eafcfe1f0131d40d9872544c174bd3792d7b0dcad1c5d0",
+              "compiled": false
+            },
+            "dino": {
+              "sha256": "837e877561b6bec4cb791e369b10bbc0bdbf272b751a40329588e9b037163daa",
+              "compiled": false
+            }
+          },
+          "first_encoder_residual_dtype": "float32",
+          "fused_fp32_malvar": true,
+          "combined_fp32_head": true,
+          "ordered_fp32_tail": true,
+          "anchored_fp32_projection": true,
+          "setup_seconds": 0.14151294296607375
+        }
+      },
+      "1152": {
+        "rows": [
+          {
+            "coords": [
+              [
+                0,
+                0
+              ]
+            ],
+            "ms": {
+              "Malvar": 0.22441600263118744,
+              "physical features": 0.34191998839378357,
+              "input projection and head": 2.4395840167999268,
+              "DINO engine": 19.06268882751465,
+              "DINO with pyramid": 25.902175903320312,
+              "DRUNet engine": 89.040771484375,
+              "RGB output": 5.454048156738281,
+              "whole": 126.47503662109375
+            },
+            "calls": {
+              "Malvar": 2,
+              "physical features": 1,
+              "input projection and head": 1,
+              "DINO engine": 1,
+              "DINO with pyramid": 1,
+              "DRUNet engine": 1,
+              "RGB output": 1,
+              "whole": 1
+            }
+          },
+          {
+            "coords": [
+              [
+                0,
+                7616
+              ]
+            ],
+            "ms": {
+              "Malvar": 0.22499199211597443,
+              "physical features": 0.3439039885997772,
+              "input projection and head": 2.4375040531158447,
+              "DINO engine": 18.975616455078125,
+              "DINO with pyramid": 26.55036735534668,
+              "DRUNet engine": 87.74041748046875,
+              "RGB output": 5.411935806274414,
+              "whole": 125.73126220703125
+            },
+            "calls": {
+              "Malvar": 2,
+              "physical features": 1,
+              "input projection and head": 1,
+              "DINO engine": 1,
+              "DINO with pyramid": 1,
+              "DRUNet engine": 1,
+              "RGB output": 1,
+              "whole": 1
+            }
+          },
+          {
+            "coords": [
+              [
+                1088,
+                4352
+              ]
+            ],
+            "ms": {
+              "Malvar": 0.31196801364421844,
+              "physical features": 0.4474560022354126,
+              "input projection and head": 2.836639881134033,
+              "DINO engine": 19.11609649658203,
+              "DINO with pyramid": 25.97177505493164,
+              "DRUNet engine": 87.56534576416016,
+              "RGB output": 5.998879909515381,
+              "whole": 126.43852996826172
+            },
+            "calls": {
+              "Malvar": 2,
+              "physical features": 1,
+              "input projection and head": 1,
+              "DINO engine": 1,
+              "DINO with pyramid": 1,
+              "DRUNet engine": 1,
+              "RGB output": 1,
+              "whole": 1
+            }
+          },
+          {
+            "coords": [
+              [
+                2176,
+                1088
+              ]
+            ],
+            "ms": {
+              "Malvar": 0.2330239936709404,
+              "physical features": 0.3420160114765167,
+              "input projection and head": 2.435231924057007,
+              "DINO engine": 19.066783905029297,
+              "DINO with pyramid": 26.041439056396484,
+              "DRUNet engine": 89.24556732177734,
+              "RGB output": 5.4304962158203125,
+              "whole": 126.7567367553711
+            },
+            "calls": {
+              "Malvar": 2,
+              "physical features": 1,
+              "input projection and head": 1,
+              "DINO engine": 1,
+              "DINO with pyramid": 1,
+              "DRUNet engine": 1,
+              "RGB output": 1,
+              "whole": 1
+            }
+          },
+          {
+            "coords": [
+              [
+                2176,
+                9792
+              ]
+            ],
+            "ms": {
+              "Malvar": 0.2213119938969612,
+              "physical features": 0.3440000116825104,
+              "input projection and head": 2.435231924057007,
+              "DINO engine": 19.07587242126465,
+              "DINO with pyramid": 26.002336502075195,
+              "DRUNet engine": 89.40144348144531,
+              "RGB output": 5.821599960327148,
+              "whole": 127.30876922607422
+            },
+            "calls": {
+              "Malvar": 2,
+              "physical features": 1,
+              "input projection and head": 1,
+              "DINO engine": 1,
+              "DINO with pyramid": 1,
+              "DRUNet engine": 1,
+              "RGB output": 1,
+              "whole": 1
+            }
+          },
+          {
+            "coords": [
+              [
+                3264,
+                6528
+              ]
+            ],
+            "ms": {
+              "Malvar": 0.22627199441194534,
+              "physical features": 0.34409600496292114,
+              "input projection and head": 2.4331839084625244,
+              "DINO engine": 19.097503662109375,
+              "DINO with pyramid": 25.948287963867188,
+              "DRUNet engine": 89.17097473144531,
+              "RGB output": 5.679488182067871,
+              "whole": 126.90892791748047
+            },
+            "calls": {
+              "Malvar": 2,
+              "physical features": 1,
+              "input projection and head": 1,
+              "DINO engine": 1,
+              "DINO with pyramid": 1,
+              "DRUNet engine": 1,
+              "RGB output": 1,
+              "whole": 1
+            }
+          },
+          {
+            "coords": [
+              [
+                4352,
+                2176
+              ]
+            ],
+            "ms": {
+              "Malvar": 0.17033600062131882,
+              "physical features": 0.3409920036792755,
+              "input projection and head": 2.4351680278778076,
+              "DINO engine": 18.970687866210938,
+              "DINO with pyramid": 26.791967391967773,
+              "DRUNet engine": 89.01641845703125,
+              "RGB output": 5.51148796081543,
+              "whole": 127.28089904785156
+            },
+            "calls": {
+              "Malvar": 2,
+              "physical features": 1,
+              "input projection and head": 1,
+              "DINO engine": 1,
+              "DINO with pyramid": 1,
+              "DRUNet engine": 1,
+              "RGB output": 1,
+              "whole": 1
+            }
+          },
+          {
+            "coords": [
+              [
+                4352,
+                10510
+              ]
+            ],
+            "ms": {
+              "Malvar": 0.17737600207328796,
+              "physical features": 0.34512001276016235,
+              "input projection and head": 2.4373440742492676,
+              "DINO engine": 18.918336868286133,
+              "DINO with pyramid": 25.904096603393555,
+              "DRUNet engine": 89.3246078491211,
+              "RGB output": 6.0417280197143555,
+              "whole": 127.22457885742188
+            },
+            "calls": {
+              "Malvar": 2,
+              "physical features": 1,
+              "input projection and head": 1,
+              "DINO engine": 1,
+              "DINO with pyramid": 1,
+              "DRUNet engine": 1,
+              "RGB output": 1,
+              "whole": 1
+            }
+          },
+          {
+            "coords": [
+              [
+                5440,
+                7616
+              ]
+            ],
+            "ms": {
+              "Malvar": 0.17190399765968323,
+              "physical features": 0.3389439880847931,
+              "input projection and head": 2.4351038932800293,
+              "DINO engine": 19.0382080078125,
+              "DINO with pyramid": 25.883647918701172,
+              "DRUNet engine": 90.51046752929688,
+              "RGB output": 5.415167808532715,
+              "whole": 127.7682876586914
+            },
+            "calls": {
+              "Malvar": 2,
+              "physical features": 1,
+              "input projection and head": 1,
+              "DINO engine": 1,
+              "DINO with pyramid": 1,
+              "DRUNet engine": 1,
+              "RGB output": 1,
+              "whole": 1
+            }
+          },
+          {
+            "coords": [
+              [
+                6528,
+                4352
+              ]
+            ],
+            "ms": {
+              "Malvar": 0.17321600019931793,
+              "physical features": 0.3420479893684387,
+              "input projection and head": 2.433216094970703,
+              "DINO engine": 19.21219253540039,
+              "DINO with pyramid": 26.055871963500977,
+              "DRUNet engine": 89.44739532470703,
+              "RGB output": 5.825952053070068,
+              "whole": 127.29315185546875
+            },
+            "calls": {
+              "Malvar": 2,
+              "physical features": 1,
+              "input projection and head": 1,
+              "DINO engine": 1,
+              "DINO with pyramid": 1,
+              "DRUNet engine": 1,
+              "RGB output": 1,
+              "whole": 1
+            }
+          },
+          {
+            "coords": [
+              [
+                7594,
+                1088
+              ]
+            ],
+            "ms": {
+              "Malvar": 0.17827200144529343,
+              "physical features": 0.3537279963493347,
+              "input projection and head": 2.491039991378784,
+              "DINO engine": 19.63827133178711,
+              "DINO with pyramid": 26.52467155456543,
+              "DRUNet engine": 89.44332885742188,
+              "RGB output": 5.493855953216553,
+              "whole": 127.50825500488281
+            },
+            "calls": {
+              "Malvar": 2,
+              "physical features": 1,
+              "input projection and head": 1,
+              "DINO engine": 1,
+              "DINO with pyramid": 1,
+              "DRUNet engine": 1,
+              "RGB output": 1,
+              "whole": 1
+            }
+          },
+          {
+            "coords": [
+              [
+                7594,
+                9792
+              ]
+            ],
+            "ms": {
+              "Malvar": 0.17190399765968323,
+              "physical features": 0.34300801157951355,
+              "input projection and head": 2.4477760791778564,
+              "DINO engine": 19.012672424316406,
+              "DINO with pyramid": 26.397184371948242,
+              "DRUNet engine": 88.86669158935547,
+              "RGB output": 5.513184070587158,
+              "whole": 126.79753875732422
+            },
+            "calls": {
+              "Malvar": 2,
+              "physical features": 1,
+              "input projection and head": 1,
+              "DINO engine": 1,
+              "DINO with pyramid": 1,
+              "DRUNet engine": 1,
+              "RGB output": 1,
+              "whole": 1
+            }
+          }
+        ],
+        "means": {
+          "Malvar": 0.20708266583581766,
+          "physical features": 0.3522693340977033,
+          "input projection and head": 2.4747519890467324,
+          "DINO engine": 19.0987442334493,
+          "DINO with pyramid": 26.16448513666789,
+          "DRUNet engine": 89.06445248921712,
+          "RGB output": 5.633152008056641,
+          "whole": 126.9576644897461
+        },
+        "engine": {
+          "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+          "checkpoint_sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb",
+          "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+          "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+          "gpu": "NVIDIA GB10",
+          "capability": [
+            12,
+            1
+          ],
+          "cuda": "13.0",
+          "tensorrt": "11.4.0.106",
+          "tile": 1152,
+          "batch_size": 1,
+          "plans": {
+            "trunk": {
+              "sha256": "78d93c1483b5fd2159c106a8e1b9eb0098b9585211e4b1034977bbf5fea65be1",
+              "compiled": false
+            },
+            "dino": {
+              "sha256": "2816310ba8c8de68cf057fc210d4f27bb54fc5dbdf26d95ad2105c30cebd477b",
+              "compiled": false
+            }
+          },
+          "first_encoder_residual_dtype": "float16",
+          "fp16_encoder_graph_sha256": "f5f254862ed4290c85f2ee7819c19b119d7bf9c13d77ac7be786d0e7e4bca27e",
+          "fused_fp32_malvar": true,
+          "combined_fp32_head": true,
+          "ordered_fp32_tail": true,
+          "anchored_fp32_projection": true,
+          "setup_seconds": 0.1388752090279013
+        }
+      }
+    }
+  },
+  "dispatch": {
+    "checkpoint": {
+      "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+      "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+    },
+    "rows": [
+      {
+        "mode": "float32",
+        "shot": 0,
+        "read": 0,
+        "options": {},
+        "calls": [],
+        "samples": 545490,
+        "stats": {
+          "adc_detail": {
+            "applied": false,
+            "seconds": 0.0
+          },
+          "tensorrt": {
+            "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+            "checkpoint_sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb",
+            "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+            "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+            "gpu": "NVIDIA GB10",
+            "capability": [
+              12,
+              1
+            ],
+            "cuda": "13.0",
+            "tensorrt": "11.4.0.106",
+            "tile": 256,
+            "batch_size": 4,
+            "plans": {
+              "trunk": {
+                "sha256": "dd4956381e7a4a3472a9062c6a5b73c6d3e5cd486b437ff73fdc607734b43aad",
+                "compiled": false
+              },
+              "dino": {
+                "sha256": "b7ed50adcdc3cea3b3f688c30abe0e6b35bbf540dd303b900a379b64880b4d60",
+                "compiled": false
+              }
+            },
+            "first_encoder_residual_dtype": "float32",
+            "fused_fp32_malvar": true,
+            "combined_fp32_head": true,
+            "ordered_fp32_tail": true,
+            "anchored_fp32_projection": true,
+            "setup_seconds": 0.2571354038082063,
+            "evaluated_tiles": {
+              "trunk": 0,
+              "dino": 0
+            }
+          },
+          "seconds": 2.0252969949506223,
+          "tile_seconds": 1.8361802729777992,
+          "compute_transfer_seconds": 1.8339850830379874,
+          "blend_seconds": 0.001554260030388832,
+          "normalization_seconds": 0.0003004490863531828,
+          "normalizer_bytes": 446464,
+          "processed_megapixels": 0.262144,
+          "megapixels": 0.18183,
+          "tiles": 4,
+          "tile": 256,
+          "overlap": 64,
+          "tile_grid_alignment": 2,
+          "tile_stride": 192,
+          "batch_size": 4,
+          "self_ensemble": "none",
+          "model_views_per_tile": 1,
+          "clipped_context": null,
+          "fused_vst_inverse": false,
+          "highlight_guard": null,
+          "compute_precision": "float32",
+          "refinement_compute_precision": "float32",
+          "memory_format": "channels_last",
+          "peak_cuda_gb": 1.061378048
+        }
+      },
+      {
+        "mode": "bfloat16",
+        "shot": 0.00128,
+        "read": 6.55e-06,
+        "options": {},
+        "calls": [],
+        "samples": 545490,
+        "stats": {
+          "adc_detail": {
+            "applied": false,
+            "seconds": 0.0
+          },
+          "tensorrt": {
+            "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+            "checkpoint_sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb",
+            "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+            "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+            "gpu": "NVIDIA GB10",
+            "capability": [
+              12,
+              1
+            ],
+            "cuda": "13.0",
+            "tensorrt": "11.4.0.106",
+            "tile": 256,
+            "batch_size": 4,
+            "plans": {
+              "trunk": {
+                "sha256": "dd4956381e7a4a3472a9062c6a5b73c6d3e5cd486b437ff73fdc607734b43aad",
+                "compiled": false
+              },
+              "dino": {
+                "sha256": "b7ed50adcdc3cea3b3f688c30abe0e6b35bbf540dd303b900a379b64880b4d60",
+                "compiled": false
+              }
+            },
+            "first_encoder_residual_dtype": "float32",
+            "fused_fp32_malvar": true,
+            "combined_fp32_head": true,
+            "ordered_fp32_tail": true,
+            "anchored_fp32_projection": true,
+            "setup_seconds": 0.2571354038082063,
+            "evaluated_tiles": {
+              "trunk": 0,
+              "dino": 0
+            }
+          },
+          "seconds": 0.29769823304377496,
+          "tile_seconds": 0.29145599296316504,
+          "compute_transfer_seconds": 0.28818260692059994,
+          "blend_seconds": 0.0026392871513962746,
+          "normalization_seconds": 0.00035673705860972404,
+          "normalizer_bytes": 446464,
+          "processed_megapixels": 0.262144,
+          "megapixels": 0.18183,
+          "tiles": 4,
+          "tile": 256,
+          "overlap": 64,
+          "tile_grid_alignment": 2,
+          "tile_stride": 192,
+          "batch_size": 4,
+          "self_ensemble": "none",
+          "model_views_per_tile": 1,
+          "clipped_context": null,
+          "fused_vst_inverse": true,
+          "highlight_guard": null,
+          "compute_precision": "bfloat16",
+          "refinement_compute_precision": "float32",
+          "memory_format": "channels_last",
+          "peak_cuda_gb": 0.768793088
+        }
+      },
+      {
+        "mode": "float16",
+        "shot": 0,
+        "read": 1e-06,
+        "options": {},
+        "calls": [
+          [
+            [
+              4,
+              4,
+              128,
+              128
+            ],
+            true
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            true
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            true
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            true
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            true
+          ]
+        ],
+        "samples": 545490,
+        "stats": {
+          "adc_detail": {
+            "applied": false,
+            "seconds": 0.0
+          },
+          "tensorrt": {
+            "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+            "checkpoint_sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb",
+            "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+            "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+            "gpu": "NVIDIA GB10",
+            "capability": [
+              12,
+              1
+            ],
+            "cuda": "13.0",
+            "tensorrt": "11.4.0.106",
+            "tile": 256,
+            "batch_size": 4,
+            "plans": {
+              "trunk": {
+                "sha256": "dd4956381e7a4a3472a9062c6a5b73c6d3e5cd486b437ff73fdc607734b43aad",
+                "compiled": false
+              },
+              "dino": {
+                "sha256": "b7ed50adcdc3cea3b3f688c30abe0e6b35bbf540dd303b900a379b64880b4d60",
+                "compiled": false
+              }
+            },
+            "first_encoder_residual_dtype": "float32",
+            "fused_fp32_malvar": true,
+            "combined_fp32_head": true,
+            "ordered_fp32_tail": true,
+            "anchored_fp32_projection": true,
+            "setup_seconds": 0.2571354038082063,
+            "evaluated_tiles": {
+              "trunk": 4,
+              "dino": 4
+            }
+          },
+          "seconds": 0.37412485596723855,
+          "tile_seconds": 0.3684691449161619,
+          "compute_transfer_seconds": 0.36571761779487133,
+          "blend_seconds": 0.002389749977737665,
+          "normalization_seconds": 0.0001851359847933054,
+          "normalizer_bytes": 446464,
+          "processed_megapixels": 0.262144,
+          "megapixels": 0.18183,
+          "tiles": 4,
+          "tile": 256,
+          "overlap": 64,
+          "tile_grid_alignment": 2,
+          "tile_stride": 192,
+          "batch_size": 4,
+          "self_ensemble": "none",
+          "model_views_per_tile": 1,
+          "clipped_context": null,
+          "fused_vst_inverse": false,
+          "highlight_guard": null,
+          "compute_precision": "float16",
+          "refinement_compute_precision": "float32",
+          "memory_format": "channels_last",
+          "peak_cuda_gb": 0.567382016
+        }
+      },
+      {
+        "mode": "float16",
+        "shot": 8e-05,
+        "read": 2.56e-08,
+        "options": {
+          "guard_highlights": true
+        },
+        "calls": [],
+        "samples": 545490,
+        "stats": {
+          "adc_detail": {
+            "applied": false,
+            "seconds": 0.0
+          },
+          "tensorrt": {
+            "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+            "checkpoint_sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb",
+            "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+            "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+            "gpu": "NVIDIA GB10",
+            "capability": [
+              12,
+              1
+            ],
+            "cuda": "13.0",
+            "tensorrt": "11.4.0.106",
+            "tile": 256,
+            "batch_size": 4,
+            "plans": {
+              "trunk": {
+                "sha256": "dd4956381e7a4a3472a9062c6a5b73c6d3e5cd486b437ff73fdc607734b43aad",
+                "compiled": false
+              },
+              "dino": {
+                "sha256": "b7ed50adcdc3cea3b3f688c30abe0e6b35bbf540dd303b900a379b64880b4d60",
+                "compiled": false
+              }
+            },
+            "first_encoder_residual_dtype": "float32",
+            "fused_fp32_malvar": true,
+            "combined_fp32_head": true,
+            "ordered_fp32_tail": true,
+            "anchored_fp32_projection": true,
+            "setup_seconds": 0.2571354038082063,
+            "evaluated_tiles": {
+              "trunk": 0,
+              "dino": 0
+            }
+          },
+          "seconds": 2.2088391019497067,
+          "tile_seconds": 2.2013246500864625,
+          "compute_transfer_seconds": 2.1992692530620843,
+          "blend_seconds": 0.0014617480337619781,
+          "normalization_seconds": 0.0003124650102108717,
+          "normalizer_bytes": 446464,
+          "processed_megapixels": 0.262144,
+          "megapixels": 0.18183,
+          "tiles": 4,
+          "tile": 256,
+          "overlap": 64,
+          "tile_grid_alignment": 2,
+          "tile_stride": 192,
+          "batch_size": 4,
+          "self_ensemble": "none",
+          "model_views_per_tile": 1,
+          "clipped_context": null,
+          "fused_vst_inverse": true,
+          "highlight_guard": {
+            "threshold": 0.98,
+            "fp32_tiles": 4
+          },
+          "compute_precision": "float16",
+          "refinement_compute_precision": "float32",
+          "memory_format": "channels_last",
+          "peak_cuda_gb": 1.06142208
+        }
+      },
+      {
+        "mode": "float16",
+        "shot": 8e-05,
+        "read": 2.56e-08,
+        "options": {
+          "skip_clipped_context": true
+        },
+        "calls": [
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            true
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ]
+        ],
+        "samples": 545490,
+        "stats": {
+          "adc_detail": {
+            "applied": false,
+            "seconds": 0.0
+          },
+          "tensorrt": {
+            "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+            "checkpoint_sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb",
+            "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+            "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+            "gpu": "NVIDIA GB10",
+            "capability": [
+              12,
+              1
+            ],
+            "cuda": "13.0",
+            "tensorrt": "11.4.0.106",
+            "tile": 256,
+            "batch_size": 4,
+            "plans": {
+              "trunk": {
+                "sha256": "dd4956381e7a4a3472a9062c6a5b73c6d3e5cd486b437ff73fdc607734b43aad",
+                "compiled": false
+              },
+              "dino": {
+                "sha256": "b7ed50adcdc3cea3b3f688c30abe0e6b35bbf540dd303b900a379b64880b4d60",
+                "compiled": false
+              }
+            },
+            "first_encoder_residual_dtype": "float32",
+            "fused_fp32_malvar": true,
+            "combined_fp32_head": true,
+            "ordered_fp32_tail": true,
+            "anchored_fp32_projection": true,
+            "setup_seconds": 0.2571354038082063,
+            "evaluated_tiles": {
+              "trunk": 1,
+              "dino": 1
+            }
+          },
+          "seconds": 0.25107008987106383,
+          "tile_seconds": 0.23981345095671713,
+          "compute_transfer_seconds": 0.23387980181723833,
+          "blend_seconds": 0.00420657335780561,
+          "normalization_seconds": 0.0005248021334409714,
+          "normalizer_bytes": 446464,
+          "processed_megapixels": 0.262144,
+          "megapixels": 0.18183,
+          "tiles": 4,
+          "tile": 256,
+          "overlap": 64,
+          "tile_grid_alignment": 2,
+          "tile_stride": 192,
+          "batch_size": 4,
+          "self_ensemble": "none",
+          "model_views_per_tile": 1,
+          "clipped_context": {
+            "threshold": 0.98,
+            "minimum_fraction": 0.0625,
+            "neutral_clip_ratio": 1.25,
+            "maximum_neutral_clip_ratio": 1.5874010519681994,
+            "bypassed_tiles": 3
+          },
+          "fused_vst_inverse": true,
+          "highlight_guard": null,
+          "compute_precision": "float16",
+          "refinement_compute_precision": "float32",
+          "memory_format": "channels_last",
+          "peak_cuda_gb": 0.532863488
+        }
+      },
+      {
+        "mode": "float16",
+        "shot": 2e-05,
+        "read": 1.6e-09,
+        "options": {
+          "self_ensemble": "dihedral8"
+        },
+        "calls": [
+          [
+            [
+              4,
+              4,
+              128,
+              128
+            ],
+            true
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              4,
+              4,
+              128,
+              128
+            ],
+            true
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              4,
+              4,
+              128,
+              128
+            ],
+            true
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              4,
+              4,
+              128,
+              128
+            ],
+            true
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              4,
+              4,
+              128,
+              128
+            ],
+            true
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              4,
+              4,
+              128,
+              128
+            ],
+            true
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              4,
+              4,
+              128,
+              128
+            ],
+            true
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              4,
+              4,
+              128,
+              128
+            ],
+            true
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ]
+        ],
+        "samples": 545490,
+        "stats": {
+          "adc_detail": {
+            "applied": false,
+            "seconds": 0.0
+          },
+          "tensorrt": {
+            "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+            "checkpoint_sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb",
+            "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+            "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+            "gpu": "NVIDIA GB10",
+            "capability": [
+              12,
+              1
+            ],
+            "cuda": "13.0",
+            "tensorrt": "11.4.0.106",
+            "tile": 256,
+            "batch_size": 4,
+            "plans": {
+              "trunk": {
+                "sha256": "dd4956381e7a4a3472a9062c6a5b73c6d3e5cd486b437ff73fdc607734b43aad",
+                "compiled": false
+              },
+              "dino": {
+                "sha256": "b7ed50adcdc3cea3b3f688c30abe0e6b35bbf540dd303b900a379b64880b4d60",
+                "compiled": false
+              }
+            },
+            "first_encoder_residual_dtype": "float32",
+            "fused_fp32_malvar": true,
+            "combined_fp32_head": true,
+            "ordered_fp32_tail": true,
+            "anchored_fp32_projection": true,
+            "setup_seconds": 0.2571354038082063,
+            "evaluated_tiles": {
+              "trunk": 32,
+              "dino": 32
+            }
+          },
+          "seconds": 1.2264291851315647,
+          "tile_seconds": 1.220252016093582,
+          "compute_transfer_seconds": 1.217882361030206,
+          "blend_seconds": 0.001979926135390997,
+          "normalization_seconds": 0.00022616097703576088,
+          "normalizer_bytes": 446464,
+          "processed_megapixels": 0.262144,
+          "megapixels": 0.18183,
+          "tiles": 4,
+          "tile": 256,
+          "overlap": 64,
+          "tile_grid_alignment": 2,
+          "tile_stride": 192,
+          "batch_size": 4,
+          "self_ensemble": "dihedral8",
+          "model_views_per_tile": 8,
+          "clipped_context": null,
+          "fused_vst_inverse": true,
+          "highlight_guard": null,
+          "compute_precision": "float16",
+          "refinement_compute_precision": "float32",
+          "memory_format": "channels_last",
+          "peak_cuda_gb": 0.582106624
+        }
+      },
+      {
+        "mode": "float16",
+        "shot": 0,
+        "read": 0,
+        "options": {
+          "adc_detail": true
+        },
+        "calls": [
+          [
+            [
+              4,
+              4,
+              128,
+              128
+            ],
+            true
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            true
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            true
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            true
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            true
+          ]
+        ],
+        "samples": 545490,
+        "stats": {
+          "adc_detail": {
+            "applied": true,
+            "seconds": 0.002814376028254628
+          },
+          "tensorrt": {
+            "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+            "checkpoint_sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb",
+            "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+            "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+            "gpu": "NVIDIA GB10",
+            "capability": [
+              12,
+              1
+            ],
+            "cuda": "13.0",
+            "tensorrt": "11.4.0.106",
+            "tile": 256,
+            "batch_size": 4,
+            "plans": {
+              "trunk": {
+                "sha256": "dd4956381e7a4a3472a9062c6a5b73c6d3e5cd486b437ff73fdc607734b43aad",
+                "compiled": false
+              },
+              "dino": {
+                "sha256": "b7ed50adcdc3cea3b3f688c30abe0e6b35bbf540dd303b900a379b64880b4d60",
+                "compiled": false
+              }
+            },
+            "first_encoder_residual_dtype": "float32",
+            "fused_fp32_malvar": true,
+            "combined_fp32_head": true,
+            "ordered_fp32_tail": true,
+            "anchored_fp32_projection": true,
+            "setup_seconds": 0.2571354038082063,
+            "evaluated_tiles": {
+              "trunk": 4,
+              "dino": 4
+            }
+          },
+          "seconds": 0.17374050291255116,
+          "tile_seconds": 0.16419631685130298,
+          "compute_transfer_seconds": 0.16231946391053498,
+          "blend_seconds": 0.0010108188726007938,
+          "normalization_seconds": 0.0006621289066970348,
+          "normalizer_bytes": 446464,
+          "processed_megapixels": 0.262144,
+          "megapixels": 0.18183,
+          "tiles": 4,
+          "tile": 256,
+          "overlap": 64,
+          "tile_grid_alignment": 2,
+          "tile_stride": 192,
+          "batch_size": 4,
+          "self_ensemble": "none",
+          "model_views_per_tile": 1,
+          "clipped_context": null,
+          "fused_vst_inverse": false,
+          "highlight_guard": null,
+          "compute_precision": "float16",
+          "refinement_compute_precision": "float32",
+          "memory_format": "channels_last",
+          "peak_cuda_gb": 0.567382016
+        }
+      },
+      {
+        "mode": "float16",
+        "shot": 6.4e-05,
+        "read": 1e-07,
+        "options": {
+          "partial_clipping": true,
+          "neutral_highlights": true
+        },
+        "calls": [
+          [
+            [
+              4,
+              4,
+              128,
+              128
+            ],
+            true
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ],
+          [
+            [
+              1,
+              4,
+              128,
+              128
+            ],
+            false
+          ]
+        ],
+        "samples": 545490,
+        "stats": {
+          "adc_detail": {
+            "applied": false,
+            "seconds": 0.0
+          },
+          "partial_clipping": {
+            "active_grid_locations": 156,
+            "seconds": 0.04639804596081376
+          },
+          "neutral_highlights": {
+            "eligible_pixels": 26491,
+            "seconds": 0.0027653349097818136
+          },
+          "tensorrt": {
+            "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+            "checkpoint_sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb",
+            "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+            "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+            "gpu": "NVIDIA GB10",
+            "capability": [
+              12,
+              1
+            ],
+            "cuda": "13.0",
+            "tensorrt": "11.4.0.106",
+            "tile": 256,
+            "batch_size": 4,
+            "plans": {
+              "trunk": {
+                "sha256": "dd4956381e7a4a3472a9062c6a5b73c6d3e5cd486b437ff73fdc607734b43aad",
+                "compiled": false
+              },
+              "dino": {
+                "sha256": "b7ed50adcdc3cea3b3f688c30abe0e6b35bbf540dd303b900a379b64880b4d60",
+                "compiled": false
+              }
+            },
+            "first_encoder_residual_dtype": "float32",
+            "fused_fp32_malvar": true,
+            "combined_fp32_head": true,
+            "ordered_fp32_tail": true,
+            "anchored_fp32_projection": true,
+            "setup_seconds": 0.2571354038082063,
+            "evaluated_tiles": {
+              "trunk": 4,
+              "dino": 4
+            }
+          },
+          "seconds": 0.23804531805217266,
+          "tile_seconds": 0.17440660204738379,
+          "compute_transfer_seconds": 0.17332504596561193,
+          "blend_seconds": 0.0006511220708489418,
+          "normalization_seconds": 0.0003172331489622593,
+          "normalizer_bytes": 446464,
+          "processed_megapixels": 0.262144,
+          "megapixels": 0.18183,
+          "tiles": 4,
+          "tile": 256,
+          "overlap": 64,
+          "tile_grid_alignment": 2,
+          "tile_stride": 192,
+          "batch_size": 4,
+          "self_ensemble": "none",
+          "model_views_per_tile": 1,
+          "clipped_context": null,
+          "fused_vst_inverse": true,
+          "highlight_guard": null,
+          "compute_precision": "float16",
+          "refinement_compute_precision": "float32",
+          "memory_format": "channels_last",
+          "peak_cuda_gb": 0.567426048
+        }
+      }
+    ],
+    "mixed": {
+      "calls": [
+        [
+          [
+            4,
+            4,
+            128,
+            128
+          ],
+          true
+        ],
+        [
+          [
+            1,
+            4,
+            128,
+            128
+          ],
+          true
+        ],
+        [
+          [
+            1,
+            4,
+            128,
+            128
+          ],
+          true
+        ],
+        [
+          [
+            1,
+            4,
+            128,
+            128
+          ],
+          false
+        ],
+        [
+          [
+            1,
+            4,
+            128,
+            128
+          ],
+          false
+        ]
+      ],
+      "samples": 786432
+    },
+    "engine": {
+      "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+      "checkpoint_sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb",
+      "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+      "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+      "gpu": "NVIDIA GB10",
+      "capability": [
+        12,
+        1
+      ],
+      "cuda": "13.0",
+      "tensorrt": "11.4.0.106",
+      "tile": 256,
+      "batch_size": 4,
+      "plans": {
+        "trunk": {
+          "sha256": "dd4956381e7a4a3472a9062c6a5b73c6d3e5cd486b437ff73fdc607734b43aad",
+          "compiled": false
+        },
+        "dino": {
+          "sha256": "b7ed50adcdc3cea3b3f688c30abe0e6b35bbf540dd303b900a379b64880b4d60",
+          "compiled": false
+        }
+      },
+      "first_encoder_residual_dtype": "float32",
+      "fused_fp32_malvar": true,
+      "combined_fp32_head": true,
+      "ordered_fp32_tail": true,
+      "anchored_fp32_projection": true,
+      "setup_seconds": 0.2571354038082063
+    }
+  }
+}

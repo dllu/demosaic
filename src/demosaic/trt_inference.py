@@ -44,11 +44,12 @@ class Engine:
     def tiles(self):
         return getattr(self.counts, "tiles", 0)
 
-    def accepts(self, x):
+    def accepts(self, x, *, packed_bayer=False):
+        side = self.tile // 2 if packed_bayer else self.tile
         return (
             x.device == self.device
             and x.dtype == torch.float32
-            and x.shape[-2:] == (self.tile, self.tile)
+            and x.shape[-2:] == (side, side)
             and 1 <= len(x) <= self.batch_size
             and torch.is_inference_mode_enabled()
             and torch.is_autocast_enabled("cuda")
@@ -236,7 +237,9 @@ def prepare_tensorrt(model, checkpoint, cache, *, tile, batch_size, precision, f
     rgb = model.pretrained_rgb
     if importlib.util.find_spec("triton"):
         from .drunet_cuda import output_rgb
+        from .malvar_cuda import malvar
 
+        rgb.fast_malvar = malvar
         rgb.network.fast_output_rgb = output_rgb
         if rgb.physical_anchors and not rgb.center_camera_matrix:
             from .projection_cuda import project_input_head, project_measurements
@@ -248,6 +251,7 @@ def prepare_tensorrt(model, checkpoint, cache, *, tile, batch_size, precision, f
         "plans": artifacts,
         "first_encoder_residual_dtype": "float16" if half_encoder else "float32",
         **({"fp16_encoder_graph_sha256": policy_hash} if half_encoder else {}),
+        "fused_fp32_malvar": rgb.fast_malvar is not None,
         "combined_fp32_head": rgb.fast_input_head is not None,
         "ordered_fp32_tail": rgb.network.fast_output_rgb is not None,
         "anchored_fp32_projection": rgb.fast_measurement_projection is not None,

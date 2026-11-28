@@ -2,6 +2,8 @@
 
 V120 Small restored the 102 MP GFX100S platform frame in **12.89 s** with the 1152-pixel throughput profile. Corpus 100k took **13.09 s**. The quicker assembly is automatic with existing cached engines. Both checkpoints reproduced every tested tile prediction and every 16-bit sample in the full-frame export comparisons. The 512-pixel quickstart also benefits.
 
+The subsequent [fused Malvar interpolation study](gb10-malvar.md#full-frame-speed) measures a further speedup on the same profiles.
+
 ## Full-frame speed
 
 The comparison uses the same DSCF3879 ISO6400 RAW (11,662 × 8,746), EMA weights, engine plans, tile coordinates, 64-pixel overlap, fused VST inverse and shot/read 0.00128/6.5536e−6 in both arms. The 1152-pixel profile uses the optional FP16 encoder. The 512-pixel profile uses standard encoder precision. Both run full DINO context and the complete restoration trunk for every tile.

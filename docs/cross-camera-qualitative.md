@@ -2,6 +2,8 @@
 
 **Reviewed November 27, 2026.** V120 Small and Corpus 100k keep the narrow concrete joint and finer surface variation on the GFX50R. Both released RawNIND outputs show a wider, softer joint and coarser shading on that wall. The Leica’s dark rock contours and the Sony’s window edges remain soft across methods. The six fixed regions have no clean reference. Differences in visible texture cannot establish how much of it is true detail.
 
+Fused Malvar interpolation reproduced all 9,437,184 RGB16 values in the twelve V120 and Corpus region exports shown here. [Full-frame and region checks](gb10-malvar.md#fixed-scores-and-native-comparisons)
+
 ## Current comparisons
 
 Each row of a board is one unscaled 160 × 160 crop. The first column is the noisy WB-aware Malvar rendering. In the fixed-context boards, every method receives the same 512 × 512 Bayer input and runs in CPU FP32. RawNIND uses its released pre-upsampled or half-resolution weights with the established input-only CFA-channel gain. V115, V120, V131, V132 and Corpus use their own final EMA weights. All prior comparator panels were rendered again from their saved floats and checked against the original display pixels. [Inputs, checkpoint identities and panel hashes](results/sensor-roi-v1/gallery.json)
