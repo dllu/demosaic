@@ -1,0 +1,224 @@
+{
+  "input": ".cache/gfx-qualitative-20231231/2023-12-31-17-07-56_DSCF3842_7af769eaa6d030dfad426b272c29c286df13c88b.raf",
+  "linear_headroom": 1.0,
+  "requested_linear_headroom": 1.0,
+  "checkpoint": "/mnt/external/demosaic/models/corpus-100k.pt",
+  "step": 100000,
+  "checkpoint_sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760",
+  "model_config": {
+    "restoration_backbone": "pretrained-rgb",
+    "width": 64,
+    "encoder_blocks": [
+      2,
+      2,
+      4
+    ],
+    "middle_blocks": 6,
+    "decoder_blocks": [
+      2,
+      2,
+      2
+    ],
+    "attention": true,
+    "dino": true,
+    "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+    "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+    "dino_lora_rank": 0,
+    "dino_input_adapter": false,
+    "dino_feature_fusion": "convnext-pyramid",
+    "camera_conditioning": true,
+    "noise_modulation": false,
+    "physical_fp32": true,
+    "baseline": "bilinear",
+    "prior_window": 7,
+    "standardized_noise": false,
+    "noise_refinement": false,
+    "refinement_width": 24,
+    "refinement_blocks": 4,
+    "refinement_window": 63,
+    "coarse_refinement_factor": 0,
+    "coarse_refinement_width": 24,
+    "coarse_refinement_blocks": 4,
+    "coarse_refinement_window": 31,
+    "pyramid_refinement": false,
+    "pyramid_measurements": true,
+    "pyramid_width": 24,
+    "pyramid_blocks": 2,
+    "variance_stabilization": true,
+    "physical_anchors": true,
+    "rgb_processing_scale": 1,
+    "packed_detail_prior": false,
+    "rgb_hidden_autocast": false,
+    "rgb_center_camera_matrix": false,
+    "rgb_middle_skip_fp32": true,
+    "adc_cfa_projection": false,
+    "adc_cfa_projection_mode": "malvar",
+    "raw_kernel_reconstruction": false,
+    "raw_kernel_windows": [
+      1,
+      5,
+      17
+    ],
+    "raw_kernel_phase_conditioning": false,
+    "raw_directional_residual": false,
+    "raw_directional_bank_context": false,
+    "raw_directional_bank_detach_input": false,
+    "raw_spectral_residual": false,
+    "raw_frequency_features": false,
+    "raw_frequency_window": 64,
+    "raw_spatial_features": false,
+    "raw_global_features": false,
+    "raw_global_conditioning": "legacy-v1",
+    "late_rgb_refinement": "none",
+    "isotropic_groups": 6,
+    "isotropic_blocks": 8,
+    "isotropic_local_width": 32,
+    "isotropic_raw_gain": 1.0,
+    "isotropic_residual_scale": 1.0
+  },
+  "shot": 0.00128,
+  "read": 6.5536e-06,
+  "pattern": "RGGB",
+  "raw_metadata": {
+    "source": "/home/dllu/proj/demosaic/.cache/gfx-qualitative-20231231/2023-12-31-17-07-56_DSCF3842_7af769eaa6d030dfad426b272c29c286df13c88b.raf",
+    "camera": "GFX100S",
+    "pattern": "RGGB",
+    "black_levels": [
+      4098.0,
+      4097.0,
+      4104.0,
+      4104.0
+    ],
+    "white_levels": [
+      65535.0,
+      65535.0,
+      65535.0,
+      65535.0
+    ],
+    "white_balance": [
+      1.5132450331125828,
+      1.0,
+      2.2152317880794703
+    ],
+    "camera_to_srgb": [
+      [
+        1.0725188393098881,
+        0.17123593128834644,
+        -0.24375477059823436
+      ],
+      [
+        -0.1267191317089774,
+        1.4310509369654432,
+        -0.3043318052564657
+      ],
+      [
+        -0.009697676902906037,
+        -0.29348063283422965,
+        1.3031783097371357
+      ]
+    ],
+    "flip": 0,
+    "iso": 6400,
+    "adc_white_level": 65535.0,
+    "make": "FUJIFILM",
+    "xyz_to_camera": [
+      [
+        1.6211999654769897,
+        -0.8422999978065491,
+        -0.1582999974489212
+      ],
+      [
+        -0.4336000084877014,
+        1.2582999467849731,
+        0.19370000064373016
+      ],
+      [
+        -0.019500000402331352,
+        0.07259999960660934,
+        0.6198999881744385
+      ]
+    ]
+  },
+  "noise_profile": null,
+  "checkpoint_setup_seconds": 1.6114270910038613,
+  "end_to_end_seconds": 44.965318407979794,
+  "adc_detail": {
+    "applied": false,
+    "seconds": 0.0,
+    "requested": false
+  },
+  "tensorrt": {
+    "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+    "checkpoint_sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760",
+    "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+    "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+    "gpu": "NVIDIA GB10",
+    "capability": [
+      12,
+      1
+    ],
+    "cuda": "13.0",
+    "tensorrt": "11.4.0.106",
+    "tile": 512,
+    "batch_size": 4,
+    "plans": {
+      "trunk": {
+        "sha256": "1b16e05047c14472c9974265ac62c6d6b6d5c9580cec1b41c14f350965326efe",
+        "compiled": false
+      },
+      "dino": {
+        "sha256": "93edd6864d76b4843aacae9d47d0c54908f78c2a41736a2552c05bb1794c8bae",
+        "compiled": false
+      }
+    },
+    "first_encoder_residual_dtype": "float32",
+    "fused_fp32_malvar": true,
+    "combined_fp32_head": true,
+    "ordered_fp32_tail": true,
+    "anchored_fp32_projection": true,
+    "setup_seconds": 0.14805560000240803,
+    "evaluated_tiles": {
+      "trunk": 520,
+      "dino": 520
+    }
+  },
+  "seconds": 15.66793891301495,
+  "tile_seconds": 15.612859700981062,
+  "compute_transfer_seconds": 14.95916054904228,
+  "blend_seconds": 0.593031844968209,
+  "normalization_seconds": 0.0441266100096982,
+  "normalizer_bytes": 23883776,
+  "pinned_tile_staging_bytes": 33554432,
+  "processed_megapixels": 136.31488,
+  "megapixels": 101.995852,
+  "tiles": 520,
+  "tile": 512,
+  "overlap": 64,
+  "tile_grid_alignment": 2,
+  "tile_stride": 448,
+  "batch_size": 4,
+  "self_ensemble": "none",
+  "model_views_per_tile": 1,
+  "clipped_context": null,
+  "fused_vst_inverse": true,
+  "highlight_guard": null,
+  "compute_precision": "float16",
+  "refinement_compute_precision": "float32",
+  "memory_format": "channels_last",
+  "peak_cuda_gb": 1.187232768,
+  "cudnn_autotune": {
+    "enabled": false
+  },
+  "phase_harmonic": {
+    "enabled": false
+  },
+  "scene_detail": {
+    "mesh_cells": 4015,
+    "mesh_proposals": 815,
+    "mesh_corrections": 96,
+    "coherent_cells": 89,
+    "seconds": 26.94955235501402
+  },
+  "input_read_seconds": 0.8858646159933414,
+  "linear_write_seconds": 0.4509492910001427
+}

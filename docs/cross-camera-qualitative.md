@@ -1,6 +1,8 @@
 # Leica Q2, Sony a7R II and GFX50R at native resolution
 
-**Reviewed November 27, 2026.** V120 Small and Corpus 100k keep the narrow concrete joint and finer surface variation on the GFX50R. Both released RawNIND outputs show a wider, softer joint and coarser shading on that wall. The Leica’s dark rock contours and the Sony’s window edges remain soft across methods. The six fixed regions have no clean reference. Differences in visible texture cannot establish how much of it is true detail.
+**Reviewed November 29, 2026.** V120 Small and Corpus 100k keep the narrow concrete joint and finer surface variation on the GFX50R. Both released RawNIND outputs show a wider, softer joint and coarser shading on that wall. The Leica’s dark rock contours and the Sony’s window edges remain soft across methods. The six fixed regions have no clean reference. Differences in visible texture cannot establish how much of it is true detail.
+
+The [Corpus 100k scene-detail review](scene-detail.md#standing-gfx100s-review) rerendered all six regions. The two Q2 rock crops changed by less than 0.7 DN16 RMS. Both Sony windows and both GFX50R concrete crops reproduced plain Corpus exactly. [Six native boards and camera bindings](results/scene-detail-v2/publication.json)
 
 The [adaptive DINO preview boards](gb10-adaptive-preview.md#three-other-camera-captures) compare both current checkpoints at 512 and 1152 pixels on the same six windows. The rock and window edges stay soft and the GFX50R concrete joint remains visible. The earlier [fused Malvar check](gb10-malvar.md#fixed-scores-and-native-comparisons) reproduced all 9,437,184 RGB16 values in the native-preview region exports shown below.
 

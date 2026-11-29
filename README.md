@@ -3,21 +3,19 @@
 Joint Bayer demosaicing and denoising in linear camera RGB, with physical noise
 conditioning, a pretrained DRUNet trunk, frozen DINOv3 context and tiled 16-bit output.
 
-**Use V120 Small for general inference.** It scores 37.04008 dB on the fixed
-427-photo FP32 benchmark and has verified 102MP RGB16 exports. Fine foliage, weak
-mesh, neon and dark-field mottle remain weaknesses. With cached FP16 TensorRT
-engines and the 1152-pixel throughput profile, V120 restored the 102 MP platform
-frame in **10.02 s warm**, **10.88 s in a fresh CLI process** and **13.39 s through
-linear TIFF**. Tile staging preserves every tested RGB16 code. Adaptive DINO
-previews cost 0.011 dB on the fixed photo panel and preserve its two-stop recovery
-score. Keep the 512-pixel quickstart and native DINO for detail-sensitive work.
-[102 MP timing and native checks](docs/gb10-tile-readback.md) · [Adaptive-preview quality](docs/gb10-adaptive-preview.md) · [Tile quality](docs/gb10-tile-geometry.md)
+**Use Corpus 100k EMA for general restoration.** It improves 423 of 427 fixed
+photos over its V120 parent, including all seven noise and exposure condition
+means. Known-camera measured CFA rises 0.02436 dB. V120 leads by 0.03046 dB
+on unseen cameras and retains a better gradient on a clipped yellow dahlia.
+Fine cab crossings remain incomplete and dark backgrounds can look mottled.
+The quickstart uses 512-pixel tiles and native DINO context. For underexposed mesh or smooth shading, add the [scene-detail option](docs/scene-detail.md).
+[Matched scores and native comparisons](docs/full-corpus-long100k.md#broader-evaluation) · [102 MP timing](docs/gb10-tile-readback.md)
 
 [Model choices and tradeoffs](docs/current-model.md) ·
 [PSNR history and camera coverage](docs/performance-history.md) ·
 [Research status](docs/experiments.md) · [All documentation](docs/index.md)
 
-**Use Corpus 100k for highlight editing.** With cached FP16 engines and
+**For highlight editing**, enable linear headroom. With cached FP16 engines and
 `--linear-headroom auto`, it scores 25.78 dB at −2 EV on the fixed 427 photos.
 Add `--neutral-highlights` for white subjects with color casts. It reaches
 **26.54 dB** there and gains 0.97 dB on 192 overlapping-tile photos.
@@ -34,7 +32,7 @@ the lockfile. DINOv3 requires approved Hugging Face access through `HF_TOKEN`.
 ```bash
 source scripts/env.sh
 uv sync --extra dev
-uv run demosaic infer /mnt/external/demosaic/models/v120-final20000.pt photo.raf \
+uv run demosaic infer /mnt/external/demosaic/models/corpus-100k.pt photo.raf \
   /mnt/external/demosaic/output/photo-linear.tiff \
   --preview /mnt/external/demosaic/output/photo-srgb.tiff \
   --shot 0.001 --read 0.000001 \
@@ -52,12 +50,11 @@ Use noise coefficients appropriate to your camera and input. For known ADC-only 
 ## Representative 100% crops
 
 Each triplet shows noisy Malvar → restoration → exact GT with one color transform.
-Bark uses native RGGB ROI `[48,48,160,160]` and V120 EMA SHA256
-`a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb`.
+The railway crop uses native RGGB ROI
+`[48,48,160,160]`, ISO12800 shot/read 0.00256/2.62144e−5 and display ×1.
+Both examples use the Corpus 100k EMA hash below. [Railway source and rendering](docs/full-corpus-long100k.md#fixed-photo-native-evidence)
 
-Bark at ISO12800, shot/read 0.00256/2.62144e−5, display ×1. [Source and rendering](docs/v120-v121-primary.md#native-exact-gt-triplets).
-
-![Bark, noisy, V120, exact synthetic GT](docs/images/v120-v121-primary-v1/crop-801b668c1c29105a.png)
+![Railway, noisy, Corpus 100k, exact synthetic GT](docs/images/full-corpus-long100k-primary-v1/2047006d0bc8-iso12800-prior-triplet.png)
 
 Shell at ×4 exposure, shot/read 0.00008/2.56e−8, display ×0.25. Native BGGR ROI
 `[432, 40, 160, 160]`, Corpus 100k EMA `87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760`.
@@ -70,12 +67,13 @@ in the [GFX100S scene](docs/gfx-qualitative.md), plus the difficult
 [green cab mesh](docs/gfx-green-mesh.md). Separate ISO100 captures are qualitative
 references, not exact GT. The [Q2/Sony/GFX50R gallery](docs/cross-camera-qualitative.md)
 compares V120 and Corpus with both RawNIND variants and shows native crops from both export profiles.
-An experimental 64-pixel Bayer fit makes both cab wire directions clearer.
-The native nominal ISO6400 comparison uses shot/read `0.00128/6.5536e-6`
-and display ×16. The ISO100 panel is a separate AHD reference.
-[Crop fit, checkpoint and gap controls](docs/bayer-carrier-scale.md).
+For this underexposed cab, add `--scene-detail` after installing `uv sync --extra dev --extra eval`.
+Both diagonals become easier to see on the right and the platform sky is more even.
+Some crossings remain weak and the method can extend a wire into a gap.
+DSCF3842, ROI [1026,6449,160,160], same Corpus EMA, shot/read 0.00128/6.5536e−6,
+RAW display ×16. DSCF3835 ISO100 is an independent reference. [Native review and exact-target tests](docs/scene-detail.md)
 
-![Right cab, distant Bayer gate, 64-pixel fit and independent ISO100 AHD](docs/images/bayer-carrier-scale-v1/cab-right-native-comparison.png)
+![Noisy cab, Corpus 100k, scene detail, independent ISO100 AHD reference](docs/images/scene-detail-v2/cab-readme.png)
 
 ## Development
 

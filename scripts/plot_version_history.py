@@ -14,7 +14,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 MODEL_SELECTION = REPO / "configs/current-model.json"
 COVERAGE_NOTE = (
-    "**Coverage reviewed November 20, 2026.** Corpus 20k and Corpus 100k have "
+    "**Coverage reviewed November 29, 2026.** Corpus 20k and Corpus 100k have "
     "completed the fixed photo and both camera panels. "
     "Corpus 100k gains 0.20739 dB on the 427-photo panel over V120, with "
     "a 0.03046 dB unseen-camera loss. "
@@ -176,6 +176,23 @@ def metric_points(points, field):
 
 def endpoint_label(point):
     return point.get("label", f"V{point['version']}")
+
+
+def working_reference(points, selection, version_override=None):
+    name = selection.get("preferred_endpoint")
+    version = selection.get("explicit_recommendation_override") or selection.get(
+        "preferred_version"
+    )
+    if version_override is not None:
+        name, version = None, version_override
+    key, value = ("endpoint", name) if name else ("version", version)
+    point = next((p for p in points if p.get(key) == value), None)
+    if point is None:
+        raise ValueError(f"Chart reference {key} {value} is absent from this registry")
+    expected = selection.get("checkpoint", {}).get("sha256")
+    if version_override is None and expected and point["checkpoint_sha256"] != expected:
+        raise ValueError("Selected checkpoint differs from its evaluated endpoint")
+    return point
 
 
 def metric_text(point, field):
@@ -878,11 +895,13 @@ def main():
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    destination = REPO / "docs/results/version-PSNR-history-corpus-v15.json"
+    destination = REPO / "docs/results/version-PSNR-history-corpus-v16.json"
     if args.data is not None:
         destination = args.data if args.data.is_absolute() else REPO / args.data
     elif not args.refresh_sources and not destination.exists():
-        destination = REPO / "docs/results/version-PSNR-history-corpus-v14.json"
+        destination = REPO / "docs/results/version-PSNR-history-corpus-v15.json"
+        if not destination.exists():
+            destination = REPO / "docs/results/version-PSNR-history-corpus-v14.json"
         if not destination.exists():
             destination = REPO / "docs/results/version-PSNR-history-corpus-v13.json"
         if not destination.exists():
@@ -917,8 +936,7 @@ def main():
         parser.error("--data must name a JSON in this repository's docs/results directory")
     if destination.suffix != ".json":
         parser.error("--data must name a JSON file")
-    selected = json.loads(MODEL_SELECTION.read_text())["preferred_version"]
-    preferred = selected if args.preferred_version is None else args.preferred_version
+    selection = json.loads(MODEL_SELECTION.read_text())
     if args.refresh_sources:
         points, evidence = collect()
         corpus_points, corpus_evidence = collect_corpus_endpoints()
@@ -952,6 +970,7 @@ def main():
         optical_points, optical_evidence = collect_mixed_optics_endpoints()
         points.extend(optical_points)
         evidence.extend(optical_evidence)
+        label = endpoint_label(working_reference(points, selection, args.preferred_version))
         result = {
             "coverage_note": COVERAGE_NOTE,
             "description": "Selected fixed primary endpoints, chosen by study scope, never by highest score. Each plotted metric has a completed primary panel; pending metrics remain blank. Version numbers are experiment labels; architectures, data, initialization, training budgets and recorded compute precision differ. This is descriptive history, not a controlled ranking or training curve. Missing versions lack a selected comparable primary report here.",
@@ -960,11 +979,12 @@ def main():
                 "known_CFA_PSNR": "4 scenes/8 pairs/72 crops, scene-balanced measured-CFA PSNR",
                 "unseen_CFA_PSNR": "5 scenes/10 pairs/90 crops, scene-balanced measured-CFA PSNR",
             },
-            "working_reference": f"V{preferred} is the working quality reference; V43 is a historical comparator",
+            "working_reference": f"{label} is the working quality reference; V43 is a historical comparator",
             "model_selection": {
                 "path": "configs/current-model.json",
                 "sha256": digest(MODEL_SELECTION),
-                "preferred_version": selected,
+                "preferred_version": selection["preferred_version"],
+                "preferred_endpoint": selection.get("preferred_endpoint"),
                 "explicit_recommendation_override": args.preferred_version,
             },
             "sources": evidence,
@@ -974,6 +994,10 @@ def main():
     else:
         result = json.loads(destination.read_text())
         points, evidence = result["points"], result["sources"]
+        archived = result.get("model_selection")
+        if archived and archived["sha256"] != digest(MODEL_SELECTION):
+            # Render a historical registry using the reference it actually recorded.
+            selection = archived
     latest = max(p["version"] for p in points if p["version"] is not None)
     named = [p for p in points if p["version"] is None]
     for index, p in enumerate(named, 1):
@@ -1012,7 +1036,9 @@ def main():
     tick_labels = [str(x) for x in ticks]
     ticks.extend(p["plot_position"] for p in named)
     tick_labels.extend(p["label"].removeprefix("Corpus ") for p in named)
-    reference = next(p for p in points if p["version"] == preferred)
+    reference = working_reference(points, selection, args.preferred_version)
+    label = endpoint_label(reference)
+    preferred = reference.get("plot_position", reference["version"])
     assert all(field in reference for field in METRICS.values()), "Reference panels are incomplete"
     for row in range(2):
         shown = points if row == 0 else [p for p in points if p["version"] not in (72, 73)]
@@ -1023,7 +1049,7 @@ def main():
             color="#d98b14",
             linewidth=1,
             linestyle="--",
-            label=f"V{preferred} evaluated reference",
+            label=f"{label} evaluated reference",
         )
         photo.scatter(
             [preferred],
@@ -1051,25 +1077,28 @@ def main():
             axis.legend(loc="best", frameon=False, fontsize=8)
             axis.set_xticks(ticks, tick_labels)
             if len(named) > 2:
-                for label in axis.get_xticklabels():
-                    label.set_rotation(40)
-                    label.set_ha("right")
-                    label.set_rotation_mode("anchor")
+                for tick in axis.get_xticklabels():
+                    tick.set_rotation(40)
+                    tick.set_ha("right")
+                    tick.set_rotation_mode("anchor")
         highlighted = (
             [43, preferred, 72, 92, latest] if row == 0 else [34, 43, 63, preferred, 92, latest]
         )
         for version in dict.fromkeys(highlighted):
-            p = next(r for r in shown if r["version"] == version)
+            p = next(r for r in shown if r.get("plot_position", r["version"]) == version)
             if "photo_srgb_PSNR" not in p:
                 continue
             offset, alignment = (0, 7), "center"
-            if 0 < latest - preferred <= 15:
+            if p is reference and p["version"] is None:
+                offset, alignment = (6, -16), "left"
+            elif 0 < latest - preferred <= 15:
                 if version == preferred:
                     offset, alignment = (5, -20), "left"
                 elif version == latest and not named:
                     offset, alignment = (12, 6), "left"
             photo.annotate(
-                f"V{version}" + (" (ADC)" if p.get("inference_policy") else ""),
+                endpoint_label(p)
+                + (" (ADC)" if p.get("inference_policy") == "ADC-only CFA projection" else ""),
                 (version, p["photo_srgb_PSNR"]),
                 xytext=offset,
                 textcoords="offset points",
@@ -1099,7 +1128,7 @@ def main():
         )
     fig.suptitle("PSNR by model endpoint" if named else "PSNR by model version", fontsize=15)
     fig.supxlabel(
-        f"Evaluated reference: V{preferred}. Pending metrics are omitted. (ADC) marks ADC-only sample projection.\nTraining budgets/data differ. Full values and provenance: CSV/JSON.",
+        f"Evaluated reference: {label}. Pending metrics are omitted. (ADC) marks ADC-only sample projection.\nTraining budgets/data differ. Full values and provenance: CSV/JSON.",
         fontsize=9,
         color="#4b5563",
     )
@@ -1132,7 +1161,7 @@ def main():
     data_link = destination.relative_to(REPO / "docs").as_posix()
     csv_link = destination.with_suffix(".csv").relative_to(REPO / "docs").as_posix()
     (REPO / "docs/performance-history.md").write_text(
-        f"# PSNR history\n\nV{preferred} is the working quality reference, with "
+        f"# PSNR history\n\n{endpoint_label(reference)} is the working quality reference, with "
         f"{reference['photo_srgb_PSNR']:.5f} dB photographic PSNR and "
         f"{reference['known_CFA_PSNR']:.5f}/{reference['unseen_CFA_PSNR']:.5f} dB "
         f"known/unseen measured-CFA PSNR. Its photographic change from V43 is "
@@ -1144,7 +1173,7 @@ def main():
         + "\n\n![PSNR versus model version](images/version-PSNR-history.png)\n\n"
         + result["description"]
         + pending_note
-        + f" Camera references are measured CFA samples; independently demosaiced RGB references are not exact GT. Small camera panels have scene uncertainty. The plot describes checkpoints with unequal budgets and data; use the linked comparisons to assess particular gains and weaknesses. Dashed lines show V{preferred}'s measured means. There are {len(metric_points(points, 'photo_srgb_PSNR')[0])} completed photo endpoints and {len(metric_points(points, 'known_CFA_PSNR')[0])}/{len(metric_points(points, 'unseen_CFA_PSNR')[0])} known/unseen camera endpoints. The lower panels omit V72/V73 RAW-native prototypes only to show the mature RGB range more clearly.\n\nAll photo points use the full fixed427-source panel, seven conditions and four CFAs. Known/unseen points balance captures within scenes, then scenes (4/5 scenes,72/90 crops). Precision, checkpoint hashes and per-source results remain in the source reports.\n\nV98/V99 use common ADC-only inference projection; only V99 trained through it. Their original V43/V95 references retain their checkpoint policies. The [completed ADC study](v95-adc-training-quality-review.md) improves ADC color but retains positive-noise color/detail weaknesses. Study-specific statistical gates do not prevent showing progress or choosing a stronger development baseline.\n\n"
+        + f" Camera references are measured CFA samples; independently demosaiced RGB references are not exact GT. Small camera panels have scene uncertainty. The plot describes checkpoints with unequal budgets and data; use the linked comparisons to assess particular gains and weaknesses. Dashed lines show {endpoint_label(reference)}'s measured means. There are {len(metric_points(points, 'photo_srgb_PSNR')[0])} completed photo endpoints and {len(metric_points(points, 'known_CFA_PSNR')[0])}/{len(metric_points(points, 'unseen_CFA_PSNR')[0])} known/unseen camera endpoints. The lower panels omit V72/V73 RAW-native prototypes only to show the mature RGB range more clearly.\n\nAll photo points use the full fixed427-source panel, seven conditions and four CFAs. Known/unseen points balance captures within scenes, then scenes (4/5 scenes,72/90 crops). Precision, checkpoint hashes and per-source results remain in the source reports.\n\nV98/V99 use common ADC-only inference projection; only V99 trained through it. Their original V43/V95 references retain their checkpoint policies. The [completed ADC study](v95-adc-training-quality-review.md) improves ADC color but retains positive-noise color/detail weaknesses. Study-specific statistical gates do not prevent showing progress or choosing a stronger development baseline.\n\n"
         + "\n".join(rows)
         + f"\n\n[CSV]({csv_link}) · [Source records, checkpoint hashes and evaluation metadata]({data_link}) · [SVG](images/version-PSNR-history.svg) · [PDF](images/version-PSNR-history.pdf). Rebuild from the shipped JSON with `source scripts/env.sh` then `.venv/bin/python scripts/plot_version_history.py`; `--refresh-sources` additionally audits and recollects the original local report archives. `--data docs/results/NAME.json` chooses another recorded registry. These figures reuse completed reports and perform no model inference. Native noisy/restored/reference crops remain in each linked review and the README.\n"
     )

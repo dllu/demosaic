@@ -15,9 +15,17 @@ class ModelPreset:
 
 _PRESETS = (
     ModelPreset(
-        "v120",
+        "corpus-100k",
         "joint",
         "general recommendation",
+        "docs/full-corpus-long100k.md",
+        "/mnt/external/demosaic/models/corpus-100k.pt",
+        "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760",
+    ),
+    ModelPreset(
+        "v120",
+        "joint",
+        "parent with higher unseen-camera mean",
         "docs/v120-v121-primary.md",
         "/mnt/external/demosaic/models/v120-final20000.pt",
         "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb",
@@ -90,7 +98,7 @@ def model_presets():
     return [asdict(preset) for preset in _PRESETS]
 
 
-def load_model(name="v120", *, checkpoint=None, expected_sha256=None, device="cpu"):
+def load_model(name="corpus-100k", *, checkpoint=None, expected_sha256=None, device="cpu"):
     from demosaic.experiments.artifacts import checked, reference
 
     preset = next((p for p in _PRESETS if p.name == name.lower()), None)

@@ -246,7 +246,7 @@ def test_package_imports_without_scripts_and_native_pixels_have_no_resampling(tm
     env = dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parents[1] / "src"))
     command = (
         "import sys; from demosaic.models import load_model, model_presets; "
-        "assert callable(load_model) and model_presets()[0]['name']=='v120'; "
+        "assert callable(load_model) and model_presets()[0]['name']=='corpus-100k'; "
         "assert any(p['name']=='v132' for p in model_presets()); "
         "assert 'torch' not in sys.modules; "
         "from demosaic.experiments.data.shared_edge import pair_recipe; "

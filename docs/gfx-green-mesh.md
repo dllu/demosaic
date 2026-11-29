@@ -1,13 +1,10 @@
 # Fine green fence beside the red train
 
-**Review map updated November 27, 2026.** The optional adjacent-donor
-fit shows both directions in the right cab ROI, with uneven contrast and
-an overly regular lattice in places. The version-specific gallery below
-preserves its original comparison pixels and provenance.
-[Adjacent-donor comparison](donor-phase-transport.md#standing-gfx100s-review).
+**Review map updated November 29, 2026.** Corpus 100k with `--scene-detail` restores more of both wire directions below the right cab rail. The left crop retains dark mottling and a cyan speck. Some crossings look regular or fade under either noise profile. [Current Corpus native comparisons and synthetic gap check](scene-detail.md#standing-gfx100s-review)
 
 | Review | Relevant outcome |
 | --- | --- |
+| [Corpus 100k scene detail](scene-detail.md#standing-gfx100s-review) | Both left/right ROIs and both priors, with the ISO100 AHD reference and both camera JPEGs. Native right nominal CLI crop equals the full TIFF |
 | [Full-frame tile readback](gb10-tile-readback.md#standing-gfx-comparisons) | V120 and Corpus at 512/native and 1152/adaptive reproduced both cab crops under both noise priors. The left speck and missing right-hand crossings remain visible |
 | [Adaptive DINO previews on V120 and Corpus 100k](gb10-adaptive-preview.md#standing-gfx-comparisons) | Left/right cab, 512 and 1152 tiles, both priors and JPEGs. The darker left patch retains mottling and a cyan speck. Several right-hand crossings stay incomplete |
 | [Fused Malvar interpolation on V120 and Corpus 100k](gb10-malvar.md#standing-gfx-checks) | Both tile sizes match the left and right display crops under both noise priors. The fine crossings remain incomplete beside the camera JPEGs |
@@ -682,7 +679,7 @@ reveals more diagonal texture, particularly on the right, but the lattice stays
 soft, irregular and much weaker than the independent ISO100 reference. The blue
 point remains. This case supplies no overall model ranking. The
 [primary, main-scene and complete-frame V120/V121 comparisons](v120-v121-primary.md)
-are now complete; V120 is the current general recommendation.
+were complete when this historical V120 recommendation was recorded. [Current model choice](current-model.md)
 
 Columns below are camera JPEG, noisy Malvar, V115 Small, V119, V120, independent
 ISO100 AHD and ISO100 camera JPEG. Top/bottom rows use the nominal/nearby profiles

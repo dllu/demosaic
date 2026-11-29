@@ -149,6 +149,11 @@ def parser():
         action="store_true",
         help="Transfer uncensored Bayer detail when explicitly using --shot 0 --read 0",
     )
+    infer.add_argument(
+        "--scene-detail",
+        action="store_true",
+        help="Fit smooth fields and repeating detail from the surrounding Bayer RAW (requires SciPy)",
+    )
     infer.add_argument("--shot", type=float, help="Var(y|x) = shot*x + read")
     infer.add_argument("--read", type=float, help="Normalized read-noise variance")
     infer.add_argument(
@@ -429,6 +434,11 @@ def main(argv=None):
                 checkpoint_setup_seconds = time.perf_counter() - model_setup_started
                 raw, metadata, pattern, wb, matrix, flip, input_seconds = input_future.result()
             roi = validate_sensor_roi(args.roi, raw.shape) if args.roi is not None else None
+            parent_roi = None if args.phase_harmonic else roi
+            if args.scene_detail and roi is not None and not args.phase_harmonic:
+                from .scene_plane import detail_context
+
+                parent_roi = detail_context(roi, raw.shape)
             configure_tensorrt(args, model, checkpoint)
             if args.cudnn_benchmark and model.config.rgb_hidden_autocast:
                 raise ValueError(
@@ -456,7 +466,7 @@ def main(argv=None):
                 partial_clipping=args.partial_clipping,
                 neutral_highlights=args.neutral_highlights,
                 adc_detail=args.adc_detail and profile is None,
-                roi=None if args.phase_harmonic else roi,
+                roi=parent_roi,
             )
         stats["adc_detail"]["requested"] = args.adc_detail
         stats["cudnn_autotune"] = backend_policy
@@ -478,13 +488,42 @@ def main(argv=None):
             rgb = torch.from_numpy(corrected)
             if roi is not None:
                 # The harmonic refinement uses a separate global patch grid.
-                x, y, width, height = roi
-                rgb = rgb[:, y : y + height, x : x + width]
+                if not args.scene_detail:
+                    x, y, width, height = roi
+                    rgb = rgb[:, y : y + height, x : x + width]
                 stats["sensor_roi"] = {
                     "xywh": list(roi),
                     "full_grid_tiles": stats["tiles"],
                     "full_frame_phase_harmonic": True,
                 }
+        if args.scene_detail:
+            from .scene_plane import restore_scene_detail
+
+            detail_started = time.perf_counter()
+            h, w = raw.shape
+            full = (0, 0, w, h)
+            packed = np.stack(
+                [raw[dy : h - h % 2 : 2, dx : w - w % 2 : 2] for dy in range(2) for dx in range(2)]
+            )
+            corrected, detail_stats = restore_scene_detail(
+                rgb.numpy(),
+                packed,
+                color_indices(pattern).tolist(),
+                parent_roi or full,
+                roi or full,
+                shot=args.shot,
+                read=args.read,
+                wb=wb if wb is not None else np.ones(3),
+                matrix=matrix if matrix is not None else np.eye(3),
+            )
+            rgb = torch.from_numpy(corrected)
+            stats["scene_detail"] = {
+                **detail_stats,
+                "seconds": time.perf_counter() - detail_started,
+            }
+            if roi is not None:
+                stats.setdefault("sensor_roi", {})["xywh"] = list(roi)
+                stats["sensor_roi"]["scene_detail_parent_xywh"] = list(parent_roi or full)
         linear_headroom = (
             max(1.0, float(rgb.max())) if args.linear_headroom == "auto" else args.linear_headroom
         )

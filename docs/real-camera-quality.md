@@ -1,12 +1,15 @@
 # Real-camera quality and coverage
 
-Reviewed November 27, 2026. **V120 Small is the general recommendation.**
+Reviewed November 29, 2026. **Corpus 100k EMA is the general recommendation.**
 V131's newer broad review improves photographic scores but reduces the unseen
 camera mean. Scored camera panels and the unscored three-camera gallery below
 are different evidence sets.
 
+The [Corpus 100k scene-detail comparison](scene-detail.md#standing-gfx100s-review) covers the two standing GFX100S scenes and all six Q2/Sony/GFX50R qualitative windows. The scored camera panels below describe their listed checkpoint policies.
+
 | Endpoint | Known4 measured-CFA PSNR | Unseen5 measured-CFA PSNR | Source |
 | --- | ---: | ---: | --- |
+| Corpus 100k | 54.33708 | 53.97826 | [Fixed panels and native examples](full-corpus-long100k.md#fixed-camera-evidence) |
 | V120 Small | 54.31272 | 54.00872 | [Primary review](v120-v121-primary.md) |
 | V131 continuation | 54.31993 | 53.96491 | [Broad review](v131-broad-primary.md) |
 | RawNIND pre-upsampled | 54.26068 | 53.86528 | [Released-reference study](rawnind-variants.md) |

@@ -1,12 +1,14 @@
 # Current model choices
 
-Reviewed November 27, 2026. **V120 Small is the general inference recommendation.**
+Reviewed November 29, 2026. **Use Corpus 100k EMA for general inference and quality development.**
 The [Corpus 100k EMA](full-corpus-long100k.md#broader-evaluation) scores
 37.24747 dB on the fixed photo benchmark, +0.20739 dB over V120.
-Choose Corpus 100k for highlight editing with `--linear-headroom auto`.
+For highlight editing, use `--linear-headroom auto`.
 It gains 0.65 dB over V120 on two-stop exposure recovery, improving 415/427
 photos. V120 retains a better gradient on the dahlia and scores 0.03046 dB
 higher on unseen measured CFA. [Native comparison](v120-linear-headroom.md#choosing-a-model-for-highlight-editing)
+
+For a noisy frame with faint fence wires or mottled flat shading, add `--scene-detail` to Corpus 100k. On the real cab it strengthens both right-hand diagonals. Platform sky detrended green RMS falls from 3.96 to 0.80 DN16. On 32 new synthetic meshes weak contrast rises from 0.56% to 27.04%, with 2.17 DN16 of residual wire amplitude error inside the planted gaps. On 32 underexposed photographs the mean moves −0.0012 dB. The full 102 MP cab takes 43.87 s including the optional stage. [Native captures, exact targets and timing](scene-detail.md)
 
 For known ADC-only mosaics, Corpus 100k with `--adc-detail --shot 0 --read 0` leads these two models at 38.574 dB on the fixed ADC condition. V120 reaches 38.151 dB. Both gain on two independent 96-photo tests and recover more faint contrast. Mean photo chroma error increases slightly. [ADC results and native crops](adc-detail.md)
 
@@ -195,7 +197,7 @@ local support. Use the physical noise profile for normal inference.
 
 | Model | Useful result | Limits and intended use |
 | --- | --- | --- |
-| **[V120 Small](v120-v121-primary.md)** | 37.04008 dB on 427 photos; known/unseen measured-CFA means 54.31272/54.00872 dB; verified 102MP RGB16 export | General choice. Fine mesh, foliage, neon and dark-field mottle remain weak; the 10-second target is unmet |
+| [V120 Small](v120-v121-primary.md) | 37.04008 dB on 427 photos; known/unseen measured-CFA means 54.31272/54.00872 dB; verified 102MP RGB16 export | V120 alternative for unseen-camera fidelity. Fine mesh, foliage, neon and dark-field mottle remain weak; the 10-second target is unmet |
 | [V131 continuation](v131-broad-primary.md) | 37.08008 dB on the same photo panel; 400/427 source means improve; targeted faint ADC +0.14555 dB over V120 | Experimental photo/detail option. Unseen-camera −0.04381 dB; worst ADC mean-color error 1,816 DN16 versus V120's 55.5; no new full-frame validation |
 | [V131 ADC Malvar](v131-adc-projection.md) | Same learned weights; ADC-only photo +0.15074 dB over V131 and worst ADC color error reduced to 19.98 DN16 | Opt-in repair for zero shot/read conditioning. Weakest ADC band error +1.43%; positive-noise V131 output and camera costs remain unchanged |
 | [V132 RAW attention](v132-endpoint-quality.md) | Completed 20k ablation with every training input hash matched to V131 | Faint ADC −0.40978 dB versus V131, ordinary material quality essentially tied; no broad-panel or full-frame validation. Retained for reproduction |
@@ -203,7 +205,7 @@ local support. Use the physical noise profile for normal inference.
 | [Corpus control20k](full-corpus-control20k-primary.md) | 37.09079 dB on the fixed photo panel, +0.05071 dB versus V120, with 420/427 source means improved. Weakest ADC band error falls 1.79% across its contributing sources | Known/unseen +0.03285/−0.04067 dB. Fine-band error rises on three of four retained materials. Worst ADC mean error 765.7 versus 55.5 DN16 and missing fine crossings in both GFX families. [Native endpoint review](full-corpus-control20k-review.md) |
 | [Long schedule at 20k](full-corpus-long20k-native.md) | Fine-band RMS improves for bark, fur, and wood against both V120 and short 20k; faint camera-RGB PSNR is +0.15853 dB over short | Rendered faint PSNR is −0.19124 dB versus short. Grass, flat spot checks, and fine cab crossings remain weak. This checkpoint has a scoped native review |
 | [Long schedule at 50k](full-corpus-long50k-native.md) | Retained ordinary and shadow sRGB are +0.020/+0.044 dB over V120 | Faint fine-band RMS rises on all four materials versus V120. Bright orange ADC mean error reaches 1,490 DN16 in a BGGR spot check, with visible unevenness. Fine cab crossings still incomplete |
-| [Full-corpus 100k](full-corpus-long100k.md) | 37.24747 dB on the fixed 427-photo panel, +0.20739 dB versus V120 and +0.15668 versus Corpus 20k. Known CFA +0.02436 dB versus V120. [Weakest fine-band response](full-corpus-long100k-weak-band.md) improves from 78.57% to 79.47% at ISO100 | Photo quality option. Unseen CFA −0.03046 dB versus V120. ISO12800 weakest response stays near 36.5%. Clipped highlights, orange bias, fine grass and incomplete fine cab crossings remain weaknesses |
+| **[Full-corpus 100k](full-corpus-long100k.md)** | 37.24747 dB on the fixed 427-photo panel, +0.20739 dB versus V120 and +0.15668 versus Corpus 20k. Known CFA +0.02436 dB versus V120. [Weakest fine-band response](full-corpus-long100k-weak-band.md) improves from 78.57% to 79.47% at ISO100 | General choice. Unseen CFA −0.03046 dB versus V120. ISO12800 weakest response stays near 36.5%. Clipped highlights, orange bias, fine grass and incomplete fine cab crossings remain weaknesses |
 | [Mean-redraw +512](local-redraw-average.md#fixed-photo-comparison-with-corpus-100k) | 37.25003 dB on the fixed photos, with a paired overall difference of +0.00255 dB versus Corpus 100k. Gains 0.01779–0.02548 dB on the three ISO priors, legacy noise and shadows | Highlights −0.08045 dB and known CFA −0.18693 dB versus Corpus 100k. Higher draw variance and missing fine cab crossings in the scoped comparisons |
 | [Expanded scene local-only 12k](expanded-scene-local12k.md) | +0.093/+0.088 dB over its 100k parent on the two development conditions. Both standing GFX reviews complete | Known/unseen CFA −0.02934/+0.00040 dB versus parent. Thin suspension lines and fine cab crossings remain incomplete. Full427 photos collecting. [Fixed camera comparison](expanded-scene-12000-cameras.md) |
 | [Expanded scene spatial 12k](expanded-scene-spatial12k.md) | +0.0165/+0.0044 dB over local-only at the two development conditions. The aligned guide raises ISO400 weak response by 0.081 percentage points versus the neutral scene | Known/unseen CFA −0.04909/−0.00341 dB versus parent. ISO6400 quiet error rises with the aligned guide. Fine GFX crossings remain incomplete. Full427 photos collecting. [Fixed camera comparison](expanded-scene-12000-cameras.md) |
@@ -249,7 +251,7 @@ largest experiment number the recommended model.
 
 Use the [README command](../README.md#setup-and-inference) for full-frame inference.
 `demosaic-experiment models` lists available presets;
-`demosaic.models.registry.load_model("v120")` verifies its declared checkpoint.
+`demosaic.models.registry.load_model("corpus-100k")` verifies its declared checkpoint.
 The `v131`, `v131-adc-malvar` and `v132` presets preserve the reviewed variants.
 Checkpoint hashes, configuration, source/ROI and noise/display provenance are
 in each linked report. [Package interfaces](architecture.md).

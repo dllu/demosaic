@@ -3,7 +3,7 @@
 The November 15 consolidation gives new work a shared package and a configured
 runner. The historical numerical primitives, published model weights, source
 snapshots and machine receipts remain intact. This is an engineering change;
-V120 remains the general recommendation and the mesh/quiet-field problem is
+Corpus 100k EMA is the general recommendation and the mesh/quiet-field problem is
 still open. [Current choices](current-model.md).
 
 ## Package boundaries

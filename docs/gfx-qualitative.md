@@ -1,7 +1,9 @@
 # GFX100S qualitative comparisons
 
-**Review map updated November 27, 2026.** This page retains checkpoint-specific
+**Review map updated November 29, 2026.** This page retains checkpoint-specific
 historical boards. Use these reports for the current completed comparisons:
+
+- [Corpus 100k with scene detail](scene-detail.md#standing-gfx100s-review) reduces detrended green RMS in the overcast sky from 3.96 to 0.80 DN16. The building wires and coarse fence diamonds remain visible. Leaf interiors are still soft.
 
 - [Full-frame tile readback on V120 and Corpus](gb10-tile-readback.md#standing-gfx-comparisons) reproduced the displayed sky, building, foliage and chain-link pixels at 512/native and 1152/adaptive.
 - [Adaptive DINO previews on V120 and Corpus 100k](gb10-adaptive-preview.md#standing-gfx-comparisons) retain smooth sky and coarse fence diamonds at 512 and 1152 pixels. Leaf clusters remain softer than the independent ISO100 exposure.
@@ -839,7 +841,7 @@ fine-mesh ROIs/priors and both camera JPEGs from DSCF3842/3835. ISO100/AHD/JPEG
 references are qualitative comparators, **not exact GT**. The nominal mesh
 remains mostly erased, with weak nearby-prior diagonals and no clear new
 lattice recovery. All original5k training, numeric and native reviews are complete. V143 gains
-faint/shadow scores and noisy-flat spatial error; V120 remains the general recommendation.
+faint/shadow scores and noisy-flat spatial error; V120 was the general recommendation at this review.
 
 ## V142 crossed-line data1k: modest numerical gains, soft real detail
 
@@ -894,7 +896,7 @@ The exact-flat and descriptive real-sky checks also remain near V120. No
 full-frame, full-camera or broad quality gain is claimed. Existing complete
 102MP and other version comparisons below remain intact.
 
-**V120 Small is the current general recommendation.** The completed
+**V120 Small was the general recommendation at this review.** The completed
 [fixed-Haar full-frame comparison](v120-v121-primary.md#matched-profile-full-frame-gfx)
 now matches older V115/V119 inputs exactly, including all130 variance/CFA/WB/
 matrix batches. Rows below: noisy → V115 Small → V120 Small → separate ISO100
@@ -1037,7 +1039,7 @@ Foliage remains soft/painterly, larger geometry coherent and sky quiet.
 Stronger query/key adaptation and a small faint-ADC gain coexist with tiny
 ordinary/shadow regressions and no clear new real-detail recovery. The
 [corrected extra mesh](gfx-green-mesh.md#v137-conditioned-global-pilot) remains
-weak. V120 remains the general recommendation; no new full-frame result is
+weak. V120 was the general recommendation at this review; no new full-frame result is
 claimed. [Source/ROI/all four checkpoint hashes/noise/display metadata](images/v137-global-conditioned-quality-v1/manifest.json).
 
 ## V136 global-attention pilot
@@ -1058,7 +1060,7 @@ All four contexts were actually viewed, including
 Foliage remains soft/painterly, larger geometry coherent and sky quiet.
 The [corrected DSCF3842/DSCF3835 fine mesh](gfx-green-mesh.md#v136-global-attention-pilot)
 also remains weak. The pilot has tiny mean gains over matched V129, with mixed
-local detail; V120 remains the general recommendation. This is not a new
+local detail; V120 was the general recommendation at this review. This is not a new
 complete-frame result. [Source/ROI/checkpoint/noise/display metadata](images/v136-global-attention-quality-v1/manifest.json).
 
 <a id="v124-at-14000-updates"></a>
@@ -1149,7 +1151,7 @@ display. Shot/read are`.00128/6.5536e−6`; WB/matrix and pixels are shared.
 
 Fine foliage stays painterly. The additional
 [DSCF3842/DSCF3835 fine mesh](gfx-green-mesh.md#v126v127-shadow-data-pilot)
-also remains weak under both fixed profiles. V120 remains the general recommendation.
+also remains weak under both fixed profiles. V120 was the general recommendation at this review.
 [Checkpoint/source/ROI/profile/display metadata](images/reviewed-shadow-pilot-quality-v1/manifest.json).
 
 ## V123 midpoint: retained nominal-profile contexts

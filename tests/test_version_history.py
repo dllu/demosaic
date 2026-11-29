@@ -86,3 +86,20 @@ def test_named_camera_endpoint_uses_plot_position_without_a_version_or_photo_sco
     assert history.endpoint_label(point) == "Corpus 100k"
     assert history.metric_points([point], "known_CFA_PSNR") == ([143], [54.3])
     assert history.metric_points([point], "photo_srgb_PSNR") == ([], [])
+
+
+def test_named_reference_binds_the_evaluated_checkpoint():
+    point = {"version": None, "endpoint": "scale-long100k", "checkpoint_sha256": "a" * 64}
+    points = [dict(point, endpoint="control"), point]
+    selection = {"preferred_endpoint": "scale-long100k", "checkpoint": {"sha256": "a" * 64}}
+    assert history.working_reference(points, selection) is point
+    selection["checkpoint"]["sha256"] = "b" * 64
+    with pytest.raises(ValueError, match="differs"):
+        history.working_reference(points, selection)
+
+
+def test_historical_registry_uses_its_recorded_numbered_reference():
+    points = [{"version": 104}, {"version": 120}]
+    selected = {"preferred_version": 104, "explicit_recommendation_override": 120}
+    assert history.working_reference(points, selected) is points[1]
+    assert history.working_reference(points, selected, 104) is points[0]

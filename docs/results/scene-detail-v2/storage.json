@@ -1,0 +1,24 @@
+{
+  "base": "/mnt/external/demosaic/scene-detail-check-20261129/cab-final.tif",
+  "base_sha256": "913d8b9e0ad4b0169f638639df63c50cb5c0f68f556a5021aa48615a00d8daaa",
+  "files": [
+    {
+      "path": "/mnt/external/demosaic/scene-detail-check-20261129/cab.tif",
+      "sha256": "62a5134054b223620e77bb036aecd352f72dc7f139fe406fdd021c5728160ddf",
+      "bytes": 611976824,
+      "patch": "/mnt/external/demosaic/scene-detail-check-20261129/cab.tif.patch.zst",
+      "patch_sha256": "e064bc3514832e7e95a1645367fc66aaa5b430f629c6954c7fe677cb1dc52241",
+      "patch_bytes": 68103124
+    },
+    {
+      "path": "/mnt/external/demosaic/scene-detail-check-20261129/cab-checked.tif",
+      "sha256": "2da7f27a2680dd221c68dd32a66394616a2bf5aee9e45f5d4557749ab2772c11",
+      "bytes": 611976824,
+      "patch": "/mnt/external/demosaic/scene-detail-check-20261129/cab-checked.tif.patch.zst",
+      "patch_sha256": "246b2c0ae0386c468ef48b44bbdd14cfd4f96d3fbdfb31bee1060d369093dd53",
+      "patch_bytes": 64662308
+    }
+  ],
+  "bytes_saved": 1091188216,
+  "restore": "zstd -d --long=30 --patch-from=cab-final.tif cab.tif.patch.zst -o cab.tif (substitute cab-checked for the second export)"
+}

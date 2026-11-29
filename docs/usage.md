@@ -2,17 +2,18 @@
 
 ## Current quality model
 
-Use **V120 Small final20k** for general restoration and continued quality training:
-`/mnt/external/demosaic/models/v120-final20000.pt`. It uses DRUNet RGB
-restoration and frozen official DINOv3 ConvNeXt-Small features. The
-[current model guide](current-model.md) records its hash and alternatives;
-[completed primary panels, diagnostics and native crops](v120-v121-primary.md)
-cover full427 photos,known/unseen measured-camera and complete 102MP GFX output.
-Continue quality work with the [reviewed corpus and zero-blur recipe](quality-first-training.md).
+Use **Corpus 100k EMA** for general restoration and quality development.
+The checkpoint at `/mnt/external/demosaic/models/corpus-100k.pt` uses
+DRUNet and frozen DINOv3 ConvNeXt-Small. It leads V120 on the fixed
+427 photos and known cameras. V120 retains a small unseen-camera advantage.
+[Corpus scores and crops](full-corpus-long100k.md) · [Quickstart](../README.md#setup-and-inference) · [Model tradeoffs](current-model.md)
+
+For shot/read-noisy Bayer frames, `uv sync --extra eval` installs SciPy for `demosaic infer --scene-detail`. Use the 512/64/batch-four settings in the quickstart and your camera noise profile. The step fits flat shading and repeating weak detail from the native RAW surrounding each region. `--roi X Y W H` exports a crop on the same sensor grid. Linear TIFF and preview share the correction. [Full cab command, timing, native examples and gap errors](scene-detail.md#run-and-verify)
+
 Earlier measurements below retain their checkpoint labels.
 For known ADC-only inputs, add `--adc-detail --shot 0 --read 0` to TIFF inference or DNG export. Corpus 100k reaches 38.574 dB and V120 reaches 38.151 dB on the fixed ADC condition. Positive coefficients and estimated profiles bypass the correction. The sidecar records activation and time. [Native crops and color tradeoffs](adc-detail.md) · [Earlier V114 observed-site export](adc-consistency.md#current-export-and-verification)
 V114 Tiny retains a slightly lower tested ADC maximum; V115 Small has a slightly
-higher known-camera mean and V117 a higher photo mean. The model guide records
+higher known-camera mean and V117 a higher photo mean than V120. The model guide records
 these useful alternatives. The [V122/V123 frequency experiment](v122-v123-quality.md)
 is complete and retains its fixed V115 parent. Newer experimental full-model
 choices are [V131 and its ADC-only repair](current-model.md#full-model-choices).
