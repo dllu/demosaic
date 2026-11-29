@@ -5,6 +5,64 @@ from torch import nn
 from torch.nn import functional as F
 
 
+class _PinnedBackbone(nn.Module):
+    """Load eager ConvNeXt weights only when a validated TensorRT engine cannot serve a tile."""
+
+    def __init__(self, config, metadata):
+        super().__init__()
+        from types import SimpleNamespace
+
+        self.model_id = config.dino_model
+        self.revision = config.dino_revision
+        self.config = SimpleNamespace(**{**metadata, "_commit_hash": self.revision})
+        self.register_buffer("_placement", torch.empty(0), persistent=False)
+        self.eager = None
+
+    def _load(self):
+        if self.eager is None:
+            from transformers import AutoModel
+
+            with torch.random.fork_rng(devices=[]):
+                eager = AutoModel.from_pretrained(self.model_id, revision=self.revision)
+            eager.requires_grad_(False).eval().to(self._placement)
+            if self._placement.is_cuda:
+                eager.to(memory_format=torch.channels_last)
+            self.eager = eager
+        return self.eager
+
+    @property
+    def stages(self):
+        # The TensorRT graph builder reads stages only on a missing or invalid plan.
+        return self._load().stages
+
+    def forward(self, *args, **kwargs):
+        return self._load()(*args, **kwargs)
+
+
+def pinned_inference_backbone(config):
+    """Only immutable Hub snapshots with locally available configuration can be deferred."""
+    import json
+    import re
+    from pathlib import Path
+
+    if Path(config.dino_model).is_dir() or not re.fullmatch(
+        r"[0-9a-f]{40}", config.dino_revision or ""
+    ):
+        return None
+    from huggingface_hub import try_to_load_from_cache
+
+    path = try_to_load_from_cache(config.dino_model, "config.json", revision=config.dino_revision)
+    if not isinstance(path, str):
+        return None
+    metadata = json.loads(Path(path).read_text())
+    if (
+        metadata.get("model_type") != "dinov3_convnext"
+        or not {"hidden_sizes", "hidden_act"} <= metadata.keys()
+    ):
+        return None
+    return _PinnedBackbone(config, metadata)
+
+
 class DinoPyramidContext(nn.Module):
     """A small top-down pyramid around an unchanged pretrained encoder.
 
@@ -14,13 +72,15 @@ class DinoPyramidContext(nn.Module):
     Padding is removed by cropping, never by squeezing its extent into an ROI.
     """
 
-    def __init__(self, config):
+    def __init__(self, config, *, backbone=None):
         super().__init__()
-        from transformers import AutoModel
-
         self.trt_engine = None
         self.trt_half_engine = None
-        self.backbone = AutoModel.from_pretrained(config.dino_model, revision=config.dino_revision)
+        if backbone is None:
+            from transformers import AutoModel
+
+            backbone = AutoModel.from_pretrained(config.dino_model, revision=config.dino_revision)
+        self.backbone = backbone
         if getattr(self.backbone.config, "model_type", None) != "dinov3_convnext":
             raise ValueError("ConvNeXt pyramid requires a DINOv3 ConvNeXt backbone")
         widths = self.backbone.config.hidden_sizes

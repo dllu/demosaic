@@ -149,7 +149,13 @@ def parser():
         action="store_true",
         help="Transfer uncensored Bayer detail when explicitly using --shot 0 --read 0",
     )
-    infer.add_argument(
+    scene_modes = infer.add_mutually_exclusive_group()
+    scene_modes.add_argument(
+        "--fast-scene-detail",
+        action="store_true",
+        help="Use spatially adaptive Bayer inference and native detail recovery (GB10 speed profile)",
+    )
+    scene_modes.add_argument(
         "--scene-detail",
         action="store_true",
         help="Fit smooth fields and repeating detail from the surrounding Bayer RAW (requires SciPy)",
@@ -288,6 +294,7 @@ def parser():
     )
     audit.add_argument("manifest", type=Path)
     audit.add_argument("output", type=Path)
+    infer.set_defaults(tile=None, batch_size=None, precision=None)
     return root
 
 
@@ -300,6 +307,16 @@ def dump(path, data):
 
 def main(argv=None):
     args = parser().parse_args(argv)
+    if args.command == "infer":
+        fast = args.fast_scene_detail
+        if args.tile is None:
+            args.tile = 1152 if fast else 256
+        if args.batch_size is None:
+            args.batch_size = 1 if fast else 4
+        if args.precision is None:
+            args.precision = "float16" if fast else "bfloat16"
+        if fast and args.tensorrt_cache is not None:
+            args.trt_fp16_encoder = args.trt_adaptive_preview = args.fused_vst = True
     torch.set_num_threads(4)
     torch.set_float32_matmul_precision("high")
     if args.command == "prepare":
@@ -430,6 +447,7 @@ def main(argv=None):
                     args.device,
                     refinement_precision=args.refinement_precision,
                     tiled_inference=True,
+                    defer_frozen_dino=args.fast_scene_detail and args.tensorrt_cache is not None,
                 )
                 checkpoint_setup_seconds = time.perf_counter() - model_setup_started
                 raw, metadata, pattern, wb, matrix, flip, input_seconds = input_future.result()
@@ -445,7 +463,12 @@ def main(argv=None):
                     "Checkpoint forces hidden half precision; choose an FP32 checkpoint "
                     "for --cudnn-benchmark"
                 )
-            rgb, stats = restore_tiled(
+            restore = restore_tiled
+            if args.fast_scene_detail:
+                from .fast_scene import restore_fast_scene
+
+                restore = restore_fast_scene
+            rgb, stats = restore(
                 model,
                 raw,
                 color_indices(pattern),

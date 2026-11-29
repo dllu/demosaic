@@ -203,3 +203,43 @@ def test_half_preview_crops_padding_before_expanding_offsets(tiny_convnext):
             torch.testing.assert_close(a, expected, atol=0, rtol=0)
         with pytest.raises(ValueError, match="late refinement"):
             net(preview, (6, 10), return_features=True, half_preview=True)
+
+
+def test_pinned_backbone_reuses_engines_and_materializes_once_for_fallback(
+    tiny_convnext, tmp_path, monkeypatch
+):
+    import json
+    from unittest.mock import Mock
+
+    from huggingface_hub import try_to_load_from_cache
+    from transformers import AutoModel
+
+    from demosaic.dino_pyramid import pinned_inference_backbone
+
+    revision = "a" * 40
+    cfg = config(dino_revision=revision)
+    snapshot = tmp_path / "config.json"
+    snapshot.write_text(json.dumps(tiny_convnext.config.to_dict()))
+    cache = Mock(spec=try_to_load_from_cache, return_value=str(snapshot))
+    monkeypatch.setattr("huggingface_hub.try_to_load_from_cache", cache)
+    load = Mock(wraps=AutoModel.from_pretrained)
+    monkeypatch.setattr(AutoModel, "from_pretrained", load)
+    deferred = pinned_inference_backbone(cfg)
+    cache.assert_called_once_with(cfg.dino_model, "config.json", revision=revision)
+    net = DinoPyramidContext(cfg, backbone=deferred).eval()
+    load.assert_not_called()
+    preview = torch.rand(1, 3, 64, 64)
+    with torch.inference_mode():
+        # Missing TensorRT plans request stages; an unsupported tile requests eager forward.
+        assert len(deferred.stages) == 4
+        _, features = net(preview, (8, 8), return_features=True)
+        expected = tiny_convnext(
+            pixel_values=(preview - net.mean) / net.std, output_hidden_states=True
+        )
+        for actual, reference in zip(features, expected.hidden_states[1:], strict=True):
+            torch.testing.assert_close(actual, reference, atol=0, rtol=0)
+    load.assert_called_once_with(cfg.dino_model, revision=revision)
+    assert all(not p.requires_grad for p in deferred.parameters())
+    assert not deferred.eager.training
+    cfg.dino_revision = "main"
+    assert pinned_inference_backbone(cfg) is None

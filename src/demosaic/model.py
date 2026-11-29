@@ -393,7 +393,7 @@ class DinoContext(nn.Module):
 
 
 class JointDemosaic(nn.Module):
-    def __init__(self, config: ModelConfig | None = None):
+    def __init__(self, config: ModelConfig | None = None, *, pyramid_backbone=None):
         super().__init__()
         self.config = config or ModelConfig()
         self.refinement_precision = "float32"
@@ -666,7 +666,7 @@ class JointDemosaic(nn.Module):
                 # Preserve common initialization/global RNG when adding this
                 # independent, initially zero feature branch.
                 with torch.random.fork_rng(devices=[]):
-                    self.context = DinoPyramidContext(cfg)
+                    self.context = DinoPyramidContext(cfg, backbone=pyramid_backbone)
             else:
                 self.context = DinoContext(cfg, 512) if cfg.dino else None
             if cfg.late_rgb_refinement != "none":

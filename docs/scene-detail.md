@@ -2,6 +2,8 @@
 
 Use `demosaic infer --scene-detail` on a dark, noisy Bayer frame when the ordinary Corpus 100k restore loses repeating wires or leaves broad patches on a smooth surface. Both diagonal families emerge on the right of the red cab. The sky above the platform stays smooth, and an independent test with exact targets shows less shading error on walls. The left cab remains mottled above the rail, a small cyan point persists and several crossings remain indistinct. Keep the ordinary model for general restoration. [Right cab at native resolution](images/scene-detail-v2/mesh-nominal-fine-green-mesh-right.png) · [Platform sky](images/scene-detail-v2/main-overcast-sky.png)
 
+For faster TIFFs, the optional mixed-precision spatially adaptive profile takes 8.23–8.53 s median on three 102 MP RAWs. It softens photographic texture and can obscure the rail. [Fast export timing and direct native comparisons](fast-scene-102.md)
+
 ## What the surrounding RAW contributes
 
 Both outputs start with the same Corpus 100k EMA, SHA256 `87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760`. Its DINO preview and neural restoration retain their native 512-pixel tile context. The new inference step reads the full Bayer array in sensor coordinates. It explicitly distinguishes two kinds of structure.

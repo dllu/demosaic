@@ -2,6 +2,8 @@
 
 Bounded pinned tile staging reproduced the serial camera-linear output for each of V120 Small and Corpus 100k. On the 102 MP GFX100S frame, V120 used **1.94 CPU seconds** per warm restore with the 1152-pixel profile, down from 11.40. The full frame becomes available on the host before the restore timer stops. Linear RGB16 export, including RAW decode, checkpoint setup and file writing, takes longer.
 
+The later opt-in spatially adaptive Corpus profile exports 102 MP TIFFs in 8.23–8.53 s median at a measurable cost to fine texture. The timings below use native-resolution neural restoration. [Fast-profile measurements and crops](fast-scene-102.md)
+
 ## Full-frame timing
 
 Each cell shows serial → staged in seconds. Warm restores use the same loaded checkpoint and cached engines, after restoring the entire frame once. CPU time sums time spent on all process threads. Fresh restore and through-TIFF times come from the same sidecar for each independent CLI invocation with cached plans. The CLI sidecar starts its end-to-end timer inside the command. Shell and Python startup precede that timer.

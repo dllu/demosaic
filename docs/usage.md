@@ -10,6 +10,8 @@ DRUNet and frozen DINOv3 ConvNeXt-Small. It leads V120 on the fixed
 
 For shot/read-noisy Bayer frames, `uv sync --extra eval` installs SciPy for `demosaic infer --scene-detail`. Use the 512/64/batch-four settings in the quickstart and your camera noise profile. The step fits flat shading and repeating weak detail from the native RAW surrounding each region. `--roi X Y W H` exports a crop on the same sensor grid. Linear TIFF and preview share the correction. [Full cab command, timing, native examples and gap errors](scene-detail.md#run-and-verify)
 
+For a speed-sensitive TIFF on the GB10, use `--fast-scene-detail --tensorrt-cache .cache/v120-trt-v1/plans`, with the same input, checkpoint and noise arguments. Let the preset choose tile and batch size. Three 102 MP captures gave fresh-process medians below nine seconds, with occasional slower launches. The full scene-detail path better preserves fine photographic texture. Multiple files can share the checkpoint in one process. [Single-photo command, batch manifest and measured tradeoffs](fast-scene-102.md)
+
 Earlier measurements below retain their checkpoint labels.
 For known ADC-only inputs, add `--adc-detail --shot 0 --read 0` to TIFF inference or DNG export. Corpus 100k reaches 38.574 dB and V120 reaches 38.151 dB on the fixed ADC condition. Positive coefficients and estimated profiles bypass the correction. The sidecar records activation and time. [Native crops and color tradeoffs](adc-detail.md) · [Earlier V114 observed-site export](adc-consistency.md#current-export-and-verification)
 V114 Tiny retains a slightly lower tested ADC maximum; V115 Small has a slightly

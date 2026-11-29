@@ -4,6 +4,7 @@
 
 | Review | Relevant outcome |
 | --- | --- |
+| [Fast Corpus 100k export](fast-scene-102.md#standing-gfx100s-review) | Both profiles and both sides against ISO100 AHD and camera JPEGs. The diagonals become regular, with violet tint and reduced rail contrast, especially under the nominal prior |
 | [Corpus 100k scene detail](scene-detail.md#standing-gfx100s-review) | Both left/right ROIs and both priors, with the ISO100 AHD reference and both camera JPEGs. Native right nominal CLI crop equals the full TIFF |
 | [Full-frame tile readback](gb10-tile-readback.md#standing-gfx-comparisons) | V120 and Corpus at 512/native and 1152/adaptive reproduced both cab crops under both noise priors. The left speck and missing right-hand crossings remain visible |
 | [Adaptive DINO previews on V120 and Corpus 100k](gb10-adaptive-preview.md#standing-gfx-comparisons) | Left/right cab, 512 and 1152 tiles, both priors and JPEGs. The darker left patch retains mottling and a cyan speck. Several right-hand crossings stay incomplete |

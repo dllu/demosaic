@@ -50,6 +50,67 @@ def compile_restoration_blocks(model, *, backend="inductor"):
     return model
 
 
+def _apply_sensor_edits(
+    accum,
+    raw,
+    colors,
+    valid_shape,
+    *,
+    shot,
+    read,
+    device,
+    wb,
+    matrix,
+    apply_detail,
+    partial_clipping,
+    neutral_highlights,
+):
+    """Apply optional edits on the physical sensor grid after the final RGB blend."""
+    valid_h, valid_w = valid_shape
+    rgb = accum[:, :valid_h, :valid_w]
+    optional_stats = {}
+    detail_seconds = 0.0
+    if apply_detail:
+        from .adc_detail import apply_adc_detail
+
+        detail_started = time.perf_counter()
+        gains = None if wb is None else torch.as_tensor(wb).detach().cpu().numpy()
+        apply_adc_detail(rgb.numpy(), raw[:valid_h, :valid_w].numpy(), colors.cpu().numpy(), gains)
+        detail_seconds = time.perf_counter() - detail_started
+    if partial_clipping:
+        from .partial_clipping import correct_partial_clipping
+
+        correction_started = time.perf_counter()
+        even_h, even_w = valid_h + valid_h % 2, valid_w + valid_w % 2
+        locations = correct_partial_clipping(
+            accum[:, :even_h, :even_w],
+            raw[:even_h, :even_w],
+            colors.reshape(-1),
+            shot,
+            read,
+            device,
+        )
+        optional_stats["partial_clipping"] = {
+            "active_grid_locations": locations,
+            "seconds": time.perf_counter() - correction_started,
+        }
+    if neutral_highlights:
+        from .highlights import neutral_highlights as apply_neutral_highlights
+
+        highlight_started = time.perf_counter()
+        gains = None if wb is None else torch.as_tensor(wb).detach().cpu().numpy()
+        transform = None if matrix is None else torch.as_tensor(matrix).detach().cpu().numpy()
+        count = apply_neutral_highlights(
+            rgb.numpy(), raw[:valid_h, :valid_w].numpy(), gains, transform
+        )
+        optional_stats["neutral_highlights"] = {
+            "eligible_pixels": count,
+            "seconds": time.perf_counter() - highlight_started,
+        }
+    optional_stats["adc_detail"] = {"applied": apply_detail, "seconds": detail_seconds}
+    return optional_stats
+
+
 def positions(length, tile, stride):
     if length <= tile:
         return [0]
@@ -516,44 +577,22 @@ def restore_tiled(
     valid_h, valid_w = min(original_h, bottom) - top, min(original_w, right) - left
     rgb = accum[:, :valid_h, :valid_w]
     raw = raw[top:bottom, left:right]
-    detail_seconds = 0.0
-    if apply_detail:
-        from .adc_detail import apply_adc_detail
-
-        detail_started = time.perf_counter()
-        gains = None if wb is None else torch.as_tensor(wb).detach().cpu().numpy()
-        apply_adc_detail(rgb.numpy(), raw[:valid_h, :valid_w].numpy(), colors.cpu().numpy(), gains)
-        detail_seconds = time.perf_counter() - detail_started
-    if partial_clipping:
-        from .partial_clipping import correct_partial_clipping
-
-        correction_started = time.perf_counter()
-        even_h, even_w = valid_h + valid_h % 2, valid_w + valid_w % 2
-        locations = correct_partial_clipping(
-            accum[:, :even_h, :even_w],
-            raw[:even_h, :even_w],
-            colors.reshape(-1),
-            shot,
-            read,
-            device,
+    optional_stats.update(
+        _apply_sensor_edits(
+            accum,
+            raw,
+            colors,
+            (valid_h, valid_w),
+            shot=shot,
+            read=read,
+            device=device,
+            wb=wb,
+            matrix=matrix,
+            apply_detail=apply_detail,
+            partial_clipping=partial_clipping,
+            neutral_highlights=neutral_highlights,
         )
-        optional_stats["partial_clipping"] = {
-            "active_grid_locations": locations,
-            "seconds": time.perf_counter() - correction_started,
-        }
-    if neutral_highlights:
-        from .highlights import neutral_highlights as apply_neutral_highlights
-
-        highlight_started = time.perf_counter()
-        gains = None if wb is None else torch.as_tensor(wb).detach().cpu().numpy()
-        transform = None if matrix is None else torch.as_tensor(matrix).detach().cpu().numpy()
-        count = apply_neutral_highlights(
-            rgb.numpy(), raw[:valid_h, :valid_w].numpy(), gains, transform
-        )
-        optional_stats["neutral_highlights"] = {
-            "eligible_pixels": count,
-            "seconds": time.perf_counter() - highlight_started,
-        }
+    )
     if getattr(model, "trt_receipt", None) is not None:
         optional_stats["tensorrt"] = {
             **model.trt_receipt,
@@ -570,7 +609,6 @@ def restore_tiled(
             "full_grid_tiles": len(coords),
         }
     return rgb, {
-        "adc_detail": {"applied": apply_detail, "seconds": detail_seconds},
         **optional_stats,
         "seconds": time.perf_counter() - full_started,
         "tile_seconds": tile_seconds,
@@ -634,7 +672,14 @@ def _stage_tiled_cuda(model, device):
     return model
 
 
-def load_checkpoint(path, device="cpu", *, refinement_precision="float32", tiled_inference=False):
+def load_checkpoint(
+    path,
+    device="cpu",
+    *,
+    refinement_precision="float32",
+    tiled_inference=False,
+    defer_frozen_dino=False,
+):
     from .model import JointDemosaic, ModelConfig
 
     # Hash the same opened inode that was loaded, even if a live trainer
@@ -644,9 +689,24 @@ def load_checkpoint(path, device="cpu", *, refinement_precision="float32", tiled
         handle.seek(0)
         with ThreadPoolExecutor(max_workers=1) as pool:
             digest = pool.submit(hashlib.file_digest, handle, "sha256")
-            model = JointDemosaic(ModelConfig.from_checkpoint(checkpoint["model_config"]))
+            config = ModelConfig.from_checkpoint(checkpoint["model_config"])
+            weights = checkpoint.get("ema", checkpoint["model"])
+            backbone = None
+            if (
+                defer_frozen_dino
+                and config.dino
+                and config.dino_feature_fusion == "convnext-pyramid"
+                and not any(k.startswith("context.backbone.") for k in weights)
+            ):
+                from .dino_pyramid import pinned_inference_backbone
+
+                backbone = pinned_inference_backbone(config)
+            model = (
+                JointDemosaic(config)
+                if backbone is None
+                else JointDemosaic(config, pyramid_backbone=backbone)
+            )
             checkpoint["loaded_sha256"] = digest.result().hexdigest()
-    weights = checkpoint.get("ema", checkpoint["model"])
     missing, unexpected = model.load_state_dict(weights, strict=False)
     if unexpected or any(not key.startswith("context.backbone.") for key in missing):
         raise ValueError(f"Incompatible checkpoint: missing={missing}, unexpected={unexpected}")
