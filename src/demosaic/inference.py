@@ -12,6 +12,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
+from torch.nn import functional as F
 
 from .cfa import pack
 from .precision import COMPUTE_DTYPES, amp_context
@@ -258,6 +259,8 @@ def restore_tiled(
     self_ensemble="none",
     guard_highlights=False,
     fused_vst=False,
+    cuda_graph=False,
+    packed_guide_size=None,
     skip_clipped_context=False,
     adc_detail=False,
     neutral_highlights=False,
@@ -303,6 +306,8 @@ def restore_tiled(
         if getattr(config, "restoration_backbone", None) == "packed-isotropic"
         else 2
     )
+    if getattr(config, "unfolded_multiscale", False):
+        alignment = 16
     if getattr(config, "raw_spatial_features", False):
         # Preserve both packed8 attention partitions (native16) and the
         # optional ConvNeXt32 context at every tile, including the last one.
@@ -330,6 +335,8 @@ def restore_tiled(
         raise ValueError(
             "Clipped-context bypass requires a DINO pyramid RGB trunk without late refinement"
         )
+    if cuda_graph and (device.type != "cuda" or self_ensemble != "none"):
+        raise ValueError("CUDA tile graphs require CUDA and single-view inference")
     if fused_vst and (device.type != "cuda" or not torch.version.cuda):
         raise ValueError("Fused variance stabilization requires NVIDIA CUDA")
     use_fused_inverse = fused_vst and getattr(config, "variance_stabilization", False) and shot > 0
@@ -498,13 +505,47 @@ def restore_tiled(
         and amp
         and model.pretrained_rgb.network.trt_engine.tile == tile
     )
+    frame_predictor = model
+    if packed_guide_size is not None and (
+        getattr(config, "restoration_backbone", None) != "packed-unfolded"
+        or not config.dino
+        or not isinstance(packed_guide_size, int)
+        or packed_guide_size < 32
+    ):
+        raise ValueError("A custom scene preview requires a DINO packed model and size >=32")
+    if getattr(config, "restoration_backbone", None) == "packed-unfolded":
+        from .unfolded import preview_shape, scene_preview
+
+        # Pool each strided CFA plane directly. A 102 MP upload for a 32px guide is avoidable.
+        half_h, half_w = (original_h + 1) // 2, (original_w + 1) // 2
+        limit = packed_guide_size or (224 if config.dino else 32)
+        side = preview_shape(half_h, half_w, limit)
+        optional_stats["packed_guide_shape"] = list(side)
+        low = torch.stack(
+            [
+                F.adaptive_avg_pool2d(raw[dy : 2 * half_h : 2, dx : 2 * half_w : 2][None], side)[0]
+                for dy in range(2)
+                for dx in range(2)
+            ]
+        )[None].to(device)
+        balance = device_wb if device_wb is not None else low.new_ones(1, 3)
+        transform = (
+            device_matrix if device_matrix is not None else torch.eye(3, device=device)[None]
+        )
+        guide = scene_preview(low, colors.reshape(1, 4), balance, transform, limit)
+        with amp_context(device, amp, dtype=precision):
+            embedding = model.packed_scene_embedding(guide)
+        frame_predictor = partial(model, scene_embedding=embedding)
+    graphs = {}
+    graph_tiles = {}
     with stream_context:
         for (dtype, skip_context), current in batches:
             evaluated_tiles += len(current)
             compute_started = time.perf_counter()
             if guard_highlights and dtype == "float32":
                 guarded_tiles += len(current)
-            predictor = model
+            predictor = frame_predictor
+            half_preview = False
             if skip_context:
                 skipped_tiles += len(current)
                 predictor = partial(model, use_context=False)
@@ -514,6 +555,7 @@ def restore_tiled(
                 if _allows_half_preview(
                     raw[y : y + tile, x : x + tile].numpy() for y, x in current
                 ):
+                    half_preview = True
                     predictor = partial(model, half_preview=True)
             # Pack only each active batch on the device, avoiding a second 100 MP
             # host allocation and a full-image pixel-unshuffle pass.
@@ -547,6 +589,26 @@ def restore_tiled(
                     outputs = predict_dihedral8(
                         predictor, tiles, variance, batch_colors, batch_wb, batch_matrix
                     )
+                elif cuda_graph:
+                    from .tile_graph import TileGraph
+
+                    key = (len(current), dtype, skip_context, half_preview)
+                    inputs = tiles, variance, batch_colors, batch_wb, batch_matrix
+                    if key not in graphs:
+                        before = (
+                            {name: engine.tiles for name, engine in trt_engines.items()}
+                            if getattr(model, "trt_receipt", None)
+                            else {}
+                        )
+                        graphs[key] = TileGraph(predictor, inputs)
+                        graph_tiles[key] = {
+                            name for name, n in before.items() if trt_engines[name].tiles > n
+                        }
+                        for name, initial in before.items():
+                            trt_engines[name].counts.tiles = initial
+                    outputs = graphs[key](*inputs)
+                    for name in graph_tiles[key]:
+                        trt_engines[name].counts.tiles = trt_engines[name].tiles + len(current)
                 else:
                     outputs = predictor(tiles, variance, batch_colors, batch_wb, batch_matrix)
             ready = (
@@ -600,6 +662,8 @@ def restore_tiled(
                 name: engine.tiles - initial_tiles[name] for name, engine in trt_engines.items()
             },
         }
+    if hasattr(model, "packed_engine_receipt"):
+        optional_stats["packed_tensorrt"] = model.packed_engine_receipt
     if roi is not None:
         x, y, rw, rh = roi
         rgb = rgb[:, y - top : y - top + rh, x - left : x - left + rw]
@@ -645,6 +709,7 @@ def restore_tiled(
         if device.type == "cuda"
         else "float32",
         "memory_format": "channels_last" if device.type == "cuda" else "contiguous",
+        "cuda_tile_graphs": len(graphs),
         "peak_cuda_gb": torch.cuda.max_memory_allocated(device) / 1e9
         if device.type == "cuda"
         else 0,
@@ -685,12 +750,16 @@ def load_checkpoint(
     # Hash the same opened inode that was loaded, even if a live trainer
     # atomically replaces its last.pt pathname while the model is loading.
     with Path(path).open("rb") as handle:
-        checkpoint = torch.load(handle, map_location="cpu", weights_only=True)
+        if Path(path).suffix == ".safetensors":
+            from .inference_checkpoint import load_safetensors
+            checkpoint = load_safetensors(handle)
+        else:
+            checkpoint = torch.load(handle, map_location="cpu", weights_only=True)
         handle.seek(0)
         with ThreadPoolExecutor(max_workers=1) as pool:
             digest = pool.submit(hashlib.file_digest, handle, "sha256")
             config = ModelConfig.from_checkpoint(checkpoint["model_config"])
-            weights = checkpoint.get("ema", checkpoint["model"])
+            weights = checkpoint["ema"] if "ema" in checkpoint else checkpoint["model"]
             backbone = None
             if (
                 defer_frozen_dino

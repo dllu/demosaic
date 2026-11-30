@@ -1,5 +1,7 @@
 # Noise conditioning and fine detail
 
+The [GFX100S 30-second dark sweep](gfx100s-30s-dark-sweep.md) measures spatial noise at ISO50–3200 and compares shot and dark contributions on illuminated RAWs and the two underexposed railway captures.
+
 **Current model: [V120 Small](current-model.md).** The strength measurements below
 hold V104 fixed; they do not establish a V120 conditioning sweep. The newer
 [independent-noise diagnostic](conditional-noise-response.md) finds persistent

@@ -10,6 +10,8 @@ higher on unseen measured CFA. [Native comparison](v120-linear-headroom.md#choos
 
 For a noisy frame with faint fence wires or mottled flat shading, add `--scene-detail` to Corpus 100k. On the real cab it strengthens both right-hand diagonals. Platform sky detrended green RMS falls from 3.96 to 0.80 DN16. On 32 new synthetic meshes weak contrast rises from 0.56% to 27.04%, with 2.17 DN16 of residual wire amplitude error inside the planted gaps. On 32 underexposed photographs the mean moves −0.0012 dB. The full 102 MP cab takes 43.87 s including the optional stage. [Native captures, exact targets and timing](scene-detail.md)
 
+Three packed-Bayer students process every sensor sample. The wider student reaches 30.704 dB on the same 427 photos and retains more noise and fewer cab crossings than Corpus. The strongest measured improvement to Corpus scene detail comes from CUDA screening. The optional two-step learned refiner worsens both true wire recovery and false continuation in gaps. [Training, measured exports and native boards](packed-unfolded-review.md)
+
 For known ADC-only mosaics, Corpus 100k with `--adc-detail --shot 0 --read 0` leads these two models at 38.574 dB on the fixed ADC condition. V120 reaches 38.151 dB. Both gain on two independent 96-photo tests and recover more faint contrast. Mean photo chroma error increases slightly. [ADC results and native crops](adc-detail.md)
 
 On heavily clipped tiles, omitting DINO can improve edited highlights.

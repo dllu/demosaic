@@ -1,0 +1,84 @@
+{
+  "checkpoint_sha256": "c782ae0bc0049632282e98887f823ee128d94399b533e08db6410aac8c05f590",
+  "plan_sha256": "1a6dd0fcc0ab8ed629fa93440a05b3ac9a88ebaa5293b0445014bd5d60b01d95",
+  "layer_count": 73,
+  "fp8_io_layers": [
+    {
+      "layer": "__myl_SlicReshMoveSlicReshMoveSlicReshMoveSlicReshMoveSubSubAddAddSubAddSubSubAddAddCastMulCastEtc_myl0_42",
+      "type": "kgen",
+      "tactic": "__myl_SlicReshMoveSlicReshMoveSlicReshMoveSlicReshMoveSubSubAddAddSubAddSubSubAddAddCastMulCastEtc_0x6cb339b3022fc544d30b8f4cef577e95"
+    },
+    {
+      "layer": "/module/stages.0/reduce/Conv_myl0_43",
+      "type": "correlation",
+      "tactic": "sm89_xmma_fprop_implicit_gemm_e4m3f16_e4m3f32_f32_nhwckrsc_nhwc_tilesize128x64x64_stage4_warpsize2x2x1_g1_tensor16x8x32_bias_f16_simple_t1r1s1"
+    },
+    {
+      "layer": "__myl_SlicSlicSiluMulCastMulCastConc_myl0_45",
+      "type": "kgen",
+      "tactic": "__myl_SlicSlicSiluMulCastMulCastConc_0x112f1290017424da609023e93f2762cb"
+    },
+    {
+      "layer": "/module/stages.0/expand/Conv_myl0_46",
+      "type": "correlation",
+      "tactic": "sm89_xmma_gemm_e4m3f16_e4m3f32_f32_tn_n_tilesize256x128x64_stage4_warpsize4x2x1_tensor16x8x32_bias_f16"
+    },
+    {
+      "layer": "__myl_TranReshSlicReshMoveSlicReshMoveSlicReshMoveSlicReshMoveSubSubAddAddSubAddSubSubAddAddCastEtc_myl0_58",
+      "type": "kgen",
+      "tactic": "__myl_TranReshSlicReshMoveSlicReshMoveSlicReshMoveSlicReshMoveSubSubAddAddSubAddSubSubAddAddCastEtc_0x25d2030b80b5de2d3632daa8431a5f2d"
+    },
+    {
+      "layer": "/module/stages.1/reduce/Conv_myl0_59",
+      "type": "correlation",
+      "tactic": "sm89_xmma_fprop_implicit_gemm_e4m3f16_e4m3f32_f32_nhwckrsc_nhwc_tilesize128x64x64_stage4_warpsize2x2x1_g1_tensor16x8x32_bias_f16_simple_t1r1s1"
+    },
+    {
+      "layer": "__myl_SlicSlicSiluMulCastMulCastConc_myl0_61",
+      "type": "kgen",
+      "tactic": "__myl_SlicSlicSiluMulCastMulCastConc_0x112f1290017424da609023e93f2762cb"
+    },
+    {
+      "layer": "/module/stages.1/expand/Conv_myl0_62",
+      "type": "correlation",
+      "tactic": "sm89_xmma_gemm_e4m3f16_e4m3f32_f32_tn_n_tilesize256x128x64_stage4_warpsize4x2x1_tensor16x8x32_bias_f16"
+    }
+  ],
+  "inspector_sha256": "a8179d8acf2d6d3b61aafe626ef2e7280a1ae1ebbe884730b1de38122210fb4c",
+  "seed": 325676,
+  "policy": "Same eager FP16 and deployed TensorRT inputs, native tile and guide; synthetic probes, not PSNR panels.",
+  "rows": [
+    {
+      "pattern": "RGGB",
+      "shot": 0.00128,
+      "read": 6.5536e-06,
+      "mean_linear": 5.553958908421919e-05,
+      "p99_linear": 0.0003855752875097096,
+      "max_linear": 0.0070400238037109375
+    },
+    {
+      "pattern": "BGGR",
+      "shot": 0.0,
+      "read": 0.0,
+      "mean_linear": 4.716203693533316e-05,
+      "p99_linear": 0.0005291104316711426,
+      "max_linear": 0.03213024139404297
+    },
+    {
+      "pattern": "GRBG",
+      "shot": 0.00128,
+      "read": 6.5536e-06,
+      "mean_linear": 3.605054189392831e-06,
+      "p99_linear": 2.783350646495819e-05,
+      "max_linear": 0.0001229429617524147
+    },
+    {
+      "pattern": "GBRG",
+      "shot": 0.0,
+      "read": 0.0,
+      "mean_linear": 7.449145300597593e-07,
+      "p99_linear": 5.323439836502075e-06,
+      "max_linear": 3.211572766304016e-05
+    }
+  ]
+}

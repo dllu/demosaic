@@ -1,5 +1,7 @@
 """Opt-in restoration for repeating mesh supported by nearby Bayer RAW."""
 
+from functools import lru_cache
+
 import numpy as np
 
 from .cfa import PATTERNS
@@ -74,6 +76,11 @@ def _donor_boxes(x, y, clearance):
     )
 
 
+@lru_cache(maxsize=4)
+def _donor_phase(row, column):
+    return np.exp(-2j * np.pi * (_FY * row + _FX * column)).astype(np.complex64)
+
+
 def _spacing(scene, colors, x, y, *, clearance=0):
     from scipy.fft import fft2
 
@@ -91,7 +98,7 @@ def _spacing(scene, colors, x, y, *, clearance=0):
             green = _sites(scene, dx, dy, _DONOR, row, column)
             weighted = (green - (_DONOR_TAPER * green).sum() / _DONOR_TAPER.sum()) * _DONOR_TAPER
             response = fft2(weighted, s=(_FFT_SIZE, _FFT_SIZE))
-            response *= np.exp(-2j * np.pi * (_FY * row + _FX * column)).astype(np.complex64)
+            response *= _donor_phase(row, column)
             channels.append(response / np.sqrt((_DONOR_TAPER**2).sum()))
         powers.append(abs(np.stack(channels).mean(axis=0)) ** 2)
     banks = np.stack(powers)

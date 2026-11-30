@@ -1,0 +1,107 @@
+{
+  "review": {
+    "path": "docs/project-review-quality-speed-2026-11-29.md",
+    "sha256": "ce9f1ce48e8539bc715e29d45be3ee87eabbf2340a82d73d8ed97a4e517ef22a"
+  },
+  "device": "NVIDIA GB10",
+  "pytorch": "2.14.1+cu130",
+  "cuda": "13.0",
+  "photo_train": {
+    "path": ".cache/experiments/expanded-scene-epoch-corpus-v1/manifest-train.jsonl",
+    "sha256": "1edcde03824d47bc6498e41578a0f0b337cadce0dbc5b6816332f464f368fcd1",
+    "entries": 90692
+  },
+  "paired_train": {
+    "path": "/mnt/external/demosaic/evaluation/paired-train32-prepared-v1/manifest.json",
+    "sha256": "b3b36d3ec28b0e2d339cb28f3bc810cc17b31102f4ce6a3454fdfec9a4a4b5e3",
+    "scenes": 32,
+    "pairs": 64
+  },
+  "teacher_sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760",
+  "models": {
+    "packed": {
+      "id": "packed-unfolded-v1",
+      "training_script": "scripts/train_packed_unfolded.py",
+      "recipe": "configs/packed-unfolded-research.json",
+      "recipe_sha256": "b6c66849a5ee992e27370925bb79030806950de964f004f33a327eb0bd229eab",
+      "checkpoint_path": "/mnt/external/demosaic/runs/packed-unfolded-v1/last.pt",
+      "archive_member": "packed.pt",
+      "sha256": "892b41095c875d3a1cd07f3330db7f4e04432e8c3af54cfeb6631088908b6c20",
+      "initialization": "independent initial weights, frozen Corpus EMA teacher",
+      "parent_sha256": null,
+      "weights": "EMA",
+      "step": 2000,
+      "batch": 4,
+      "examples": 8000,
+      "paired_real_examples": 480,
+      "teacher_RGB_examples": 350,
+      "training_seconds": 109.63918448999175,
+      "training_complete": true,
+      "inference_policy": "CUDA IEEE FP32; deterministic restoration"
+    },
+    "qat": {
+      "id": "packed-unfolded-qat-v1",
+      "training_script": "scripts/train_unfolded_qat.py",
+      "recipe": "configs/packed-unfolded-qat.json",
+      "recipe_sha256": "8b0ff4ce07f90aa5f47583a694fc48a37d1e9f381e95d17370dade593de38a3f",
+      "checkpoint_path": "/mnt/external/demosaic/runs/packed-unfolded-qat-v1/last.pt",
+      "archive_member": "qat.pt",
+      "sha256": "c782ae0bc0049632282e98887f823ee128d94399b533e08db6410aac8c05f590",
+      "initialization": "packed EMA",
+      "parent_sha256": "892b41095c875d3a1cd07f3330db7f4e04432e8c3af54cfeb6631088908b6c20",
+      "weights": "EMA",
+      "step": 6000,
+      "batch": 4,
+      "examples": 24000,
+      "paired_real_examples": 2400,
+      "teacher_RGB_examples": 0,
+      "training_seconds": 228.33589528800803,
+      "training_complete": true,
+      "inference_policy": "CUDA IEEE FP32; calibrated E4M3 hidden convolutions"
+    },
+    "flow": {
+      "id": "packed-unfolded-flow-v1",
+      "training_script": "scripts/train_unfolded_flow.py",
+      "recipe": "configs/packed-unfolded-research.json",
+      "recipe_sha256": "b6c66849a5ee992e27370925bb79030806950de964f004f33a327eb0bd229eab",
+      "checkpoint_path": "/mnt/external/demosaic/runs/packed-unfolded-flow-v1/flow.pt",
+      "archive_member": "flow.pt",
+      "sha256": "ba0545fc93f1dbd2ae15e02a85df3066b6e30c1645b8fb658a69bc2ca5631dfb",
+      "initialization": "frozen QAT EMA plus new field",
+      "parent_sha256": "c782ae0bc0049632282e98887f823ee128d94399b533e08db6410aac8c05f590",
+      "weights": "EMA",
+      "step": 1800,
+      "batch": 4,
+      "examples": 7200,
+      "paired_real_examples": 0,
+      "teacher_RGB_examples": 0,
+      "training_seconds": 47.844952990999445,
+      "training_complete": true,
+      "inference_policy": "CUDA IEEE FP32; calibrated E4M3 hidden convolutions; QAT EMA parent plus 2 Euler steps at strength 1"
+    },
+    "multiscale": {
+      "id": "packed-multiscale-distillation-v1",
+      "training_script": "scripts/train_multiscale_packed.py",
+      "recipe": "configs/packed-unfolded-multiscale.json",
+      "recipe_sha256": "61e79ba2696c4d235eb1681c57aad100d920f5bfefad4ca9d265e7728181a415",
+      "checkpoint_path": "/mnt/external/demosaic/runs/packed-multiscale-v1/last.pt",
+      "archive_member": "multiscale.pt",
+      "sha256": "00dddafb5332013aa54cd2f623e24226983efbf1ca47220ec9136bad9c0627bf",
+      "initialization": "packed EMA, frozen Corpus EMA teacher",
+      "parent_sha256": "892b41095c875d3a1cd07f3330db7f4e04432e8c3af54cfeb6631088908b6c20",
+      "weights": "EMA",
+      "step": 12000,
+      "batch": 4,
+      "examples": 48000,
+      "paired_real_examples": 6000,
+      "teacher_RGB_examples": 12000,
+      "training_seconds": 757.4870006779965,
+      "training_complete": true,
+      "inference_policy": "CUDA IEEE FP32; deterministic restoration"
+    }
+  },
+  "archive": {
+    "path": "docs/results/packed-unfolded-v1/checkpoints.tar.xz",
+    "sha256": "9b9df090232a6dda0c65add19e8ef43c7392782920f5c3ce26dfa02a53b5bc2a"
+  }
+}

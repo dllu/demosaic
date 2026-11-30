@@ -15,7 +15,7 @@ REPO = Path(__file__).resolve().parents[1]
 MODEL_SELECTION = REPO / "configs/current-model.json"
 COVERAGE_NOTE = (
     "**Coverage reviewed November 29, 2026.** Corpus 20k and Corpus 100k have "
-    "completed the fixed photo and both camera panels. "
+    "completed the fixed photo and both camera panels. The [packed-Bayer research models](packed-unfolded-review.md) also have all three panels. "
     "Corpus 100k gains 0.20739 dB on the 427-photo panel over V120, with "
     "a 0.03046 dB unseen-camera loss. "
     "[Corpus 20k](full-corpus-control20k-primary.md) · "
@@ -872,6 +872,107 @@ def collect_mixed_optics_endpoints():
     return points, evidence
 
 
+def collect_packed_research():
+    """Check the checkpoint and actual per-observation archive before adding a chart point."""
+    directory = REPO / "docs/results/packed-unfolded-v1"
+    training = directory / "training.json"
+    report = "packed-unfolded-review.md"
+    record = json.loads(training.read_text())
+    runs = record["models"]
+    checkpoints = REPO / record["archive"]["path"]
+    assert digest(checkpoints) == record["archive"]["sha256"]
+    with tarfile.open(checkpoints, "r:xz") as archive:
+        for run in runs.values():
+            with archive.extractfile(run["archive_member"]) as weights:
+                assert hashlib.file_digest(weights, "sha256").hexdigest() == run["sha256"]
+    points, evidence = [], []
+    for arm, label in (
+        ("packed", "Packed 2k"),
+        ("qat", "Packed QAT +6k"),
+        ("multiscale", "Packed multiscale +12k"),
+        ("flow", "Packed QAT + flow"),
+    ):
+        endpoint = "packed-unfolded-" + arm
+        path = directory / arm / "primary.json"
+        result = json.loads(path.read_text())
+        archive = path.parent / "primary-rows.jsonl.gz"
+        assert digest(archive) == result["observations_sha256"]
+        evaluated_hash = result["checkpoint"].get("component", result["checkpoint"])["sha256"]
+        assert evaluated_hash == runs[arm]["sha256"]
+        if arm == "flow":
+            assert result["checkpoint"]["sha256"] == runs[arm]["parent_sha256"]
+            assert (
+                result["checkpoint"]["component"]["steps"] == 2
+                and result["checkpoint"]["component"]["alpha"] == 1.0
+            )
+        assert (
+            result["canonical_sha256"]
+            == "64cacba459e09a90eb2727bf85b876f295ab21e13135585cbc501cc7738e3b09"
+        )
+        assert result["counts"] == {"photo": 11956, "known": 72, "unseen": 90}
+        grouped = defaultdict(lambda: defaultdict(list))
+        with gzip.open(archive, "rt") as handle:
+            for line in handle:
+                row = json.loads(line)
+                stage = row["stage"]
+                key = row["id"] if stage == "photo" else (row["scene"], row["pair"])
+                grouped[stage][key].append(
+                    row["metrics"]["srgb_psnr" if stage == "photo" else "sensor_psnr"]
+                )
+        for stage, n, size in (("photo", 427, 28), ("known", 8, 9), ("unseen", 10, 9)):
+            groups = grouped[stage]
+            assert len(groups) == n and all(len(cases) == size for cases in groups.values())
+            means = [
+                sum(x for x in cases if x is not None) / sum(x is not None for x in cases)
+                for cases in groups.values()
+            ]
+            assert abs(sum(means) / n - result["means"][stage]) < 1e-10
+        point = {
+            "version": None,
+            "label": label,
+            "endpoint": endpoint,
+            "step": runs[arm]["step"],
+            "checkpoint_sha256": runs[arm]["sha256"],
+            "source": str(path.relative_to(directory.parent)),
+            "inference_policy": "EMA, CUDA IEEE FP32, exact canonical inputs"
+            + (" with static E4M3 Q/DQ" if arm in ("qat", "flow") else ""),
+            "report": report,
+            "photo_srgb_PSNR": result["means"]["photo"],
+            "known_CFA_PSNR": result["means"]["known"],
+            "unseen_CFA_PSNR": result["means"]["unseen"],
+            "evaluation_metadata": {},
+        }
+        if arm == "flow":
+            point["inference_policy"] += ", composed QAT parent plus 2 full-strength Euler steps"
+            point["evaluation_metadata"]["parent_sha256"] = runs[arm]["parent_sha256"]
+        for stage in ("known", "unseen", "photo"):
+            point["evaluation_metadata"][stage] = {
+                "canonical_inputs_sha256": result["canonical_sha256"],
+                "observations_per_model": result["counts"][stage],
+                "precision": result["precision"],
+            }
+        points.append(point)
+        for file in (path, archive):
+            evidence.append(
+                {
+                    "path": str(file.relative_to(REPO)),
+                    "sha256": digest(file),
+                    "endpoints": [endpoint],
+                    "report": report,
+                }
+            )
+    for file in (training, checkpoints):
+        evidence.append(
+            {
+                "path": str(file.relative_to(REPO)),
+                "sha256": digest(file),
+                "endpoints": [p["endpoint"] for p in points],
+                "report": report,
+            }
+        )
+    return points, evidence
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -895,11 +996,13 @@ def main():
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    destination = REPO / "docs/results/version-PSNR-history-corpus-v16.json"
+    destination = REPO / "docs/results/version-PSNR-history-corpus-v17.json"
     if args.data is not None:
         destination = args.data if args.data.is_absolute() else REPO / args.data
     elif not args.refresh_sources and not destination.exists():
-        destination = REPO / "docs/results/version-PSNR-history-corpus-v15.json"
+        destination = REPO / "docs/results/version-PSNR-history-corpus-v16.json"
+        if not destination.exists():
+            destination = REPO / "docs/results/version-PSNR-history-corpus-v15.json"
         if not destination.exists():
             destination = REPO / "docs/results/version-PSNR-history-corpus-v14.json"
         if not destination.exists():
@@ -970,6 +1073,9 @@ def main():
         optical_points, optical_evidence = collect_mixed_optics_endpoints()
         points.extend(optical_points)
         evidence.extend(optical_evidence)
+        packed_points, packed_evidence = collect_packed_research()
+        points.extend(packed_points)
+        evidence.extend(packed_evidence)
         label = endpoint_label(working_reference(points, selection, args.preferred_version))
         result = {
             "coverage_note": COVERAGE_NOTE,
@@ -1026,7 +1132,7 @@ def main():
             "axes.spines.right": False,
         }
     )
-    chart_width = 13 if len(named) > 12 else 11
+    chart_width = max(11, 8 + 0.34 * len(named))
     fig, axes = plt.subplots(2, 2, figsize=(chart_width, 7.6), sharex=True, layout="constrained")
     ticks = [32, 43, 63, 72, 78, 84, 92]
     if latest - ticks[-1] < 5:
@@ -1041,7 +1147,7 @@ def main():
     preferred = reference.get("plot_position", reference["version"])
     assert all(field in reference for field in METRICS.values()), "Reference panels are incomplete"
     for row in range(2):
-        shown = points if row == 0 else [p for p in points if p["version"] not in (72, 73)]
+        shown = points if row == 0 else [p for p in points if p["version"] not in (72, 73) and not p["endpoint"].startswith("packed-unfolded-")]
         photo, camera = axes[row]
         photo.scatter(*metric_points(shown, "photo_srgb_PSNR"), c="#2563a6", s=24)
         photo.axhline(
@@ -1078,7 +1184,7 @@ def main():
             axis.set_xticks(ticks, tick_labels)
             if len(named) > 2:
                 for tick in axis.get_xticklabels():
-                    tick.set_rotation(40)
+                    tick.set_rotation(55 if len(named) > 20 else 40)
                     tick.set_ha("right")
                     tick.set_rotation_mode("anchor")
         highlighted = (
@@ -1118,7 +1224,7 @@ def main():
     )
     axes[1, 0].set_title("Mature RGB models: closer view", loc="left", fontsize=11)
     axes[1, 1].set_title(
-        "Camera detail: V72/V73 omitted only from this zoom", loc="left", fontsize=10
+        "Camera detail for the mature RGB families", loc="left", fontsize=10
     )
     for axis in axes[1]:
         axis.set_xlabel(

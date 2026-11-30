@@ -68,6 +68,8 @@ class ModelConfig:
     raw_global_features: bool = False
     raw_global_conditioning: str = "legacy-v1"
     late_rgb_refinement: str = "none"
+    unfolded_multiscale: bool = False
+    unfolded_fp8: bool = False
     isotropic_groups: int = 6
     isotropic_blocks: int = 8
     isotropic_local_width: int = 32
@@ -580,12 +582,37 @@ class JointDemosaic(nn.Module):
             raise ValueError("Packed RGB processing requires the stabilized pretrained backbone")
         if cfg.physical_anchors and not cfg.variance_stabilization:
             raise ValueError("Physical anchors require variance stabilization")
-        if cfg.restoration_backbone not in ("local", "pretrained-rgb", "packed-isotropic"):
+        if cfg.restoration_backbone not in (
+            "local",
+            "pretrained-rgb",
+            "packed-isotropic",
+            "packed-unfolded",
+        ):
             raise ValueError("Unknown restoration backbone")
         if cfg.rgb_hidden_autocast and cfg.restoration_backbone != "pretrained-rgb":
             raise ValueError("RGB hidden autocast requires the pretrained RGB backbone")
-        if cfg.variance_stabilization and cfg.restoration_backbone != "pretrained-rgb":
+        if cfg.variance_stabilization and cfg.restoration_backbone not in (
+            "pretrained-rgb",
+            "packed-unfolded",
+        ):
             raise ValueError("Variance stabilization requires the pretrained RGB backbone")
+        if cfg.restoration_backbone == "packed-unfolded":
+            from .unfolded import PackedUnfolded
+
+            if not (cfg.physical_anchors and cfg.variance_stabilization and cfg.physical_fp32):
+                raise ValueError("Packed unfolding requires anchored FP32 sensor arithmetic")
+            self.unfolded = PackedUnfolded(cfg.width, cfg.unfolded_multiscale)
+            if cfg.unfolded_fp8:
+                from .unfolded import enable_calibrated_hidden
+
+                enable_calibrated_hidden(self.unfolded)
+            self.context = self.refiner = self.coarse_refiner = self.pyramid_refiner = None
+            if cfg.dino:
+                from .unfolded import SceneDino
+
+                self.context = SceneDino(cfg)
+            self.noise_coefficients = None
+            return
         if cfg.restoration_backbone == "packed-isotropic":
             if (
                 not cfg.physical_fp32
@@ -749,8 +776,27 @@ class JointDemosaic(nn.Module):
             else None
         )
 
+    def packed_scene_embedding(self, preview):
+        if self.context is None:
+            return self.unfolded.encoder(preview)
+        local = F.adaptive_avg_pool2d(
+            preview, (min(32, preview.shape[-2]), min(32, preview.shape[-1]))
+        )
+        return self.unfolded.encoder(local) + self.context(preview)
+
     def set_noise(self, shot, read):
-        if self.config.variance_stabilization:
+        if self.config.restoration_backbone == "packed-unfolded":
+            for value in (shot, read):
+                if isinstance(value, torch.Tensor):
+                    if value.numel() == 0:
+                        raise ValueError("Empty noise profile")
+                    torch._assert_async(
+                        (value.isfinite() & (value >= 0)).all(), "Invalid noise profile"
+                    )
+                elif not math.isfinite(value) or value < 0:
+                    raise ValueError("Noise coefficients must be finite and nonnegative")
+            self.noise_coefficients = (shot, read)
+        elif self.config.variance_stabilization:
             self.pretrained_rgb.set_noise(shot, read)
         return self
 
@@ -776,6 +822,7 @@ class JointDemosaic(nn.Module):
         normalization_mask=None,
         use_context=True,
         half_preview=False,
+        scene_embedding=None,
     ):
         batch, phases, height, width = packed.shape
         if phases != 4 or variance.shape != packed.shape:
@@ -795,6 +842,52 @@ class JointDemosaic(nn.Module):
             or self.config.late_rgb_refinement != "none"
         ):
             raise ValueError("Context bypass requires an RGB trunk without late DINO refinement")
+        if self.config.restoration_backbone == "packed-unfolded":
+            if normalization_mask is not None or self.noise_coefficients is None:
+                raise ValueError("Packed unfolding requires set_noise and fixed physical anchors")
+            flow = getattr(self, "detail_flow", None)
+            if scene_embedding is None and (
+                self.context is not None or (flow is not None and self.flow_alpha)
+            ):
+                from .unfolded import scene_preview
+
+                balance = wb if wb is not None else packed.new_ones(batch, 3)
+                transform = (
+                    matrix if matrix is not None else torch.eye(3, device=packed.device)[None]
+                )
+                scene_embedding = self.packed_scene_embedding(
+                    scene_preview(
+                        packed, colors, balance, transform, 224 if self.context is not None else 32
+                    )
+                )
+            engine = getattr(self, "packed_engine", None)
+            accelerated = (
+                engine is not None
+                and not self.training
+                and torch.is_inference_mode_enabled()
+                and torch.is_autocast_enabled("cuda")
+                and torch.get_autocast_dtype("cuda") == torch.float16
+                and batch == engine.batch
+                and height == width == engine.tile // 2
+                and wb is not None
+                and matrix is not None
+                and scene_embedding is not None
+            )
+            restore = engine if accelerated else self.unfolded
+            prediction = restore(
+                packed, variance, colors, wb, matrix, *self.noise_coefficients, scene_embedding
+            )
+            if flow is not None and self.flow_alpha:
+                prediction = flow.integrate(
+                    prediction,
+                    packed,
+                    variance,
+                    colors,
+                    scene_embedding,
+                    self.flow_alpha,
+                    self.flow_steps,
+                )
+            return (prediction, mosaic(prediction, colors)) if auxiliary else prediction
         if self.config.restoration_backbone == "packed-isotropic":
             if normalization_mask is not None:
                 raise ValueError("Normalization augmentation requires the pretrained RGB backbone")

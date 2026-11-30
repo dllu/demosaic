@@ -1,0 +1,313 @@
+{
+  "rows": [
+    {
+      "case": "platform",
+      "priming": true,
+      "command": [
+        "/home/dllu/proj/demosaic/.venv/bin/demosaic",
+        "infer",
+        "/mnt/external/demosaic/runs/packed-unfolded-qat-v1/last.pt",
+        ".cache/gfx-qualitative-20231231/2023-12-31-17-13-27_DSCF3879_0412de8b8eaac075351e2fe2605cd2558376d7f4.raf",
+        "/mnt/external/demosaic/packed-unfolded-exports/flow/prime.tif",
+        "--precision",
+        "float16",
+        "--shot",
+        "0.00128",
+        "--read",
+        "6.5536e-06",
+        "--tile",
+        "1024",
+        "--overlap",
+        "32",
+        "--batch-size",
+        "1",
+        "--tensorrt-cache",
+        ".cache/unfolded-research/plans",
+        "--detail-flow",
+        "/mnt/external/demosaic/runs/packed-unfolded-flow-v1/flow.pt",
+        "--flow-strength",
+        "1",
+        "--flow-steps",
+        "2",
+        "--roi",
+        "3200",
+        "3200",
+        "160",
+        "160"
+      ],
+      "source": {
+        "path": "/home/dllu/proj/demosaic/.cache/gfx-qualitative-20231231/2023-12-31-17-13-27_DSCF3879_0412de8b8eaac075351e2fe2605cd2558376d7f4.raf",
+        "sha256": "15b98ea5d27a88a698cc8fd350fa433ff953aa570b379d7feab975c4a8b60634"
+      },
+      "wall_seconds": 2.2221886359911878,
+      "tiled_seconds": 0.6829868919739965,
+      "rgb16_shape": [
+        160,
+        160,
+        3
+      ],
+      "checkpoint_sha256": "c782ae0bc0049632282e98887f823ee128d94399b533e08db6410aac8c05f590",
+      "engine": {
+        "sha256": "1a6dd0fcc0ab8ed629fa93440a05b3ac9a88ebaa5293b0445014bd5d60b01d95",
+        "key": {
+          "checkpoint": "c782ae0bc0049632282e98887f823ee128d94399b533e08db6410aac8c05f590",
+          "tile": 1024,
+          "batch": 1,
+          "trt": "11.4.0.106",
+          "cuda": "13.0",
+          "gpu": "NVIDIA GB10",
+          "capability": [
+            12,
+            1
+          ],
+          "code": [
+            "264781e2abdcc728ef5086dc17183167ad284a2e1c98f5f51a4510393ad093c1",
+            "c653e1206b48ac9b128d836a23158a7c73869754937346d2e2922f2399246149",
+            "da90a3863904a0c6517b2e5d9e4270cd31103f620785d5f23e78f8ff1aed8aed",
+            "bf1fb6fc02ee02f1c6e579f74294da6ff1cf0fff20fa46089faee5c7c4a22e4a"
+          ]
+        }
+      },
+      "flow": {
+        "checkpoint": {
+          "path": "/mnt/external/demosaic/runs/packed-unfolded-flow-v1/flow.pt",
+          "sha256": "ba0545fc93f1dbd2ae15e02a85df3066b6e30c1645b8fb658a69bc2ca5631dfb"
+        },
+        "strength": 1.0,
+        "steps": 2
+      },
+      "sidecar": {
+        "path": "/mnt/external/demosaic/packed-unfolded-exports/flow/prime.json",
+        "sha256": "47298d35b0e65545406818a006e44a9d2b1f58148f2b596e3e0509a4d16b64a5"
+      }
+    },
+    {
+      "case": "platform",
+      "priming": false,
+      "command": [
+        "/home/dllu/proj/demosaic/.venv/bin/demosaic",
+        "infer",
+        "/mnt/external/demosaic/runs/packed-unfolded-qat-v1/last.pt",
+        ".cache/gfx-qualitative-20231231/2023-12-31-17-13-27_DSCF3879_0412de8b8eaac075351e2fe2605cd2558376d7f4.raf",
+        "/mnt/external/demosaic/packed-unfolded-exports/flow/platform-1.tif",
+        "--precision",
+        "float16",
+        "--shot",
+        "0.00128",
+        "--read",
+        "6.5536e-06",
+        "--tile",
+        "1024",
+        "--overlap",
+        "32",
+        "--batch-size",
+        "1",
+        "--tensorrt-cache",
+        ".cache/unfolded-research/plans",
+        "--detail-flow",
+        "/mnt/external/demosaic/runs/packed-unfolded-flow-v1/flow.pt",
+        "--flow-strength",
+        "1",
+        "--flow-steps",
+        "2"
+      ],
+      "source": {
+        "path": "/home/dllu/proj/demosaic/.cache/gfx-qualitative-20231231/2023-12-31-17-13-27_DSCF3879_0412de8b8eaac075351e2fe2605cd2558376d7f4.raf",
+        "sha256": "15b98ea5d27a88a698cc8fd350fa433ff953aa570b379d7feab975c4a8b60634"
+      },
+      "wall_seconds": 4.9616299780027475,
+      "tiled_seconds": 2.9040315250167623,
+      "rgb16_shape": [
+        8746,
+        11662,
+        3
+      ],
+      "checkpoint_sha256": "c782ae0bc0049632282e98887f823ee128d94399b533e08db6410aac8c05f590",
+      "engine": {
+        "sha256": "1a6dd0fcc0ab8ed629fa93440a05b3ac9a88ebaa5293b0445014bd5d60b01d95",
+        "key": {
+          "checkpoint": "c782ae0bc0049632282e98887f823ee128d94399b533e08db6410aac8c05f590",
+          "tile": 1024,
+          "batch": 1,
+          "trt": "11.4.0.106",
+          "cuda": "13.0",
+          "gpu": "NVIDIA GB10",
+          "capability": [
+            12,
+            1
+          ],
+          "code": [
+            "264781e2abdcc728ef5086dc17183167ad284a2e1c98f5f51a4510393ad093c1",
+            "c653e1206b48ac9b128d836a23158a7c73869754937346d2e2922f2399246149",
+            "da90a3863904a0c6517b2e5d9e4270cd31103f620785d5f23e78f8ff1aed8aed",
+            "bf1fb6fc02ee02f1c6e579f74294da6ff1cf0fff20fa46089faee5c7c4a22e4a"
+          ]
+        }
+      },
+      "flow": {
+        "checkpoint": {
+          "path": "/mnt/external/demosaic/runs/packed-unfolded-flow-v1/flow.pt",
+          "sha256": "ba0545fc93f1dbd2ae15e02a85df3066b6e30c1645b8fb658a69bc2ca5631dfb"
+        },
+        "strength": 1.0,
+        "steps": 2
+      },
+      "sidecar": {
+        "path": "/mnt/external/demosaic/packed-unfolded-exports/flow/platform-1.json",
+        "sha256": "73f7071604d448a965171af404be3c1e1ca525f589eaf79dab816bccaa8d6af7"
+      }
+    },
+    {
+      "case": "cab",
+      "priming": false,
+      "command": [
+        "/home/dllu/proj/demosaic/.venv/bin/demosaic",
+        "infer",
+        "/mnt/external/demosaic/runs/packed-unfolded-qat-v1/last.pt",
+        ".cache/gfx-qualitative-20231231/2023-12-31-17-07-56_DSCF3842_7af769eaa6d030dfad426b272c29c286df13c88b.raf",
+        "/mnt/external/demosaic/packed-unfolded-exports/flow/cab-1.tif",
+        "--precision",
+        "float16",
+        "--shot",
+        "0.00128",
+        "--read",
+        "6.5536e-06",
+        "--tile",
+        "1024",
+        "--overlap",
+        "32",
+        "--batch-size",
+        "1",
+        "--tensorrt-cache",
+        ".cache/unfolded-research/plans",
+        "--detail-flow",
+        "/mnt/external/demosaic/runs/packed-unfolded-flow-v1/flow.pt",
+        "--flow-strength",
+        "1",
+        "--flow-steps",
+        "2"
+      ],
+      "source": {
+        "path": "/home/dllu/proj/demosaic/.cache/gfx-qualitative-20231231/2023-12-31-17-07-56_DSCF3842_7af769eaa6d030dfad426b272c29c286df13c88b.raf",
+        "sha256": "6b62382150df3d336e2847cfda2a83593e6223295d03f4e481c5326aee72ae7e"
+      },
+      "wall_seconds": 4.846616224996978,
+      "tiled_seconds": 2.847038715000963,
+      "rgb16_shape": [
+        8746,
+        11662,
+        3
+      ],
+      "checkpoint_sha256": "c782ae0bc0049632282e98887f823ee128d94399b533e08db6410aac8c05f590",
+      "engine": {
+        "sha256": "1a6dd0fcc0ab8ed629fa93440a05b3ac9a88ebaa5293b0445014bd5d60b01d95",
+        "key": {
+          "checkpoint": "c782ae0bc0049632282e98887f823ee128d94399b533e08db6410aac8c05f590",
+          "tile": 1024,
+          "batch": 1,
+          "trt": "11.4.0.106",
+          "cuda": "13.0",
+          "gpu": "NVIDIA GB10",
+          "capability": [
+            12,
+            1
+          ],
+          "code": [
+            "264781e2abdcc728ef5086dc17183167ad284a2e1c98f5f51a4510393ad093c1",
+            "c653e1206b48ac9b128d836a23158a7c73869754937346d2e2922f2399246149",
+            "da90a3863904a0c6517b2e5d9e4270cd31103f620785d5f23e78f8ff1aed8aed",
+            "bf1fb6fc02ee02f1c6e579f74294da6ff1cf0fff20fa46089faee5c7c4a22e4a"
+          ]
+        }
+      },
+      "flow": {
+        "checkpoint": {
+          "path": "/mnt/external/demosaic/runs/packed-unfolded-flow-v1/flow.pt",
+          "sha256": "ba0545fc93f1dbd2ae15e02a85df3066b6e30c1645b8fb658a69bc2ca5631dfb"
+        },
+        "strength": 1.0,
+        "steps": 2
+      },
+      "sidecar": {
+        "path": "/mnt/external/demosaic/packed-unfolded-exports/flow/cab-1.json",
+        "sha256": "91b94b868d63826700d4b8caae8fc373a74b914d46dc61f0b666a463b08e5bf7"
+      }
+    },
+    {
+      "case": "low-iso",
+      "priming": false,
+      "command": [
+        "/home/dllu/proj/demosaic/.venv/bin/demosaic",
+        "infer",
+        "/mnt/external/demosaic/runs/packed-unfolded-qat-v1/last.pt",
+        ".cache/gfx-qualitative-20231231/2023-12-31-17-17-05_DSCF3880_fad45f6c7220eba9bad23a04e886c364157f9985.raf",
+        "/mnt/external/demosaic/packed-unfolded-exports/flow/low-iso-1.tif",
+        "--precision",
+        "float16",
+        "--shot",
+        "2e-05",
+        "--read",
+        "1.6e-09",
+        "--tile",
+        "1024",
+        "--overlap",
+        "32",
+        "--batch-size",
+        "1",
+        "--tensorrt-cache",
+        ".cache/unfolded-research/plans",
+        "--detail-flow",
+        "/mnt/external/demosaic/runs/packed-unfolded-flow-v1/flow.pt",
+        "--flow-strength",
+        "1",
+        "--flow-steps",
+        "2"
+      ],
+      "source": {
+        "path": "/home/dllu/proj/demosaic/.cache/gfx-qualitative-20231231/2023-12-31-17-17-05_DSCF3880_fad45f6c7220eba9bad23a04e886c364157f9985.raf",
+        "sha256": "10afc189888370bec67499e9ea6fe28a4ffe925e3296c288580efd7b6c4d08cb"
+      },
+      "wall_seconds": 5.158335599000566,
+      "tiled_seconds": 2.88665082200896,
+      "rgb16_shape": [
+        8746,
+        11662,
+        3
+      ],
+      "checkpoint_sha256": "c782ae0bc0049632282e98887f823ee128d94399b533e08db6410aac8c05f590",
+      "engine": {
+        "sha256": "1a6dd0fcc0ab8ed629fa93440a05b3ac9a88ebaa5293b0445014bd5d60b01d95",
+        "key": {
+          "checkpoint": "c782ae0bc0049632282e98887f823ee128d94399b533e08db6410aac8c05f590",
+          "tile": 1024,
+          "batch": 1,
+          "trt": "11.4.0.106",
+          "cuda": "13.0",
+          "gpu": "NVIDIA GB10",
+          "capability": [
+            12,
+            1
+          ],
+          "code": [
+            "264781e2abdcc728ef5086dc17183167ad284a2e1c98f5f51a4510393ad093c1",
+            "c653e1206b48ac9b128d836a23158a7c73869754937346d2e2922f2399246149",
+            "da90a3863904a0c6517b2e5d9e4270cd31103f620785d5f23e78f8ff1aed8aed",
+            "bf1fb6fc02ee02f1c6e579f74294da6ff1cf0fff20fa46089faee5c7c4a22e4a"
+          ]
+        }
+      },
+      "flow": {
+        "checkpoint": {
+          "path": "/mnt/external/demosaic/runs/packed-unfolded-flow-v1/flow.pt",
+          "sha256": "ba0545fc93f1dbd2ae15e02a85df3066b6e30c1645b8fb658a69bc2ca5631dfb"
+        },
+        "strength": 1.0,
+        "steps": 2
+      },
+      "sidecar": {
+        "path": "/mnt/external/demosaic/packed-unfolded-exports/flow/low-iso-1.json",
+        "sha256": "eb75d625f16a4f4d1183b0a7eca57f20964d7d0d6ef687d502f2052d46623aa4"
+      }
+    }
+  ]
+}

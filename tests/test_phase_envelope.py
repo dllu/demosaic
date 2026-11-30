@@ -114,7 +114,10 @@ def test_cli_selects_envelope_before_RGB16_export(tmp_path, monkeypatch):
     monkeypatch.setattr(
         inference,
         "restore_tiled",
-        lambda *a, **k: (torch.from_numpy(base.copy()), {"seconds": 0, "test_stub": True}),
+        lambda *a, **k: (
+            torch.from_numpy(base.copy()),
+            {"seconds": 0, "test_stub": True, "adc_detail": {"applied": False, "seconds": 0}},
+        ),
     )
     errors = {}
     for name, mode, refined in [

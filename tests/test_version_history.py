@@ -103,3 +103,20 @@ def test_historical_registry_uses_its_recorded_numbered_reference():
     selected = {"preferred_version": 104, "explicit_recommendation_override": 120}
     assert history.working_reference(points, selected) is points[1]
     assert history.working_reference(points, selected, 104) is points[0]
+
+
+def test_packed_history_binds_all_four_comparable_endpoints_and_composed_flow():
+    points, evidence = history.collect_packed_research()
+    registry = json.loads(
+        (history.REPO / "docs/results/version-PSNR-history-corpus-v17.json").read_text()
+    )
+    assert all(point in registry["points"] for point in points)
+    assert all(item in registry["sources"] for item in evidence)
+    assert len(points) == 4
+    by_name = {p["endpoint"]: p for p in points}
+    flow = by_name["packed-unfolded-flow"]
+    assert (
+        flow["evaluation_metadata"]["parent_sha256"]
+        == by_name["packed-unfolded-qat"]["checkpoint_sha256"]
+    )
+    assert all(all(p[k] is not None for k in history.METRICS.values()) for p in points)

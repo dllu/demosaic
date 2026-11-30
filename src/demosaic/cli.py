@@ -58,6 +58,10 @@ def _read_inference_input(args, profile):
 
 
 def configure_tensorrt(args, model, checkpoint):
+    if (
+        getattr(args, "trt_fused_pyramid", False) or getattr(args, "trt_pyramid_level", 3) != 3
+    ) and args.tensorrt_cache is None:
+        raise ValueError("TensorRT pyramid options require --tensorrt-cache")
     if args.trt_fp16_encoder and args.tensorrt_cache is None:
         raise ValueError("--trt-fp16-encoder requires --tensorrt-cache")
     if args.trt_adaptive_preview and args.tensorrt_cache is None:
@@ -74,6 +78,8 @@ def configure_tensorrt(args, model, checkpoint):
             precision=args.precision,
             fp16_encoder=args.trt_fp16_encoder,
             adaptive_preview=args.trt_adaptive_preview,
+            fused_pyramid=getattr(args, "trt_fused_pyramid", False),
+            pyramid_level=getattr(args, "trt_pyramid_level", 3),
         )
 
 
@@ -159,6 +165,24 @@ def parser():
         "--scene-detail",
         action="store_true",
         help="Fit smooth fields and repeating detail from the surrounding Bayer RAW (requires SciPy)",
+    )
+    infer.add_argument(
+        "--detail-flow",
+        type=Path,
+        help="Measurement-conditioned flow checkpoint for its trained packed parent",
+    )
+    infer.add_argument("--flow-strength", type=float, default=1.0)
+    infer.add_argument("--flow-steps", type=int, choices=(1, 2, 3, 4), default=2)
+    infer.add_argument(
+        "--cuda-graph",
+        action="store_true",
+        help="Replay fixed tile batches through captured CUDA graphs",
+    )
+    infer.add_argument(
+        "--scene-screen-device",
+        choices=("cpu", "cuda"),
+        default="cpu",
+        help="Batched rejection tests for --scene-detail",
     )
     infer.add_argument("--shot", type=float, help="Var(y|x) = shot*x + read")
     infer.add_argument("--read", type=float, help="Normalized read-noise variance")
@@ -252,6 +276,18 @@ def parser():
             "--trt-adaptive-preview",
             action="store_true",
             help="Halve the DINO preview on FP16 batches with under 1% near-white samples per tile",
+        )
+        command.add_argument(
+            "--trt-fused-pyramid",
+            action="store_true",
+            help="Fuse the trained scene pyramid into the DINO engine",
+        )
+        command.add_argument(
+            "--trt-pyramid-level",
+            type=int,
+            choices=range(1, 6),
+            default=3,
+            help="TensorRT builder optimization level for DINO",
         )
         command.add_argument(
             "--trt-fp16-encoder",
@@ -383,6 +419,10 @@ def main(argv=None):
             },
         )
     elif args.command == "infer":
+        if args.cuda_graph and args.fast_scene_detail:
+            raise ValueError("CUDA tile graph capture uses native tiled inference")
+        if args.scene_screen_device == "cuda" and not args.scene_detail:
+            raise ValueError("--scene-screen-device cuda requires --scene-detail")
         if args.phase_harmonic and (
             args.phase_harmonic_stride % 2 or not 2 <= args.phase_harmonic_stride <= 192
         ):
@@ -447,7 +487,7 @@ def main(argv=None):
                     args.device,
                     refinement_precision=args.refinement_precision,
                     tiled_inference=True,
-                    defer_frozen_dino=args.fast_scene_detail and args.tensorrt_cache is not None,
+                    defer_frozen_dino=args.tensorrt_cache is not None,
                 )
                 checkpoint_setup_seconds = time.perf_counter() - model_setup_started
                 raw, metadata, pattern, wb, matrix, flip, input_seconds = input_future.result()
@@ -457,6 +497,18 @@ def main(argv=None):
                 from .scene_plane import detail_context
 
                 parent_roi = detail_context(roi, raw.shape)
+            if args.detail_flow is not None:
+                from .unfolded_flow import attach_flow
+
+                attach_flow(
+                    model,
+                    checkpoint["loaded_sha256"],
+                    args.detail_flow,
+                    alpha=args.flow_strength,
+                    steps=args.flow_steps,
+                )
+            elif args.flow_strength != 1.0 or args.flow_steps != 2:
+                raise ValueError("Flow controls require --detail-flow")
             configure_tensorrt(args, model, checkpoint)
             if args.cudnn_benchmark and model.config.rgb_hidden_autocast:
                 raise ValueError(
@@ -485,12 +537,21 @@ def main(argv=None):
                 self_ensemble=args.self_ensemble,
                 guard_highlights=args.guard_highlights,
                 fused_vst=args.fused_vst,
+                **({"cuda_graph": True} if args.cuda_graph else {}),
                 skip_clipped_context=args.skip_clipped_context,
                 partial_clipping=args.partial_clipping,
                 neutral_highlights=args.neutral_highlights,
                 adc_detail=args.adc_detail and profile is None,
                 roi=parent_roi,
             )
+        if args.detail_flow is not None:
+            from .experiments.artifacts import reference
+
+            stats["detail_flow"] = {
+                "checkpoint": reference(args.detail_flow),
+                "strength": args.flow_strength,
+                "steps": args.flow_steps,
+            }
         stats["adc_detail"]["requested"] = args.adc_detail
         stats["cudnn_autotune"] = backend_policy
         stats["phase_harmonic"] = {"enabled": False}
@@ -538,10 +599,14 @@ def main(argv=None):
                 read=args.read,
                 wb=wb if wb is not None else np.ones(3),
                 matrix=matrix if matrix is not None else np.eye(3),
+                screen_device=args.scene_screen_device
+                if args.scene_screen_device == "cuda"
+                else None,
             )
             rgb = torch.from_numpy(corrected)
             stats["scene_detail"] = {
                 **detail_stats,
+                "screen_device": args.scene_screen_device,
                 "seconds": time.perf_counter() - detail_started,
             }
             if roi is not None:

@@ -11,7 +11,7 @@ Fine cab crossings remain incomplete and dark backgrounds can look mottled.
 The quickstart uses 512-pixel tiles and native DINO context. For underexposed mesh or smooth shading, add the [scene-detail option](docs/scene-detail.md).
 [Matched scores and native comparisons](docs/full-corpus-long100k.md#broader-evaluation) · [102 MP export timing](docs/fast-scene-102.md)
 
-[Model choices and tradeoffs](docs/current-model.md) ·
+[Full-density packed student at 5.46–6.69 s and its quality cost](docs/packed-unfolded-review.md) · [Model choices and tradeoffs](docs/current-model.md) ·
 [PSNR history and camera coverage](docs/performance-history.md) ·
 [Research status](docs/experiments.md) · [All documentation](docs/index.md)
 

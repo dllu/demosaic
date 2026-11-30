@@ -12,6 +12,8 @@ For shot/read-noisy Bayer frames, `uv sync --extra eval` installs SciPy for `dem
 
 For a speed-sensitive TIFF on the GB10, use `--fast-scene-detail --tensorrt-cache .cache/v120-trt-v1/plans`, with the same input, checkpoint and noise arguments. Let the preset choose tile and batch size. Three 102 MP captures gave fresh-process medians below nine seconds, with occasional slower launches. The full scene-detail path better preserves fine photographic texture. Multiple files can share the checkpoint in one process. [Single-photo command, batch manifest and measured tradeoffs](fast-scene-102.md)
 
+CUDA users can add `--scene-screen-device cuda` to `--scene-detail`. The optional TensorRT pyramid and CUDA Graph controls, compact inference checkpoints and research model commands are documented with their output and timing measurements. [Export options and examples](packed-unfolded-review.md#run-the-implementations)
+
 Earlier measurements below retain their checkpoint labels.
 For known ADC-only inputs, add `--adc-detail --shot 0 --read 0` to TIFF inference or DNG export. Corpus 100k reaches 38.574 dB and V120 reaches 38.151 dB on the fixed ADC condition. Positive coefficients and estimated profiles bypass the correction. The sidecar records activation and time. [Native crops and color tradeoffs](adc-detail.md) · [Earlier V114 observed-site export](adc-consistency.md#current-export-and-verification)
 V114 Tiny retains a slightly lower tested ADC maximum; V115 Small has a slightly

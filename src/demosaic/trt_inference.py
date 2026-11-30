@@ -141,6 +141,8 @@ def prepare_tensorrt(
     precision,
     fp16_encoder=False,
     adaptive_preview=False,
+    fused_pyramid=False,
+    pyramid_level=3,
 ):
     """Compile once per model, hardware and tile profile. Load only matching local plans."""
     device = next(model.parameters()).device
@@ -148,6 +150,15 @@ def prepare_tensorrt(
         raise ValueError("TensorRT inference requires NVIDIA CUDA and --precision float16")
     if tile < 32 or tile % 16 or batch_size < 1:
         raise ValueError("TensorRT requires a valid sensor tile and positive batch size")
+    if model.config.restoration_backbone == "packed-unfolded":
+        if fp16_encoder or adaptive_preview or fused_pyramid or pyramid_level != 3:
+            raise ValueError("DINO and DRUNet engine policies require the pretrained RGB backbone")
+        from .unfolded_engine import prepare_packed_engine
+
+        model.packed_engine_receipt = prepare_packed_engine(
+            model, checkpoint, cache, tile, batch_size, precision
+        )
+        return model.packed_engine_receipt
     if (
         model.config.restoration_backbone != "pretrained-rgb"
         or model.config.rgb_processing_scale != 1
@@ -155,6 +166,10 @@ def prepare_tensorrt(
         or model.context.backbone.config.hidden_act != "gelu"
     ):
         raise ValueError("TensorRT requires a full-resolution DRUNet with ConvNeXt pyramid context")
+    if not 1 <= pyramid_level <= 5:
+        raise ValueError("TensorRT pyramid optimization level must be in [1,5]")
+    if fused_pyramid and model.config.late_rgb_refinement != "none":
+        raise ValueError("Fused pyramid inference cannot supply late semantic features")
     if adaptive_preview and model.config.late_rgb_refinement != "none":
         raise ValueError("Adaptive DINO previews require a trunk without late RGB refinement")
     try:
@@ -242,21 +257,39 @@ def prepare_tensorrt(
         trunk_name = "trunk-fp16-encoder"
         trunk_key = f"{digest}:{policy_hash}"
 
+    dino_graph = trt_graph.Graph
+    dino_key = digest
+    if fused_pyramid:
+        from . import trt_pyramid
+
+        dino_graph = trt_pyramid.PyramidGraph
+        dino_key += ":" + hashlib.sha256(Path(trt_pyramid.__file__).read_bytes()).hexdigest()
+
     def build(name, module, size, level):
-        graph = trunk_graph(logger) if name == "trunk" else trt_graph.Graph(logger)
+        graph = trunk_graph(logger) if name == "trunk" else dino_graph(logger)
         getattr(graph, "dino" if name == "dino-half" else name)(module, size)
         return graph.serialize(batch_size, level)
 
     with (directory / "build.lock").open("a") as lock, torch.cuda.device(device):
         fcntl.flock(lock, fcntl.LOCK_EX)
         for name, module, size, level, inputs, outputs in specs:
+            plan_name = trunk_name if name == "trunk" else name
+            plan_key = trunk_key if name == "trunk" else dino_key
+            if name != "trunk" and (fused_pyramid or pyramid_level != 3):
+                level = pyramid_level
+                plan_name = f"{name}-level{level}" + ("-fpn" if fused_pyramid else "")
+                plan_key += f":{level}"
+                if fused_pyramid:
+                    module = model.context
+                    outputs = tuple((f"offset_{i}", torch.float32) for i in range(3))
             data, artifacts[name] = _plan(
                 directory,
-                trunk_key if name == "trunk" else digest,
-                trunk_name if name == "trunk" else name,
+                plan_key,
+                plan_name,
                 partial(build, name, module, size, level),
             )
             engines[name] = Engine(runtime, data, device, size, batch_size, inputs, outputs)
+            engines[name].fused_pyramid = fused_pyramid and name != "trunk"
     model.trt_stream = torch.cuda.Stream(device=device)
     model.pretrained_rgb.network.trt_engine = engines["trunk"]
     model.context.trt_engine = engines["dino"]
@@ -276,6 +309,8 @@ def prepare_tensorrt(
     model.trt_receipt = {
         **key,
         "plans": artifacts,
+        "fused_pyramid": fused_pyramid,
+        "pyramid_level": pyramid_level,
         **({"adaptive_preview": True} if adaptive_preview else {}),
         "first_encoder_residual_dtype": "float16" if half_encoder else "float32",
         **({"fp16_encoder_graph_sha256": policy_hash} if half_encoder else {}),

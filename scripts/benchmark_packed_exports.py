@@ -1,0 +1,95 @@
+"""Prime a packed plan and time new CLI processes from RAF decode through RGB16 TIFF close."""
+
+import argparse
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import tifffile
+
+from demosaic.experiments.artifacts import reference
+from demosaic.safety import writable_path
+
+
+def main(args):
+
+    work = writable_path(args.work)
+    work.mkdir(parents=True, exist_ok=True)
+    main_scene = json.loads(Path("configs/gfx-qualitative-20231231.json").read_text())
+    cab = json.loads(Path("configs/gfx-green-mesh-20231231.json").read_text())
+    sources = [
+        ("platform", Path(main_scene["noisy"]), 0.00128, 6.5536e-6),
+        ("cab", Path(cab["sources"]["noisy"]["path"]), 0.00128, 6.5536e-6),
+        ("low-iso", Path(main_scene["reference"]), 0.00002, 1.6e-9),
+    ]
+    cli = str(Path(sys.executable).with_name("demosaic"))
+    rows = []
+    bindings = {name: reference(p) for name, p, _, _ in sources}
+    for index, (name, path, shot, read) in enumerate([sources[0]] + sources * args.repeats):
+        stem = "prime" if index == 0 else f"{name}-{(index - 1) // len(sources) + 1}"
+        image = work / (stem + ".tif")
+        cmd = [
+            cli,
+            "infer",
+            str(args.checkpoint),
+            str(path),
+            str(image),
+            "--precision",
+            "float16",
+            "--shot",
+            str(shot),
+            "--read",
+            str(read),
+            "--tile",
+            "1024",
+            "--overlap",
+            "32",
+            "--batch-size",
+            "1",
+            "--tensorrt-cache",
+            str(args.plans),
+        ]
+        if args.flow is not None:
+            cmd += ["--detail-flow", str(args.flow), "--flow-strength", "1", "--flow-steps", "2"]
+        if index == 0:
+            cmd += ["--roi", "3200", "3200", "160", "160"]
+        start = time.monotonic()
+        with (work / (stem + ".log")).open("wb") as log:
+            subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, check=True)
+        wall = time.monotonic() - start
+        sidecar = image.with_suffix(".json")
+        side = json.loads(sidecar.read_text())
+        with tifffile.TiffFile(image) as file:
+            shape = file.pages[0].shape
+            if str(file.pages[0].dtype) != "uint16" or (index and shape != (8746, 11662, 3)):
+                raise ValueError("Unexpected output geometry or precision")
+        rows.append(
+            {
+                "case": name,
+                "priming": index == 0,
+                "command": cmd,
+                "source": bindings[name],
+                "wall_seconds": wall,
+                "tiled_seconds": side["seconds"],
+                "rgb16_shape": shape,
+                "checkpoint_sha256": side["checkpoint_sha256"],
+                "engine": side["packed_tensorrt"],
+                "flow": side.get("detail_flow"),
+                "sidecar": reference(sidecar),
+            }
+        )
+        args.output.write_text(json.dumps({"rows": rows}, indent=2) + "\n")
+        print(stem, wall, flush=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("checkpoint", type=Path)
+    parser.add_argument("work", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--plans", type=Path, default=Path(".cache/unfolded-research/plans"))
+    parser.add_argument("--flow", type=Path)
+    parser.add_argument("--repeats", type=int, default=2)
+    main(parser.parse_args())

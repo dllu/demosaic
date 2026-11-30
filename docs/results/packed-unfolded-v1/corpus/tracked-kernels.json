@@ -1,0 +1,133 @@
+{
+  "policy": "Additional platform replay using the Git-tracked DRUNet output and input projection sources from 70a6ad2a; other in-scope sources as implemented. The tracked fused replay compiled replacement plans, so its total is not a cached-runtime observation.",
+  "kernels": {
+    "drunet_cuda.py": {
+      "tracked_sha256": "79bac667a99320b843cfa52d1abd6eed8659345e754131c25601e065818f7920",
+      "working_sha256": "94e559e815a6013c7f7bcbf26bf1a44352becd479afef85940155cd3d775f48d"
+    },
+    "projection_cuda.py": {
+      "tracked_sha256": "fdf9461e84cc69fb6bd145176e45ff8ec6a3cddb7cb92546931249a38809f451",
+      "working_sha256": "225b64dce2721f5e73fdb3edf655df8c93fb45a456cee948378f62b803b19aa2"
+    }
+  },
+  "runs": {
+    "control": {
+      "sidecar": {
+        "path": "/mnt/external/demosaic/packed-unfolded-exports/tracked-control.json",
+        "sha256": "3a4e54af70c299559a2faea6dd12f0e6999cfe8f64a5753297840e1aab47cb4a"
+      },
+      "wall_seconds": 21.21,
+      "engine_setup_seconds": 0.4698226960026659,
+      "plan": {
+        "trunk": {
+          "sha256": "80b18286430f0fe3e4e370733683a47ecd30c2bcfc584a59272bedd5c5190651",
+          "compiled": false
+        },
+        "dino": {
+          "sha256": "55bbfbed66be2996b562f1e3956e108f87e5daa2a34668592c5f5e4097f0a867",
+          "compiled": false
+        },
+        "dino-half": {
+          "sha256": "b160819834d4b5db579fe1560392ac6ff5b7463fd643ccc8507d6bbfdb4a44e5",
+          "compiled": false
+        }
+      },
+      "rgb16_vs_working": {
+        "shape": [
+          8746,
+          11662,
+          3
+        ],
+        "count": 305987556,
+        "changed": 0,
+        "mae": 0.0,
+        "maximum": 0,
+        "p99": 0
+      },
+      "cached_fresh_verification": {
+        "wall_seconds": 14.01,
+        "plan": {
+          "trunk": {
+            "sha256": "80b18286430f0fe3e4e370733683a47ecd30c2bcfc584a59272bedd5c5190651",
+            "compiled": false
+          },
+          "dino": {
+            "sha256": "55bbfbed66be2996b562f1e3956e108f87e5daa2a34668592c5f5e4097f0a867",
+            "compiled": false
+          },
+          "dino-half": {
+            "sha256": "b160819834d4b5db579fe1560392ac6ff5b7463fd643ccc8507d6bbfdb4a44e5",
+            "compiled": false
+          }
+        },
+        "sidecar_sha256": "26fc7ecd4d067bb9c7d5f3050d6bf92381a3c74c1dcedecc8d1e2d3e5a6998d0",
+        "sidecar_path": "/mnt/external/demosaic/packed-unfolded-exports/tracked-warm-control.json"
+      }
+    },
+    "fused": {
+      "sidecar": {
+        "path": "/mnt/external/demosaic/packed-unfolded-exports/tracked-fused.json",
+        "sha256": "52775ccf2d38e9c74beaa682ea5c442263fbe435e7171406f6d863dcc46a9fd6"
+      },
+      "wall_seconds": 107.34,
+      "engine_setup_seconds": 90.11219603000791,
+      "plan": {
+        "trunk": {
+          "sha256": "80b18286430f0fe3e4e370733683a47ecd30c2bcfc584a59272bedd5c5190651",
+          "compiled": false
+        },
+        "dino": {
+          "sha256": "d858ab0cc868ce3ae29aea8c42cf77c1f343578420123ad0ab62fd968bf35872",
+          "compiled": true
+        },
+        "dino-half": {
+          "sha256": "b4949c93bb897fc38ea97794263814c5514618955e12970c39cbe5a15a43aa36",
+          "compiled": true
+        }
+      },
+      "rgb16_vs_working": {
+        "shape": [
+          8746,
+          11662,
+          3
+        ],
+        "count": 305987556,
+        "changed": 35007904,
+        "mae": 0.12631980040390925,
+        "maximum": 138,
+        "p99": 1
+      },
+      "cached_fresh_verification": {
+        "wall_seconds": 13.53,
+        "plan": {
+          "trunk": {
+            "sha256": "80b18286430f0fe3e4e370733683a47ecd30c2bcfc584a59272bedd5c5190651",
+            "compiled": false
+          },
+          "dino": {
+            "sha256": "d858ab0cc868ce3ae29aea8c42cf77c1f343578420123ad0ab62fd968bf35872",
+            "compiled": false
+          },
+          "dino-half": {
+            "sha256": "b4949c93bb897fc38ea97794263814c5514618955e12970c39cbe5a15a43aa36",
+            "compiled": false
+          }
+        },
+        "sidecar_sha256": "8bb1b8a18b27d17410af8abb842419d9e30e0823c5cd06391f2b5410447bc609",
+        "sidecar_path": "/mnt/external/demosaic/packed-unfolded-exports/tracked-warm-fused.json"
+      }
+    }
+  },
+  "tracked_control_vs_fusion": {
+    "shape": [
+      8746,
+      11662,
+      3
+    ],
+    "count": 305987556,
+    "changed": 35585679,
+    "mae": 0.12826279771978702,
+    "maximum": 173,
+    "p99": 1
+  }
+}

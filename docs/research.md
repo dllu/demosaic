@@ -6,6 +6,8 @@ has repeatedly come with extra flat-region error or false color. The
 [experiment index](experiments.md) summarizes the completed evidence;
 [current model choices](current-model.md) describes available operating points.
 
+The November quality and speed review now has trained packed-Bayer, FP8 and flow endpoints, a calibrated-input interface, and measured TensorRT and scene-detail comparisons. [Measured outcomes and open questions](packed-unfolded-review.md) · [Original proposal](project-review-quality-speed-2026-11-29.md)
+
 ## Priorities
 
 1. **Supply whole-photograph context.** Existing V120 DINO features see the local

@@ -1,0 +1,39 @@
+{
+  "full_suite": {
+    "environment": "CUDA_VISIBLE_DEVICES empty for tests asserting a CPU-only process; PYTHONPATH=.:src:scripts with project runtime",
+    "result": "5912 passed, 48 skipped, 1 warning in 424.75s (0:07:04)"
+  },
+  "cuda_visible_targeted": {
+    "files": [
+      "test_unfolded_research.py",
+      "test_version_history.py",
+      "test_scene_plane.py",
+      "test_mesh_carrier_fit.py",
+      "test_dino_pyramid.py",
+      "test_trt_inference.py",
+      "test_phase_envelope.py"
+    ],
+    "result": "157 passed in 23.19s"
+  },
+  "cuda_visible_full_attempt": "Stopped at six historical CPU-only RNG/device and EMA benchmark preconditions with the GPU visible. Replayed those cases with the required CPU environment. GPU integration includes the normal CLI, native exports and actual TensorRT plan inspection.",
+  "archived_checkpoint_cli": {
+    "sha256": "00dddafb5332013aa54cd2f623e24226983efbf1ca47220ec9136bad9c0627bf",
+    "guide_shape": [
+      168,
+      224
+    ],
+    "visible_sensor_roi": [
+      3200,
+      3200,
+      160,
+      160
+    ],
+    "different_rgb16_values_from_full_frame": 0
+  },
+  "history_source_count": 79,
+  "figure_inspection": [
+    "PSNR history",
+    "dark sweep and ISO100 shot-share plot"
+  ],
+  "native_boards_reviewed_per_model": 14
+}

@@ -118,7 +118,10 @@ class DinoPyramidContext(nn.Module):
                 F.interpolate(value, scale_factor=2, mode="bilinear", align_corners=False)
                 for value in offsets
             )
-        offsets, features = self._pyramid(preview, size, self.trt_engine)
+        engine = self.trt_engine
+        if return_features and getattr(engine, "fused_pyramid", False):
+            engine = None
+        offsets, features = self._pyramid(preview, size, engine)
         return (offsets, features) if return_features else offsets
 
     def _pyramid(self, preview, size, engine):
@@ -128,6 +131,12 @@ class DinoPyramidContext(nn.Module):
             pixels = (preview - self.mean) / self.std
             if engine is not None and not self.training and engine.accepts(pixels):
                 features = engine(pixels)
+                if getattr(engine, "fused_pyramid", False):
+                    offsets = tuple(
+                        value[..., : size[0] * factor, : size[1] * factor]
+                        for value, factor in zip(features, (4, 2, 1), strict=True)
+                    )
+                    return offsets, ()
             else:
                 # HF returns the input followed by four BCHW stage outputs.
                 features = self.backbone(

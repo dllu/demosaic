@@ -4,6 +4,7 @@
 
 | Review | Relevant outcome |
 | --- | --- |
+| [Packed, FP8, multiscale and flow](packed-unfolded-review.md#native-capture-review) | Four endpoints on both sides and both priors. The fine crossings fade and colored specks persist under the transferred prior. Includes the two camera JPEGs |
 | [Fast Corpus 100k export](fast-scene-102.md#standing-gfx100s-review) | Both profiles and both sides against ISO100 AHD and camera JPEGs. The diagonals become regular, with violet tint and reduced rail contrast, especially under the nominal prior |
 | [Corpus 100k scene detail](scene-detail.md#standing-gfx100s-review) | Both left/right ROIs and both priors, with the ISO100 AHD reference and both camera JPEGs. Native right nominal CLI crop equals the full TIFF |
 | [Full-frame tile readback](gb10-tile-readback.md#standing-gfx-comparisons) | V120 and Corpus at 512/native and 1152/adaptive reproduced both cab crops under both noise priors. The left speck and missing right-hand crossings remain visible |

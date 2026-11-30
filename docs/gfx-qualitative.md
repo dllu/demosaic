@@ -3,6 +3,7 @@
 **Review map updated November 29, 2026.** This page retains checkpoint-specific
 historical boards. Use these reports for the current completed comparisons:
 
+- [Packed, FP8, multiscale and flow](packed-unfolded-review.md#native-capture-review) compare all four platform regions against Corpus. Building wires weaken, leaves pick up colored noise and the multiscale sky retains low-frequency variation.
 - [Fast Corpus 100k TIFF export](fast-scene-102.md#standing-gfx100s-review) keeps the sky smooth and the coarse diamonds legible. Foliage and fine building wires soften.
 
 - [Corpus 100k with scene detail](scene-detail.md#standing-gfx100s-review) reduces detrended green RMS in the overcast sky from 3.96 to 0.80 DN16. The building wires and coarse fence diamonds remain visible. Leaf interiors are still soft.

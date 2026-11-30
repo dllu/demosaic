@@ -5,6 +5,8 @@ V131's newer broad review improves photographic scores but reduces the unseen
 camera mean. Scored camera panels and the unscored three-camera gallery below
 are different evidence sets.
 
+The [packed-Bayer review](packed-unfolded-review.md#native-capture-review) adds the packed, FP8, multiscale and flow endpoints on the four GFX platform regions, both cab priors, and all six cross-camera regions. Their measured camera and 427-photo panels are in the [performance history](performance-history.md).
+
 The [Corpus 100k scene-detail comparison](scene-detail.md#standing-gfx100s-review) covers the two standing GFX100S scenes and all six Q2/Sony/GFX50R qualitative windows. The scored camera panels below describe their listed checkpoint policies.
 
 | Endpoint | Known4 measured-CFA PSNR | Unseen5 measured-CFA PSNR | Source |
