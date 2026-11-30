@@ -2,6 +2,8 @@
 
 **November 29, 2026. Use Corpus 100k EMA for general restoration.** A student can keep every Bayer sample and finish a 102 MP export in under ten seconds on the GB10. The strongest student reached **30.704 dB** on the fixed 427 photographs, **6.544 dB below Corpus**. On the same full-frame exact-target sheet it also trails the shipped fast Corpus preset. CUDA screening gave the clearest output-preserving improvement to Corpus. All four new training runs, broad evaluations and native image reviews are complete. [Original review](project-review-quality-speed-2026-11-29.md) · [Training, checkpoints and review status](results/packed-unfolded-v1/publication.json) · [Performance history](performance-history.md)
 
+A subsequent nine-block model trains at native sensor resolution on the original 1.6-million-slot schedule. Its 5k progress result gains 1.85 dB over the binned export on the matched 102 MP sheet. [Native retraining and measured budgets](native-corpus-100k.md)
+
 ## Which suggestions held up?
 
 | Suggestion | What the implementation and measurements show |
