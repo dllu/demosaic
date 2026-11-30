@@ -1,6 +1,6 @@
 # Current model choices
 
-Reviewed November 29, 2026. **Use Corpus 100k EMA for general inference and quality development.**
+Reviewed November 30, 2026. **Use Corpus 100k EMA for general inference and quality development.**
 The [Corpus 100k EMA](full-corpus-long100k.md#broader-evaluation) scores
 37.24747 dB on the fixed photo benchmark, +0.20739 dB over V120.
 For highlight editing, use `--linear-headroom auto`.
@@ -10,7 +10,7 @@ higher on unseen measured CFA. [Native comparison](v120-linear-headroom.md#choos
 
 For a noisy frame with faint fence wires or mottled flat shading, add `--scene-detail` to Corpus 100k. On the real cab it strengthens both right-hand diagonals. Platform sky detrended green RMS falls from 3.96 to 0.80 DN16. On 32 new synthetic meshes weak contrast rises from 0.56% to 27.04%, with 2.17 DN16 of residual wire amplitude error inside the planted gaps. On 32 underexposed photographs the mean moves −0.0012 dB. The full 102 MP cab takes 43.87 s including the optional stage. [Native captures, exact targets and timing](scene-detail.md)
 
-For the ten-second 102 MP budget, native nine-block Corpus restores the full Bayer grid. At 50k it gains 2.391 dB over the binned export and trails full Corpus with scene detail by 1.111 dB on the 32 photographic windows. Fixed-photo and known/unseen measured-CFA scores are 36.398 and 54.113/53.828 dB. The plain 5k checkpoint took 8.98–9.37 s on eight fresh GFX100S exports. Flat shading reduces sky mottle and a tapered overlap suppresses tile boundaries. At 50k, residual grain suppression reduced faint-texture variance by 53% with a 1.06-point loss of signed contrast. The corrected 102 MP sheet reached 30.881 dB. Fine cab crossings remain weak. For repeating wires, the opt-in fit recovers 25.6% of signed weak contrast on 24 independent meshes, with more error in true gaps. [Wire recovery](native-corpus-mesh.md) · [50k scores, native crops and running-time coverage](native-corpus-100k.md#update-50000) · [Grain and faint detail](native-corpus-grain.md) · [Output precision and clipped inputs](native-output-precision.md)
+For the ten-second 102 MP budget, nine-block native Corpus trains and restores at full Bayer density. Its completed 100k EMA reaches 36.633 dB on fixed photos and 54.126/53.920 dB on the known/unseen cameras. It gains 2.612 dB over the binned export on the photographic sheet. Full Corpus retains finer structure and leads it by 0.615 dB on fixed photos. Fine cab crossings remain weak. [Full retrain, native photo crops and checkpoint](native-corpus-100k.md#completed-100000-update-retrain) · [Wire recovery](native-corpus-mesh.md) · [Grain and faint detail](native-corpus-grain.md)
 
 Three packed-Bayer students process every sensor sample. The wider student reaches 30.704 dB on the same 427 photos and retains more noise and fewer cab crossings than Corpus. The strongest measured improvement to Corpus scene detail comes from CUDA screening. The optional two-step learned refiner worsens both true wire recovery and false continuation in gaps. [Training, measured exports and native boards](packed-unfolded-review.md)
 

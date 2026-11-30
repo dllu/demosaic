@@ -1,9 +1,10 @@
 # Fine green fence beside the red train
 
-**Review map updated November 29, 2026.** Corpus 100k with `--scene-detail` restores more of both wire directions below the right cab rail. The left crop retains dark mottling and a cyan speck. Some crossings look regular or fade under either noise profile. [Current Corpus native comparisons and synthetic gap check](scene-detail.md#standing-gfx100s-review)
+**Review map updated November 30, 2026.** Corpus 100k with `--scene-detail` restores more of both wire directions below the right cab rail. The left crop retains dark mottling and a cyan speck. Some crossings look regular or fade under either noise profile. [Current Corpus native comparisons and synthetic gap check](scene-detail.md#standing-gfx100s-review)
 
 | Review | Relevant outcome |
 | --- | --- |
+| [Completed native Corpus 100k EMA](native-corpus-100k.md#completed-100000-update-retrain) | The rail survives under both priors. Most nominal crossings disappear. The transferred right crop retains short diagonal streaks. Both camera JPEGs and the ISO100 AHD reference are included. |
 | [Native Corpus 50k EMA](native-corpus-100k.md#update-50000) | Both priors retain the rail. A few diagonal traces survive on the transferred right crop. Most crossings are missing on both sides. [Residual grain suppression](native-corpus-grain.md#update-50000) reduces broad patches. [Bounded wire fitting](native-corpus-mesh.md#real-captures-and-runtime) recovers both right-hand directions with some continuation over the rail. Both camera JPEGs and the ISO100 AHD reference are included. |
 | [Native Corpus 18k EMA](native-corpus-100k.md#update-18000) | The rail is visible under both priors. A few right-hand diagonals emerge under transferred conditioning, with most crossings missing. The matched ISO100 AHD and both JPEGs are included. [Residual grain suppression](native-corpus-grain.md#faint-texture-and-false-crossings) reduces color patches and leaves the smallest crossings unresolved. |
 | [Native Corpus 5k EMA](native-corpus-100k.md#update-5000) | Both priors preserve the rail incompletely and miss most fine crossings. Color patches remain. [Tapering the overlap](native-corpus-deployment.md#tile-seams-and-flat-shading) suppresses the straight tile boundaries. |

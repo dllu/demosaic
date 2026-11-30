@@ -1,7 +1,9 @@
 # GFX100S qualitative comparisons
 
-**Review map updated November 29, 2026.** This page retains checkpoint-specific
+**Review map updated November 30, 2026.** This page retains checkpoint-specific
 historical boards. Use these reports for the current completed comparisons:
+
+- [Completed native Corpus 100k EMA](native-corpus-100k.md#completed-100000-update-retrain) preserves connected coarse diamonds, foliage outlines and several building-bracket openings. Mottling persists behind the fence and the plain sky retains a faint cast.
 
 - [Native Corpus 50k EMA](native-corpus-100k.md#update-50000) keeps the coarse fence diamonds and improves the building-bracket openings. The foliage and background remain mottled. A faint cast remains in the plain sky. [Flat shading and residual grain suppression](native-corpus-grain.md#update-50000) produce a smoother sky. [Bounded wire fitting](native-corpus-mesh.md#real-captures-and-runtime) preserved all four displayed panels.
 

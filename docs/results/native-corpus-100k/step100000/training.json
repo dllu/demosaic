@@ -1,0 +1,71 @@
+{
+  "experiment": "native-corpus-100k-v1",
+  "step": 100000,
+  "planned_updates": 100000,
+  "phase": "endpoint",
+  "example_slots": 1600000,
+  "batch_size": 16,
+  "crop_size": 256,
+  "recipe": {
+    "path": "configs/native-corpus-100k.yaml",
+    "sha256": "b3f7c88b4b62575477612345f4d5df1d178b356ab542dbe685a4d290e7aa3267"
+  },
+  "parent": {
+    "path": "/mnt/external/demosaic/models/corpus-100k.pt",
+    "sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760",
+    "step": 100000
+  },
+  "training_checkpoint": {
+    "path": "/mnt/external/demosaic/runs/native-corpus-100k-v1/step100000.pt",
+    "sha256": "a1aac0611b3faa1c70bfa5d39c2655156e718d6d160397c3d45276100003357e"
+  },
+  "inference_checkpoint": {
+    "path": "/mnt/external/demosaic/runs/native-corpus-100k-v1/step100000.safetensors",
+    "sha256": "8bc0a42fb0a27f6d7c629ab1d420404ac0ce41721a24418c80828c0c72507e8d"
+  },
+  "weights": "EMA",
+  "all_exported_tensors_equal_ema": true,
+  "restoration_tensors": 53,
+  "trainable_parameters": 9606656,
+  "ordinary_photo_order": {
+    "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-scaling-v1/order100k/photo-epoch-order.json",
+    "sha256": "ca2a490e249c9a5bdbe210a744005584c556e158d0a749bd5531fc8e006e8759"
+  },
+  "training_snapshot_sha256": "1201d826b822d9b7bd1e9144ff429225f13043c5d2735727e75d2436cfdbfb94",
+  "domains_by_update": {
+    "commons": 49970,
+    "native": 25016,
+    "paired": 25014
+  },
+  "training_monitor_srgb_psnr": 36.564986563154626,
+  "monitor_source_photos": 32,
+  "precision": "BF16 hidden convolutions / FP32 camera operations",
+  "training_loop_elapsed_through_update_seconds": 47295.914586639,
+  "timing_description": "Sum of measured training-loop times through the last sample in each worker. Includes validation and benchmark pauses while workers ran, and 650 replayed logged updates. Excludes time between workers. Each resume used the identical frozen source snapshot.",
+  "training_segments": [
+    {
+      "start_step": 0,
+      "last_logged_step": 7400,
+      "durable_step": 7000,
+      "measured_seconds": 5176.7867405269935
+    },
+    {
+      "start_step": 7000,
+      "last_logged_step": 13250,
+      "durable_step": 13000,
+      "measured_seconds": 3583.4297882250103
+    },
+    {
+      "start_step": 13000,
+      "last_logged_step": 100000,
+      "durable_step": 100000,
+      "measured_seconds": 38535.698057887
+    }
+  ],
+  "replayed_logged_update_slots": 10400,
+  "resume_source_sha256": "1201d826b822d9b7bd1e9144ff429225f13043c5d2735727e75d2436cfdbfb94",
+  "resume_checkpoint_sha256s": [
+    "980180b13c8628f10a4b04db27189758d8b1357ccb92d7fac4b9e8bca5275281",
+    "a234791d359967df3a20a3a6e50238388ee43ac5b4839fdb1dd671cdf34b1ea0"
+  ]
+}

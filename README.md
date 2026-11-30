@@ -9,7 +9,7 @@ means. Known-camera measured CFA rises 0.02436 dB. V120 leads by 0.03046 dB
 on unseen cameras and retains a better gradient on a clipped yellow dahlia.
 Fine cab crossings remain incomplete and dark backgrounds can look mottled.
 The quickstart uses 512-pixel tiles and native DINO context. For underexposed mesh or smooth shading, add the [scene-detail option](docs/scene-detail.md).
-[Matched scores and native comparisons](docs/full-corpus-long100k.md#broader-evaluation) · [Native 102 MP timing and image quality](docs/native-corpus-100k.md#update-5000)
+[Matched scores and native comparisons](docs/full-corpus-long100k.md#broader-evaluation) · [Native 102 MP timing and image quality](docs/native-corpus-100k.md#completed-100000-update-retrain)
 
 [Model choices and tradeoffs](docs/current-model.md) ·
 [PSNR history and camera coverage](docs/performance-history.md) ·
@@ -40,7 +40,7 @@ uv run demosaic infer /mnt/external/demosaic/models/corpus-100k.pt photo.raf \
 ```
 
 For faster repeat exports, install TensorRT 11 and add `--tensorrt-cache .cache/tensorrt`.
-For the 10 s budget, [native Corpus 50k](docs/native-corpus-100k.md#update-50000) gains 2.39 dB over the binned preset on matched 102 MP photos. The same architecture at 5k exported four RAWs twice each in 8.98–9.37 s. Fine cab mesh remains weak. [Mixed output and clipped highlights](docs/native-output-precision.md) · [First-run setup](docs/v120-tensorrt.md#run-it)
+On the 102 MP photo sheet, the [fully retrained nine-block model](docs/native-corpus-100k.md#completed-100000-update-retrain) gains 2.61 dB over the binned preset and preserves native sensor sampling. Fine cab mesh remains weak. [Precision on clipped inputs](docs/native-output-precision.md) · [TensorRT installation](docs/v120-tensorrt.md#run-it)
 Use noise coefficients appropriate to your camera and input. For known ADC-only mosaics,
 `--adc-detail --shot 0 --read 0` improves fixed-panel PSNR by 0.233 dB with V120 and 0.194 dB with Corpus. [Native comparisons](docs/adc-detail.md)
 [Usage and noise conditioning](docs/usage.md) · [Editable DNG and JPEG export](docs/dng-export.md) ·
