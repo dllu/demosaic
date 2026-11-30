@@ -8,7 +8,7 @@ The fast Corpus preset scored 28.411 dB on 32 photographic windows in a 102 MP f
 
 The budget is 100,000 updates × 16 native 256×256 target crops. The source order matches the Corpus 100k run. It covers 90,778 Commons photos in shuffled epochs, with 106 public native training fields and 32 paired training scenes supplying the RAW domains. The peak learning rate is 0.0001, with 100 warmup updates and cosine decay. Training uses BF16 convolution and FP32 physical camera operations. The deployment profile uses FP16 TensorRT convolution, native 1152-pixel sensor tiles, overlap 64, batch one and adaptive DINO preview. The earlier local and spatial full-epoch continuations each finished 50,000 updates using the larger trunk. [Parent coverage](full-corpus-long100k.md) · [Completed whole-scene endpoints](scene-50000-cameras.md)
 
-The new run started November 29. Its first deployment checks use a retained 1,000-update EMA checkpoint. The full 100k endpoint, its fixed 427-photo and measured-camera scores, and both standing GFX reviews are pending. The latest reviewed fast trained endpoint is the packed multiscale EMA at 12,000 continuation updates.
+The new run started November 29. Its first deployment checks use a retained 1,000-update EMA checkpoint. The full 100k endpoint, its fixed 427-photo and measured-camera scores, and both standing GFX reviews are pending. The first retained checkpoint has a separate intermediate review below.
 
 ```bash
 source scripts/env.sh
@@ -17,3 +17,25 @@ source scripts/env.sh
 ```
 
 To continue the same optimizer, EMA, data order and learning-rate schedule after an interruption, use `--resume /mnt/external/demosaic/runs/native-corpus-100k-v1/last.pt` with the same config.
+
+## First 1,000 updates
+
+The intermediate EMA scored **29.874 dB** on the 102 MP sheet, compared with **28.411** for fast Corpus and **31.913** for full Corpus with scene detail. It improved 24 of the 32 windows against fast Corpus. The largest loss was 2.86 dB and the largest gain 4.65 dB. Full Corpus led on every window. The 32-photo training monitor scored 34.637 dB, compared with the parent's 37.212 on that monitor. [Per-photo full-frame scores](results/native-corpus-100k/step001000/sheet.json)
+
+Six fresh exports took 10.16 and 8.82 s on the ISO6400 platform, 8.78 and 8.71 s on the ISO6400 cab and 8.85 and 8.81 s on the ISO100 platform. Each decoded the cached RAF and closed an 11,662 × 8,746 linear RGB16 TIFF. The isolated GB10 had cached TensorRT engines. Building and priming the engines on a small platform ROI took 136.77 s separately. These first measurements used the shared checkout's in-progress Triton launch settings. [Commands, plans, input hashes and timings](results/native-corpus-100k/step001000/timing.json)
+
+The native triplets use deployment EMA `4c1e2e7adcd9c24e7ee817634e01becc4072e5fe5a56d702bb3bf9b96acf544b`, GRBG, shot/read 0.00128/6.5536e−6, capture exposure ×0.125 and display ×8. Each panel shows the original 160×160 pixels. The comparisons include the binned fast preset and full scene-detail control.
+
+In the Almaty park, the small circular structures are easier to distinguish. The fine roof pattern and surrounding vegetation still look painted over. Source canvas [246, 88, 768, 768], ROI [286, 295, 160, 160]. Nikolai Bulykin, CC BY-SA 4.0. [Original photograph](https://commons.wikimedia.org/wiki/File:%D0%90%D0%BB%D0%BC%D0%B0%D1%82%D1%8B,_%D0%BF%D0%B0%D1%80%D0%BA_28_%D0%BF%D0%B0%D0%BD%D1%84%D0%B8%D0%BB%D0%BE%D0%B2%D1%86%D0%B5%D0%B2_%D1%81%D0%B2%D0%B5%D1%80%D1%85%D1%83_%282%29.jpg) · [Matched five-panel comparison](results/native-corpus-100k/step001000/images/sheet-0-comparison.png)
+
+![Noisy Bayer rendering, native 1k EMA and exact target](results/native-corpus-100k/step001000/images/sheet-0.png)
+
+At the Handorf façade, the beams, spokes and brick courses are clearer. Dark patches and broken mortar lines remain visible. Source canvas [250, 78, 768, 768], ROI [299, 314, 160, 160]. Friedrich Haag, CC BY-SA 4.0. [Original photograph](https://commons.wikimedia.org/wiki/File:Handorf_B%C3%A4ckerstra%C3%9Fe_10_003_2021_06_20.jpg) · [Matched five-panel comparison](results/native-corpus-100k/step001000/images/sheet-1-comparison.png)
+
+![Noisy Bayer rendering, native 1k EMA and exact target](results/native-corpus-100k/step001000/images/sheet-1.png)
+
+### Real captures at update 1,000
+
+On the GFX100S platform, both coarse fence directions are visible, but the mesh background is mottled. Leaf edges are less blurred than in fast Corpus, with more color speckle. The thin cables and building bracket are weaker than in full Corpus. Faint patches remain in the sky. On the cab, both noise profiles give broad color blotches and few fine crossings. Fast Corpus shows a conspicuous periodic pattern even across the rail. The independent ISO100 exposures and the cab JPEGs are qualitative references. [Four platform regions, four cab/profile regions and six Q2/Sony/GFX50R windows](results/native-corpus-100k/step001000/native.json) · [Platform foliage](results/native-corpus-100k/step001000/images/main-foliage.png) · [Cab, nominal right](results/native-corpus-100k/step001000/images/mesh-nominal-fine-green-mesh-right.png)
+
+The two Q2 windows remain soft. The Sony airplane windows retain their edges and the bright wall is smooth. The GFX50R building seam remains visible, with less separation of small grains on the darker concrete than in full Corpus. These are six qualitative windows under their recorded camera profiles.
