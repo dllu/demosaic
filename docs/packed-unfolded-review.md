@@ -95,7 +95,7 @@ An inference-only Corpus EMA package reduces 526,627,257 bytes to 131,630,984. A
 
 ## Run the implementations
 
-The shipped fast Corpus configuration remains the higher-quality speed choice on the photographic sheet. Use the regular Corpus profile when fine texture matters. [Fast Corpus command](fast-scene-102.md#run-on-the-gb10) · [Native Corpus quickstart](../README.md#setup-and-inference)
+All four packed research models scored below the binned fast Corpus preset on the photographic sheet. The subsequent nine-block native model exceeds that preset and has completed sub-ten-second 102 MP exports. Full Corpus remains the general quality reference. [Native-speed measurements and current checkpoint](native-corpus-100k.md) · [Quickstart](../README.md#setup-and-inference)
 
 To use the research checkpoints, extract the archived bytes and select the endpoint in the normal CLI. The packed and QAT models have an embedded compact guide. The multiscale model requires the pinned DINOv3 ConvNeXt-Small weights used by Corpus. The first packed TensorRT build requires ONNX. The flow command also takes `--detail-flow .cache/packed-research-models/flow.pt --flow-strength 1 --flow-steps 2` with `qat.pt` as the parent. [Checkpoint archive](results/packed-unfolded-v1/checkpoints.tar.xz) · [Optional research dependencies](../scripts/requirements-packed-research.txt)
 

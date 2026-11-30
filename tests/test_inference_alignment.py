@@ -5,8 +5,20 @@ import pytest
 import torch
 
 from demosaic.cfa import color_indices, unpack
-from demosaic.inference import load_checkpoint, restore_tiled
+from demosaic.inference import _pad_bayer, load_checkpoint, restore_tiled
 from demosaic.model import JointDemosaic, ModelConfig
+
+
+@pytest.mark.parametrize("shape", [(2, 2), (3, 5), (6, 7), (8, 16), (9, 16), (16, 11), (16, 16)])
+def test_bayer_padding_extends_last_complete_cell_on_strided_input(shape):
+    height, width = shape
+    raw = torch.arange(height * width * 2).reshape(height, -1)[:, ::2]
+    padded = _pad_bayer(raw, 16, 16)
+    for y in range(16):
+        for x in range(16):
+            row = y if y < height else (height // 2 - 1) * 2 + y % 2
+            col = x if x < width else (width // 2 - 1) * 2 + x % 2
+            assert padded[y, x] == raw[row, col]
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="Requires CUDA checkpoint staging")

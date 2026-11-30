@@ -121,6 +121,22 @@ def positions(length, tile, stride):
     return starts
 
 
+def _pad_bayer(raw, height, width):
+    """Extend the last complete Bayer cell at the right and bottom borders."""
+    source_h, source_w = raw.shape
+    if (source_h, source_w) == (height, width):
+        return raw
+    padded = raw.new_empty((height, width))
+    padded[:source_h, :source_w].copy_(raw)
+    if width > source_w:
+        cols = 2 * ((source_w - 2) // 2) + torch.arange(source_w, width) % 2
+        torch.index_select(raw, 1, cols, out=padded[:source_h, source_w:])
+    if height > source_h:
+        rows = 2 * ((source_h - 2) // 2) + torch.arange(source_h, height) % 2
+        torch.index_select(padded[:source_h], 0, rows, out=padded[source_h:])
+    return padded
+
+
 def validate_sensor_roi(roi, shape):
     """Return integer xywh in the unrotated, visible input mosaic."""
     try:
@@ -383,13 +399,7 @@ def restore_tiled(
         roi = validate_sensor_roi(roi, raw.shape)
     h = max(tile, (original_h + alignment - 1) // alignment * alignment)
     w = max(tile, (original_w + alignment - 1) // alignment * alignment)
-    # Extend CFA values by whole 2×2 cells; replication of individual edge
-    # pixels would assign a red measurement to a green phase on odd borders.
-    if (h, w) != (original_h, original_w):
-        rows, cols = torch.arange(h), torch.arange(w)
-        rows = torch.where(rows < original_h, rows, 2 * ((original_h - 2) // 2) + rows % 2)
-        cols = torch.where(cols < original_w, cols, 2 * ((original_w - 2) // 2) + cols % 2)
-        raw = raw.index_select(0, rows).index_select(1, cols)
+    raw = _pad_bayer(raw, h, w)
     row_starts, col_starts = positions(h, tile, stride), positions(w, tile, stride)
     coords = [(y, x) for y in row_starts for x in col_starts]
     # Positive weights avoid division by zero at the exterior image boundaries.

@@ -1,6 +1,6 @@
 # Fast 102 MP Bayer export on the NVIDIA GB10
 
-`demosaic infer --fast-scene-detail` writes a full-resolution, camera-linear RGB16 TIFF. On three cached GFX100S RAFs, median times from process launch through file output were **8.23–8.53 seconds**. Nine of twelve individual exports finished under ten seconds. The regular 512-pixel scene-detail export took **44.94 seconds** on the cab. Use the fast profile for turnaround and the regular profile for fine texture. On an exact-target 102 MP photographic test, the fast profile gave up **3.50 dB**. [Full timing receipts](results/fast-scene-102-v1/timing.json) · [Native building comparison](images/fast-scene-102-v1/sheet-1.png)
+`demosaic infer --fast-scene-detail` writes a full-resolution, camera-linear RGB16 TIFF. On three cached GFX100S RAFs, median times from process launch through file output were **8.23–8.53 seconds**. Nine of twelve individual exports finished under ten seconds. The regular 512-pixel scene-detail export took **44.94 seconds** on the cab. On an exact-target 102 MP photographic test, the binned profile gave up **3.50 dB**. The newer nine-block native model restores every Bayer site and improves on this speed preset. [Native retraining, timings and crops](native-corpus-100k.md) [Full timing receipts](results/fast-scene-102-v1/timing.json) · [Native building comparison](images/fast-scene-102-v1/sheet-1.png)
 
 ## Run on the GB10
 
