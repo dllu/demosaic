@@ -3,6 +3,8 @@
 **Review map updated November 29, 2026.** This page retains checkpoint-specific
 historical boards. Use these reports for the current completed comparisons:
 
+- [Native Corpus 18k EMA](native-corpus-100k.md#update-18000) retains the coarse diamonds and several building-bracket openings. Foliage edges separate against a grainy background and the sky retains a faint cast.
+
 - [Native Corpus 5k EMA](native-corpus-100k.md#update-5000) shows coarse wire diamonds and foliage against a mottled background. Fine building bracket openings remain weak. The [taper and shading correction](native-corpus-deployment.md#tile-seams-and-flat-shading) reduces sky green RMS from 15.43 to 2.82 DN16.
 
 - The [native Corpus 1k training checkpoint](native-corpus-100k.md#real-captures-at-update-1000) preserves coarse fence directions. The building and foliage show more mottling than full Corpus, and the sky has faint color patches. [Flat shading](native-corpus-100k.md#correcting-flat-shading-within-the-export-budget) lowers sky green RMS to 3.85 DN16. The other three display crops match the uncorrected checkpoint.

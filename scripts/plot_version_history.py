@@ -13,10 +13,12 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 MODEL_SELECTION = REPO / "configs/current-model.json"
+CORPUS_REGISTRY_VERSION = 20
+NATIVE_CORPUS_STEPS = (1000, 5000, 18_000)
 COVERAGE_NOTE = (
     "**Coverage reviewed November 29, 2026.** Corpus 20k and Corpus 100k have "
     "completed the fixed photo and both camera panels. The [packed-Bayer research models](packed-unfolded-review.md) also have all three panels. "
-    "The [native nine-block Corpus checkpoints](native-corpus-100k.md) have fixed photo and camera measurements at 1,000 and 5,000 updates. "
+    "The [native nine-block Corpus checkpoints](native-corpus-100k.md) have fixed photo and camera measurements at 1,000, 5,000 and 18,000 updates. "
     "Corpus 100k gains 0.20739 dB on the 427-photo panel over V120, with "
     "a 0.03046 dB unseen-camera loss. "
     "[Corpus 20k](full-corpus-control20k-primary.md) · "
@@ -983,7 +985,7 @@ def collect_native_corpus():
     report = "native-corpus-100k.md"
     directory = REPO / "docs/results/native-corpus-100k"
     points, evidence = [], []
-    for step in (1000, 5000):
+    for step in NATIVE_CORPUS_STEPS:
         run = directory / f"step{step:06d}"
         path = run / "primary.json"
         binding = run / "training.json"
@@ -1052,49 +1054,20 @@ def main():
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    destination = REPO / "docs/results/version-PSNR-history-corpus-v19.json"
+    registry_dir = REPO / "docs/results"
+    destination = registry_dir / f"version-PSNR-history-corpus-v{CORPUS_REGISTRY_VERSION}.json"
     if args.data is not None:
         destination = args.data if args.data.is_absolute() else REPO / args.data
     elif not args.refresh_sources and not destination.exists():
-        destination = REPO / "docs/results/version-PSNR-history-corpus-v18.json"
-        if not destination.exists():
-            destination = REPO / "docs/results/version-PSNR-history-corpus-v17.json"
-        if not destination.exists():
-            destination = REPO / "docs/results/version-PSNR-history-corpus-v16.json"
-        if not destination.exists():
-            destination = REPO / "docs/results/version-PSNR-history-corpus-v15.json"
-        if not destination.exists():
-            destination = REPO / "docs/results/version-PSNR-history-corpus-v14.json"
-        if not destination.exists():
-            destination = REPO / "docs/results/version-PSNR-history-corpus-v13.json"
-        if not destination.exists():
-            destination = REPO / "docs/results/version-PSNR-history-corpus-v12.json"
-        if not destination.exists():
-            destination = REPO / "docs/results/version-PSNR-history-corpus-v11.json"
-        if not destination.exists():
-            destination = REPO / "docs/results/version-PSNR-history-corpus-v10.json"
-        if not destination.exists():
-            destination = REPO / "docs/results/version-PSNR-history-corpus-v9.json"
-        if not destination.exists():
-            destination = REPO / "docs/results/version-PSNR-history-corpus-v8.json"
-        if not destination.exists():
-            destination = REPO / "docs/results/version-PSNR-history-corpus-v7.json"
-        if not destination.exists():
-            destination = REPO / "docs/results/version-PSNR-history-corpus-v6.json"
-        if not destination.exists():
-            destination = REPO / "docs/results/version-PSNR-history-corpus-v5.json"
-        if not destination.exists():
-            destination = REPO / "docs/results/version-PSNR-history-corpus-v4.json"
-        if not destination.exists():
-            destination = REPO / "docs/results/version-PSNR-history-corpus-v3.json"
-        if not destination.exists():
-            destination = REPO / "docs/results/version-PSNR-history-corpus-v2.json"
-        if not destination.exists():
-            destination = REPO / "docs/results/version-PSNR-history-corpus-v1.json"
-        if not destination.exists():
-            destination = REPO / "docs/results/version-PSNR-history-v131-current-v1.json"
-        if not destination.exists():
-            destination = REPO / "docs/results/version-PSNR-history.json"
+        for version in range(CORPUS_REGISTRY_VERSION - 1, 0, -1):
+            previous = registry_dir / f"version-PSNR-history-corpus-v{version}.json"
+            if previous.exists():
+                destination = previous
+                break
+        else:
+            destination = registry_dir / "version-PSNR-history-v131-current-v1.json"
+            if not destination.exists():
+                destination = registry_dir / "version-PSNR-history.json"
     if destination.resolve().parent != (REPO / "docs/results").resolve():
         parser.error("--data must name a JSON in this repository's docs/results directory")
     if destination.suffix != ".json":

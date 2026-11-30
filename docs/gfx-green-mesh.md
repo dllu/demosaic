@@ -4,6 +4,7 @@
 
 | Review | Relevant outcome |
 | --- | --- |
+| [Native Corpus 18k EMA](native-corpus-100k.md#update-18000) | The rail is visible under both priors. A few right-hand diagonals emerge under transferred conditioning, with most crossings missing. The matched ISO100 AHD and both JPEGs are included. |
 | [Native Corpus 5k EMA](native-corpus-100k.md#update-5000) | Both priors preserve the rail incompletely and miss most fine crossings. Color patches remain. [Tapering the overlap](native-corpus-deployment.md#tile-seams-and-flat-shading) suppresses the straight tile boundaries. |
 | [Native Corpus 1k training checkpoint](native-corpus-100k.md#real-captures-at-update-1000) | Both profiles and both sides inspected. Large color patches remain and most fine crossings are absent. The [flat-shading correction](native-corpus-100k.md#correcting-flat-shading-within-the-export-budget) leaves all four cab crops visually identical. |
 | [Packed, FP8, multiscale and flow](packed-unfolded-review.md#native-capture-review) | Four endpoints on both sides and both priors. The fine crossings fade and colored specks persist under the transferred prior. Includes the two camera JPEGs |

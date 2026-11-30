@@ -40,7 +40,7 @@ uv run demosaic infer /mnt/external/demosaic/models/corpus-100k.pt photo.raf \
 ```
 
 For faster repeat exports, install TensorRT 11 and add `--tensorrt-cache .cache/tensorrt`.
-For the 10 s budget, the [native 5k checkpoint and command](docs/native-corpus-100k.md#update-5000) gained 1.85 dB over fast Corpus on matched 102 MP photo windows and exported four RAWs twice each in 8.98–9.37 s. Fine cab mesh remains weak. [Mixed output on Hasselblad and clipped highlights](docs/native-output-precision.md) · [First-run setup](docs/v120-tensorrt.md#run-it)
+For the 10 s budget, [native Corpus 18k](docs/native-corpus-100k.md#update-18000) gains 2.05 dB over the binned preset on matched 102 MP photos. The same architecture at 5k exported four RAWs twice each in 8.98–9.37 s. Fine cab mesh remains weak. [Mixed output and clipped highlights](docs/native-output-precision.md) · [First-run setup](docs/v120-tensorrt.md#run-it)
 Use noise coefficients appropriate to your camera and input. For known ADC-only mosaics,
 `--adc-detail --shot 0 --read 0` improves fixed-panel PSNR by 0.233 dB with V120 and 0.194 dB with Corpus. [Native comparisons](docs/adc-detail.md)
 [Usage and noise conditioning](docs/usage.md) · [Editable DNG and JPEG export](docs/dng-export.md) ·
