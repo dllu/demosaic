@@ -13,12 +13,12 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 MODEL_SELECTION = REPO / "configs/current-model.json"
-CORPUS_REGISTRY_VERSION = 20
-NATIVE_CORPUS_STEPS = (1000, 5000, 18_000)
+CORPUS_REGISTRY_VERSION = 21
+NATIVE_CORPUS_STEPS = (1000, 5000, 18_000, 50_000)
 COVERAGE_NOTE = (
-    "**Coverage reviewed November 29, 2026.** Corpus 20k and Corpus 100k have "
+    "**Coverage reviewed November 30, 2026.** Corpus 20k and Corpus 100k have "
     "completed the fixed photo and both camera panels. The [packed-Bayer research models](packed-unfolded-review.md) also have all three panels. "
-    "The [native nine-block Corpus checkpoints](native-corpus-100k.md) have fixed photo and camera measurements at 1,000, 5,000 and 18,000 updates. "
+    "The [native nine-block Corpus checkpoints](native-corpus-100k.md) have fixed photo and camera measurements at 1,000, 5,000, 18,000 and 50,000 updates. "
     "Corpus 100k gains 0.20739 dB on the 427-photo panel over V120, with "
     "a 0.03046 dB unseen-camera loss. "
     "[Corpus 20k](full-corpus-control20k-primary.md) · "

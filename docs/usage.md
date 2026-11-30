@@ -12,7 +12,7 @@ For shot/read-noisy Bayer frames, `uv sync --extra eval` installs SciPy for `dem
 
 For the nine-block native Corpus checkpoint, use `--native-speed` on a TensorRT-enabled GB10. Add `--flat-shading` to reduce broad mottling in smooth areas and `--feather-overlap` to smooth tile boundaries. The plain 5k checkpoint exported four GFX100S files twice each in 8.98–9.37 s. The 1k flat-shading measurements used the standard overlap and took 9.11–9.51 s. Some 5k exports with both corrections exceeded ten seconds. Add `--trt-mixed-output` for a faster final RGB convolution and `--trt-preview-limit 16` to bound full-resolution DINO work on clipped exposures. [Checkpoint and command](native-corpus-100k.md) · [Real cameras and exposure stress](native-corpus-deployment.md) · [Precision and highlight measurements](native-output-precision.md)
 
-For residual color and luminance grain, add `--residual-grain` to native tiled inference. It reduced grain in dark images at the cost of some faint wire contrast on the 18k checkpoint. [Exact-photo and real-camera comparisons](native-corpus-grain.md)
+For residual color and luminance grain, add `--residual-grain` to native tiled inference. It reduced grain in dark images at the cost of some faint contrast at 18k and 50k. [Exact-photo and real-camera comparisons](native-corpus-grain.md)
 
 The experimental `--fast-scene-detail` preset bins most of a 102 MP frame. It loses 3.50 dB on matched photographic windows, and thin rails can disappear. Its 8.23–8.53 s fresh-process medians include writing the TIFF. [Measurements and usage](fast-scene-102.md) · [Native-resolution retraining](native-corpus-100k.md)
 

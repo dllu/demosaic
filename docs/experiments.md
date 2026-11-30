@@ -1,6 +1,6 @@
 # Experiment status and workflow
 
-Reviewed November 29, 2026. This page tracks research outcomes and the next
+Reviewed November 30, 2026. This page tracks research outcomes and the next
 questions. Use the [model guide](current-model.md) to choose an implementation;
 individual reports retain exact measurements, native comparisons and receipts.
 
@@ -8,7 +8,7 @@ individual reports retain exact measurements, native comparisons and receipts.
 
 | Work | Evidence available | Next unresolved question |
 | --- | --- | --- |
-| [Native Corpus retraining](native-corpus-100k.md#update-18000) | Full-model continuation from Corpus EMA with nine retained residual blocks, 100,000 planned updates and 1.6 million target slots. The 18k checkpoint completed one ordinary-photo epoch | 30.459 dB on the 102 MP sheet, 2.048 dB over fast Corpus. Fixed photos and known/unseen CFA reach 35.940 and 53.974/53.646 dB. Native images, LineSet37 and repeated ISO6400 draws reviewed. [Residual grain suppression](native-corpus-grain.md) reaches 30.580 dB on the sheet with weaker fine wire response. Most fine cab crossings remain missing. The 100k endpoint is pending |
+| [Native Corpus retraining](native-corpus-100k.md#update-50000) | Full-model continuation from Corpus EMA with nine residual blocks, 100,000 planned updates and 1.6 million target slots. At 50k it has seen 800,000 slots and completed two 90,778-photo epochs. | 30.802 dB on the 102 MP sheet, 2.391 dB over fast Corpus. Fixed photos and known/unseen CFA reach 36.398 and 54.113/53.828 dB. Most cab crossings remain missing. [Grain and faint detail](native-corpus-grain.md). The 100k endpoint is pending. |
 | [Packed Bayer, FP8 and conditioned flow](packed-unfolded-review.md) | Four trained endpoints have fixed photo, known/unseen, LineSet37 and native reviews. Multiscale gains 1.23 dB over the first packed student. CUDA screening reproduces the platform scene-detail pixels | Corpus still leads multiscale by 6.54 dB on fixed photos. Cab crossings fade. The two-step flow increases error in planted gaps. The [seven GFX100S darks](gfx100s-30s-dark-sweep.md) constrain a 30-second spatial floor. Temporal separation needs repeated frames at the same ISO |
 | [Fast 102 MP Corpus TIFF export](fast-scene-102.md) | FP16 trunk and native Bayer reconstruction. Three GFX RAWs took 8.23–8.53 s median from launch. Both fence scenes and exact targets reviewed | Three of twelve launches exceeded 10 s. Photo-sheet PSNR falls 3.50 dB and weak-wire gap error grows. Scoped inference study with zero training updates |
 | [Corpus 100k scene detail](scene-detail.md) and [exposure control](corpus-scene-exposure.md) | Full-frame and native ROI inference. On the locked 32-case panel, walls gain 7.17 dB and weak intact mesh response rises from 0.56% to 27.04%. Reviewed both GFX families and all six Q2/Sony/GFX50R crops | False weak amplitude in known gaps rises from 0.19 to 2.17 DN16. Natural-photo mean −0.0012 dB. Scoped inference evaluation, no new trained endpoint or fixed broad panels |

@@ -124,7 +124,7 @@ def test_packed_history_binds_all_four_comparable_endpoints_and_composed_flow():
 
 def test_native_corpus_history_reproduces_the_source_bound_registry():
     points, evidence = history.collect_native_corpus()
-    assert [point["step"] for point in points] == [1000, 5000, 18_000]
+    assert [point["step"] for point in points] == [1000, 5000, 18_000, 50_000]
     path = history.REPO / f"docs/results/version-PSNR-history-corpus-v{history.CORPUS_REGISTRY_VERSION}.json"
     registry = json.loads(path.read_text())
     assert points and all(point in registry["points"] for point in points)
