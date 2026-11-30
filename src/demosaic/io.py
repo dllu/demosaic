@@ -66,6 +66,34 @@ def exif_identity(path):
     return json.loads(result.stdout)[0]
 
 
+def _normalize_bayer(codes, black, whites):
+    image = np.empty(codes.shape, dtype=np.float32)
+    span = whites - black
+    common = np.all(black == black[0]) and np.all(span == span[0])
+
+    def normalize_rows(y):
+        # An even strip height preserves the four CFA phases at every boundary.
+        src = codes[y : y + 32]
+        dst = image[y : y + 32]
+        if common:
+            np.subtract(src, black[0], dtype=np.float32, out=dst)
+            dst /= span[0]
+        else:
+            for i in range(4):
+                phase = np.s_[i // 2 :: 2, i % 2 :: 2]
+                np.subtract(src[phase], black[i], dtype=np.float32, out=dst[phase])
+                dst[phase] /= span[i]
+
+    starts = range(0, len(codes), 32)
+    if codes.size < 8_000_000:
+        for y in starts:
+            normalize_rows(y)
+    else:
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            list(pool.map(normalize_rows, starts))
+    return image
+
+
 def read_raw(path):
     import rawpy
 
@@ -89,11 +117,8 @@ def read_raw(path):
         whites = np.where(whites > black, whites, raw.white_level)
         if np.any(whites <= black):
             raise ValueError("Invalid RAW black/white levels")
-        image = raw.raw_image_visible.astype(np.float32)
-        for i in range(4):
-            image[i // 2 :: 2, i % 2 :: 2] -= black[i]
-            image[i // 2 :: 2, i % 2 :: 2] /= whites[i] - black[i]
         # Retain black-subtracted negative read noise until the model sees it.
+        image = _normalize_bayer(raw.raw_image_visible, black, whites)
         gains = np.asarray(raw.camera_whitebalance[:3], dtype=np.float64)
         if not np.all(np.isfinite(gains)) or np.any(gains <= 0):
             gains = np.asarray(raw.daylight_whitebalance[:3], dtype=np.float64)
