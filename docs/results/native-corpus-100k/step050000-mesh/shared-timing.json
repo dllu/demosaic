@@ -1,0 +1,285 @@
+{
+  "rows": [
+    {
+      "case": "cab",
+      "priming": true,
+      "command": [
+        "/home/dllu/proj/demosaic/.venv/bin/demosaic",
+        "infer",
+        "/mnt/external/demosaic/runs/native-corpus-100k-v1/step050000.safetensors",
+        ".cache/gfx-qualitative-20231231/2023-12-31-17-07-56_DSCF3842_7af769eaa6d030dfad426b272c29c286df13c88b.raf",
+        "/mnt/external/demosaic/runs/native-corpus-100k-v1/mesh-50000/prime.tif",
+        "--shot",
+        "0.00128",
+        "--read",
+        "6.5536e-06",
+        "--tensorrt-cache",
+        ".cache/native-corpus-100k/plans",
+        "--native-speed",
+        "--mesh-carriers",
+        "--residual-grain",
+        "--feather-overlap",
+        "--trt-mixed-output",
+        "--trt-preview-limit",
+        "16",
+        "--flat-shading",
+        "--roi",
+        "3200",
+        "3200",
+        "160",
+        "160"
+      ],
+      "source": {
+        "path": "/home/dllu/proj/demosaic/.cache/gfx-qualitative-20231231/2023-12-31-17-07-56_DSCF3842_7af769eaa6d030dfad426b272c29c286df13c88b.raf",
+        "sha256": "6b62382150df3d336e2847cfda2a83593e6223295d03f4e481c5326aee72ae7e"
+      },
+      "wall_seconds": 5.358112827001605,
+      "tiled_seconds": 2.5456025599851273,
+      "rgb16_shape": [
+        160,
+        160,
+        3
+      ],
+      "checkpoint_sha256": "6886307318648abfd8cec31fc0b225f740fa12c6df6ebde16e53f67552f17014",
+      "engine": {
+        "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+        "checkpoint_sha256": "6886307318648abfd8cec31fc0b225f740fa12c6df6ebde16e53f67552f17014",
+        "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+        "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+        "gpu": "NVIDIA GB10",
+        "capability": [
+          12,
+          1
+        ],
+        "cuda": "13.0",
+        "tensorrt": "11.4.0.106",
+        "tile": 1152,
+        "batch_size": 1,
+        "plans": {
+          "trunk": {
+            "sha256": "d6f4fca2ed3bc776298ac12a24a93566312632c280f50352dad069bc2fb3f750",
+            "compiled": false
+          },
+          "dino": {
+            "sha256": "306ea48af0cec7b07a216832729661dd0647aaf6fac5b918e5123183e94b9f9d",
+            "compiled": false
+          },
+          "dino-half": {
+            "sha256": "d24571add254801c97422622283dcc28ace4e2044b0a10921f6f0751e3907759",
+            "compiled": false
+          }
+        },
+        "fused_pyramid": false,
+        "pyramid_level": 3,
+        "adaptive_preview": true,
+        "first_encoder_residual_dtype": "float16",
+        "fp16_encoder_graph_sha256": "f5f254862ed4290c85f2ee7819c19b119d7bf9c13d77ac7be786d0e7e4bca27e",
+        "fused_fp32_malvar": true,
+        "combined_fp32_head": true,
+        "ordered_fp32_tail": false,
+        "rgb_output_dot": "fp16 operands, fp32 accumulation",
+        "anchored_fp32_projection": true,
+        "setup_seconds": 0.41519282400258817,
+        "evaluated_tiles": {
+          "trunk": 4,
+          "dino": 1,
+          "dino-half": 3
+        }
+      },
+      "trt_preview_budget": {
+        "limit": 16,
+        "adaptive_native_tiles_in_full_grid": 3,
+        "uniform_half": false
+      },
+      "flow": null,
+      "sidecar": {
+        "path": "/mnt/external/demosaic/runs/native-corpus-100k-v1/mesh-50000/prime.json",
+        "sha256": "78ea70f51ff9eec279944a0eac61302ce70d0ae1c28ef65a2fd9fe4fe42daaf8"
+      }
+    },
+    {
+      "case": "cab",
+      "priming": false,
+      "command": [
+        "/home/dllu/proj/demosaic/.venv/bin/demosaic",
+        "infer",
+        "/mnt/external/demosaic/runs/native-corpus-100k-v1/step050000.safetensors",
+        ".cache/gfx-qualitative-20231231/2023-12-31-17-07-56_DSCF3842_7af769eaa6d030dfad426b272c29c286df13c88b.raf",
+        "/mnt/external/demosaic/runs/native-corpus-100k-v1/mesh-50000/cab-1.tif",
+        "--shot",
+        "0.00128",
+        "--read",
+        "6.5536e-06",
+        "--tensorrt-cache",
+        ".cache/native-corpus-100k/plans",
+        "--native-speed",
+        "--mesh-carriers",
+        "--residual-grain",
+        "--feather-overlap",
+        "--trt-mixed-output",
+        "--trt-preview-limit",
+        "16",
+        "--flat-shading"
+      ],
+      "source": {
+        "path": "/home/dllu/proj/demosaic/.cache/gfx-qualitative-20231231/2023-12-31-17-07-56_DSCF3842_7af769eaa6d030dfad426b272c29c286df13c88b.raf",
+        "sha256": "6b62382150df3d336e2847cfda2a83593e6223295d03f4e481c5326aee72ae7e"
+      },
+      "wall_seconds": 13.908215180999832,
+      "tiled_seconds": 10.560087233025115,
+      "rgb16_shape": [
+        8746,
+        11662,
+        3
+      ],
+      "checkpoint_sha256": "6886307318648abfd8cec31fc0b225f740fa12c6df6ebde16e53f67552f17014",
+      "engine": {
+        "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+        "checkpoint_sha256": "6886307318648abfd8cec31fc0b225f740fa12c6df6ebde16e53f67552f17014",
+        "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+        "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+        "gpu": "NVIDIA GB10",
+        "capability": [
+          12,
+          1
+        ],
+        "cuda": "13.0",
+        "tensorrt": "11.4.0.106",
+        "tile": 1152,
+        "batch_size": 1,
+        "plans": {
+          "trunk": {
+            "sha256": "d6f4fca2ed3bc776298ac12a24a93566312632c280f50352dad069bc2fb3f750",
+            "compiled": false
+          },
+          "dino": {
+            "sha256": "306ea48af0cec7b07a216832729661dd0647aaf6fac5b918e5123183e94b9f9d",
+            "compiled": false
+          },
+          "dino-half": {
+            "sha256": "d24571add254801c97422622283dcc28ace4e2044b0a10921f6f0751e3907759",
+            "compiled": false
+          }
+        },
+        "fused_pyramid": false,
+        "pyramid_level": 3,
+        "adaptive_preview": true,
+        "first_encoder_residual_dtype": "float16",
+        "fp16_encoder_graph_sha256": "f5f254862ed4290c85f2ee7819c19b119d7bf9c13d77ac7be786d0e7e4bca27e",
+        "fused_fp32_malvar": true,
+        "combined_fp32_head": true,
+        "ordered_fp32_tail": false,
+        "rgb_output_dot": "fp16 operands, fp32 accumulation",
+        "anchored_fp32_projection": true,
+        "setup_seconds": 0.4771191540057771,
+        "evaluated_tiles": {
+          "trunk": 88,
+          "dino": 3,
+          "dino-half": 85
+        }
+      },
+      "trt_preview_budget": {
+        "limit": 16,
+        "adaptive_native_tiles_in_full_grid": 3,
+        "uniform_half": false
+      },
+      "flow": null,
+      "sidecar": {
+        "path": "/mnt/external/demosaic/runs/native-corpus-100k-v1/mesh-50000/cab-1.json",
+        "sha256": "794e0206e9be32a392a1584d7fc89552486a55bb7ca25f767dc8dbbadb8512d4"
+      }
+    },
+    {
+      "case": "platform",
+      "priming": false,
+      "command": [
+        "/home/dllu/proj/demosaic/.venv/bin/demosaic",
+        "infer",
+        "/mnt/external/demosaic/runs/native-corpus-100k-v1/step050000.safetensors",
+        ".cache/gfx-qualitative-20231231/2023-12-31-17-13-27_DSCF3879_0412de8b8eaac075351e2fe2605cd2558376d7f4.raf",
+        "/mnt/external/demosaic/runs/native-corpus-100k-v1/mesh-50000/platform-1.tif",
+        "--shot",
+        "0.00128",
+        "--read",
+        "6.5536e-06",
+        "--tensorrt-cache",
+        ".cache/native-corpus-100k/plans",
+        "--native-speed",
+        "--mesh-carriers",
+        "--residual-grain",
+        "--feather-overlap",
+        "--trt-mixed-output",
+        "--trt-preview-limit",
+        "16",
+        "--flat-shading"
+      ],
+      "source": {
+        "path": "/home/dllu/proj/demosaic/.cache/gfx-qualitative-20231231/2023-12-31-17-13-27_DSCF3879_0412de8b8eaac075351e2fe2605cd2558376d7f4.raf",
+        "sha256": "15b98ea5d27a88a698cc8fd350fa433ff953aa570b379d7feab975c4a8b60634"
+      },
+      "wall_seconds": 13.885143324005185,
+      "tiled_seconds": 10.67750843099202,
+      "rgb16_shape": [
+        8746,
+        11662,
+        3
+      ],
+      "checkpoint_sha256": "6886307318648abfd8cec31fc0b225f740fa12c6df6ebde16e53f67552f17014",
+      "engine": {
+        "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+        "checkpoint_sha256": "6886307318648abfd8cec31fc0b225f740fa12c6df6ebde16e53f67552f17014",
+        "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+        "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+        "gpu": "NVIDIA GB10",
+        "capability": [
+          12,
+          1
+        ],
+        "cuda": "13.0",
+        "tensorrt": "11.4.0.106",
+        "tile": 1152,
+        "batch_size": 1,
+        "plans": {
+          "trunk": {
+            "sha256": "d6f4fca2ed3bc776298ac12a24a93566312632c280f50352dad069bc2fb3f750",
+            "compiled": false
+          },
+          "dino": {
+            "sha256": "306ea48af0cec7b07a216832729661dd0647aaf6fac5b918e5123183e94b9f9d",
+            "compiled": false
+          },
+          "dino-half": {
+            "sha256": "d24571add254801c97422622283dcc28ace4e2044b0a10921f6f0751e3907759",
+            "compiled": false
+          }
+        },
+        "fused_pyramid": false,
+        "pyramid_level": 3,
+        "adaptive_preview": true,
+        "first_encoder_residual_dtype": "float16",
+        "fp16_encoder_graph_sha256": "f5f254862ed4290c85f2ee7819c19b119d7bf9c13d77ac7be786d0e7e4bca27e",
+        "fused_fp32_malvar": true,
+        "combined_fp32_head": true,
+        "ordered_fp32_tail": false,
+        "rgb_output_dot": "fp16 operands, fp32 accumulation",
+        "anchored_fp32_projection": true,
+        "setup_seconds": 0.4091726740007289,
+        "evaluated_tiles": {
+          "trunk": 88,
+          "dino": 2,
+          "dino-half": 86
+        }
+      },
+      "trt_preview_budget": {
+        "limit": 16,
+        "adaptive_native_tiles_in_full_grid": 2,
+        "uniform_half": false
+      },
+      "flow": null,
+      "sidecar": {
+        "path": "/mnt/external/demosaic/runs/native-corpus-100k-v1/mesh-50000/platform-1.json",
+        "sha256": "e5acf0030ae19228a4a91d05b5f3f906f6d5c64caa0420b94c9470998a19d176"
+      }
+    }
+  ]
+}

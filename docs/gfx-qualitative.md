@@ -3,7 +3,7 @@
 **Review map updated November 29, 2026.** This page retains checkpoint-specific
 historical boards. Use these reports for the current completed comparisons:
 
-- [Native Corpus 50k EMA](native-corpus-100k.md#update-50000) keeps the coarse fence diamonds and improves the building-bracket openings. The foliage and background remain mottled. A faint cast remains in the plain sky. [Flat shading and residual grain suppression](native-corpus-grain.md#update-50000) produce a smoother sky.
+- [Native Corpus 50k EMA](native-corpus-100k.md#update-50000) keeps the coarse fence diamonds and improves the building-bracket openings. The foliage and background remain mottled. A faint cast remains in the plain sky. [Flat shading and residual grain suppression](native-corpus-grain.md#update-50000) produce a smoother sky. [Bounded wire fitting](native-corpus-mesh.md#real-captures-and-runtime) preserved all four displayed panels.
 
 - [Native Corpus 18k EMA](native-corpus-100k.md#update-18000) retains the coarse diamonds and several building-bracket openings. Foliage edges separate against a grainy background and the sky retains a faint cast. [A residual grain comparison](native-corpus-grain.md#faint-texture-and-false-crossings) covers these same four ROIs with both deployment corrections.
 

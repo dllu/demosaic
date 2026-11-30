@@ -71,3 +71,61 @@ def test_two_weak_exterior_waves_recover_signed_local_contrast(colors):
     flat, measured = refine_scene_carriers(parent, np.full_like(phases, 0.08), *args)
     assert not measured
     np.testing.assert_array_equal(flat, parent)
+
+
+def test_bounded_mesh_uses_the_full_grid_for_odd_rois_and_leaves_adc_alone(monkeypatch):
+    import torch
+
+    from demosaic import bounded_mesh
+
+    height, width = 769, 779
+    y, x = np.indices((height, width), dtype=np.float32)
+    strong = np.cos(2 * np.pi * (0.1171875 * x + 0.07421875 * y) + 0.8)
+    weak = np.cos(2 * np.pi * (0.08984375 * x - 0.072265625 * y) - 0.9)
+    truth = 0.08 + 0.0025 * strong + 0.0018 * weak
+    shot, read = 0.00128, 6.5536e-6
+    rng = np.random.default_rng(225)
+    raw = (truth + rng.normal(size=truth.shape) * np.sqrt(shot * truth + read)).astype(np.float32)
+
+    def flat_parent(model, raw, colors, *, roi=None, **kwargs):
+        x, y, w, h = roi if roi else (0, 0, width, height)
+        return torch.full((3, h, w), 0.08), {"sensor_roi": {"xywh": [x, y, w, h]}}
+
+    monkeypatch.setattr(bounded_mesh, "restore_tiled", flat_parent)
+    colors = PATTERNS["GRBG"]
+    full, info = bounded_mesh.restore_with_mesh(None, raw, colors, shot=shot, read=read)
+    assert 0 < info["bounded_mesh"]["changed_in_extent"] <= bounded_mesh.MAX_DELIVERED
+    for roi in [(295, 315, 161, 157), (width - 3, height - 3, 3, 3)]:
+        x, y, w, h = roi
+        small, stats = bounded_mesh.restore_with_mesh(
+            None, raw, colors, shot=shot, read=read, roi=roi
+        )
+        torch.testing.assert_close(small, full[:, y : y + h, x : x + w], rtol=0, atol=0)
+        assert (
+            stats["bounded_mesh"]["selected_on_full_frame"]
+            == info["bounded_mesh"]["selected_on_full_frame"]
+        )
+        assert stats["sensor_roi"]["xywh"] == list(roi)
+    clean, stats = bounded_mesh.restore_with_mesh(
+        None, torch.from_numpy(raw), colors, shot=0, read=0
+    )
+    assert stats["bounded_mesh"]["tested_on_full_frame"] == 0
+    torch.testing.assert_close(clean, torch.full_like(clean, 0.08), atol=0, rtol=0)
+
+
+def test_cli_allows_native_mesh_and_flat_shading():
+    from demosaic.cli import parser, resolve_inference_profile
+
+    args = parser().parse_args(
+        [
+            "infer",
+            "weights.pt",
+            "photo.raf",
+            "linear.tif",
+            "--native-speed",
+            "--flat-shading",
+            "--mesh-carriers",
+        ]
+    )
+    resolve_inference_profile(args)
+    assert args.mesh_carriers and args.flat_shading and args.trt_adaptive_preview

@@ -18,6 +18,11 @@ from demosaic.trt_inference import prepare_tensorrt
 
 
 def main(args):
+    restore = restore_tiled
+    if args.mesh_carriers:
+        from demosaic.bounded_mesh import restore_with_mesh
+
+        restore = restore_with_mesh
     source = Path("docs/results/fast-scene-102-v1/sheet.json")
     rows = json.loads(source.read_text())["rows"]
     scenes = []
@@ -53,7 +58,7 @@ def main(args):
         mixed_output=args.trt_mixed_output,
     )
     del state
-    frame, stats = restore_tiled(
+    frame, stats = restore(
         model,
         raw,
         obs.colors,
@@ -147,6 +152,7 @@ def main(args):
                     else {}
                 ),
                 **({"residual_grain": stats["residual_grain"]} if args.residual_grain else {}),
+                **({"bounded_mesh": stats["bounded_mesh"]} if args.mesh_carriers else {}),
                 "rows": results,
                 "means": {
                     k: float(np.mean([r["scores"][k]["psnr"] for r in results]))
@@ -168,6 +174,7 @@ if __name__ == "__main__":
     p.add_argument("--flat-shading", action="store_true")
     p.add_argument("--trt-preview-limit", type=int, metavar="TILES")
     p.add_argument("--trt-mixed-output", action="store_true")
+    p.add_argument("--mesh-carriers", action="store_true")
     p.add_argument("--residual-grain", action="store_true")
     p.add_argument("--feather-overlap", action="store_true")
     p.add_argument("--native-grid", nargs=2, type=int, metavar=("TILE", "OVERLAP"))

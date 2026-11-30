@@ -91,6 +91,8 @@ def main(args):
             ]
         if args.flow is not None:
             cmd += ["--detail-flow", str(args.flow), "--flow-strength", "1", "--flow-steps", "2"]
+        if args.mesh_carriers:
+            cmd += ["--mesh-carriers"]
         if args.residual_grain:
             cmd += ["--residual-grain"]
         if args.feather_overlap:
@@ -149,6 +151,7 @@ if __name__ == "__main__":
     parser.add_argument("--flat-shading", action="store_true")
     parser.add_argument("--trt-preview-limit", type=int, metavar="TILES")
     parser.add_argument("--trt-mixed-output", action="store_true")
+    parser.add_argument("--mesh-carriers", action="store_true")
     parser.add_argument("--residual-grain", action="store_true")
     parser.add_argument("--feather-overlap", action="store_true")
     parser.add_argument("--native-grid", nargs=2, type=int, metavar=("TILE", "OVERLAP"))

@@ -49,7 +49,7 @@ def _frequencies(green, highpass, mask, sectors, shot, read):
     return result
 
 
-def refine_scene_carriers(parent, raw, colors, x, y, shot, read, wb, matrix):
+def refine_scene_carriers(parent, raw, colors, x, y, shot, read, wb, matrix, *, short_guard=False):
     """Refine a 160px RGB cell only when two exterior waves recur around the query.
 
     The 512px field excludes the cell and a 20px halo when nominating frequency,
@@ -109,11 +109,15 @@ def refine_scene_carriers(parent, raw, colors, x, y, shot, read, wb, matrix):
         existing = 2 * gaussian_filter(parent_band * template, 16, truncate=3) / transfer
         measured = np.zeros_like(existing)
         support = []
+        short = []
         for i, p in enumerate(planes):
             offset = 2 * np.pi * (fx * (p % 2) + fy * (p // 2))
             signed = highpass[i] * np.cos(angle + offset + phi)
             # Interpolate each green estimate at its own native CFA offset.
             coords = [(ys + ry - p // 2) / 2, (xs + rx - p % 2) / 2]
+            if short_guard:
+                near = gaussian_filter(signed, 3, truncate=3)
+                short.append(2 * map_coordinates(near, coords, order=1, mode="nearest") / transfer)
             for sigma in (5, 8):
                 filtered = gaussian_filter(signed, sigma, truncate=3)
                 sample = map_coordinates(filtered, coords, order=1, mode="nearest") / transfer
@@ -128,6 +132,11 @@ def refine_scene_carriers(parent, raw, colors, x, y, shot, read, wb, matrix):
         target = prob * (0.6 * amplitude + 0.4 * np.clip(measured, 0, 1.5 * amplitude))
         z = np.minimum(*support) / np.sqrt(np.maximum(variance, 1e-12) / (2 * np.pi * 5**2))
         weight = np.clip((z + 0.25) / 1.75, 0, 1) * prob
+        if short_guard:
+            # A six-sensor-pixel scale reduces transfer across interruptions in a real wire.
+            stderr = np.sqrt(np.maximum(variance, 1e-12) / (4 * np.pi * 3**2))
+            near_z = (short[0] + short[1]) / (2 * stderr)
+            weight *= np.clip((near_z + 0.5) / 2, 0, 1)
         residual += weight * np.clip(target - existing, 0, amplitude) * template
 
     edge = np.clip(np.minimum(np.arange(CELL) + 0.5, CELL - 0.5 - np.arange(CELL)) / 12, 0, 1)

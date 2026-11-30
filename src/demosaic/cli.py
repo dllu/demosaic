@@ -182,6 +182,11 @@ def parser():
         action="store_true",
         help="Use native Bayer tiles at 1152/64, batch one and mixed-precision TensorRT on GB10",
     )
+    infer.add_argument(
+        "--mesh-carriers",
+        action="store_true",
+        help="Fit recurring wire detail in at most 32 RAW-supported native regions (requires the eval extra)",
+    )
     scene_modes.add_argument(
         "--fast-scene-detail",
         action="store_true",
@@ -384,6 +389,10 @@ def dump(path, data):
 
 
 def resolve_inference_profile(args):
+    if getattr(args, "mesh_carriers", False) and (args.fast_scene_detail or args.scene_detail):
+        raise ValueError(
+            "--mesh-carriers already includes native wire fitting; choose one detail mode"
+        )
     if getattr(args, "residual_grain", False) and args.fast_scene_detail:
         raise ValueError("--residual-grain operates on native-resolution tiles")
     if args.native_speed and args.fast_scene_detail:
@@ -582,6 +591,10 @@ def main(argv=None):
                 from .fast_scene import restore_fast_scene
 
                 restore = restore_fast_scene
+            elif args.mesh_carriers:
+                from .bounded_mesh import restore_with_mesh
+
+                restore = restore_with_mesh
             rgb, stats = restore(
                 model,
                 raw,

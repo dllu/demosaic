@@ -21,6 +21,11 @@ BASE = Path("docs/results/scene-detail-v2")
 
 
 def main(args):
+    restore = restore_tiled
+    if args.mesh_carriers:
+        from demosaic.bounded_mesh import restore_with_mesh
+
+        restore = restore_with_mesh
     torch.set_num_threads(4)
     exposure.IMAGES = args.out / "images"
     exposure.IMAGES.mkdir(exist_ok=True, parents=True)
@@ -96,7 +101,7 @@ def main(args):
                 (label, view[24:184, 8 + i * 168 : 168 + i * 168]) for i, label in enumerate(labels)
             ]
             noise = {k: row[k] for k in ("shot", "read")} if group == "gfx" else row["noise"]
-            restored, stats = restore_tiled(
+            restored, stats = restore(
                 model,
                 raw,
                 color_indices(metadata.pattern),
@@ -124,6 +129,7 @@ def main(args):
                         else {}
                     ),
                     **({"residual_grain": stats["residual_grain"]} if args.residual_grain else {}),
+                    **({"bounded_mesh": stats["bounded_mesh"]} if args.mesh_carriers else {}),
                     "baseline_board": prior,
                     "panels": [p[0] for p in panels],
                     "board": reference(exposure.IMAGES / (name + ".png")),
@@ -135,7 +141,7 @@ def main(args):
         recipe = SceneRecipe(**row["recipe"])
         obs = observe_scene(source_pixels(row, index), recipe)
         raw = unpack(obs.packed[None])[0, 0]
-        result, _ = restore_tiled(
+        result, _ = restore(
             model,
             raw,
             obs.colors,
@@ -180,6 +186,7 @@ def main(args):
     out = {
         "checkpoint": binding,
         "weights": "EMA",
+        **({"bounded_mesh": True} if args.mesh_carriers else {}),
         "policy": opts,
         **({"mixed_output": True} if args.trt_mixed_output else {}),
         "flow": reference(args.flow) if args.flow else None,
@@ -200,6 +207,7 @@ if __name__ == "__main__":
     p.add_argument("--flat-shading", action="store_true")
     p.add_argument("--trt-preview-limit", type=int, metavar="TILES")
     p.add_argument("--trt-mixed-output", action="store_true")
+    p.add_argument("--mesh-carriers", action="store_true")
     p.add_argument("--residual-grain", action="store_true")
     p.add_argument("--feather-overlap", action="store_true")
     p.add_argument("--native-grid", nargs=2, type=int, metavar=("TILE", "OVERLAP"))
