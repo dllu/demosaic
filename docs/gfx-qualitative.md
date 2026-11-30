@@ -3,6 +3,8 @@
 **Review map updated November 30, 2026.** This page retains checkpoint-specific
 historical boards. Use these reports for the current completed comparisons:
 
+- [Platform and cab fences at the same station](comparisons/fence-replay.md) compares the released modes with darktable, RawNIND, V37 and V112 at the original platform coordinates.
+
 - [Native 100k, mixed 1472/16 export](native-corpus-budget.md#real-camera-review) has an even sky and connected coarse diamonds. Several bracket openings survive. The fence background and foliage remain coarser than full Corpus.
 
 - [Completed native Corpus 100k EMA](native-corpus-100k.md#completed-100000-update-retrain) preserves connected coarse diamonds, foliage outlines and several building-bracket openings. Mottling persists behind the fence and the plain sky retains a faint cast.

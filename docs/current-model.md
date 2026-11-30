@@ -10,7 +10,7 @@
 | Fixed 427-photo mean | 36.633 dB | 37.247 dB |
 | Known / unseen camera panels | 54.126 / 53.920 dB | 54.337 / 53.978 dB |
 
-The scores compare the EMA checkpoints in the benchmark's FP32 evaluation policy. The shipping GPU commands use mixed precision. In the Ochanomizu crop, Quality retains more diagonal texture than Fast. Both miss fine wire crossings visible in the separate ISO 100 exposure. Fast applies a noise-aware grain filter, smooth-field correction and feathered overlaps. Quality uses the full restoration network without a post-process wire fit. [Native comparison](comparisons/README.md) · [Speed and image quality](native-corpus-budget.md) · [Comparable PSNR history](performance-history.md)
+The benchmark uses the EMA checkpoints in FP32. The released GPU modes use mixed precision. On the Ochanomizu platform fence both resolve diamonds that RawNIND renders as beads. Quality traces the wires more continuously. The much darker cab mesh exposes a limit of Fast even with its grain filter disabled. Transferring a noise profile from another ISO 6400 frame recovers some diagonal texture in both modes. [Matched crops and filter controls](comparisons/fence-replay.md) · [Speed and image quality](native-corpus-budget.md) · [Comparable PSNR history](performance-history.md)
 
 ## Checkpoints
 

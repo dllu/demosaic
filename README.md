@@ -27,19 +27,19 @@ Weights download on first use. Fast also builds GPU-specific engines on the firs
 
 ## Ochanomizu at ISO 6400
 
-Two 160×160 crops from a Fujifilm GFX100S photograph show the fine green fence beside the train cab. The columns show darktable **AMaZE + profiled wavelet denoising**, **RawNIND** (pre-upsampled), **Fast**, **Quality**, and an independent **ISO 100** exposure.
+These are two different fences at the same station, photographed with a Fujifilm GFX100S. On the **platform fence** (top), RawNIND turns the wires into rows of beads. Fast retains the diamonds with some breaks. Quality follows the thin wires more continuously. On the **much darker cab mesh** (bottom), Fast smooths away most crossings. RawNIND and Quality retain fragments of the diagonals. Darktable uses AMaZE and its profiled wavelet denoiser in both rows.
 
-![Two native fence crops comparing darktable, RawNIND, Fast, Quality and the independent reference](docs/comparisons/ochanomizu.png)
+![Native crops of the platform fence and cab mesh, each comparing darktable, RawNIND, Fast, Quality and the ISO 100 reference](docs/comparisons/ochanomizu-fences.png)
 
-At +4 EV the darktable crop retains visible grain. Fast smooths the dark panel. RawNIND and Quality retain more diagonal structure in the lower row, but the individual wire crossings are much clearer in the ISO 100 exposure. The reference differs in aperture, exposure time and motion. DSCF3842 origins (806, 6489) and (1026, 6449), shot/read 0.00128/6.5536e−6 for both project modes. [Full-size board, hashes, darktable settings and registration](docs/comparisons/README.md)
+Each cell spans 160×160 sensor pixels. The platform crop is DSCF3879 at (2240, 6000), displayed at +2 EV. The cab crop is DSCF3842 at (1026, 6449), displayed at +4 EV. Each ISO 100 reference is a separate, longer exposure at f/5.6. [Original-size crops, noise settings, checkpoint hashes and both cab regions](docs/comparisons/fence-replay.md)
 
 ## Two crops with exact targets
 
-The Almaty rooftop and Handorf brickwork have known clean pixels. Each row shows the same 160×160 crop before and after Fast restoration. The wheel spokes and timber frame survive while some mortar lines and rooftop markings merge.
+Here the clean RGB pixels are known. Both modes preserve bark fissures and individual hairs that RawNIND blurs. Some of the finest fur still merges together. The rows use the same frozen Bayer observations for every method, with simulated ISO 12800 noise, a 160×160 crop at (48, 48) and no display exposure lift.
 
-![Noisy observation, Fast restoration and exact clean target for roofs and brickwork](docs/comparisons/exact-targets.png)
+![Native bark and fur crops showing noisy input, RawNIND, Fast, Quality and the exact target](docs/comparisons/bark-fur.png)
 
-Nikolai Bulykin and Friedrich Haag, CC BY-SA 4.0. GRBG, capture ×0.125, display ×8, same noise coefficients as above. Local crop origins (286, 295) and (299, 314). Fast EMA SHA256 starts `8bc0a42f`. [Source pages, exact coordinates, checkpoint hash and render settings](docs/results/native-corpus-100k/step100000-grain1472/readme-gallery.json)
+Bark by Derek Ramsey (CC BY-SA 2.5), raccoon by Korall (CC BY 3.0). [Credits, transformations and crop scores](docs/comparisons/fence-replay.md#bark-and-fur-with-exact-targets) · [Rooftop and brickwork examples](docs/comparisons/README.md#exact-photographic-targets)
 
 ## How it works
 

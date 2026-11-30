@@ -1,4 +1,4 @@
-"""Build the README boards from the documented exports and immutable comparison pixels."""
+"""Build the two cab crops and the rooftop and façade triplets from their original exports."""
 
 import argparse
 import hashlib

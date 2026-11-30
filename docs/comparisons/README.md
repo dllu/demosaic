@@ -1,5 +1,7 @@
 # Ochanomizu station, Tokyo
 
+[Compare the platform fence and the fine cab mesh](fence-replay.md) with darktable, the stronger RawNIND release, Fast and Quality. The comparison also revisits V37 and V112 and includes bark and fur with exact targets. The original two cab crops and their processing details follow.
+
 The installed inference wheel exported the full 101.996 MP cab frame in **8.64 s with Fast** and **31.98 s with Quality** on the GB10, including process launch, automatic noise conditioning, linear TIFF, JSON and exit. Both used cached weights. Fast used cached engines. These are single-frame observations; the nine-camera-file speed study is linked from the [model guide](../current-model.md).
 
 The two rows are the left and right sections of the green wire fence beside the red train cab. Each cell contains 160×160 original sensor pixels from the same viewpoint. The ISO 6400 input is DSCF3842 from a Fujifilm GFX100S, photographed by Daniel Lawrence Lu (DLLU) on December 31, 2023 at f/1.7, 1/300 s.

@@ -4,7 +4,7 @@
 | --- | --- |
 | Restore a RAW, view the result or reuse a noise profile | [Inference guide](usage.md) |
 | Choose between Fast and Quality | [Model guide](current-model.md) |
-| Compare both modes with darktable and RawNIND | [Ochanomizu native crops and method](comparisons/README.md) |
+| Compare both modes with darktable and RawNIND | [Platform fence, cab mesh, bark and fur](comparisons/fence-replay.md) |
 | Inspect known targets, other cameras or timings | [Fast benchmark](native-corpus-budget.md) · [Quality benchmark](full-corpus-long100k.md) · [PSNR history](performance-history.md) |
 | Inspect the full platform or cab-fence reviews | [Platform, foliage, sky and chain link](gfx-qualitative.md) · [Cab fence and camera JPEGs](gfx-green-mesh.md) |
 | Trace a Wikimedia photograph to its creator and license | [Image credits](credits/README.md) |
