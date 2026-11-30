@@ -9,6 +9,7 @@ from pathlib import Path
 
 import tifffile
 
+from demosaic.cli import linear_headroom_arg
 from demosaic.experiments.artifacts import reference
 from demosaic.safety import writable_path
 
@@ -73,6 +74,8 @@ def main(args):
             "--tensorrt-cache",
             str(args.plans),
         ]
+        if args.linear_headroom is not None:
+            cmd += ["--linear-headroom", str(args.linear_headroom)]
         if args.native_rgb:
             cmd += ["--native-speed"]
             if args.native_grid:
@@ -126,6 +129,7 @@ def main(args):
                 "wall_seconds": wall,
                 "tiled_seconds": side["seconds"],
                 "rgb16_shape": shape,
+                "linear_headroom": side["linear_headroom"],
                 "checkpoint_sha256": side["checkpoint_sha256"],
                 "engine": side["tensorrt" if args.native_rgb else "packed_tensorrt"],
                 **(
@@ -147,6 +151,7 @@ if __name__ == "__main__":
     parser.add_argument("work", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--plans", type=Path, default=Path(".cache/unfolded-research/plans"))
+    parser.add_argument("--linear-headroom", type=linear_headroom_arg)
     parser.add_argument("--flow", type=Path)
     parser.add_argument("--flat-shading", action="store_true")
     parser.add_argument("--trt-preview-limit", type=int, metavar="TILES")
