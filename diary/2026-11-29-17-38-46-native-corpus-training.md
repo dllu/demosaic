@@ -9,3 +9,5 @@ The first 1k checkpoint finished its [broad numerical and native review](../docs
 A RAW-supported correction to the block means reduced sky mottling while retaining the trained native detail. Eight fresh exports took 9.11–9.51 s. [Exact targets, both GFX reviews and timing](../docs/native-corpus-100k.md#correcting-flat-shading-within-the-export-budget)
 
 The [5k progress review](../docs/native-corpus-100k.md#update-5000) improved 31/32 photo windows against 1k and exported all eight 102 MP cases in under ten seconds. Both real fence reviews exposed visible tile boundaries.
+
+The full 5k evaluation reached 35.472 dB on fixed photos and 54.000/53.506 dB on known/unseen CFA. [Bound checkpoint and chart](../docs/performance-history.md)

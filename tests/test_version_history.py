@@ -124,7 +124,7 @@ def test_packed_history_binds_all_four_comparable_endpoints_and_composed_flow():
 
 def test_native_corpus_history_reproduces_the_source_bound_registry():
     points, evidence = history.collect_native_corpus()
-    path = history.REPO / "docs/results/version-PSNR-history-corpus-v18.json"
+    path = history.REPO / "docs/results/version-PSNR-history-corpus-v19.json"
     registry = json.loads(path.read_text())
     assert points and all(point in registry["points"] for point in points)
     assert all(item in registry["sources"] for item in evidence)
