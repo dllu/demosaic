@@ -3,7 +3,7 @@
 **Review map updated November 29, 2026.** This page retains checkpoint-specific
 historical boards. Use these reports for the current completed comparisons:
 
-- [Native Corpus 18k EMA](native-corpus-100k.md#update-18000) retains the coarse diamonds and several building-bracket openings. Foliage edges separate against a grainy background and the sky retains a faint cast.
+- [Native Corpus 18k EMA](native-corpus-100k.md#update-18000) retains the coarse diamonds and several building-bracket openings. Foliage edges separate against a grainy background and the sky retains a faint cast. [A residual grain comparison](native-corpus-grain.md#faint-texture-and-false-crossings) covers these same four ROIs with both deployment corrections.
 
 - [Native Corpus 5k EMA](native-corpus-100k.md#update-5000) shows coarse wire diamonds and foliage against a mottled background. Fine building bracket openings remain weak. The [taper and shading correction](native-corpus-deployment.md#tile-seams-and-flat-shading) reduces sky green RMS from 15.43 to 2.82 DN16.
 

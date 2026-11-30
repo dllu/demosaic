@@ -508,3 +508,28 @@ def test_feathering_reduces_tile_boundary_jumps_and_preserves_irregular_roi():
     )
     torch.testing.assert_close(crop, blended[:, 37:, 103:], atol=1e-6, rtol=0)
     assert torch.isfinite(blended).all()
+
+
+def test_residual_grain_roi_uses_the_full_grid_and_adc_bypasses():
+    model = LatticeModel(8, packed=False, dino=False)
+    raw = torch.randn((81, 119), generator=torch.Generator().manual_seed(12)) * 0.004 + 0.035
+    opts = {"tile": 64, "overlap": 16, "batch_size": 3, "device": "cpu", "precision": "float32"}
+    colors = color_indices("RGGB")
+    for shot, read in ((0.00128, 6.5536e-6), (0.0, 0.0)):
+        full, stats = restore_tiled(
+            model, raw, colors, shot=shot, read=read, residual_grain=True, **opts
+        )
+        crop, _ = restore_tiled(
+            model,
+            raw,
+            colors,
+            shot=shot,
+            read=read,
+            roi=(27, 19, 45, 53),
+            residual_grain=True,
+            **opts,
+        )
+        torch.testing.assert_close(crop, full[:, 19:72, 27:72], atol=1e-7, rtol=0)
+        plain, _ = restore_tiled(model, raw, colors, shot=shot, read=read, **opts)
+        assert stats["residual_grain"]["applied"] == bool(shot)
+        assert torch.equal(plain, full) == (shot == 0)

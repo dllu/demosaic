@@ -66,6 +66,7 @@ def main(args):
         fused_vst=args.native_rgb,
         flat_shading=args.flat_shading,
         feather_overlap=args.feather_overlap,
+        residual_grain=args.residual_grain,
         trt_preview_limit=args.trt_preview_limit,
         packed_guide_size=args.guide_size,
         batch_size=1,
@@ -145,6 +146,7 @@ def main(args):
                     if args.feather_overlap
                     else {}
                 ),
+                **({"residual_grain": stats["residual_grain"]} if args.residual_grain else {}),
                 "rows": results,
                 "means": {
                     k: float(np.mean([r["scores"][k]["psnr"] for r in results]))
@@ -166,6 +168,7 @@ if __name__ == "__main__":
     p.add_argument("--flat-shading", action="store_true")
     p.add_argument("--trt-preview-limit", type=int, metavar="TILES")
     p.add_argument("--trt-mixed-output", action="store_true")
+    p.add_argument("--residual-grain", action="store_true")
     p.add_argument("--feather-overlap", action="store_true")
     p.add_argument("--native-grid", nargs=2, type=int, metavar=("TILE", "OVERLAP"))
     p.add_argument(

@@ -27,6 +27,8 @@ def main(args):
     model, state = load_checkpoint(args.checkpoint, "cuda")
     binding = {"path": str(args.checkpoint.resolve()), "sha256": state["loaded_sha256"]}
     opts = {"tile": 512, "overlap": 64, "batch_size": 4, "precision": "float16", "device": "cuda"}
+    if args.residual_grain:
+        opts["residual_grain"] = True
     if args.feather_overlap:
         opts["feather_overlap"] = True
     if args.trt_preview_limit is not None:
@@ -121,6 +123,7 @@ def main(args):
                         if args.trt_preview_limit is not None
                         else {}
                     ),
+                    **({"residual_grain": stats["residual_grain"]} if args.residual_grain else {}),
                     "baseline_board": prior,
                     "panels": [p[0] for p in panels],
                     "board": reference(exposure.IMAGES / (name + ".png")),
@@ -197,6 +200,7 @@ if __name__ == "__main__":
     p.add_argument("--flat-shading", action="store_true")
     p.add_argument("--trt-preview-limit", type=int, metavar="TILES")
     p.add_argument("--trt-mixed-output", action="store_true")
+    p.add_argument("--residual-grain", action="store_true")
     p.add_argument("--feather-overlap", action="store_true")
     p.add_argument("--native-grid", nargs=2, type=int, metavar=("TILE", "OVERLAP"))
     p.add_argument(

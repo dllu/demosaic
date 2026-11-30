@@ -298,6 +298,7 @@ def restore_tiled(
     partial_clipping=False,
     flat_shading=False,
     feather_overlap=False,
+    residual_grain=False,
     trt_preview_limit=None,
     roi=None,
 ):
@@ -448,6 +449,17 @@ def restore_tiled(
         if matrix is None
         else torch.as_tensor(matrix, device=device, dtype=torch.float32).reshape(1, 3, 3)
     )
+    grain_filter = None
+    if residual_grain:
+        from .residual_grain import LUMINANCE_RETAINED, VARIANCE_FRACTION, prepare_grain_filter
+
+        if shot or read:
+            grain_filter = prepare_grain_filter(device_wb, device_matrix, device, shot, read)
+        optional_stats["residual_grain"] = {
+            "applied": grain_filter is not None,
+            "variance_fraction": VARIANCE_FRACTION,
+            "luminance_correction_retained": 1 - LUMINANCE_RETAINED,
+        }
     model.eval()
     if hasattr(model, "set_noise"):
         model.set_noise(shot, read)
@@ -676,10 +688,13 @@ def restore_tiled(
                         trt_engines[name].counts.tiles = trt_engines[name].tiles + len(current)
                 else:
                     outputs = predictor(tiles, variance, batch_colors, batch_wb, batch_matrix)
+            outputs = outputs.float()
+            if grain_filter is not None:
+                outputs = grain_filter(outputs)
             ready = (
-                pipeline.queue(outputs.float(), current)
+                pipeline.queue(outputs, current)
                 if pipeline is not None
-                else (outputs.float().cpu(), current)
+                else (outputs.cpu(), current)
             )
             compute_seconds += time.perf_counter() - compute_started
             if ready is not None:

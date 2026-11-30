@@ -171,6 +171,11 @@ def parser():
         action="store_true",
         help="Taper the outer 16 pixels at tile overlaps to suppress straight color seams",
     )
+    infer.add_argument(
+        "--residual-grain",
+        action="store_true",
+        help="Suppress residual color and luminance grain on native tiles using the sensor noise prior",
+    )
     scene_modes = infer.add_mutually_exclusive_group()
     infer.add_argument(
         "--native-speed",
@@ -379,6 +384,8 @@ def dump(path, data):
 
 
 def resolve_inference_profile(args):
+    if getattr(args, "residual_grain", False) and args.fast_scene_detail:
+        raise ValueError("--residual-grain operates on native-resolution tiles")
     if args.native_speed and args.fast_scene_detail:
         raise ValueError("Choose native-resolution or spatially binned inference")
     if args.native_speed and args.tensorrt_cache is None:
@@ -598,6 +605,7 @@ def main(argv=None):
                 neutral_highlights=args.neutral_highlights,
                 flat_shading=args.flat_shading,
                 **({"feather_overlap": True} if args.feather_overlap else {}),
+                **({"residual_grain": True} if args.residual_grain else {}),
                 **(
                     {"trt_preview_limit": args.trt_preview_limit}
                     if args.trt_preview_limit is not None
