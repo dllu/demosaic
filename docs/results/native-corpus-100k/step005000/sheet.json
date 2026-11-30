@@ -1,0 +1,2618 @@
+{
+  "checkpoint_sha256": "27a469ec1d86915dd870c7e4ee0f25e394e920885e1e8cda89ea179dfca989bd",
+  "control": {
+    "path": "/home/dllu/proj/demosaic/docs/results/fast-scene-102-v1/sheet.json",
+    "sha256": "f634491296ccda9c8e0c5b6c2dd3292e06a6949dd3ce689222578e1b0eb99fe2"
+  },
+  "engine": {
+    "graph_sha256": "2625d661bac7448166292e4729318cf321235d491855bdb618e81304dc2db9b6",
+    "checkpoint_sha256": "27a469ec1d86915dd870c7e4ee0f25e394e920885e1e8cda89ea179dfca989bd",
+    "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+    "dino_revision": "421020015aa4266363db803b6049a529999afb1e",
+    "gpu": "NVIDIA GB10",
+    "capability": [
+      12,
+      1
+    ],
+    "cuda": "13.0",
+    "tensorrt": "11.4.0.106",
+    "tile": 1152,
+    "batch_size": 1,
+    "plans": {
+      "trunk": {
+        "sha256": "6c8274a6ef81d0b9df5ecb28e29745b1a8949d66df5e0346a290886f150d48b9",
+        "compiled": true
+      },
+      "dino": {
+        "sha256": "4e27849d0d21f66b92f66b7f1023f8178e34129d113d9b68fe72e099cd0679bc",
+        "compiled": true
+      },
+      "dino-half": {
+        "sha256": "cd38c1d6eb53a8861b5bfc92c569da1581ce68d2189f96cbfef7a0ed58bacc6b",
+        "compiled": true
+      }
+    },
+    "fused_pyramid": false,
+    "pyramid_level": 3,
+    "adaptive_preview": true,
+    "first_encoder_residual_dtype": "float16",
+    "fp16_encoder_graph_sha256": "f5f254862ed4290c85f2ee7819c19b119d7bf9c13d77ac7be786d0e7e4bca27e",
+    "fused_fp32_malvar": true,
+    "combined_fp32_head": true,
+    "ordered_fp32_tail": true,
+    "anchored_fp32_projection": true,
+    "setup_seconds": 165.59426341898507,
+    "evaluated_tiles": {
+      "trunk": 88,
+      "dino": 0,
+      "dino-half": 88
+    }
+  },
+  "shape": [
+    8746,
+    11662
+  ],
+  "tile": 1152,
+  "overlap": 64,
+  "fused_vst": true,
+  "restore_seconds": 12.011801398999523,
+  "rows": [
+    {
+      "id": "eceaaab188a241da2fd38944fe059c8186d79372",
+      "credit": {
+        "author": "Nikolai Bulykin",
+        "page_url": "https://commons.wikimedia.org/wiki/File:%D0%90%D0%BB%D0%BC%D0%B0%D1%82%D1%8B,_%D0%BF%D0%B0%D1%80%D0%BA_28_%D0%BF%D0%B0%D0%BD%D1%84%D0%B8%D0%BB%D0%BE%D0%B2%D1%86%D0%B5%D0%B2_%D1%81%D0%B2%D0%B5%D1%80%D1%85%D1%83_(2).jpg",
+        "license": "CC BY-SA 4.0",
+        "title": "File:\u0410\u043b\u043c\u0430\u0442\u044b, \u043f\u0430\u0440\u043a 28 \u043f\u0430\u043d\u0444\u0438\u043b\u043e\u0432\u0446\u0435\u0432 \u0441\u0432\u0435\u0440\u0445\u0443 (2).jpg"
+      },
+      "source": {
+        "path": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/ec/eceaaab188a241da2fd38944fe059c8186d79372.npy",
+        "sha256": "2c32629a165a83220dedea1686dc173dad61d5d32edec26dc6c0658caa4baf30"
+      },
+      "canvas": [
+        246,
+        88,
+        768,
+        768
+      ],
+      "source_roi": [
+        286,
+        295,
+        160,
+        160
+      ],
+      "roi": [
+        286,
+        295,
+        160,
+        160
+      ],
+      "recipe": {
+        "pattern": "GRBG",
+        "wb": [
+          1.5915988575226505,
+          1.0,
+          1.0740313834071218
+        ],
+        "camera_inverse": [
+          [
+            0.6140845006170207,
+            0.2693576925768644,
+            0.11655780680611486
+          ],
+          [
+            0.016405585309260576,
+            0.6768685611177065,
+            0.30672585357303295
+          ],
+          [
+            0.01563043163780479,
+            0.01281215583680817,
+            0.9715574125253871
+          ]
+        ],
+        "exposure": 0.125,
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "black": 0.03,
+        "noise_seed": 780983295821100695
+      },
+      "display": 8,
+      "scores": {
+        "scene_detail": {
+          "psnr": 27.655986785888672,
+          "stops": 0.15840290486812592,
+          "coarse_stop_rms": 0.032583970576524734
+        },
+        "fast": {
+          "psnr": 24.807836532592773,
+          "stops": 0.22907383739948273,
+          "coarse_stop_rms": 0.07566345483064651
+        },
+        "native_engine": {
+          "psnr": 27.005992889404297,
+          "stops": 0.16886195540428162,
+          "coarse_stop_rms": 0.03921983391046524
+        }
+      },
+      "triplet": {
+        "path": "/home/dllu/proj/demosaic/docs/results/native-corpus-100k/step005000/images/sheet-0.png",
+        "sha256": "c9e4faf5d6b4e76e21457c957c77187590fac421d559d9222d73df1148a86343"
+      },
+      "comparison": {
+        "path": "/home/dllu/proj/demosaic/docs/results/native-corpus-100k/step005000/images/sheet-0-comparison.png",
+        "sha256": "a0a11a27591772543f9e85ac249a9a6f6148426e6bc84afd9260500b71bbf219"
+      },
+      "comparison_control": {
+        "path": "/home/dllu/proj/demosaic/docs/images/fast-scene-102-v1/sheet-0.png",
+        "sha256": "deead9f1eb80869c7200368365875b754178d999daa277adcdab9a7dec89874e"
+      }
+    },
+    {
+      "id": "959b6df39476d3b379a68ac0852bf6ea23633927",
+      "credit": {
+        "author": "Friedrich Haag",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Handorf_B%C3%A4ckerstra%C3%9Fe_10_003_2021_06_20.jpg",
+        "license": "CC BY-SA 4.0",
+        "title": "File:Handorf B\u00e4ckerstra\u00dfe 10 003 2021 06 20.jpg"
+      },
+      "source": {
+        "path": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/95/959b6df39476d3b379a68ac0852bf6ea23633927.npy",
+        "sha256": "48ee903f3e98f2f2974507cf811bfd0473cbc5e5e4b44068c9738d0c3ab11c7d"
+      },
+      "canvas": [
+        250,
+        78,
+        768,
+        768
+      ],
+      "source_roi": [
+        299,
+        314,
+        160,
+        160
+      ],
+      "roi": [
+        1067,
+        314,
+        160,
+        160
+      ],
+      "recipe": {
+        "pattern": "GRBG",
+        "wb": [
+          1.5915988575226505,
+          1.0,
+          1.0740313834071218
+        ],
+        "camera_inverse": [
+          [
+            0.6140845006170207,
+            0.2693576925768644,
+            0.11655780680611486
+          ],
+          [
+            0.016405585309260576,
+            0.6768685611177065,
+            0.30672585357303295
+          ],
+          [
+            0.01563043163780479,
+            0.01281215583680817,
+            0.9715574125253871
+          ]
+        ],
+        "exposure": 0.125,
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "black": 0.03,
+        "noise_seed": 2920597279653752773
+      },
+      "display": 8,
+      "scores": {
+        "scene_detail": {
+          "psnr": 28.129440307617188,
+          "stops": 0.27485010027885437,
+          "coarse_stop_rms": 0.14377032220363617
+        },
+        "fast": {
+          "psnr": 22.7840518951416,
+          "stops": 0.5795878767967224,
+          "coarse_stop_rms": 0.21991150081157684
+        },
+        "native_engine": {
+          "psnr": 25.427167892456055,
+          "stops": 0.4057066738605499,
+          "coarse_stop_rms": 0.15835033357143402
+        }
+      },
+      "triplet": {
+        "path": "/home/dllu/proj/demosaic/docs/results/native-corpus-100k/step005000/images/sheet-1.png",
+        "sha256": "59c29442bc42b9e8047a76cf1c00592452471fa48e59b926e14c989b69ed226d"
+      },
+      "comparison": {
+        "path": "/home/dllu/proj/demosaic/docs/results/native-corpus-100k/step005000/images/sheet-1-comparison.png",
+        "sha256": "23482b5b6137d3467b52da1e4dd5383817fdeb625c49891729e7bb57e61021ee"
+      },
+      "comparison_control": {
+        "path": "/home/dllu/proj/demosaic/docs/images/fast-scene-102-v1/sheet-1.png",
+        "sha256": "ba43eb036f561730662248e65f2cc1a42773498fb216a29012730f659df1381c"
+      }
+    },
+    {
+      "id": "7411ddcce1edd278a2ad105fe3e0a452c6a9159c",
+      "credit": {
+        "author": "Kaethe17",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Vanadinit.jpg",
+        "license": "CC BY-SA 4.0",
+        "title": "File:Vanadinit.jpg"
+      },
+      "source": {
+        "path": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/74/7411ddcce1edd278a2ad105fe3e0a452c6a9159c.npy",
+        "sha256": "ccf7fd035caefdbb0426c9ccc26f22f16cd46a588b2e4470dc617b366692bca9"
+      },
+      "canvas": [
+        244,
+        34,
+        768,
+        768
+      ],
+      "source_roi": [
+        312,
+        333,
+        160,
+        160
+      ],
+      "roi": [
+        1848,
+        333,
+        160,
+        160
+      ],
+      "recipe": {
+        "pattern": "GRBG",
+        "wb": [
+          1.5915988575226505,
+          1.0,
+          1.0740313834071218
+        ],
+        "camera_inverse": [
+          [
+            0.6140845006170207,
+            0.2693576925768644,
+            0.11655780680611486
+          ],
+          [
+            0.016405585309260576,
+            0.6768685611177065,
+            0.30672585357303295
+          ],
+          [
+            0.01563043163780479,
+            0.01281215583680817,
+            0.9715574125253871
+          ]
+        ],
+        "exposure": 0.125,
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "black": 0.03,
+        "noise_seed": 2432159193851673619
+      },
+      "display": 8,
+      "scores": {
+        "scene_detail": {
+          "psnr": 25.266611099243164,
+          "stops": 0.23308666050434113,
+          "coarse_stop_rms": 0.042646508663892746
+        },
+        "fast": {
+          "psnr": 22.032194137573242,
+          "stops": 0.30362147092819214,
+          "coarse_stop_rms": 0.09133411943912506
+        },
+        "native_engine": {
+          "psnr": 24.319080352783203,
+          "stops": 0.24595709145069122,
+          "coarse_stop_rms": 0.04859885945916176
+        }
+      }
+    },
+    {
+      "id": "f6f781e855cecb4b314cb7181ffb5375a0d94355",
+      "credit": {
+        "author": "PereslavlFoto",
+        "page_url": "https://commons.wikimedia.org/wiki/File:P-nepeivoda-nn-3966.jpg",
+        "license": "CC BY-SA 3.0",
+        "title": "File:P-nepeivoda-nn-3966.jpg"
+      },
+      "source": {
+        "path": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/f6/f6f781e855cecb4b314cb7181ffb5375a0d94355.npy",
+        "sha256": "d861c9aac98575fbdc4ce21689cbc41c167476c25bd68bae6da6c8f47e193119"
+      },
+      "canvas": [
+        66,
+        66,
+        768,
+        768
+      ],
+      "source_roi": [
+        325,
+        295,
+        160,
+        160
+      ],
+      "roi": [
+        2629,
+        295,
+        160,
+        160
+      ],
+      "recipe": {
+        "pattern": "GRBG",
+        "wb": [
+          1.5915988575226505,
+          1.0,
+          1.0740313834071218
+        ],
+        "camera_inverse": [
+          [
+            0.6140845006170207,
+            0.2693576925768644,
+            0.11655780680611486
+          ],
+          [
+            0.016405585309260576,
+            0.6768685611177065,
+            0.30672585357303295
+          ],
+          [
+            0.01563043163780479,
+            0.01281215583680817,
+            0.9715574125253871
+          ]
+        ],
+        "exposure": 0.125,
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "black": 0.03,
+        "noise_seed": 1076491121230521573
+      },
+      "display": 8,
+      "scores": {
+        "scene_detail": {
+          "psnr": 27.986434936523438,
+          "stops": 0.15911144018173218,
+          "coarse_stop_rms": 0.026577258482575417
+        },
+        "fast": {
+          "psnr": 24.36506462097168,
+          "stops": 0.23649704456329346,
+          "coarse_stop_rms": 0.07698193937540054
+        },
+        "native_engine": {
+          "psnr": 27.40493392944336,
+          "stops": 0.16992363333702087,
+          "coarse_stop_rms": 0.03313429281115532
+        }
+      }
+    },
+    {
+      "id": "c0e9f02f04882d62d9d2355b1d3af824496e510b",
+      "credit": {
+        "author": "Thamblyok",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Close_wing_basking_position_of_Athyma_inara_Westwood,_1850_-_Colour_Sergeant_WLB_IMG_0468.jpg",
+        "license": "CC BY-SA 4.0",
+        "title": "File:Close wing basking position of Athyma inara Westwood, 1850 - Colour Sergeant WLB IMG 0468.jpg"
+      },
+      "source": {
+        "path": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/c0/c0e9f02f04882d62d9d2355b1d3af824496e510b.npy",
+        "sha256": "9c62bdb2746e5f91a1464fc4dcdea3adda54af01b65987791fab51d563ff1184"
+      },
+      "canvas": [
+        242,
+        32,
+        768,
+        768
+      ],
+      "source_roi": [
+        338,
+        314,
+        160,
+        160
+      ],
+      "roi": [
+        3410,
+        314,
+        160,
+        160
+      ],
+      "recipe": {
+        "pattern": "GRBG",
+        "wb": [
+          1.5915988575226505,
+          1.0,
+          1.0740313834071218
+        ],
+        "camera_inverse": [
+          [
+            0.6140845006170207,
+            0.2693576925768644,
+            0.11655780680611486
+          ],
+          [
+            0.016405585309260576,
+            0.6768685611177065,
+            0.30672585357303295
+          ],
+          [
+            0.01563043163780479,
+            0.01281215583680817,
+            0.9715574125253871
+          ]
+        ],
+        "exposure": 0.125,
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "black": 0.03,
+        "noise_seed": 3575679078995893885
+      },
+      "display": 8,
+      "scores": {
+        "scene_detail": {
+          "psnr": 27.494277954101562,
+          "stops": 0.20944522321224213,
+          "coarse_stop_rms": 0.06020988151431084
+        },
+        "fast": {
+          "psnr": 24.794265747070312,
+          "stops": 0.293681800365448,
+          "coarse_stop_rms": 0.15264049172401428
+        },
+        "native_engine": {
+          "psnr": 26.58710479736328,
+          "stops": 0.23724398016929626,
+          "coarse_stop_rms": 0.0735936164855957
+        }
+      }
+    },
+    {
+      "id": "dc2592eca342b2f734eca40f71bf2ba9ff566801",
+      "credit": {
+        "author": "Flocci Nivis",
+        "page_url": "https://commons.wikimedia.org/wiki/File:20180907_Schuman_roundabout.jpg",
+        "license": "CC BY-SA 4.0",
+        "title": "File:20180907 Schuman roundabout.jpg"
+      },
+      "source": {
+        "path": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/dc/dc2592eca342b2f734eca40f71bf2ba9ff566801.npy",
+        "sha256": "a16943c81b91b2986b81c2de2c0c0f4fa86fa0d1031024d19caafab6135cc70e"
+      },
+      "canvas": [
+        326,
+        90,
+        768,
+        768
+      ],
+      "source_roi": [
+        286,
+        333,
+        160,
+        160
+      ],
+      "roi": [
+        4126,
+        333,
+        160,
+        160
+      ],
+      "recipe": {
+        "pattern": "GRBG",
+        "wb": [
+          1.5915988575226505,
+          1.0,
+          1.0740313834071218
+        ],
+        "camera_inverse": [
+          [
+            0.6140845006170207,
+            0.2693576925768644,
+            0.11655780680611486
+          ],
+          [
+            0.016405585309260576,
+            0.6768685611177065,
+            0.30672585357303295
+          ],
+          [
+            0.01563043163780479,
+            0.01281215583680817,
+            0.9715574125253871
+          ]
+        ],
+        "exposure": 0.125,
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "black": 0.03,
+        "noise_seed": 3885697870516735180
+      },
+      "display": 8,
+      "scores": {
+        "scene_detail": {
+          "psnr": 30.314720153808594,
+          "stops": 0.25369155406951904,
+          "coarse_stop_rms": 0.11907307803630829
+        },
+        "fast": {
+          "psnr": 24.454317092895508,
+          "stops": 0.5576043128967285,
+          "coarse_stop_rms": 0.21890969574451447
+        },
+        "native_engine": {
+          "psnr": 28.086856842041016,
+          "stops": 0.32917821407318115,
+          "coarse_stop_rms": 0.1799260824918747
+        }
+      }
+    },
+    {
+      "id": "8b224b9d0f0f4c386c6603548cdfe60e8c937492",
+      "credit": {
+        "author": "PereslavlFoto",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Petr-i-opekushin-1068.jpg",
+        "license": "CC BY-SA 3.0",
+        "title": "File:Petr-i-opekushin-1068.jpg"
+      },
+      "source": {
+        "path": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/8b/8b224b9d0f0f4c386c6603548cdfe60e8c937492.npy",
+        "sha256": "2633c46541e1f7a51e8cac3a0fa6836c16a82ce7b1cfd7859ac341cc586a91d0"
+      },
+      "canvas": [
+        10,
+        190,
+        768,
+        768
+      ],
+      "source_roi": [
+        299,
+        295,
+        160,
+        160
+      ],
+      "roi": [
+        4907,
+        295,
+        160,
+        160
+      ],
+      "recipe": {
+        "pattern": "GRBG",
+        "wb": [
+          1.5915988575226505,
+          1.0,
+          1.0740313834071218
+        ],
+        "camera_inverse": [
+          [
+            0.6140845006170207,
+            0.2693576925768644,
+            0.11655780680611486
+          ],
+          [
+            0.016405585309260576,
+            0.6768685611177065,
+            0.30672585357303295
+          ],
+          [
+            0.01563043163780479,
+            0.01281215583680817,
+            0.9715574125253871
+          ]
+        ],
+        "exposure": 0.125,
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "black": 0.03,
+        "noise_seed": 1885829045449167611
+      },
+      "display": 8,
+      "scores": {
+        "scene_detail": {
+          "psnr": 30.381542205810547,
+          "stops": 0.1711675077676773,
+          "coarse_stop_rms": 0.05567609891295433
+        },
+        "fast": {
+          "psnr": 24.70822525024414,
+          "stops": 0.3044338524341583,
+          "coarse_stop_rms": 0.09903296083211899
+        },
+        "native_engine": {
+          "psnr": 29.20545768737793,
+          "stops": 0.1926027238368988,
+          "coarse_stop_rms": 0.07824297994375229
+        }
+      }
+    },
+    {
+      "id": "597e8694ec0a5339c893dd348a6b818157d6235f",
+      "credit": {
+        "author": "A.Savin",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Mikhail_Prokhorov_IF_09-2013.jpg",
+        "license": "CC BY-SA 3.0",
+        "title": "File:Mikhail Prokhorov IF 09-2013.jpg"
+      },
+      "source": {
+        "path": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/59/597e8694ec0a5339c893dd348a6b818157d6235f.npy",
+        "sha256": "3e6e5d961d0530c0f13c118907e5b23dc4115ec6ddec1d07765c4d1c731c96fa"
+      },
+      "canvas": [
+        158,
+        0,
+        768,
+        768
+      ],
+      "source_roi": [
+        312,
+        314,
+        160,
+        160
+      ],
+      "roi": [
+        5688,
+        314,
+        160,
+        160
+      ],
+      "recipe": {
+        "pattern": "GRBG",
+        "wb": [
+          1.5915988575226505,
+          1.0,
+          1.0740313834071218
+        ],
+        "camera_inverse": [
+          [
+            0.6140845006170207,
+            0.2693576925768644,
+            0.11655780680611486
+          ],
+          [
+            0.016405585309260576,
+            0.6768685611177065,
+            0.30672585357303295
+          ],
+          [
+            0.01563043163780479,
+            0.01281215583680817,
+            0.9715574125253871
+          ]
+        ],
+        "exposure": 0.125,
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "black": 0.03,
+        "noise_seed": 1418549992233996625
+      },
+      "display": 8,
+      "scores": {
+        "scene_detail": {
+          "psnr": 33.5078125,
+          "stops": 0.08052772283554077,
+          "coarse_stop_rms": 0.03497931733727455
+        },
+        "fast": {
+          "psnr": 30.72080421447754,
+          "stops": 0.11091074347496033,
+          "coarse_stop_rms": 0.07763715088367462
+        },
+        "native_engine": {
+          "psnr": 33.18781280517578,
+          "stops": 0.08393590152263641,
+          "coarse_stop_rms": 0.03704613074660301
+        }
+      }
+    },
+    {
+      "id": "2de41fb7ec9b5c64c9dcaec9ba2a56ab5ce97180",
+      "credit": {
+        "author": "Armenak Margarian",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Hippeastrum_Striatum.jpg",
+        "license": "CC BY-SA 4.0",
+        "title": "File:Hippeastrum Striatum.jpg"
+      },
+      "source": {
+        "path": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/2d/2de41fb7ec9b5c64c9dcaec9ba2a56ab5ce97180.npy",
+        "sha256": "f54aa58f787c1d2b597037d70160ce1a9a1f90532a4b744adfdabe59a33cc732"
+      },
+      "canvas": [
+        12,
+        38,
+        768,
+        768
+      ],
+      "source_roi": [
+        325,
+        333,
+        160,
+        160
+      ],
+      "roi": [
+        6469,
+        333,
+        160,
+        160
+      ],
+      "recipe": {
+        "pattern": "GRBG",
+        "wb": [
+          1.5915988575226505,
+          1.0,
+          1.0740313834071218
+        ],
+        "camera_inverse": [
+          [
+            0.6140845006170207,
+            0.2693576925768644,
+            0.11655780680611486
+          ],
+          [
+            0.016405585309260576,
+            0.6768685611177065,
+            0.30672585357303295
+          ],
+          [
+            0.01563043163780479,
+            0.01281215583680817,
+            0.9715574125253871
+          ]
+        ],
+        "exposure": 0.125,
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "black": 0.03,
+        "noise_seed": 566355646839082105
+      },
+      "display": 8,
+      "scores": {
+        "scene_detail": {
+          "psnr": 33.49838638305664,
+          "stops": 0.06117574870586395,
+          "coarse_stop_rms": 0.024383239448070526
+        },
+        "fast": {
+          "psnr": 28.652587890625,
+          "stops": 0.09776470810174942,
+          "coarse_stop_rms": 0.05004790797829628
+        },
+        "native_engine": {
+          "psnr": 31.738557815551758,
+          "stops": 0.07310476899147034,
+          "coarse_stop_rms": 0.030657600611448288
+        }
+      }
+    },
+    {
+      "id": "02d816e73ae5b346e928706418ab91f126cf4f45",
+      "credit": {
+        "author": "C messier",
+        "page_url": "https://commons.wikimedia.org/wiki/File:%CE%9C%CE%B5%CF%83%CE%BA%CE%BB%CE%AC_4494.JPG",
+        "license": "CC BY-SA 4.0",
+        "title": "File:\u039c\u03b5\u03c3\u03ba\u03bb\u03ac 4494.JPG"
+      },
+      "source": {
+        "path": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/02/02d816e73ae5b346e928706418ab91f126cf4f45.npy",
+        "sha256": "99d72b06baaff24ecc5a2c8cb164342f498563534acfa1843f3486570de5f13e"
+      },
+      "canvas": [
+        144,
+        28,
+        768,
+        768
+      ],
+      "source_roi": [
+        338,
+        295,
+        160,
+        160
+      ],
+      "roi": [
+        7250,
+        295,
+        160,
+        160
+      ],
+      "recipe": {
+        "pattern": "GRBG",
+        "wb": [
+          1.5915988575226505,
+          1.0,
+          1.0740313834071218
+        ],
+        "camera_inverse": [
+          [
+            0.6140845006170207,
+            0.2693576925768644,
+            0.11655780680611486
+          ],
+          [
+            0.016405585309260576,
+            0.6768685611177065,
+            0.30672585357303295
+          ],
+          [
+            0.01563043163780479,
+            0.01281215583680817,
+            0.9715574125253871
+          ]
+        ],
+        "exposure": 0.125,
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "black": 0.03,
+        "noise_seed": 3351437077111799159
+      },
+      "display": 8,
+      "scores": {
+        "scene_detail": {
+          "psnr": 26.116920471191406,
+          "stops": 0.32636281847953796,
+          "coarse_stop_rms": 0.08726811408996582
+        },
+        "fast": {
+          "psnr": 22.592350006103516,
+          "stops": 0.4645463526248932,
+          "coarse_stop_rms": 0.1836957484483719
+        },
+        "native_engine": {
+          "psnr": 25.340869903564453,
+          "stops": 0.35332053899765015,
+          "coarse_stop_rms": 0.12227548658847809
+        }
+      }
+    },
+    {
+      "id": "2645bf260661e9bb4268fe2f6c538f3f7e6311c1",
+      "credit": {
+        "author": "Ermell",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Panasonic_Leica_100-400mm_F_4-6,3_Power_OIS_front_back_PSD.jpg",
+        "license": "CC BY-SA 4.0",
+        "title": "File:Panasonic Leica 100-400mm F 4-6,3 Power OIS front back PSD.jpg"
+      },
+      "source": {
+        "path": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/26/2645bf260661e9bb4268fe2f6c538f3f7e6311c1.npy",
+        "sha256": "fb0273070f147c478b912b3191cae2fed72243ac717f2da594e5c2a2b212dad1"
+      },
+      "canvas": [
+        110,
+        270,
+        768,
+        768
+      ],
+      "source_roi": [
+        286,
+        314,
+        160,
+        160
+      ],
+      "roi": [
+        7966,
+        314,
+        160,
+        160
+      ],
+      "recipe": {
+        "pattern": "GRBG",
+        "wb": [
+          1.5915988575226505,
+          1.0,
+          1.0740313834071218
+        ],
+        "camera_inverse": [
+          [
+            0.6140845006170207,
+            0.2693576925768644,
+            0.11655780680611486
+          ],
+          [
+            0.016405585309260576,
+            0.6768685611177065,
+            0.30672585357303295
+          ],
+          [
+            0.01563043163780479,
+            0.01281215583680817,
+            0.9715574125253871
+          ]
+        ],
+        "exposure": 0.125,
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "black": 0.03,
+        "noise_seed": 2322920308601391106
+      },
+      "display": 8,
+      "scores": {
+        "scene_detail": {
+          "psnr": 34.466575622558594,
+          "stops": 0.18058112263679504,
+          "coarse_stop_rms": 0.11256837099790573
+        },
+        "fast": {
+          "psnr": 27.227209091186523,
+          "stops": 0.45055776834487915,
+          "coarse_stop_rms": 0.27809974551200867
+        },
+        "native_engine": {
+          "psnr": 30.14226722717285,
+          "stops": 0.411737859249115,
+          "coarse_stop_rms": 0.27957138419151306
+        }
+      }
+    },
+    {
+      "id": "427e1086d7545c5512d695b66e945d65ec6c8677",
+      "credit": {
+        "author": "Carlos Figueroa",
+        "page_url": "https://commons.wikimedia.org/wiki/File:San_Luis_-_Colo-Colo,_2018-04-08_-_Gonzalo_Sep%C3%BAlveda_y_Jorge_Valdivia.jpg",
+        "license": "CC BY-SA 4.0",
+        "title": "File:San Luis - Colo-Colo, 2018-04-08 - Gonzalo Sep\u00falveda y Jorge Valdivia.jpg"
+      },
+      "source": {
+        "path": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/42/427e1086d7545c5512d695b66e945d65ec6c8677.npy",
+        "sha256": "3131afe8198f8189427fdba0cd0691a36fed7cc002ba58cfe8a15b86862a6236"
+      },
+      "canvas": [
+        246,
+        54,
+        768,
+        768
+      ],
+      "source_roi": [
+        299,
+        333,
+        160,
+        160
+      ],
+      "roi": [
+        8747,
+        333,
+        160,
+        160
+      ],
+      "recipe": {
+        "pattern": "GRBG",
+        "wb": [
+          1.5915988575226505,
+          1.0,
+          1.0740313834071218
+        ],
+        "camera_inverse": [
+          [
+            0.6140845006170207,
+            0.2693576925768644,
+            0.11655780680611486
+          ],
+          [
+            0.016405585309260576,
+            0.6768685611177065,
+            0.30672585357303295
+          ],
+          [
+            0.01563043163780479,
+            0.01281215583680817,
+            0.9715574125253871
+          ]
+        ],
+        "exposure": 0.125,
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "black": 0.03,
+        "noise_seed": 104102633960119208
+      },
+      "display": 8,
+      "scores": {
+        "scene_detail": {
+          "psnr": 32.545352935791016,
+          "stops": 0.10228033363819122,
+          "coarse_stop_rms": 0.04970235377550125
+        },
+        "fast": {
+          "psnr": 32.553550720214844,
+          "stops": 0.10263526439666748,
+          "coarse_stop_rms": 0.049105703830718994
+        },
+        "native_engine": {
+          "psnr": 30.503480911254883,
+          "stops": 0.16261149942874908,
+          "coarse_stop_rms": 0.12555453181266785
+        }
+      }
+    },
+    {
+      "id": "b32e0dd8eb9875c9ea69ecd5b0de3de92401516b",
+      "credit": {
+        "author": "Nikolai Bulykin",
+        "page_url": "https://commons.wikimedia.org/wiki/File:%D0%9B%D0%B0%D0%B7%D0%B0%D1%80%D0%B5%D0%B2%D0%BA%D0%B0,_%D0%9B%D0%B0%D0%B7%D0%B0%D1%80%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D0%BF%D1%83%D1%82%D0%B5%D0%BF%D1%80%D0%BE%D0%B2%D0%BE%D0%B4.jpg",
+        "license": "CC BY-SA 4.0",
+        "title": "File:\u041b\u0430\u0437\u0430\u0440\u0435\u0432\u043a\u0430, \u041b\u0430\u0437\u0430\u0440\u0435\u0432\u0441\u043a\u0438\u0439 \u043f\u0443\u0442\u0435\u043f\u0440\u043e\u0432\u043e\u0434.jpg"
+      },
+      "source": {
+        "path": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/b3/b32e0dd8eb9875c9ea69ecd5b0de3de92401516b.npy",
+        "sha256": "53898ae4aa14ab4fe4e240f80337500403b60ce8e970e8d2f143f859f1d44762"
+      },
+      "canvas": [
+        274,
+        108,
+        768,
+        768
+      ],
+      "source_roi": [
+        312,
+        295,
+        160,
+        160
+      ],
+      "roi": [
+        9528,
+        295,
+        160,
+        160
+      ],
+      "recipe": {
+        "pattern": "GRBG",
+        "wb": [
+          1.5915988575226505,
+          1.0,
+          1.0740313834071218
+        ],
+        "camera_inverse": [
+          [
+            0.6140845006170207,
+            0.2693576925768644,
+            0.11655780680611486
+          ],
+          [
+            0.016405585309260576,
+            0.6768685611177065,
+            0.30672585357303295
+          ],
+          [
+            0.01563043163780479,
+            0.01281215583680817,
+            0.9715574125253871
+          ]
+        ],
+        "exposure": 0.125,
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "black": 0.03,
+        "noise_seed": 3740717563694287424
+      },
+      "display": 8,
+      "scores": {
+        "scene_detail": {
+          "psnr": 27.32396697998047,
+          "stops": 0.24529075622558594,
+          "coarse_stop_rms": 0.07405246794223785
+        },
+        "fast": {
+          "psnr": 27.302528381347656,
+          "stops": 0.24522100389003754,
+          "coarse_stop_rms": 0.07212197035551071
+        },
+        "native_engine": {
+          "psnr": 26.01394271850586,
+          "stops": 0.2858651280403137,
+          "coarse_stop_rms": 0.09789071977138519
+        }
+      }
+    },
+    {
+      "id": "ff606b17067fd9d72b7696d1f37029e52677d44a",
+      "credit": {
+        "author": "Ansgar Koreng",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Sonnenuntergang_an_der_Spree,_Berlin,_1705252134,_ako.jpg",
+        "license": "CC BY-SA 4.0",
+        "title": "File:Sonnenuntergang an der Spree, Berlin, 1705252134, ako.jpg"
+      },
+      "source": {
+        "path": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/ff/ff606b17067fd9d72b7696d1f37029e52677d44a.npy",
+        "sha256": "8a45e0d11010dd222284c6bbf8af11f4d04f869de40f49f68c0c4e5f7866f7cc"
+      },
+      "canvas": [
+        298,
+        70,
+        768,
+        768
+      ],
+      "source_roi": [
+        325,
+        314,
+        160,
+        160
+      ],
+      "roi": [
+        10309,
+        314,
+        160,
+        160
+      ],
+      "recipe": {
+        "pattern": "GRBG",
+        "wb": [
+          1.5915988575226505,
+          1.0,
+          1.0740313834071218
+        ],
+        "camera_inverse": [
+          [
+            0.6140845006170207,
+            0.2693576925768644,
+            0.11655780680611486
+          ],
+          [
+            0.016405585309260576,
+            0.6768685611177065,
+            0.30672585357303295
+          ],
+          [
+            0.01563043163780479,
+            0.01281215583680817,
+            0.9715574125253871
+          ]
+        ],
+        "exposure": 0.125,
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "black": 0.03,
+        "noise_seed": 2195676683123738979
+      },
+      "display": 8,
+      "scores": {
+        "scene_detail": {
+          "psnr": 31.207284927368164,
+          "stops": 0.1561930924654007,
+          "coarse_stop_rms": 0.07850401103496552
+        },
+        "fast": {
+          "psnr": 26.312522888183594,
+          "stops": 0.26387786865234375,
+          "coarse_stop_rms": 0.15540902316570282
+        },
+        "native_engine": {
+          "psnr": 29.863555908203125,
+          "stops": 0.18356502056121826,
+          "coarse_stop_rms": 0.07809939235448837
+        }
+      }
+    },
+    {
+      "id": "47e507bec90cefde72467b73ea4f94a25b1692d6",
+      "credit": {
+        "author": "Roger Culos",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Eclectus_roratus_MHNT.ZOO.2010.11.148.27.jpg",
+        "license": "CC BY-SA 4.0",
+        "title": "File:Eclectus roratus MHNT.ZOO.2010.11.148.27.jpg"
+      },
+      "source": {
+        "path": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/47/47e507bec90cefde72467b73ea4f94a25b1692d6.npy",
+        "sha256": "d0eaa68900c1c45d660ee01cc8fd38b557cc779ea02d94b1debec9d8b09396c8"
+      },
+      "canvas": [
+        28,
+        28,
+        768,
+        768
+      ],
+      "source_roi": [
+        338,
+        333,
+        160,
+        160
+      ],
+      "roi": [
+        11090,
+        333,
+        160,
+        160
+      ],
+      "recipe": {
+        "pattern": "GRBG",
+        "wb": [
+          1.5915988575226505,
+          1.0,
+          1.0740313834071218
+        ],
+        "camera_inverse": [
+          [
+            0.6140845006170207,
+            0.2693576925768644,
+            0.11655780680611486
+          ],
+          [
+            0.016405585309260576,
+            0.6768685611177065,
+            0.30672585357303295
+          ],
+          [
+            0.01563043163780479,
+            0.01281215583680817,
+            0.9715574125253871
+          ]
+        ],
+        "exposure": 0.125,
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "black": 0.03,
+        "noise_seed": 4231428778776888646
+      },
+      "display": 8,
+      "scores": {
+        "scene_detail": {
+          "psnr": 41.11723327636719,
+          "stops": 0.02066994272172451,
+          "coarse_stop_rms": 0.010318763554096222
+        },
+        "fast": {
+          "psnr": 40.076316833496094,
+          "stops": 0.02272406592965126,
+          "coarse_stop_rms": 0.01425042562186718
+        },
+        "native_engine": {
+          "psnr": 40.703983306884766,
+          "stops": 0.022472940385341644,
+          "coarse_stop_rms": 0.011041983962059021
+        }
+      }
+    },
+    {
+      "id": "2834b585b8a03c5389ee23432aba2b210fde1ae2",
+      "credit": {
+        "author": "Manfred Werner (Tsui)",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Marie_Spaemann_Wiener_Kultursommer_2021_287.jpg",
+        "license": "CC BY-SA 4.0",
+        "title": "File:Marie Spaemann Wiener Kultursommer 2021 287.jpg"
+      },
+      "source": {
+        "path": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/28/2834b585b8a03c5389ee23432aba2b210fde1ae2.npy",
+        "sha256": "cc0908cb6e00c6360a1100d7af2a4dcefb7ffb30551a835f3f6ef93ec1b3993f"
+      },
+      "canvas": [
+        228,
+        52,
+        768,
+        768
+      ],
+      "source_roi": [
+        286,
+        295,
+        160,
+        160
+      ],
+      "roi": [
+        6430,
+        1063,
+        160,
+        160
+      ],
+      "recipe": {
+        "pattern": "GRBG",
+        "wb": [
+          1.5915988575226505,
+          1.0,
+          1.0740313834071218
+        ],
+        "camera_inverse": [
+          [
+            0.6140845006170207,
+            0.2693576925768644,
+            0.11655780680611486
+          ],
+          [
+            0.016405585309260576,
+            0.6768685611177065,
+            0.30672585357303295
+          ],
+          [
+            0.01563043163780479,
+            0.01281215583680817,
+            0.9715574125253871
+          ]
+        ],
+        "exposure": 0.125,
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "black": 0.03,
+        "noise_seed": 4221896962998229162
+      },
+      "display": 8,
+      "scores": {
+        "scene_detail": {
+          "psnr": 41.51044845581055,
+          "stops": 0.06543046236038208,
+          "coarse_stop_rms": 0.058987200260162354
+        },
+        "fast": {
+          "psnr": 32.58345031738281,
+          "stops": 0.1247904971241951,
+          "coarse_stop_rms": 0.10491994023323059
+        },
+        "native_engine": {
+          "psnr": 33.76936340332031,
+          "stops": 0.16324441134929657,
+          "coarse_stop_rms": 0.1702561378479004
+        }
+      }
+    },
+    {
+      "id": "9e0e53aedc4ada9ceba267970982470d0dfff089",
+      "credit": {
+        "author": "kallerna",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Presa_de_Embalse_de_la_Serena_3.jpg",
+        "license": "CC BY-SA 4.0",
+        "title": "File:Presa de Embalse de la Serena 3.jpg"
+      },
+      "source": {
+        "path": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/9e/9e0e53aedc4ada9ceba267970982470d0dfff089.npy",
+        "sha256": "1b0c36e8466819ba94a739532b6d0b1e5e05dd801f6378a4bf8bd87de6d21b93"
+      },
+      "canvas": [
+        252,
+        40,
+        768,
+        768
+      ],
+      "source_roi": [
+        299,
+        314,
+        160,
+        160
+      ],
+      "roi": [
+        7211,
+        1082,
+        160,
+        160
+      ],
+      "recipe": {
+        "pattern": "GRBG",
+        "wb": [
+          1.5915988575226505,
+          1.0,
+          1.0740313834071218
+        ],
+        "camera_inverse": [
+          [
+            0.6140845006170207,
+            0.2693576925768644,
+            0.11655780680611486
+          ],
+          [
+            0.016405585309260576,
+            0.6768685611177065,
+            0.30672585357303295
+          ],
+          [
+            0.01563043163780479,
+            0.01281215583680817,
+            0.9715574125253871
+          ]
+        ],
+        "exposure": 0.125,
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "black": 0.03,
+        "noise_seed": 3085000623488319500
+      },
+      "display": 8,
+      "scores": {
+        "scene_detail": {
+          "psnr": 32.27506637573242,
+          "stops": 0.08703900873661041,
+          "coarse_stop_rms": 0.02316860295832157
+        },
+        "fast": {
+          "psnr": 27.92548179626465,
+          "stops": 0.13508611917495728,
+          "coarse_stop_rms": 0.061367906630039215
+        },
+        "native_engine": {
+          "psnr": 31.623485565185547,
+          "stops": 0.09237632155418396,
+          "coarse_stop_rms": 0.023785650730133057
+        }
+      }
+    },
+    {
+      "id": "f0371af2a9714931f24e240a34838d7de2e5d244",
+      "credit": {
+        "author": "Wilfredor",
+        "page_url": "https://commons.wikimedia.org/wiki/File:M._Tullius_Cicero,_Capitoline_Museum,_Rome.jpg",
+        "license": "CC0",
+        "title": "File:M. Tullius Cicero, Capitoline Museum, Rome.jpg"
+      },
+      "source": {
+        "path": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/f0/f0371af2a9714931f24e240a34838d7de2e5d244.npy",
+        "sha256": "698030c87dc421c28bd6123e012bb67530264031c624f3171441e5ad0d9a5cd2"
+      },
+      "canvas": [
+        196,
+        182,
+        768,
+        768
+      ],
+      "source_roi": [
+        312,
+        333,
+        160,
+        160
+      ],
+      "roi": [
+        7992,
+        1101,
+        160,
+        160
+      ],
+      "recipe": {
+        "pattern": "GRBG",
+        "wb": [
+          1.5915988575226505,
+          1.0,
+          1.0740313834071218
+        ],
+        "camera_inverse": [
+          [
+            0.6140845006170207,
+            0.2693576925768644,
+            0.11655780680611486
+          ],
+          [
+            0.016405585309260576,
+            0.6768685611177065,
+            0.30672585357303295
+          ],
+          [
+            0.01563043163780479,
+            0.01281215583680817,
+            0.9715574125253871
+          ]
+        ],
+        "exposure": 0.125,
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "black": 0.03,
+        "noise_seed": 3762589866429032172
+      },
+      "display": 8,
+      "scores": {
+        "scene_detail": {
+          "psnr": 35.88771057128906,
+          "stops": 0.06027356535196304,
+          "coarse_stop_rms": 0.018435025587677956
+        },
+        "fast": {
+          "psnr": 31.69640350341797,
+          "stops": 0.09468898177146912,
+          "coarse_stop_rms": 0.03338417783379555
+        },
+        "native_engine": {
+          "psnr": 34.833187103271484,
+          "stops": 0.06733176857233047,
+          "coarse_stop_rms": 0.019589794799685478
+        }
+      }
+    },
+    {
+      "id": "88847a1a2f0cdb239921b3c62aa531756a42f31f",
+      "credit": {
+        "author": "Scotch Mist",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Gdow_Cemetery_52.jpg",
+        "license": "CC BY-SA 4.0",
+        "title": "File:Gdow Cemetery 52.jpg"
+      },
+      "source": {
+        "path": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/88/88847a1a2f0cdb239921b3c62aa531756a42f31f.npy",
+        "sha256": "4946b3daa4714ad7f8e0fdffaf0248fdbb490bfb33eb85503937b68032e3f1f8"
+      },
+      "canvas": [
+        42,
+        256,
+        768,
+        768
+      ],
+      "source_roi": [
+        325,
+        295,
+        160,
+        160
+      ],
+      "roi": [
+        8773,
+        1063,
+        160,
+        160
+      ],
+      "recipe": {
+        "pattern": "GRBG",
+        "wb": [
+          1.5915988575226505,
+          1.0,
+          1.0740313834071218
+        ],
+        "camera_inverse": [
+          [
+            0.6140845006170207,
+            0.2693576925768644,
+            0.11655780680611486
+          ],
+          [
+            0.016405585309260576,
+            0.6768685611177065,
+            0.30672585357303295
+          ],
+          [
+            0.01563043163780479,
+            0.01281215583680817,
+            0.9715574125253871
+          ]
+        ],
+        "exposure": 0.125,
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "black": 0.03,
+        "noise_seed": 2201907478732995551
+      },
+      "display": 8,
+      "scores": {
+        "scene_detail": {
+          "psnr": 31.867101669311523,
+          "stops": 0.08965595066547394,
+          "coarse_stop_rms": 0.019237034022808075
+        },
+        "fast": {
+          "psnr": 31.860092163085938,
+          "stops": 0.08964653313159943,
+          "coarse_stop_rms": 0.018849290907382965
+        },
+        "native_engine": {
+          "psnr": 31.002647399902344,
+          "stops": 0.09836225211620331,
+          "coarse_stop_rms": 0.02295350655913353
+        }
+      }
+    },
+    {
+      "id": "f538982f17dae94338a6b8a1cde8f33a8369d4c0",
+      "credit": {
+        "author": "New York-air",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Airbus_A330neo_F-WTTN_11.jpg",
+        "license": "CC BY-SA 4.0",
+        "title": "File:Airbus A330neo F-WTTN 11.jpg"
+      },
+      "source": {
+        "path": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/f5/f538982f17dae94338a6b8a1cde8f33a8369d4c0.npy",
+        "sha256": "c85cb47c225f2ead8b6ee916ae19b73773d8c8e7d1c46c4686b962e9bb0cecfb"
+      },
+      "canvas": [
+        188,
+        44,
+        768,
+        768
+      ],
+      "source_roi": [
+        338,
+        314,
+        160,
+        160
+      ],
+      "roi": [
+        9554,
+        1082,
+        160,
+        160
+      ],
+      "recipe": {
+        "pattern": "GRBG",
+        "wb": [
+          1.5915988575226505,
+          1.0,
+          1.0740313834071218
+        ],
+        "camera_inverse": [
+          [
+            0.6140845006170207,
+            0.2693576925768644,
+            0.11655780680611486
+          ],
+          [
+            0.016405585309260576,
+            0.6768685611177065,
+            0.30672585357303295
+          ],
+          [
+            0.01563043163780479,
+            0.01281215583680817,
+            0.9715574125253871
+          ]
+        ],
+        "exposure": 0.125,
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "black": 0.03,
+        "noise_seed": 250788020663625929
+      },
+      "display": 8,
+      "scores": {
+        "scene_detail": {
+          "psnr": 37.03535461425781,
+          "stops": 0.06927481293678284,
+          "coarse_stop_rms": 0.04022691026329994
+        },
+        "fast": {
+          "psnr": 28.084001541137695,
+          "stops": 0.2457807958126068,
+          "coarse_stop_rms": 0.20129062235355377
+        },
+        "native_engine": {
+          "psnr": 32.62268829345703,
+          "stops": 0.13763746619224548,
+          "coarse_stop_rms": 0.08427252620458603
+        }
+      }
+    },
+    {
+      "id": "81acbee0b8d8530d539786b2ff7b0d0bf6617c47",
+      "credit": {
+        "author": "Gzen92",
+        "page_url": "https://commons.wikimedia.org/wiki/File:D%C3%A9cor_de_papillons_(S%C3%A9lestat).jpg",
+        "license": "CC BY-SA 4.0",
+        "title": "File:D\u00e9cor de papillons (S\u00e9lestat).jpg"
+      },
+      "source": {
+        "path": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/81/81acbee0b8d8530d539786b2ff7b0d0bf6617c47.npy",
+        "sha256": "82e6ba459ea740856a636392d5550a5f632e883485550bc8219a4082283d3b2d"
+      },
+      "canvas": [
+        72,
+        300,
+        768,
+        768
+      ],
+      "source_roi": [
+        286,
+        333,
+        160,
+        160
+      ],
+      "roi": [
+        10270,
+        1101,
+        160,
+        160
+      ],
+      "recipe": {
+        "pattern": "GRBG",
+        "wb": [
+          1.5915988575226505,
+          1.0,
+          1.0740313834071218
+        ],
+        "camera_inverse": [
+          [
+            0.6140845006170207,
+            0.2693576925768644,
+            0.11655780680611486
+          ],
+          [
+            0.016405585309260576,
+            0.6768685611177065,
+            0.30672585357303295
+          ],
+          [
+            0.01563043163780479,
+            0.01281215583680817,
+            0.9715574125253871
+          ]
+        ],
+        "exposure": 0.125,
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "black": 0.03,
+        "noise_seed": 3423427423415134994
+      },
+      "display": 8,
+      "scores": {
+        "scene_detail": {
+          "psnr": 33.42109298706055,
+          "stops": 0.054539188742637634,
+          "coarse_stop_rms": 0.02350001595914364
+        },
+        "fast": {
+          "psnr": 26.166780471801758,
+          "stops": 0.0987032800912857,
+          "coarse_stop_rms": 0.04668917506933212
+        },
+        "native_engine": {
+          "psnr": 31.376420974731445,
+          "stops": 0.06200140714645386,
+          "coarse_stop_rms": 0.025523655116558075
+        }
+      }
+    },
+    {
+      "id": "d1a60515c837a211882879aa70b05f23d69c5bfd",
+      "credit": {
+        "author": "Rama",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Portrait_of_a_monk-MGR_Lyon-IMG_9873-black.jpg",
+        "license": "CC BY-SA 2.0 fr",
+        "title": "File:Portrait of a monk-MGR Lyon-IMG 9873-black.jpg"
+      },
+      "source": {
+        "path": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/d1/d1a60515c837a211882879aa70b05f23d69c5bfd.npy",
+        "sha256": "a75d7d0b23ba2a60a7de2fa629aac8b548e280ed13cae0962934531ee96f8cc0"
+      },
+      "canvas": [
+        84,
+        84,
+        768,
+        768
+      ],
+      "source_roi": [
+        299,
+        295,
+        160,
+        160
+      ],
+      "roi": [
+        11051,
+        1063,
+        160,
+        160
+      ],
+      "recipe": {
+        "pattern": "GRBG",
+        "wb": [
+          1.5915988575226505,
+          1.0,
+          1.0740313834071218
+        ],
+        "camera_inverse": [
+          [
+            0.6140845006170207,
+            0.2693576925768644,
+            0.11655780680611486
+          ],
+          [
+            0.016405585309260576,
+            0.6768685611177065,
+            0.30672585357303295
+          ],
+          [
+            0.01563043163780479,
+            0.01281215583680817,
+            0.9715574125253871
+          ]
+        ],
+        "exposure": 0.125,
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "black": 0.03,
+        "noise_seed": 4503114009419788388
+      },
+      "display": 8,
+      "scores": {
+        "scene_detail": {
+          "psnr": 33.3506965637207,
+          "stops": 0.11797932535409927,
+          "coarse_stop_rms": 0.03686773404479027
+        },
+        "fast": {
+          "psnr": 31.157405853271484,
+          "stops": 0.14719533920288086,
+          "coarse_stop_rms": 0.06538082659244537
+        },
+        "native_engine": {
+          "psnr": 32.516258239746094,
+          "stops": 0.12985214591026306,
+          "coarse_stop_rms": 0.04387636110186577
+        }
+      }
+    },
+    {
+      "id": "142d6902a7f4357cf4eb0b08ffc01b368e19faa2",
+      "credit": {
+        "author": "Jules Verne Times Two",
+        "page_url": "https://commons.wikimedia.org/wiki/File:%22A_Justi%C3%A7a%22_sculpture_(Leopoldo_de_Almeida,_1982),_Pal%C3%A1cio_da_Justi%C3%A7a,_Lisbon,_Portugal_julesvernex2-2.jpg",
+        "license": "CC BY-SA 4.0",
+        "title": "File:\"A Justi\u00e7a\" sculpture (Leopoldo de Almeida, 1982), Pal\u00e1cio da Justi\u00e7a, Lisbon, Portugal julesvernex2-2.jpg"
+      },
+      "source": {
+        "path": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/14/142d6902a7f4357cf4eb0b08ffc01b368e19faa2.npy",
+        "sha256": "854026cea241485f883934953f46617cd54d66c922a35eb04e2bc6f02b4da2fb"
+      },
+      "canvas": [
+        334,
+        96,
+        768,
+        768
+      ],
+      "source_roi": [
+        312,
+        314,
+        160,
+        160
+      ],
+      "roi": [
+        6456,
+        1850,
+        160,
+        160
+      ],
+      "recipe": {
+        "pattern": "GRBG",
+        "wb": [
+          1.5915988575226505,
+          1.0,
+          1.0740313834071218
+        ],
+        "camera_inverse": [
+          [
+            0.6140845006170207,
+            0.2693576925768644,
+            0.11655780680611486
+          ],
+          [
+            0.016405585309260576,
+            0.6768685611177065,
+            0.30672585357303295
+          ],
+          [
+            0.01563043163780479,
+            0.01281215583680817,
+            0.9715574125253871
+          ]
+        ],
+        "exposure": 0.125,
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "black": 0.03,
+        "noise_seed": 968890753527951926
+      },
+      "display": 8,
+      "scores": {
+        "scene_detail": {
+          "psnr": 33.464927673339844,
+          "stops": 0.11401256918907166,
+          "coarse_stop_rms": 0.0667947307229042
+        },
+        "fast": {
+          "psnr": 30.13064956665039,
+          "stops": 0.15882161259651184,
+          "coarse_stop_rms": 0.08408728241920471
+        },
+        "native_engine": {
+          "psnr": 32.50419235229492,
+          "stops": 0.12286406755447388,
+          "coarse_stop_rms": 0.06890608370304108
+        }
+      }
+    },
+    {
+      "id": "2cba2d8d98d50fa2c2bca394f4acdcca7aca5fb0",
+      "credit": {
+        "author": "Gzen92",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Coll%C3%A9giale_Saint-%C3%89tienne_(Vieux-Brisach).jpg",
+        "license": "CC BY-SA 4.0",
+        "title": "File:Coll\u00e9giale Saint-\u00c9tienne (Vieux-Brisach).jpg"
+      },
+      "source": {
+        "path": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/2c/2cba2d8d98d50fa2c2bca394f4acdcca7aca5fb0.npy",
+        "sha256": "0c873e31a1f69eed511b386af9a71e51acfce16a884e50719a06cd3d9df38960"
+      },
+      "canvas": [
+        190,
+        40,
+        768,
+        768
+      ],
+      "source_roi": [
+        325,
+        333,
+        160,
+        160
+      ],
+      "roi": [
+        7237,
+        1869,
+        160,
+        160
+      ],
+      "recipe": {
+        "pattern": "GRBG",
+        "wb": [
+          1.5915988575226505,
+          1.0,
+          1.0740313834071218
+        ],
+        "camera_inverse": [
+          [
+            0.6140845006170207,
+            0.2693576925768644,
+            0.11655780680611486
+          ],
+          [
+            0.016405585309260576,
+            0.6768685611177065,
+            0.30672585357303295
+          ],
+          [
+            0.01563043163780479,
+            0.01281215583680817,
+            0.9715574125253871
+          ]
+        ],
+        "exposure": 0.125,
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "black": 0.03,
+        "noise_seed": 3327884094128110901
+      },
+      "display": 8,
+      "scores": {
+        "scene_detail": {
+          "psnr": 30.86897850036621,
+          "stops": 0.18411976099014282,
+          "coarse_stop_rms": 0.06970171630382538
+        },
+        "fast": {
+          "psnr": 26.758041381835938,
+          "stops": 0.2872249484062195,
+          "coarse_stop_rms": 0.20539873838424683
+        },
+        "native_engine": {
+          "psnr": 29.829631805419922,
+          "stops": 0.21192088723182678,
+          "coarse_stop_rms": 0.06803955137729645
+        }
+      }
+    },
+    {
+      "id": "224a526861aaa832e0760222a79c03ad2187fb0d",
+      "credit": {
+        "author": "Michielverbeek",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Houten,_straatzicht_Het_Kant-Imkerseind_foto4_2015-08-06_15.00.jpg",
+        "license": "CC BY-SA 4.0",
+        "title": "File:Houten, straatzicht Het Kant-Imkerseind foto4 2015-08-06 15.00.jpg"
+      },
+      "source": {
+        "path": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/22/224a526861aaa832e0760222a79c03ad2187fb0d.npy",
+        "sha256": "f596f212359cbe5942744b2012376ff07ee7b50698aa5e5f8953375a7a05f8ee"
+      },
+      "canvas": [
+        160,
+        24,
+        768,
+        768
+      ],
+      "source_roi": [
+        338,
+        295,
+        160,
+        160
+      ],
+      "roi": [
+        8018,
+        1831,
+        160,
+        160
+      ],
+      "recipe": {
+        "pattern": "GRBG",
+        "wb": [
+          1.5915988575226505,
+          1.0,
+          1.0740313834071218
+        ],
+        "camera_inverse": [
+          [
+            0.6140845006170207,
+            0.2693576925768644,
+            0.11655780680611486
+          ],
+          [
+            0.016405585309260576,
+            0.6768685611177065,
+            0.30672585357303295
+          ],
+          [
+            0.01563043163780479,
+            0.01281215583680817,
+            0.9715574125253871
+          ]
+        ],
+        "exposure": 0.125,
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "black": 0.03,
+        "noise_seed": 3754800965238073624
+      },
+      "display": 8,
+      "scores": {
+        "scene_detail": {
+          "psnr": 42.19306182861328,
+          "stops": 0.024381808936595917,
+          "coarse_stop_rms": 0.015208683907985687
+        },
+        "fast": {
+          "psnr": 39.335289001464844,
+          "stops": 0.034444548189640045,
+          "coarse_stop_rms": 0.02289077639579773
+        },
+        "native_engine": {
+          "psnr": 40.6196174621582,
+          "stops": 0.02890019863843918,
+          "coarse_stop_rms": 0.018598467111587524
+        }
+      }
+    },
+    {
+      "id": "15e643578ef19b06cc2c9b55e2be7365cf8ea0d0",
+      "credit": {
+        "author": "Palauenc05",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Lun_old_chapel.jpg",
+        "license": "CC BY-SA 4.0",
+        "title": "File:Lun old chapel.jpg"
+      },
+      "source": {
+        "path": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/15/15e643578ef19b06cc2c9b55e2be7365cf8ea0d0.npy",
+        "sha256": "ec8d78b8c35db811bedbcae56b83a5b49ead3584fd90ef5d89fdae5961f1171f"
+      },
+      "canvas": [
+        148,
+        52,
+        768,
+        768
+      ],
+      "source_roi": [
+        286,
+        314,
+        160,
+        160
+      ],
+      "roi": [
+        8734,
+        1850,
+        160,
+        160
+      ],
+      "recipe": {
+        "pattern": "GRBG",
+        "wb": [
+          1.5915988575226505,
+          1.0,
+          1.0740313834071218
+        ],
+        "camera_inverse": [
+          [
+            0.6140845006170207,
+            0.2693576925768644,
+            0.11655780680611486
+          ],
+          [
+            0.016405585309260576,
+            0.6768685611177065,
+            0.30672585357303295
+          ],
+          [
+            0.01563043163780479,
+            0.01281215583680817,
+            0.9715574125253871
+          ]
+        ],
+        "exposure": 0.125,
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "black": 0.03,
+        "noise_seed": 4053789658137129784
+      },
+      "display": 8,
+      "scores": {
+        "scene_detail": {
+          "psnr": 30.305727005004883,
+          "stops": 0.23293820023536682,
+          "coarse_stop_rms": 0.11276624351739883
+        },
+        "fast": {
+          "psnr": 27.211017608642578,
+          "stops": 0.32113465666770935,
+          "coarse_stop_rms": 0.20051836967468262
+        },
+        "native_engine": {
+          "psnr": 29.590923309326172,
+          "stops": 0.25221267342567444,
+          "coarse_stop_rms": 0.098174549639225
+        }
+      }
+    },
+    {
+      "id": "581b99d966adec2f34a7244c249a689761631b04",
+      "credit": {
+        "author": "Jules Verne Times Two",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Puddle_reflection,_Jardim_Garcia_de_Orta,_Parque_das_Na%C3%A7%C3%B5es,_Lisbon,_Portugal_julesvernex2.jpg",
+        "license": "CC BY-SA 4.0",
+        "title": "File:Puddle reflection, Jardim Garcia de Orta, Parque das Na\u00e7\u00f5es, Lisbon, Portugal julesvernex2.jpg"
+      },
+      "source": {
+        "path": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/58/581b99d966adec2f34a7244c249a689761631b04.npy",
+        "sha256": "1e889ceaa02333d2c4e37532118679b7c25d066ad3ee35af04b6cc7452332d75"
+      },
+      "canvas": [
+        282,
+        84,
+        768,
+        768
+      ],
+      "source_roi": [
+        299,
+        333,
+        160,
+        160
+      ],
+      "roi": [
+        9515,
+        1869,
+        160,
+        160
+      ],
+      "recipe": {
+        "pattern": "GRBG",
+        "wb": [
+          1.5915988575226505,
+          1.0,
+          1.0740313834071218
+        ],
+        "camera_inverse": [
+          [
+            0.6140845006170207,
+            0.2693576925768644,
+            0.11655780680611486
+          ],
+          [
+            0.016405585309260576,
+            0.6768685611177065,
+            0.30672585357303295
+          ],
+          [
+            0.01563043163780479,
+            0.01281215583680817,
+            0.9715574125253871
+          ]
+        ],
+        "exposure": 0.125,
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "black": 0.03,
+        "noise_seed": 2586228809306199277
+      },
+      "display": 8,
+      "scores": {
+        "scene_detail": {
+          "psnr": 30.102188110351562,
+          "stops": 0.33364707231521606,
+          "coarse_stop_rms": 0.16678334772586823
+        },
+        "fast": {
+          "psnr": 30.04541015625,
+          "stops": 0.3377130627632141,
+          "coarse_stop_rms": 0.16614431142807007
+        },
+        "native_engine": {
+          "psnr": 28.56000518798828,
+          "stops": 0.42097964882850647,
+          "coarse_stop_rms": 0.21342937648296356
+        }
+      }
+    },
+    {
+      "id": "82f919a1dc2f3203b3e3f2e25dec3dee09a5f880",
+      "credit": {
+        "author": "Carlos Figueroa",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Colo_Colo_-_Huachipato,_2018-03-03_-_Carlos_Lampe_-_03.jpg",
+        "license": "CC BY-SA 4.0",
+        "title": "File:Colo Colo - Huachipato, 2018-03-03 - Carlos Lampe - 03.jpg"
+      },
+      "source": {
+        "path": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/82/82f919a1dc2f3203b3e3f2e25dec3dee09a5f880.npy",
+        "sha256": "19a68f340074be7ff0393b1fa2fb771a0fc4130675c3e5eb735da05617e250a4"
+      },
+      "canvas": [
+        44,
+        78,
+        768,
+        768
+      ],
+      "source_roi": [
+        312,
+        295,
+        160,
+        160
+      ],
+      "roi": [
+        10296,
+        1831,
+        160,
+        160
+      ],
+      "recipe": {
+        "pattern": "GRBG",
+        "wb": [
+          1.5915988575226505,
+          1.0,
+          1.0740313834071218
+        ],
+        "camera_inverse": [
+          [
+            0.6140845006170207,
+            0.2693576925768644,
+            0.11655780680611486
+          ],
+          [
+            0.016405585309260576,
+            0.6768685611177065,
+            0.30672585357303295
+          ],
+          [
+            0.01563043163780479,
+            0.01281215583680817,
+            0.9715574125253871
+          ]
+        ],
+        "exposure": 0.125,
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "black": 0.03,
+        "noise_seed": 613596824520779353
+      },
+      "display": 8,
+      "scores": {
+        "scene_detail": {
+          "psnr": 32.03894805908203,
+          "stops": 0.10759922862052917,
+          "coarse_stop_rms": 0.04613402113318443
+        },
+        "fast": {
+          "psnr": 31.984786987304688,
+          "stops": 0.1073094829916954,
+          "coarse_stop_rms": 0.04538605734705925
+        },
+        "native_engine": {
+          "psnr": 29.565418243408203,
+          "stops": 0.13516521453857422,
+          "coarse_stop_rms": 0.057927340269088745
+        }
+      }
+    },
+    {
+      "id": "47637f9d963b52cfcc46ec2ae0413b654f50a8f5",
+      "credit": {
+        "author": "Lucasbosch",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Runcam_Eagle_black_FPV_camera_with_bracket.jpg",
+        "license": "CC BY-SA 3.0",
+        "title": "File:Runcam Eagle black FPV camera with bracket.jpg"
+      },
+      "source": {
+        "path": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/47/47637f9d963b52cfcc46ec2ae0413b654f50a8f5.npy",
+        "sha256": "d189307e0a300f4ca1285a2b2c4bff1cc2c6c7e4c7814f815d75318f8e98f56c"
+      },
+      "canvas": [
+        38,
+        0,
+        768,
+        768
+      ],
+      "source_roi": [
+        325,
+        314,
+        160,
+        160
+      ],
+      "roi": [
+        11077,
+        1850,
+        160,
+        160
+      ],
+      "recipe": {
+        "pattern": "GRBG",
+        "wb": [
+          1.5915988575226505,
+          1.0,
+          1.0740313834071218
+        ],
+        "camera_inverse": [
+          [
+            0.6140845006170207,
+            0.2693576925768644,
+            0.11655780680611486
+          ],
+          [
+            0.016405585309260576,
+            0.6768685611177065,
+            0.30672585357303295
+          ],
+          [
+            0.01563043163780479,
+            0.01281215583680817,
+            0.9715574125253871
+          ]
+        ],
+        "exposure": 0.125,
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "black": 0.03,
+        "noise_seed": 2163362833044240201
+      },
+      "display": 8,
+      "scores": {
+        "scene_detail": {
+          "psnr": 33.4202766418457,
+          "stops": 0.20429418981075287,
+          "coarse_stop_rms": 0.0773819088935852
+        },
+        "fast": {
+          "psnr": 32.575469970703125,
+          "stops": 0.23185235261917114,
+          "coarse_stop_rms": 0.116241954267025
+        },
+        "native_engine": {
+          "psnr": 31.975204467773438,
+          "stops": 0.26248699426651,
+          "coarse_stop_rms": 0.15141494572162628
+        }
+      }
+    },
+    {
+      "id": "f70fdf909d9b5f5569b651a519c187b8254c13e2",
+      "credit": {
+        "author": "Nikolai Bulykin",
+        "page_url": "https://commons.wikimedia.org/wiki/File:%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3,_%D0%A1%D0%B5%D0%BD%D0%BD%D0%B0%D1%8F_%D0%BF%D0%BB%D0%BE%D1%89%D0%B0%D0%B4%D1%8C_%D1%81%D0%B2%D0%B5%D1%80%D1%85%D1%83.jpg",
+        "license": "CC BY-SA 4.0",
+        "title": "File:\u0421\u0430\u043d\u043a\u0442-\u041f\u0435\u0442\u0435\u0440\u0431\u0443\u0440\u0433, \u0421\u0435\u043d\u043d\u0430\u044f \u043f\u043b\u043e\u0449\u0430\u0434\u044c \u0441\u0432\u0435\u0440\u0445\u0443.jpg"
+      },
+      "source": {
+        "path": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/f7/f70fdf909d9b5f5569b651a519c187b8254c13e2.npy",
+        "sha256": "36858d2c824d5f3a05b03b2636a8eb4acf480d02108b68d86fe2f2b34e7ddf2d"
+      },
+      "canvas": [
+        272,
+        108,
+        768,
+        768
+      ],
+      "source_roi": [
+        338,
+        333,
+        160,
+        160
+      ],
+      "roi": [
+        6482,
+        2637,
+        160,
+        160
+      ],
+      "recipe": {
+        "pattern": "GRBG",
+        "wb": [
+          1.5915988575226505,
+          1.0,
+          1.0740313834071218
+        ],
+        "camera_inverse": [
+          [
+            0.6140845006170207,
+            0.2693576925768644,
+            0.11655780680611486
+          ],
+          [
+            0.016405585309260576,
+            0.6768685611177065,
+            0.30672585357303295
+          ],
+          [
+            0.01563043163780479,
+            0.01281215583680817,
+            0.9715574125253871
+          ]
+        ],
+        "exposure": 0.125,
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "black": 0.03,
+        "noise_seed": 2451086614741240066
+      },
+      "display": 8,
+      "scores": {
+        "scene_detail": {
+          "psnr": 32.73733139038086,
+          "stops": 0.07625842094421387,
+          "coarse_stop_rms": 0.02232622727751732
+        },
+        "fast": {
+          "psnr": 27.657878875732422,
+          "stops": 0.13812580704689026,
+          "coarse_stop_rms": 0.06244741007685661
+        },
+        "native_engine": {
+          "psnr": 31.240690231323242,
+          "stops": 0.09316471219062805,
+          "coarse_stop_rms": 0.03005853295326233
+        }
+      }
+    },
+    {
+      "id": "68d5de344627962ca100228647b716e51335f934",
+      "credit": {
+        "author": "Atanu Bose Photography",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Close_wing_mud-puddling_position_of_Parasarpa_dudu_(Westwood,_1850)_-_White_Commodore.jpg",
+        "license": "CC BY-SA 4.0",
+        "title": "File:Close wing mud-puddling position of Parasarpa dudu (Westwood, 1850) - White Commodore.jpg"
+      },
+      "source": {
+        "path": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/68/68d5de344627962ca100228647b716e51335f934.npy",
+        "sha256": "737255c4a2dea9c92289e79d6e49c1e54e3fcfd3b1a76d5b9c15ce3a90f46b4c"
+      },
+      "canvas": [
+        332,
+        154,
+        768,
+        768
+      ],
+      "source_roi": [
+        286,
+        295,
+        160,
+        160
+      ],
+      "roi": [
+        7198,
+        2599,
+        160,
+        160
+      ],
+      "recipe": {
+        "pattern": "GRBG",
+        "wb": [
+          1.5915988575226505,
+          1.0,
+          1.0740313834071218
+        ],
+        "camera_inverse": [
+          [
+            0.6140845006170207,
+            0.2693576925768644,
+            0.11655780680611486
+          ],
+          [
+            0.016405585309260576,
+            0.6768685611177065,
+            0.30672585357303295
+          ],
+          [
+            0.01563043163780479,
+            0.01281215583680817,
+            0.9715574125253871
+          ]
+        ],
+        "exposure": 0.125,
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "black": 0.03,
+        "noise_seed": 1365035272899474931
+      },
+      "display": 8,
+      "scores": {
+        "scene_detail": {
+          "psnr": 26.327850341796875,
+          "stops": 0.34801605343818665,
+          "coarse_stop_rms": 0.11944882571697235
+        },
+        "fast": {
+          "psnr": 23.177196502685547,
+          "stops": 0.47475701570510864,
+          "coarse_stop_rms": 0.20984043180942535
+        },
+        "native_engine": {
+          "psnr": 25.072927474975586,
+          "stops": 0.3927084505558014,
+          "coarse_stop_rms": 0.11686807870864868
+        }
+      }
+    },
+    {
+      "id": "e8f7f9349d1a2fd3824e7e0c077a8ccb49cea196",
+      "credit": {
+        "author": "Ren\u00e9e Kools",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Breda_Sint-Antoniuskathedraal_hoofdorgel_2.jpg",
+        "license": "CC BY 4.0",
+        "title": "File:Breda Sint-Antoniuskathedraal hoofdorgel 2.jpg"
+      },
+      "source": {
+        "path": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/images/e8/e8f7f9349d1a2fd3824e7e0c077a8ccb49cea196.npy",
+        "sha256": "7ad713c03c3f62b374c2df029770b8fadc3032596ca616b7702d808ce63bf60c"
+      },
+      "canvas": [
+        72,
+        116,
+        768,
+        768
+      ],
+      "source_roi": [
+        299,
+        314,
+        160,
+        160
+      ],
+      "roi": [
+        7979,
+        2618,
+        160,
+        160
+      ],
+      "recipe": {
+        "pattern": "GRBG",
+        "wb": [
+          1.5915988575226505,
+          1.0,
+          1.0740313834071218
+        ],
+        "camera_inverse": [
+          [
+            0.6140845006170207,
+            0.2693576925768644,
+            0.11655780680611486
+          ],
+          [
+            0.016405585309260576,
+            0.6768685611177065,
+            0.30672585357303295
+          ],
+          [
+            0.01563043163780479,
+            0.01281215583680817,
+            0.9715574125253871
+          ]
+        ],
+        "exposure": 0.125,
+        "shot": 0.00128,
+        "read": 6.5536e-06,
+        "black": 0.03,
+        "noise_seed": 623138829562045941
+      },
+      "display": 8,
+      "scores": {
+        "scene_detail": {
+          "psnr": 27.41248893737793,
+          "stops": 0.3162444233894348,
+          "coarse_stop_rms": 0.10300876200199127
+        },
+        "fast": {
+          "psnr": 27.420276641845703,
+          "stops": 0.3165087103843689,
+          "coarse_stop_rms": 0.104628786444664
+        },
+        "native_engine": {
+          "psnr": 26.220661163330078,
+          "stops": 0.357706755399704,
+          "coarse_stop_rms": 0.13333506882190704
+        }
+      }
+    }
+  ],
+  "means": {
+    "scene_detail": 31.913493633270264,
+    "fast": 28.41104555130005,
+    "native_engine": 30.26419961452484
+  }
+}

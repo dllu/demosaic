@@ -7,3 +7,5 @@ Started the [native Corpus study](../docs/native-corpus-100k.md) from Corpus 100
 The first 1k checkpoint finished its [broad numerical and native review](../docs/native-corpus-100k.md#first-1000-updates). Six tracked-source exports took 8.83–9.13 s. Photography improved over fast Corpus, while the cab had severe colored patches and failed crossings. The [chart](../docs/performance-history.md) shows this intermediate point separately from the 100k training target.
 
 A RAW-supported correction to the block means reduced sky mottling while retaining the trained native detail. Eight fresh exports took 9.11–9.51 s. [Exact targets, both GFX reviews and timing](../docs/native-corpus-100k.md#correcting-flat-shading-within-the-export-budget)
+
+The [5k progress review](../docs/native-corpus-100k.md#update-5000) improved 31/32 photo windows against 1k and exported all eight 102 MP cases in under ten seconds. Both real fence reviews exposed visible tile boundaries.
