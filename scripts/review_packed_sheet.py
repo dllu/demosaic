@@ -38,7 +38,9 @@ def main(args):
     obs = scenes[0][0]
     model, state = load_checkpoint(args.checkpoint, "cuda")
     binding = state["loaded_sha256"]
-    tile, overlap = (1152, 64) if args.native_rgb else (1024, 32)
+    if args.native_grid and not args.native_rgb:
+        raise ValueError("A custom native grid requires --native-rgb")
+    tile, overlap = (args.native_grid or (1152, 64)) if args.native_rgb else (1024, 32)
     prepare_tensorrt(
         model,
         state,
@@ -62,6 +64,7 @@ def main(args):
         overlap=overlap,
         fused_vst=args.native_rgb,
         flat_shading=args.flat_shading,
+        feather_overlap=args.feather_overlap,
         packed_guide_size=args.guide_size,
         batch_size=1,
         device="cuda",
@@ -130,6 +133,11 @@ def main(args):
                 ),
                 "restore_seconds": stats["seconds"],
                 **({"flat_shading": stats["flat_shading"]} if args.flat_shading else {}),
+                **(
+                    {"feather_overlap_pixels": stats["feather_overlap_pixels"]}
+                    if args.feather_overlap
+                    else {}
+                ),
                 "rows": results,
                 "means": {
                     k: float(np.mean([r["scores"][k]["psnr"] for r in results]))
@@ -149,6 +157,8 @@ if __name__ == "__main__":
     p.add_argument("--label", required=True)
     p.add_argument("--guide-size", type=int)
     p.add_argument("--flat-shading", action="store_true")
+    p.add_argument("--feather-overlap", action="store_true")
+    p.add_argument("--native-grid", nargs=2, type=int, metavar=("TILE", "OVERLAP"))
     p.add_argument(
         "--native-rgb", action="store_true", help="Use the native 1152/64 DRUNet profile"
     )

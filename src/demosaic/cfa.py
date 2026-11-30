@@ -4,18 +4,15 @@ import torch
 from torch import Tensor
 from torch.nn import functional as F
 
+from .formats import (
+    PATTERNS,  # noqa: F401 -- preserve the public import path
+    bayer_phases,
+)
 from .precision import ieee_fp32
-
-PATTERNS = {"RGGB": (0, 1, 1, 2), "BGGR": (2, 1, 1, 0), "GRBG": (1, 0, 2, 1), "GBRG": (1, 2, 0, 1)}
 
 
 def color_indices(pattern: str, *, device=None) -> Tensor:
-    try:
-        return torch.tensor(PATTERNS[pattern.upper()], device=device, dtype=torch.long)
-    except KeyError:
-        raise ValueError(
-            f"Unsupported CFA {pattern!r}; expected one of {tuple(PATTERNS)}"
-        ) from None
+    return torch.tensor(bayer_phases(pattern), device=device, dtype=torch.long)
 
 
 def pack(mosaic: Tensor) -> Tensor:

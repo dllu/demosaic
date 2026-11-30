@@ -266,6 +266,7 @@ def restore_tiled(
     neutral_highlights=False,
     partial_clipping=False,
     flat_shading=False,
+    feather_overlap=False,
     roi=None,
 ):
     """Return CPU float32 RGB and timing. `tile`/`overlap` use sensor pixels.
@@ -377,6 +378,13 @@ def restore_tiled(
     coords = [(y, x) for y in row_starts for x in col_starts]
     # Positive weights avoid division by zero at the exterior image boundaries.
     edge = torch.hann_window(tile, periodic=False).clamp_min(0.02)
+    if feather_overlap and overlap:
+        # The floor of the original Hann window admits a large weight at the first
+        # pixel of a new large tile. Taper its boundary across at most 16 pixels.
+        distance = torch.arange(tile, dtype=torch.float32) + 0.5
+        distance = torch.minimum(distance, distance.flip((0,)))
+        width = min(16, overlap / 2)
+        edge *= ((distance / width).clamp_max(1) * (torch.pi / 2)).sin().square()
     weight = edge[:, None] * edge[None, :]
     bounds = (0, 0, w, h)
     region_weights = None
@@ -706,6 +714,7 @@ def restore_tiled(
         "overlap": overlap,
         "tile_grid_alignment": alignment,
         "tile_stride": stride,
+        **({"feather_overlap_pixels": min(16, overlap / 2)} if feather_overlap else {}),
         "batch_size": batch_size,
         "self_ensemble": self_ensemble,
         "model_views_per_tile": 8 if self_ensemble == "dihedral8" else 1,

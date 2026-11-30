@@ -11,3 +11,5 @@ A RAW-supported correction to the block means reduced sky mottling while retaini
 The [5k progress review](../docs/native-corpus-100k.md#update-5000) improved 31/32 photo windows against 1k and exported all eight 102 MP cases in under ten seconds. Both real fence reviews exposed visible tile boundaries.
 
 The full 5k evaluation reached 35.472 dB on fixed photos and 54.000/53.506 dB on known/unseen CFA. [Bound checkpoint and chart](../docs/performance-history.md)
+
+The [deployment review](../docs/native-corpus-deployment.md) binds the 5k tile-seam correction, tests on 16+16 reserved exact scenes, real shadow behavior, five additional Hasselblad/Fujifilm RAWs and two above-budget clipping stress inputs.

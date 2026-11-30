@@ -27,17 +27,22 @@ def main(args):
     model, state = load_checkpoint(args.checkpoint, "cuda")
     binding = {"path": str(args.checkpoint.resolve()), "sha256": state["loaded_sha256"]}
     opts = {"tile": 512, "overlap": 64, "batch_size": 4, "precision": "float16", "device": "cuda"}
+    if args.feather_overlap:
+        opts["feather_overlap"] = True
     if args.flat_shading:
         opts["flat_shading"] = True
+    if args.native_grid and not args.native_plans:
+        raise ValueError("A custom native grid requires --native-plans")
     if args.native_plans:
         from demosaic.trt_inference import prepare_tensorrt
 
-        opts.update(tile=1152, batch_size=1, fused_vst=True)
+        tile, overlap = args.native_grid or (1152, 64)
+        opts.update(tile=tile, overlap=overlap, batch_size=1, fused_vst=True)
         prepare_tensorrt(
             model,
             state,
             args.native_plans,
-            tile=1152,
+            tile=tile,
             batch_size=1,
             precision="float16",
             fp16_encoder=True,
@@ -181,6 +186,8 @@ if __name__ == "__main__":
     p.add_argument("--label", required=True)
     p.add_argument("--flow", type=Path)
     p.add_argument("--flat-shading", action="store_true")
+    p.add_argument("--feather-overlap", action="store_true")
+    p.add_argument("--native-grid", nargs=2, type=int, metavar=("TILE", "OVERLAP"))
     p.add_argument(
         "--native-plans", type=Path, help="Review the native 1152/64 TensorRT deployment"
     )

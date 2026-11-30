@@ -12,6 +12,7 @@ from uuid import uuid4
 import numpy as np
 import tifffile
 
+from .formats import bayer_phases
 from .safety import writable_path
 
 
@@ -81,9 +82,7 @@ def read_raw(path):
         )
         description = raw.color_desc.decode("ascii")
         pattern = "".join(description[int(i)] for i in ids)
-        from .cfa import color_indices
-
-        color_indices(pattern)  # Reject RGBE, monochrome or other non-Bayer data.
+        bayer_phases(pattern)  # Reject RGBE, monochrome or other non-Bayer data.
         black = np.asarray(raw.black_level_per_channel, dtype=np.float32)[ids]
         channel_white = raw.camera_white_level_per_channel
         whites = np.asarray(channel_white or [raw.white_level] * 4, dtype=np.float32)[ids]
@@ -99,8 +98,19 @@ def read_raw(path):
         if not np.all(np.isfinite(gains)) or np.any(gains <= 0):
             gains = np.asarray(raw.daylight_whitebalance[:3], dtype=np.float64)
         gains /= gains[1]
-        matrix = camera_matrix(raw.rgb_xyz_matrix)
         identity = exif_identity(path)
+        xyz_to_camera = raw.rgb_xyz_matrix[:3]
+        if (
+            not np.any(xyz_to_camera)
+            and str(identity.get("Make", "")).casefold() == "fujifilm"
+            and str(identity.get("Model", "")).replace(" ", "").upper() == "GFX100RF"
+        ):
+            # LibRaw colordata.cpp at 4ebe3c74767b979d35736d8de029a9ccf594acd3.
+            # Some builds decode this RAF but return a zero matrix for its unspaced model name.
+            xyz_to_camera = (
+                np.array([[12806, -5779, -1110], [-3546, 11507, 2318], [-177, 996, 5715]]) / 10000
+            )
+        matrix = camera_matrix(xyz_to_camera)
         meta = RawMetadata(
             str(path),
             identity.get("Model", "Unknown"),
@@ -113,7 +123,7 @@ def read_raw(path):
             identity.get("ISO"),
             float(raw.white_level),
             identity.get("Make"),
-            raw.rgb_xyz_matrix[:3].tolist(),
+            xyz_to_camera.tolist(),
         )
     return image, meta
 

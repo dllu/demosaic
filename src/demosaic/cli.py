@@ -4,13 +4,13 @@ import argparse
 import json
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
 from dataclasses import asdict
 from pathlib import Path
 
 import numpy as np
-import torch
 
-from .precision import COMPUTE_DTYPES, REFINEMENT_DTYPES
+from .formats import COMPUTE_DTYPES, REFINEMENT_DTYPES
 from .safety import writable_path
 
 
@@ -154,6 +154,11 @@ def parser():
         "--adc-detail",
         action="store_true",
         help="Transfer uncensored Bayer detail when explicitly using --shot 0 --read 0",
+    )
+    infer.add_argument(
+        "--feather-overlap",
+        action="store_true",
+        help="Taper the outer 16 pixels at tile overlaps to suppress straight color seams",
     )
     scene_modes = infer.add_mutually_exclusive_group()
     infer.add_argument(
@@ -367,12 +372,20 @@ def resolve_inference_profile(args):
         args.trt_fp16_encoder = args.trt_adaptive_preview = args.fused_vst = True
 
 
+def _configure_torch():
+    import torch
+
+    torch.set_num_threads(4)
+    torch.set_float32_matmul_precision("high")
+    return torch
+
+
 def main(argv=None):
     args = parser().parse_args(argv)
     if args.command == "infer":
         resolve_inference_profile(args)
-    torch.set_num_threads(4)
-    torch.set_float32_matmul_precision("high")
+    else:
+        torch = _configure_torch()
     if args.command == "prepare":
         from .prepare import prepare_commons
 
@@ -447,7 +460,7 @@ def main(argv=None):
             raise ValueError("Phase-harmonic stride must be even and between2 and192")
         end_to_end_started = time.perf_counter()
         if args.guard_highlights and (
-            torch.device(args.device).type != "cuda"
+            args.device.partition(":")[0] != "cuda"
             or args.precision != "float16"
             or args.refinement_precision != "float32"
         ):
@@ -455,7 +468,7 @@ def main(argv=None):
                 "--guard-highlights requires CUDA, --precision float16 and FP32 refinement"
             )
         if args.cudnn_benchmark and (
-            torch.device(args.device).type != "cuda"
+            args.device.partition(":")[0] != "cuda"
             or args.precision != "float32"
             or args.refinement_precision != "float32"
         ):
@@ -463,11 +476,6 @@ def main(argv=None):
                 "--cudnn-benchmark requires --device cuda and --precision float32 "
                 "(including --refinement-precision float32)"
             )
-        from .cfa import color_indices
-        from .inference import load_checkpoint, restore_tiled, validate_sensor_roi
-        from .io import write_preview16, write_rgb16
-        from .precision import cudnn_autotune
-
         # Validate all destinations before performing expensive inference.
         output = writable_path(args.output)
         if output == args.input.resolve() or (
@@ -493,22 +501,29 @@ def main(argv=None):
             args.shot, args.read = estimate["shot"], estimate["read"]
         elif args.shot is None or args.read is None:
             raise ValueError("Supply both --shot and --read, or --noise-profile")
-        with cudnn_autotune(
-            args.device, enabled=args.cudnn_benchmark, precision=args.precision
-        ) as backend_policy:
-            # Decoding the input and constructing the network are independent.
-            with ThreadPoolExecutor(max_workers=1) as pool:
-                input_future = pool.submit(_read_inference_input, args, profile)
-                model_setup_started = time.perf_counter()
-                model, checkpoint = load_checkpoint(
-                    args.checkpoint,
-                    args.device,
-                    refinement_precision=args.refinement_precision,
-                    tiled_inference=True,
-                    defer_frozen_dino=args.tensorrt_cache is not None,
-                )
-                checkpoint_setup_seconds = time.perf_counter() - model_setup_started
-                raw, metadata, pattern, wb, matrix, flip, input_seconds = input_future.result()
+        with ExitStack() as stack:
+            pool = stack.enter_context(ThreadPoolExecutor(max_workers=1))
+            input_future = pool.submit(_read_inference_input, args, profile)
+            # LibRaw decode, black subtraction and EXIF can run during the Torch import.
+            torch = _configure_torch()
+            from .cfa import color_indices
+            from .inference import load_checkpoint, restore_tiled, validate_sensor_roi
+            from .io import write_preview16, write_rgb16
+            from .precision import cudnn_autotune
+
+            backend_policy = stack.enter_context(
+                cudnn_autotune(args.device, enabled=args.cudnn_benchmark, precision=args.precision)
+            )
+            model_setup_started = time.perf_counter()
+            model, checkpoint = load_checkpoint(
+                args.checkpoint,
+                args.device,
+                refinement_precision=args.refinement_precision,
+                tiled_inference=True,
+                defer_frozen_dino=args.tensorrt_cache is not None,
+            )
+            checkpoint_setup_seconds = time.perf_counter() - model_setup_started
+            raw, metadata, pattern, wb, matrix, flip, input_seconds = input_future.result()
             roi = validate_sensor_roi(args.roi, raw.shape) if args.roi is not None else None
             parent_roi = None if args.phase_harmonic else roi
             if args.scene_detail and roi is not None and not args.phase_harmonic:
@@ -560,6 +575,7 @@ def main(argv=None):
                 partial_clipping=args.partial_clipping,
                 neutral_highlights=args.neutral_highlights,
                 flat_shading=args.flat_shading,
+                **({"feather_overlap": True} if args.feather_overlap else {}),
                 adc_detail=args.adc_detail and profile is None,
                 roi=parent_roi,
             )

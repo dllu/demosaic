@@ -456,3 +456,27 @@ def test_tile_pipeline_preserves_order_and_short_batches_on_caller_stream(monkey
         assert fallback["pinned_tile_staging_bytes"] == 0
         torch.testing.assert_close(a, b, atol=0, rtol=0)
         assert _CudaTilePipeline.allocate(1, 32, "cuda") is None
+
+
+def test_feathering_reduces_tile_boundary_jumps_and_preserves_irregular_roi():
+    class TileMean(torch.nn.Module):
+        def forward(self, packed, *_args):
+            # Give each tile a different additive bias, as with varying context.
+            base = unpack(packed)
+            return (base + base.mean((2, 3), keepdim=True)).expand(-1, 3, -1, -1)
+
+    raw = torch.linspace(0, 1, 291).expand(129, -1).contiguous()
+    colors = color_indices("GRBG")
+    options = {"device": "cpu", "tile": 128, "overlap": 16, "shot": 0, "read": 0}
+    model = TileMean()
+    original, _ = restore_tiled(model, raw, colors, **options)
+    blended, stats = restore_tiled(model, raw, colors, feather_overlap=True, **options)
+    start = stats["tile_stride"]
+    line = lambda q: float((q[0, 64, start] - q[0, 64, start - 1]).abs())
+    assert stats["feather_overlap_pixels"] == 8
+    assert line(blended) < line(original) / 2
+    crop, _ = restore_tiled(
+        model, raw, colors, roi=(103, 37, 188, 92), feather_overlap=True, **options
+    )
+    torch.testing.assert_close(crop, blended[:, 37:, 103:], atol=1e-6, rtol=0)
+    assert torch.isfinite(blended).all()

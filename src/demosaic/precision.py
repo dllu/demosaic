@@ -4,8 +4,10 @@ from contextlib import contextmanager, nullcontext
 
 import torch
 
-COMPUTE_DTYPES = ("bfloat16", "float16", "float32")
-REFINEMENT_DTYPES = ("float32", "float16")
+from .formats import (
+    COMPUTE_DTYPES,
+    REFINEMENT_DTYPES,  # noqa: F401 -- preserve the public import path
+)
 
 
 @contextmanager
