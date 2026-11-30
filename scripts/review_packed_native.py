@@ -26,12 +26,26 @@ def main(args):
     exposure.IMAGES.mkdir(exist_ok=True, parents=True)
     model, state = load_checkpoint(args.checkpoint, "cuda")
     binding = {"path": str(args.checkpoint.resolve()), "sha256": state["loaded_sha256"]}
+    opts = {"tile": 512, "overlap": 64, "batch_size": 4, "precision": "float16", "device": "cuda"}
+    if args.native_plans:
+        from demosaic.trt_inference import prepare_tensorrt
+
+        opts.update(tile=1152, batch_size=1, fused_vst=True)
+        prepare_tensorrt(
+            model,
+            state,
+            args.native_plans,
+            tile=1152,
+            batch_size=1,
+            precision="float16",
+            fp16_encoder=True,
+            adaptive_preview=True,
+        )
     del state
     if args.flow:
         from demosaic.unfolded_flow import attach_flow
 
         attach_flow(model, binding["sha256"], args.flow, alpha=args.alpha, steps=args.steps)
-    opts = {"tile": 512, "overlap": 64, "batch_size": 4, "precision": "float16", "device": "cuda"}
     boards = {
         Path(b["path"]).stem: b
         for b in json.loads((BASE / "publication.json").read_text())["studies"]["scene-detail-v2"][
@@ -39,6 +53,10 @@ def main(args):
         ]
     }
     inputs = defaultdict(list)
+    fast_gfx = {}
+    if args.native_plans:
+        fast_rows = json.loads(Path("docs/results/fast-scene-102-v1/gfx.json").read_text())["rows"]
+        fast_gfx = {row["id"]: row for row in fast_rows}
     for group in ("gfx", "cameras"):
         for row in json.loads((BASE / (group + ".json")).read_text())["rows"]:
             inputs[row["source"]["path"]].append((group, row))
@@ -53,6 +71,14 @@ def main(args):
             labels = ["Noisy Malvar", "Corpus 100k", "Scene detail"]
             if group == "gfx":
                 labels += [p["name"] for p in row["input_board"]["panels"][3:]]
+                if fast_gfx:
+                    old = fast_gfx[name]
+                    if any(old[k] != row[k] for k in ("source", "roi", "shot", "read", "display")):
+                        raise ValueError(
+                            "Fast Corpus comparison has a different input or rendering"
+                        )
+                    labels = old["panels"]
+                    prior = old["board"]
             view = np.asarray(Image.open(checked(prior)))
             panels = [
                 (label, view[24:184, 8 + i * 168 : 168 + i * 168]) for i, label in enumerate(labels)
@@ -68,7 +94,10 @@ def main(args):
                 **noise,
                 **opts,
             )
-            panels.insert(3, (args.label, exposure.display(restored, wb, mat, row["display"])))
+            insert_at = labels.index("Fast Corpus") + 1 if "Fast Corpus" in labels else 3
+            panels.insert(
+                insert_at, (args.label, exposure.display(restored, wb, mat, row["display"]))
+            )
             exposure.board(name, panels)
             records.append(
                 {
@@ -149,6 +178,9 @@ if __name__ == "__main__":
     p.add_argument("out", type=Path)
     p.add_argument("--label", required=True)
     p.add_argument("--flow", type=Path)
+    p.add_argument(
+        "--native-plans", type=Path, help="Review the native 1152/64 TensorRT deployment"
+    )
     p.add_argument("--alpha", type=float, default=1)
     p.add_argument("--steps", type=int, default=2)
     with torch.inference_mode():

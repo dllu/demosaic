@@ -51,6 +51,7 @@ class ModelConfig:
     rgb_processing_scale: int = 1
     packed_detail_prior: bool = False
     rgb_hidden_autocast: bool = False
+    rgb_retained_blocks: tuple[str, ...] | None = None
     rgb_center_camera_matrix: bool = False
     rgb_middle_skip_fp32: bool = False
     adc_cfa_projection: bool = False
@@ -589,6 +590,8 @@ class JointDemosaic(nn.Module):
             "packed-unfolded",
         ):
             raise ValueError("Unknown restoration backbone")
+        if cfg.rgb_retained_blocks is not None and cfg.restoration_backbone != "pretrained-rgb":
+            raise ValueError("DRUNet block selection requires the pretrained RGB backbone")
         if cfg.rgb_hidden_autocast and cfg.restoration_backbone != "pretrained-rgb":
             raise ValueError("RGB hidden autocast requires the pretrained RGB backbone")
         if cfg.variance_stabilization and cfg.restoration_backbone not in (
@@ -670,6 +673,7 @@ class JointDemosaic(nn.Module):
                 processing_scale=cfg.rgb_processing_scale,
                 detail_prior=cfg.packed_detail_prior,
                 hidden_autocast=cfg.rgb_hidden_autocast,
+                retained_blocks=cfg.rgb_retained_blocks,
                 center_camera_matrix=cfg.rgb_center_camera_matrix,
                 middle_skip_fp32=cfg.rgb_middle_skip_fp32,
                 adc_projection=cfg.adc_cfa_projection,

@@ -889,6 +889,12 @@ def _train(config, *, resume=None, initialize=None, stop_after=None):
     if initialize:
         initial = torch.load(initialize, map_location="cpu", weights_only=True)
         weights = initial.get("ema", initial["model"])
+        if model.config.rgb_retained_blocks is not None:
+            from .pretrained_rgb import retained_rgb_weights
+
+            weights = retained_rgb_weights(
+                weights, model.config.rgb_retained_blocks, "pretrained_rgb.network."
+            )
         expand_stem(weights, initial["model_config"], model)
         new_camera_reference = model.config.rgb_center_camera_matrix and not initial[
             "model_config"

@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 import probe_scene_exposure as exposure
 import torch
+from PIL import Image
 from review_fast_scene import SENSOR, crop
 
 from demosaic.cfa import malvar, unpack
@@ -37,7 +38,17 @@ def main(args):
     obs = scenes[0][0]
     model, state = load_checkpoint(args.checkpoint, "cuda")
     binding = state["loaded_sha256"]
-    prepare_tensorrt(model, state, args.plans, tile=1024, batch_size=1, precision="float16")
+    tile, overlap = (1152, 64) if args.native_rgb else (1024, 32)
+    prepare_tensorrt(
+        model,
+        state,
+        args.plans,
+        tile=tile,
+        batch_size=1,
+        precision="float16",
+        fp16_encoder=args.native_rgb,
+        adaptive_preview=args.native_rgb,
+    )
     del state
     frame, stats = restore_tiled(
         model,
@@ -47,8 +58,9 @@ def main(args):
         read=obs.recipe.read,
         wb=obs.wb,
         matrix=obs.matrix,
-        tile=1024,
-        overlap=32,
+        tile=tile,
+        overlap=overlap,
+        fused_vst=args.native_rgb,
         packed_guide_size=args.guide_size,
         batch_size=1,
         device="cuda",
@@ -64,7 +76,8 @@ def main(args):
             raise ValueError("Sheet placement differs from the historical control")
         pred, gt = crop(frame, row["roi"]), crop(scene.target, row["source_roi"])
         score = exposure.metrics(pred, gt, obs.wb, obs.matrix, row["display"])
-        item = {**row, "scores": {**row["scores"], "packed_engine": score}}
+        label = "native_engine" if args.native_rgb else "packed_engine"
+        item = {**row, "scores": {**row["scores"], label: score}}
         if i < 2:
             noisy = crop(
                 malvar(scene.packed[None], scene.colors, scene.wb[None])[0], row["source_roi"]
@@ -81,15 +94,39 @@ def main(args):
                 ],
             )
             item["triplet"] = reference(exposure.IMAGES / f"sheet-{i}.png")
+            if args.native_rgb:
+                control = Path(f"docs/images/fast-scene-102-v1/sheet-{i}.png")
+                old = np.asarray(Image.open(control))
+                panels = [
+                    (name, old[24:184, 8 + j * 168 : 168 + j * 168])
+                    for j, name in enumerate(
+                        ("Noisy Malvar", "Scene detail", "Fast Corpus", "Exact target")
+                    )
+                ]
+                for (_, pixels), image in zip((panels[0], panels[-1]), (noisy, gt), strict=True):
+                    if not np.array_equal(
+                        pixels, exposure.display(image, scene.wb, scene.matrix, row["display"])
+                    ):
+                        raise ValueError("Control board pixels differ from the replay")
+                panels.insert(
+                    3, (args.label, exposure.display(pred, scene.wb, scene.matrix, row["display"]))
+                )
+                exposure.board(f"sheet-{i}-comparison", panels)
+                item["comparison"] = reference(exposure.IMAGES / f"sheet-{i}-comparison.png")
+                item["comparison_control"] = reference(control)
         results.append(item)
     (args.out / "sheet.json").write_text(
         json.dumps(
             {
                 "checkpoint_sha256": binding,
                 "control": reference(source),
-                "engine": stats["packed_tensorrt"],
+                "engine": stats["tensorrt" if args.native_rgb else "packed_tensorrt"],
                 "shape": SENSOR,
-                "packed_guide_shape": stats["packed_guide_shape"],
+                **(
+                    {"tile": tile, "overlap": overlap, "fused_vst": True}
+                    if args.native_rgb
+                    else {"packed_guide_shape": stats["packed_guide_shape"]}
+                ),
                 "restore_seconds": stats["seconds"],
                 "rows": results,
                 "means": {
@@ -109,6 +146,9 @@ if __name__ == "__main__":
     p.add_argument("out", type=Path)
     p.add_argument("--label", required=True)
     p.add_argument("--guide-size", type=int)
+    p.add_argument(
+        "--native-rgb", action="store_true", help="Use the native 1152/64 DRUNet profile"
+    )
     p.add_argument("--plans", type=Path, default=Path(".cache/unfolded-research/plans"))
     torch.set_num_threads(4)
     with torch.inference_mode():

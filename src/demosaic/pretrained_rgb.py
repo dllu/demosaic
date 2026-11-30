@@ -12,6 +12,7 @@ This is a single-pass trainable model, not the frozen GAT/HQS comparator.
 
 import hashlib
 import math
+from collections import OrderedDict
 from functools import lru_cache
 from pathlib import Path
 from typing import NamedTuple
@@ -40,6 +41,26 @@ class ResidualBlock(nn.Module):
         return x + self.res(x)
 
 
+def omitted_residual_blocks(retained):
+    """Names keep their original DRUNet indices across pruning and serialization."""
+    stages = ("m_down1", "m_down2", "m_down3", "m_body", "m_up3", "m_up2", "m_up1")
+    blocks = {
+        f"{stage}.{index}"
+        for stage in stages
+        for index in (range(1, 5) if stage.startswith("m_up") else range(4))
+    }
+    if retained is None:
+        return set()
+    if not retained or len(set(retained)) != len(retained) or set(retained) - blocks:
+        raise ValueError("Expected unique DRUNet residual block names from the parent")
+    return blocks.difference(retained)
+
+
+def retained_rgb_weights(weights, retained, prefix=""):
+    omitted = tuple(f"{prefix}{name}.res." for name in omitted_residual_blocks(retained))
+    return {name: value for name, value in weights.items() if not name.startswith(omitted)}
+
+
 class RgbRestorationTrunk(nn.Module):
     """Original RGB DRUNet tensor names/topology for strict pretrained loading.
 
@@ -47,31 +68,42 @@ class RgbRestorationTrunk(nn.Module):
     vary spatially. Optional offsets start at zero in the joint model.
     """
 
-    def __init__(self, *, hidden_autocast=False, middle_skip_fp32=False):
+    def __init__(self, *, hidden_autocast=False, middle_skip_fp32=False, retained_blocks=None):
         super().__init__()
         self.trt_engine = None
         self.fast_output_rgb = None
         self.hidden_autocast = hidden_autocast
         self.middle_skip_fp32 = middle_skip_fp32
         self.m_head = nn.Conv2d(4, 64, 3, padding=1, bias=False)
+        omitted = omitted_residual_blocks(retained_blocks)
+
+        def residuals(stage, channels, indices):
+            return [
+                (str(i), ResidualBlock(channels)) for i in indices if f"{stage}.{i}" not in omitted
+            ]
+
         for level, (a, b) in enumerate(zip((64, 128, 256), (128, 256, 512)), 1):
             setattr(
                 self,
                 f"m_down{level}",
                 nn.Sequential(
-                    *(ResidualBlock(a) for _ in range(4)),
-                    nn.Conv2d(a, b, 2, stride=2, bias=False),
+                    OrderedDict(
+                        residuals(f"m_down{level}", a, range(4))
+                        + [("4", nn.Conv2d(a, b, 2, stride=2, bias=False))]
+                    )
                 ),
             )
             setattr(
                 self,
                 f"m_up{level}",
                 nn.Sequential(
-                    nn.ConvTranspose2d(b, a, 2, stride=2, bias=False),
-                    *(ResidualBlock(a) for _ in range(4)),
+                    OrderedDict(
+                        [("0", nn.ConvTranspose2d(b, a, 2, stride=2, bias=False))]
+                        + residuals(f"m_up{level}", a, range(1, 5))
+                    )
                 ),
             )
-        self.m_body = nn.Sequential(*(ResidualBlock(512) for _ in range(4)))
+        self.m_body = nn.Sequential(OrderedDict(residuals("m_body", 512, range(4))))
         self.m_tail = nn.Conv2d(64, 3, 3, padding=1, bias=False)
 
     def forward(
@@ -344,6 +376,7 @@ class PretrainedRgbDemosaic(nn.Module):
         processing_scale=1,
         detail_prior=False,
         hidden_autocast=False,
+        retained_blocks=None,
         center_camera_matrix=False,
         middle_skip_fp32=False,
         adc_projection=False,
@@ -454,7 +487,9 @@ class PretrainedRgbDemosaic(nn.Module):
                 "RAW global features require native anchored RGB without other RAW heads"
             )
         self.network = RgbRestorationTrunk(
-            hidden_autocast=hidden_autocast, middle_skip_fp32=middle_skip_fp32
+            hidden_autocast=hidden_autocast,
+            middle_skip_fp32=middle_skip_fp32,
+            retained_blocks=retained_blocks,
         )
         self.fast_malvar = None
         self.fast_measurement_projection = None
@@ -980,7 +1015,10 @@ def initialize_rgb_prior(model, receipt, *, archive=None):
     if model.config.restoration_backbone != "pretrained-rgb":
         raise ValueError("Gaussian initialization requires the pretrained-rgb backbone")
     prior = load_gaussian_prior(receipt, archive=archive)
-    model.pretrained_rgb.network.load_state_dict(prior.network.state_dict(), strict=True)
+    model.pretrained_rgb.network.load_state_dict(
+        retained_rgb_weights(prior.network.state_dict(), model.config.rgb_retained_blocks),
+        strict=True,
+    )
     return {
         "type": "verified RGB Gaussian restoration pretraining",
         "path": str(Path(receipt).resolve()),

@@ -43,14 +43,16 @@ def main(args):
             "--read",
             str(read),
             "--tile",
-            "1024",
+            "1152" if args.native_rgb else "1024",
             "--overlap",
-            "32",
+            "64" if args.native_rgb else "32",
             "--batch-size",
             "1",
             "--tensorrt-cache",
             str(args.plans),
         ]
+        if args.native_rgb:
+            cmd += ["--trt-fp16-encoder", "--trt-adaptive-preview", "--fused-vst"]
         if args.flow is not None:
             cmd += ["--detail-flow", str(args.flow), "--flow-strength", "1", "--flow-steps", "2"]
         if index == 0:
@@ -75,7 +77,7 @@ def main(args):
                 "tiled_seconds": side["seconds"],
                 "rgb16_shape": shape,
                 "checkpoint_sha256": side["checkpoint_sha256"],
-                "engine": side["packed_tensorrt"],
+                "engine": side["tensorrt" if args.native_rgb else "packed_tensorrt"],
                 "flow": side.get("detail_flow"),
                 "sidecar": reference(sidecar),
             }
@@ -92,4 +94,7 @@ if __name__ == "__main__":
     parser.add_argument("--plans", type=Path, default=Path(".cache/unfolded-research/plans"))
     parser.add_argument("--flow", type=Path)
     parser.add_argument("--repeats", type=int, default=2)
+    parser.add_argument(
+        "--native-rgb", action="store_true", help="Use the native 1152/64 DRUNet profile"
+    )
     main(parser.parse_args())

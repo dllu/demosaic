@@ -13,6 +13,7 @@ from demosaic.pretrained_rgb import (
     RgbRestorationTrunk,
     initialize_rgb_prior,
     physical_rgb_features,
+    retained_rgb_weights,
 )
 
 
@@ -20,6 +21,22 @@ def config(**kwargs):
     return ModelConfig(
         restoration_backbone="pretrained-rgb", width=64, camera_conditioning=True, **kwargs
     )
+
+
+def test_pruned_trunk_transfers_original_positions_and_exact_output():
+    keep = ["m_down1.3", "m_down2.0", "m_body.2", "m_up1.4"]
+    parent = RgbRestorationTrunk().eval()
+    student = RgbRestorationTrunk(retained_blocks=keep).eval()
+    student.load_state_dict(retained_rgb_weights(parent.state_dict(), keep), strict=True)
+    for name, block in list(parent.named_modules()):
+        if hasattr(block, "res") and name not in keep:
+            stage, index = name.split(".")
+            setattr(getattr(parent, stage), index, nn.Identity())
+    image, noise = torch.rand(1, 3, 16, 24), torch.rand(1, 1, 16, 24)
+    with torch.no_grad():
+        torch.testing.assert_close(student(image, noise), parent(image, noise), atol=0, rtol=0)
+    with pytest.raises(ValueError, match="block names"):
+        RgbRestorationTrunk(retained_blocks=["m_up1.0"])
 
 
 def test_physical_features_preserve_original_observations_and_cfa_masks():

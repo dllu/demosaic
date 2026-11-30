@@ -22,7 +22,7 @@ Add `--neutral-highlights` for white subjects with color casts. It reaches
 It can turn blue sky gray, so the edit is opt-in.
 For low-noise, partly clipped backgrounds, `--partial-clipping` gained 0.164 dB on 128 ISO100 photos with V120. It can shift a white backdrop toward pink. [Native examples](docs/partial-clipping.md#native-exact-reference-comparisons)
 [Native gains and losses](docs/neutral-highlights.md) · [Other highlight options](docs/clipped-context.md)
-For faster 102 MP TIFFs, Corpus with `--fast-scene-detail` took **8.23–8.53 s median** on three GB10 RAWs with cached engines. Fine foliage and brickwork lose detail. [Full timings, outliers and native comparisons](docs/fast-scene-102.md)
+The experimental `--fast-scene-detail` preset bins most of the sensor frame. It loses **3.50 dB** on matched photographs, including visible damage to rails and brickwork, at 8.23–8.53 s median per 102 MP export. [Full timings, outliers and native comparisons](docs/fast-scene-102.md)
 
 ## Setup and inference
 
@@ -40,7 +40,7 @@ uv run demosaic infer /mnt/external/demosaic/models/corpus-100k.pt photo.raf \
 ```
 
 For faster repeat exports, install TensorRT 11 and add `--tensorrt-cache .cache/tensorrt`.
-For the fast profile, replace the tile, batch and precision flags with `--fast-scene-detail` and omit the preview for the measured timings. [Exact command](docs/fast-scene-102.md#run-on-the-gb10) · [First-run setup](docs/v120-tensorrt.md#run-it)
+The [native-resolution retraining study](docs/native-corpus-100k.md) targets the ten-second budget. [First-run setup](docs/v120-tensorrt.md#run-it)
 Use noise coefficients appropriate to your camera and input. For known ADC-only mosaics,
 `--adc-detail --shot 0 --read 0` improves fixed-panel PSNR by 0.233 dB with V120 and 0.194 dB with Corpus. [Native comparisons](docs/adc-detail.md)
 [Usage and noise conditioning](docs/usage.md) · [Editable DNG and JPEG export](docs/dng-export.md) ·
