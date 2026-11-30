@@ -120,3 +120,12 @@ def test_packed_history_binds_all_four_comparable_endpoints_and_composed_flow():
         == by_name["packed-unfolded-qat"]["checkpoint_sha256"]
     )
     assert all(all(p[k] is not None for k in history.METRICS.values()) for p in points)
+
+
+def test_native_corpus_history_reproduces_the_source_bound_registry():
+    points, evidence = history.collect_native_corpus()
+    path = history.REPO / "docs/results/version-PSNR-history-corpus-v18.json"
+    registry = json.loads(path.read_text())
+    assert points and all(point in registry["points"] for point in points)
+    assert all(item in registry["sources"] for item in evidence)
+    assert all(point["inference_policy"].startswith("EMA, CUDA IEEE FP32") for point in points)

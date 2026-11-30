@@ -156,6 +156,11 @@ def parser():
         help="Transfer uncensored Bayer detail when explicitly using --shot 0 --read 0",
     )
     scene_modes = infer.add_mutually_exclusive_group()
+    infer.add_argument(
+        "--native-speed",
+        action="store_true",
+        help="Use native Bayer tiles at 1152/64, batch one and mixed-precision TensorRT on GB10",
+    )
     scene_modes.add_argument(
         "--fast-scene-detail",
         action="store_true",
@@ -341,18 +346,26 @@ def dump(path, data):
     print(json.dumps(data, indent=2), flush=True)
 
 
+def resolve_inference_profile(args):
+    if args.native_speed and args.fast_scene_detail:
+        raise ValueError("Choose native-resolution or spatially binned inference")
+    if args.native_speed and args.tensorrt_cache is None:
+        args.tensorrt_cache = Path(".cache/tensorrt")
+    speed = args.native_speed or args.fast_scene_detail
+    if args.tile is None:
+        args.tile = 1152 if speed else 256
+    if args.batch_size is None:
+        args.batch_size = 1 if speed else 4
+    if args.precision is None:
+        args.precision = "float16" if speed else "bfloat16"
+    if speed and args.tensorrt_cache is not None:
+        args.trt_fp16_encoder = args.trt_adaptive_preview = args.fused_vst = True
+
+
 def main(argv=None):
     args = parser().parse_args(argv)
     if args.command == "infer":
-        fast = args.fast_scene_detail
-        if args.tile is None:
-            args.tile = 1152 if fast else 256
-        if args.batch_size is None:
-            args.batch_size = 1 if fast else 4
-        if args.precision is None:
-            args.precision = "float16" if fast else "bfloat16"
-        if fast and args.tensorrt_cache is not None:
-            args.trt_fp16_encoder = args.trt_adaptive_preview = args.fused_vst = True
+        resolve_inference_profile(args)
     torch.set_num_threads(4)
     torch.set_float32_matmul_precision("high")
     if args.command == "prepare":

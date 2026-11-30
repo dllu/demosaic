@@ -1,0 +1,45 @@
+{
+  "experiment": "native-corpus-100k-v1",
+  "step": 1000,
+  "planned_updates": 100000,
+  "phase": "in-progress checkpoint",
+  "example_slots": 16000,
+  "batch_size": 16,
+  "crop_size": 256,
+  "recipe": {
+    "path": "configs/native-corpus-100k.yaml",
+    "sha256": "b3f7c88b4b62575477612345f4d5df1d178b356ab542dbe685a4d290e7aa3267"
+  },
+  "parent": {
+    "path": "/mnt/external/demosaic/models/corpus-100k.pt",
+    "sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760",
+    "step": 100000
+  },
+  "training_checkpoint": {
+    "path": "/mnt/external/demosaic/runs/native-corpus-100k-v1/step001000.pt",
+    "sha256": "aad8fde008181c9a5760127390179403b9804343ce1ba367075686711266c4be"
+  },
+  "inference_checkpoint": {
+    "path": "/mnt/external/demosaic/runs/native-corpus-100k-v1/step001000.safetensors",
+    "sha256": "4c1e2e7adcd9c24e7ee817634e01becc4072e5fe5a56d702bb3bf9b96acf544b"
+  },
+  "weights": "EMA",
+  "all_exported_tensors_equal_ema": true,
+  "restoration_tensors": 53,
+  "trainable_parameters": 9606656,
+  "ordinary_photo_order": {
+    "path": "/home/dllu/proj/demosaic/.cache/experiments/full-corpus-scaling-v1/order100k/photo-epoch-order.json",
+    "sha256": "ca2a490e249c9a5bdbe210a744005584c556e158d0a749bd5531fc8e006e8759"
+  },
+  "training_snapshot_sha256": "1201d826b822d9b7bd1e9144ff429225f13043c5d2735727e75d2436cfdbfb94",
+  "domains_by_update": {
+    "commons": 477,
+    "native": 262,
+    "paired": 261
+  },
+  "training_monitor_srgb_psnr": 34.63707107305527,
+  "monitor_source_photos": 32,
+  "precision": "BF16 hidden convolutions / FP32 camera operations",
+  "training_loop_elapsed_through_update_seconds": 434.7151358620031,
+  "timing_description": "Elapsed from first loader iteration to last optimizer sample, before validation at this step. Includes earlier validation and any benchmark pauses; run duration and inference timings are reported separately."
+}

@@ -8,7 +8,7 @@ The fast Corpus preset scored 28.411 dB on 32 photographic windows in a 102 MP f
 
 The budget is 100,000 updates × 16 native 256×256 target crops. The source order matches the Corpus 100k run. It covers 90,778 Commons photos in shuffled epochs, with 106 public native training fields and 32 paired training scenes supplying the RAW domains. The peak learning rate is 0.0001, with 100 warmup updates and cosine decay. Training uses BF16 convolution and FP32 physical camera operations. The deployment profile uses FP16 TensorRT convolution, native 1152-pixel sensor tiles, overlap 64, batch one and adaptive DINO preview. The earlier local and spatial full-epoch continuations each finished 50,000 updates using the larger trunk. [Parent coverage](full-corpus-long100k.md) · [Completed whole-scene endpoints](scene-50000-cameras.md)
 
-The new run started November 29. Its first deployment checks use a retained 1,000-update EMA checkpoint. The full 100k endpoint, its fixed 427-photo and measured-camera scores, and both standing GFX reviews are pending. The first retained checkpoint has a separate intermediate review below.
+The new run started November 29. Its first deployment checks use a retained 1,000-update EMA checkpoint. The full 100k endpoint, its fixed 427-photo and measured-camera scores, and both standing GFX reviews are pending. The 1,000-update checkpoint has a separate intermediate review below.
 
 ```bash
 source scripts/env.sh
@@ -22,7 +22,22 @@ To continue the same optimizer, EMA, data order and learning-rate schedule after
 
 The intermediate EMA scored **29.874 dB** on the 102 MP sheet, compared with **28.411** for fast Corpus and **31.913** for full Corpus with scene detail. It improved 24 of the 32 windows against fast Corpus. The largest loss was 2.86 dB and the largest gain 4.65 dB. Full Corpus led on every window. The 32-photo training monitor scored 34.637 dB, compared with the parent's 37.212 on that monitor. [Per-photo full-frame scores](results/native-corpus-100k/step001000/sheet.json)
 
+The fixed 427-photo panel gives **34.695 dB**, compared with 30.704 for the packed multiscale student and 37.247 for the full parent. Known/unseen measured-CFA scores are **53.829/53.296 dB** against the parent’s 54.337/53.978 dB. LineSet37 gives 22.562 dB against the parent's 27.653. Canonical scores use CUDA IEEE FP32 EMA. The sheet and standing images use the deployment TensorRT profile. The first 1,000 optimizer steps took 434.72 s through the last training sample, before its validation. [Training and weight identity](results/native-corpus-100k/step001000/training.json) · [Fixed observations](results/native-corpus-100k/step001000/primary.json) · [LineSet37](results/native-corpus-100k/step001000/lineset.json) · [PSNR history](performance-history.md)
+
 Six fresh exports took 10.16 and 8.82 s on the ISO6400 platform, 8.78 and 8.71 s on the ISO6400 cab and 8.85 and 8.81 s on the ISO100 platform. Each decoded the cached RAF and closed an 11,662 × 8,746 linear RGB16 TIFF. The isolated GB10 had cached TensorRT engines. Building and priming the engines on a small platform ROI took 136.77 s separately. These first measurements used the shared checkout's in-progress Triton launch settings. [Commands, plans, input hashes and timings](results/native-corpus-100k/step001000/timing.json)
+
+A second six-launch run with the repository’s tracked CUDA kernels took **8.83–9.13 s**. All six TIFFs matched the corresponding shared-checkout exports byte for byte. This repeat used cached plans and local RAWs. The two rounds also occurred at different times on the shared GB10. [Tracked-source timings](results/native-corpus-100k/step001000/clean-timing.json) · [Paired TIFF hashes](results/native-corpus-100k/step001000/output-check.json)
+
+To reproduce the progress checkpoint on a GB10 with the project's TensorRT runtime installed, use the cached platform RAW and its recorded ISO6400 noise prior. The output is linear RGB16.
+
+```bash
+source .cache/v120-trt-v1/env.sh
+ck=/mnt/external/demosaic/runs/native-corpus-100k-v1/step001000.safetensors
+raw=$(jq -r .noisy configs/gfx-qualitative-20231231.json)
+.venv/bin/demosaic infer "$ck" "$raw" /mnt/external/demosaic/output/native-1k.tif \
+  --shot 0.00128 --read 0.0000065536 --native-speed \
+  --tensorrt-cache .cache/native-corpus-100k/plans
+```
 
 The native triplets use deployment EMA `4c1e2e7adcd9c24e7ee817634e01becc4072e5fe5a56d702bb3bf9b96acf544b`, GRBG, shot/read 0.00128/6.5536e−6, capture exposure ×0.125 and display ×8. Each panel shows the original 160×160 pixels. The comparisons include the binned fast preset and full scene-detail control.
 

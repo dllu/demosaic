@@ -16,6 +16,7 @@ MODEL_SELECTION = REPO / "configs/current-model.json"
 COVERAGE_NOTE = (
     "**Coverage reviewed November 29, 2026.** Corpus 20k and Corpus 100k have "
     "completed the fixed photo and both camera panels. The [packed-Bayer research models](packed-unfolded-review.md) also have all three panels. "
+    "The [native nine-block Corpus training checkpoint](native-corpus-100k.md) has fixed photo and camera measurements at 1,000 updates. "
     "Corpus 100k gains 0.20739 dB on the 427-photo panel over V120, with "
     "a 0.03046 dB unseen-camera loss. "
     "[Corpus 20k](full-corpus-control20k-primary.md) · "
@@ -872,6 +873,35 @@ def collect_mixed_optics_endpoints():
     return points, evidence
 
 
+def read_canonical_primary(path):
+    result = json.loads(path.read_text())
+    archive = path.parent / "primary-rows.jsonl.gz"
+    assert digest(archive) == result["observations_sha256"]
+    assert (
+        result["canonical_sha256"]
+        == "64cacba459e09a90eb2727bf85b876f295ab21e13135585cbc501cc7738e3b09"
+    )
+    assert result["counts"] == {"photo": 11956, "known": 72, "unseen": 90}
+    grouped = defaultdict(lambda: defaultdict(list))
+    with gzip.open(archive, "rt") as handle:
+        for line in handle:
+            row = json.loads(line)
+            stage = row["stage"]
+            key = row["id"] if stage == "photo" else (row["scene"], row["pair"])
+            grouped[stage][key].append(
+                row["metrics"]["srgb_psnr" if stage == "photo" else "sensor_psnr"]
+            )
+    for stage, n, size in (("photo", 427, 28), ("known", 8, 9), ("unseen", 10, 9)):
+        groups = grouped[stage]
+        assert len(groups) == n and all(len(cases) == size for cases in groups.values())
+        means = [
+            sum(x for x in cases if x is not None) / sum(x is not None for x in cases)
+            for cases in groups.values()
+        ]
+        assert abs(sum(means) / n - result["means"][stage]) < 1e-10
+    return result, archive
+
+
 def collect_packed_research():
     """Check the checkpoint and actual per-observation archive before adding a chart point."""
     directory = REPO / "docs/results/packed-unfolded-v1"
@@ -894,9 +924,7 @@ def collect_packed_research():
     ):
         endpoint = "packed-unfolded-" + arm
         path = directory / arm / "primary.json"
-        result = json.loads(path.read_text())
-        archive = path.parent / "primary-rows.jsonl.gz"
-        assert digest(archive) == result["observations_sha256"]
+        result, archive = read_canonical_primary(path)
         evaluated_hash = result["checkpoint"].get("component", result["checkpoint"])["sha256"]
         assert evaluated_hash == runs[arm]["sha256"]
         if arm == "flow":
@@ -905,28 +933,6 @@ def collect_packed_research():
                 result["checkpoint"]["component"]["steps"] == 2
                 and result["checkpoint"]["component"]["alpha"] == 1.0
             )
-        assert (
-            result["canonical_sha256"]
-            == "64cacba459e09a90eb2727bf85b876f295ab21e13135585cbc501cc7738e3b09"
-        )
-        assert result["counts"] == {"photo": 11956, "known": 72, "unseen": 90}
-        grouped = defaultdict(lambda: defaultdict(list))
-        with gzip.open(archive, "rt") as handle:
-            for line in handle:
-                row = json.loads(line)
-                stage = row["stage"]
-                key = row["id"] if stage == "photo" else (row["scene"], row["pair"])
-                grouped[stage][key].append(
-                    row["metrics"]["srgb_psnr" if stage == "photo" else "sensor_psnr"]
-                )
-        for stage, n, size in (("photo", 427, 28), ("known", 8, 9), ("unseen", 10, 9)):
-            groups = grouped[stage]
-            assert len(groups) == n and all(len(cases) == size for cases in groups.values())
-            means = [
-                sum(x for x in cases if x is not None) / sum(x is not None for x in cases)
-                for cases in groups.values()
-            ]
-            assert abs(sum(means) / n - result["means"][stage]) < 1e-10
         point = {
             "version": None,
             "label": label,
@@ -973,6 +979,56 @@ def collect_packed_research():
     return points, evidence
 
 
+def collect_native_corpus():
+    report = "native-corpus-100k.md"
+    directory = REPO / "docs/results/native-corpus-100k"
+    points, evidence = [], []
+    for step in (1000,):
+        run = directory / f"step{step:06d}"
+        path = run / "primary.json"
+        binding = run / "training.json"
+        receipt = json.loads(binding.read_text())
+        result, rows = read_canonical_primary(path)
+        assert result["checkpoint"]["sha256"] == receipt["inference_checkpoint"]["sha256"]
+        assert result["checkpoint"]["step"] == receipt["step"] == step
+        assert result["checkpoint"]["weights"] == receipt["weights"] == "EMA"
+        assert digest(REPO / receipt["recipe"]["path"]) == receipt["recipe"]["sha256"]
+        endpoint = f"native-corpus-{step}"
+        points.append(
+            {
+                "version": None,
+                "label": f"Native Corpus {step // 1000}k",
+                "endpoint": endpoint,
+                "step": step,
+                "checkpoint_sha256": result["checkpoint"]["sha256"],
+                "source": str(path.relative_to(directory.parent)),
+                "report": report,
+                "inference_policy": "EMA, CUDA IEEE FP32, exact canonical inputs",
+                "photo_srgb_PSNR": result["means"]["photo"],
+                "known_CFA_PSNR": result["means"]["known"],
+                "unseen_CFA_PSNR": result["means"]["unseen"],
+                "evaluation_metadata": {
+                    stage: {
+                        "canonical_inputs_sha256": result["canonical_sha256"],
+                        "observations_per_model": count,
+                        "precision": result["precision"],
+                    }
+                    for stage, count in result["counts"].items()
+                },
+            }
+        )
+        for file in (path, rows, binding):
+            evidence.append(
+                {
+                    "path": str(file.relative_to(REPO)),
+                    "sha256": digest(file),
+                    "endpoints": [endpoint],
+                    "report": report,
+                }
+            )
+    return points, evidence
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -996,11 +1052,13 @@ def main():
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    destination = REPO / "docs/results/version-PSNR-history-corpus-v17.json"
+    destination = REPO / "docs/results/version-PSNR-history-corpus-v18.json"
     if args.data is not None:
         destination = args.data if args.data.is_absolute() else REPO / args.data
     elif not args.refresh_sources and not destination.exists():
-        destination = REPO / "docs/results/version-PSNR-history-corpus-v16.json"
+        destination = REPO / "docs/results/version-PSNR-history-corpus-v17.json"
+        if not destination.exists():
+            destination = REPO / "docs/results/version-PSNR-history-corpus-v16.json"
         if not destination.exists():
             destination = REPO / "docs/results/version-PSNR-history-corpus-v15.json"
         if not destination.exists():
@@ -1076,6 +1134,9 @@ def main():
         packed_points, packed_evidence = collect_packed_research()
         points.extend(packed_points)
         evidence.extend(packed_evidence)
+        native_points, native_evidence = collect_native_corpus()
+        points.extend(native_points)
+        evidence.extend(native_evidence)
         label = endpoint_label(working_reference(points, selection, args.preferred_version))
         result = {
             "coverage_note": COVERAGE_NOTE,

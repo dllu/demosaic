@@ -4,7 +4,19 @@ import pytest
 import torch
 
 from demosaic import inference
+from demosaic.cli import parser, resolve_inference_profile
 from demosaic.fast_scene import _native_reconstruction, bin_bayer, restore_fast_scene
+
+
+def test_native_speed_profile_uses_native_tiles_and_compiled_mixed_precision():
+    args = parser().parse_args(["infer", "model", "input", "output", "--native-speed"])
+    resolve_inference_profile(args)
+    assert (args.tile, args.overlap, args.batch_size, args.precision) == (1152, 64, 1, "float16")
+    assert args.trt_adaptive_preview and args.trt_fp16_encoder and args.fused_vst
+    assert args.tensorrt_cache and not args.fast_scene_detail
+    args.fast_scene_detail = True
+    with pytest.raises(ValueError, match="spatially binned"):
+        resolve_inference_profile(args)
 
 
 @pytest.mark.parametrize("shape", [(2, 3), (39, 53), (64, 64)])

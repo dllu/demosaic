@@ -24,6 +24,17 @@ def main(args):
         ("cab", Path(cab["sources"]["noisy"]["path"]), 0.00128, 6.5536e-6),
         ("low-iso", Path(main_scene["reference"]), 0.00002, 1.6e-9),
     ]
+    if "daylight" in args.sources:
+        directory = Path("docs/results/packed-unfolded-v1/dark")
+        public = json.loads((directory / "public-sources.json").read_text())
+        item = next(row for row in public if row["id"] == "4496")
+        path = Path(item["cache"])
+        lit = json.loads((directory / "gfx100s.json").read_text())["lit"]
+        noise = next(row["fit"] for row in lit if row["sha256"] == item["sha256"])
+        if reference(path)["sha256"] != item["sha256"] or not noise["reliable"]:
+            raise ValueError("Daylight RAW and fitted noise prior must match their receipts")
+        sources.append(("daylight", path, noise["shot"], noise["read"]))
+    sources = [next(row for row in sources if row[0] == name) for name in args.sources]
     cli = str(Path(sys.executable).with_name("demosaic"))
     rows = []
     bindings = {name: reference(p) for name, p, _, _ in sources}
@@ -36,23 +47,26 @@ def main(args):
             str(args.checkpoint),
             str(path),
             str(image),
-            "--precision",
-            "float16",
             "--shot",
             str(shot),
             "--read",
             str(read),
-            "--tile",
-            "1152" if args.native_rgb else "1024",
-            "--overlap",
-            "64" if args.native_rgb else "32",
-            "--batch-size",
-            "1",
             "--tensorrt-cache",
             str(args.plans),
         ]
         if args.native_rgb:
-            cmd += ["--trt-fp16-encoder", "--trt-adaptive-preview", "--fused-vst"]
+            cmd += ["--native-speed"]
+        else:
+            cmd += [
+                "--precision",
+                "float16",
+                "--tile",
+                "1024",
+                "--overlap",
+                "32",
+                "--batch-size",
+                "1",
+            ]
         if args.flow is not None:
             cmd += ["--detail-flow", str(args.flow), "--flow-strength", "1", "--flow-steps", "2"]
         if index == 0:
@@ -94,6 +108,12 @@ if __name__ == "__main__":
     parser.add_argument("--plans", type=Path, default=Path(".cache/unfolded-research/plans"))
     parser.add_argument("--flow", type=Path)
     parser.add_argument("--repeats", type=int, default=2)
+    parser.add_argument(
+        "--sources",
+        nargs="+",
+        choices=("platform", "cab", "low-iso", "daylight"),
+        default=("platform", "cab", "low-iso"),
+    )
     parser.add_argument(
         "--native-rgb", action="store_true", help="Use the native 1152/64 DRUNet profile"
     )
