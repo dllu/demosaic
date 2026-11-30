@@ -13,3 +13,5 @@ The [5k progress review](../docs/native-corpus-100k.md#update-5000) improved 31/
 The full 5k evaluation reached 35.472 dB on fixed photos and 54.000/53.506 dB on known/unseen CFA. [Bound checkpoint and chart](../docs/performance-history.md)
 
 The [deployment review](../docs/native-corpus-deployment.md) binds the 5k tile-seam correction, tests on 16+16 reserved exact scenes, real shadow behavior, five additional Hasselblad/Fujifilm RAWs and two above-budget clipping stress inputs.
+
+Restored training at update 7,000 after the first process stopped during a timing pause. The frozen code hash and all audited source draws match. Preserved the first segment records and [replay evidence](../docs/results/native-corpus-100k/resume-007000.json).
