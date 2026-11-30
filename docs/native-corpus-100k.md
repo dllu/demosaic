@@ -2,7 +2,7 @@
 
 The fast Corpus preset scored 28.411 dB on 32 photographic windows in a 102 MP frame. Full Corpus with scene detail scored 31.914 dB on the same pixels. Fine rails can disappear and brickwork loses texture when most of the frame goes through 2× or 4× sensor binning. The packed multiscale student retained every Bayer sample, but its 12,000-update continuation used 48,000 target slots and scored 26.955 dB. The original Corpus run used 1.6 million. [Full-frame comparison](fast-scene-102.md) · [Packed student training and native boards](packed-unfolded-review.md)
 
-The full nine-block retrain finished in 13 h 8 min. It gained 2.612 dB over binned fast Corpus on the 102 MP sheet. The fixed 427-photo score rose to 36.633 dB. [Final checkpoint, exact photo comparisons and real-camera review](#completed-100000-update-retrain)
+The full nine-block retrain finished in 13 h 8 min. It gained 2.612 dB over binned fast Corpus on the 102 MP sheet. The fixed 427-photo score rose to 36.633 dB. [Deployed 100–102 MP profile and native examples](native-corpus-budget.md) · [Final checkpoint, exact photo comparisons and real-camera review](#completed-100000-update-retrain)
 
 ## Training
 

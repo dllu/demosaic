@@ -1,5 +1,7 @@
 # Native output precision and clipped 102 MP photos
 
+The [completed 100k native export](native-corpus-budget.md) includes fresh 100–102 MP timings, matched photo scores and native crop reviews for the trained endpoint. The measurements below retain their original checkpoint labels.
+
 The nine-block 5k EMA scores **30.284 dB** on the 32-photo 102 MP sheet with an FP16 output convolution, tapered overlaps and flat shading. Fast Corpus scored 28.411 dB and full Corpus with scene detail scored 31.913 dB. Six of eight measured launches of the mixed output prototype finished below ten seconds. The two deliberately saturated frames with every DINO preview at native resolution took 10.50 and 10.56 s. [Matched native training results](native-corpus-100k.md#update-5000) · [Launch times](results/native-corpus-100k/step005000-precision/mixed-output-timing.json)
 
 ## What changes in the export

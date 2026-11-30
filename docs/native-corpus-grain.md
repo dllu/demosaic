@@ -1,5 +1,7 @@
 # Residual grain in native 102 MP Corpus exports
 
+The [completed 100k native export](native-corpus-budget.md) includes fresh 100–102 MP timings, matched photo scores and native crop reviews for the trained endpoint. The measurements below retain their original checkpoint labels.
+
 At 18,000 updates the nine-block model retains real fence directions and timber edges, but leaves more grain than full Corpus. Adding `--residual-grain` to the mixed FP16 export raises the 32-photo 102 MP sheet from **30.482 to 30.580 dB**. The binned fast preset scored 28.411 and full Corpus with scene detail scored 31.913. Against the same native model, 19/32 photos improve, with a paired 95% photo-bootstrap interval of +0.037 to +0.169 dB. The smallest change is −0.045 dB and the largest +0.698 dB. [Checkpoint and training](native-corpus-100k.md#update-18000) · [Matched photo results](results/native-corpus-100k/step018000-grain/sheet.json) · [Paired intervals and candidate comparisons](results/native-corpus-100k/step018000-grain/study.json)
 
 ## Faint texture and false crossings

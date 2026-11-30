@@ -1,5 +1,7 @@
 # Native Corpus deployment on 100 MP cameras
 
+The [completed nine-block 100k model](native-corpus-budget.md) has fresh 100–102 MP timings and photographic comparisons. The development measurements below use their named progress checkpoints.
+
 The 5k checkpoint uses all four Bayer samples throughout each image. Its 1152/64 mixed-precision profile gains 1.85 dB over fast Corpus on the full-frame photographic sheet. At ×16 display exposure, the cab images reveal straight discontinuities at the boundaries between neighboring neural predictions. The learned colors differ between tiles and the previous Hann blend gives the outermost pixel nearly 40% weight at a typical boundary. [Training, checkpoint location and matched controls](native-corpus-100k.md#update-5000)
 
 ## Tile seams and flat shading

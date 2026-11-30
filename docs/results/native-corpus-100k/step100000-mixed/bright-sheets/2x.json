@@ -1,0 +1,2320 @@
+{
+  "rgb_output_dot": "FP16 operands with FP32 accumulation",
+  "checkpoint": {
+    "path": "/mnt/external/demosaic/runs/native-corpus-100k-v1/step100000.safetensors",
+    "sha256": "8bc0a42fb0a27f6d7c629ab1d420404ac0ce41721a24418c80828c0c72507e8d"
+  },
+  "source_manifest": {
+    "path": "/mnt/external/demosaic/commons-frozen44732-bin4-v1/manifest.jsonl",
+    "sha256": "ee507bde4e12418fde94bb29e6f1251b8b9165f68de75bb168d904f74c7c2e66"
+  },
+  "excluded_training": {
+    "path": "/mnt/external/demosaic/commons-source-tail-reviewed-20261023-v2/manifest4.jsonl",
+    "sha256": "4175378ca100351eca4669220892d4d4e8db9c47133016206c7c0eadd7ab427e"
+  },
+  "previous_panel": {
+    "path": "/home/dllu/proj/demosaic/docs/results/scene-detail-v2/scores.json",
+    "sha256": "f4a80a3b9616045d750c2616ca91a0f4feff08330a86783239c44eabd9855185"
+  },
+  "gain": 2,
+  "plan": "All validation files with min(shape)>=1152 in the bound 4x-binned manifest, excluding training IDs and the previous 32 photo cases. Fixed central 1152-pixel canvas and 1024-pixel scoring ROI per source. Each metrics call omits a further 16-pixel border. Native/CFA density preserved inside the 102 MP sheet.",
+  "boards": "First two by source ID at unchanged local ROI [496,496,160,160]. All displays use a common reciprocal exposure.",
+  "policies": [
+    {
+      "policy": "adaptive",
+      "counts": {
+        "trunk": 88,
+        "dino": 75,
+        "dino-half": 13
+      },
+      "routing": null,
+      "auto_headroom": 2.675630807876587,
+      "rows": [
+        {
+          "source": "039a221ab23b6e79f59111752337744617f857f8",
+          "photo_sha256": "235b5b7262d3b386db424425013c72ff5b2846c0b77c822e1e66feee8188368c",
+          "credit": {
+            "title": "File:20180925 UCI Road World Championships Innsbruck Women Elite ITT Elisa Longo Borghini 850 8800.jpg",
+            "author": "Granada",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+            "page_url": "https://commons.wikimedia.org/wiki/File:20180925_UCI_Road_World_Championships_Innsbruck_Women_Elite_ITT_Elisa_Longo_Borghini_850_8800.jpg"
+          },
+          "source_canvas": [
+            456,
+            112,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            64,
+            64,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 1004883322405380123
+          },
+          "auto": {
+            "psnr": 25.89535140991211,
+            "stops": 0.14192111790180206,
+            "coarse_stop_rms": 0.15891003608703613
+          },
+          "unity": {
+            "psnr": 26.602266311645508,
+            "stops": 0.13691671192646027,
+            "coarse_stop_rms": 0.17899981141090393
+          }
+        },
+        {
+          "source": "1189cdf94baa375c85d188397b241d8ea36aa9ed",
+          "photo_sha256": "3d7898728aabd44aa754fee2bc6c9830a4962195cb289540326456f9d7f0b6c4",
+          "credit": {
+            "title": "File:Sabre off-EM-IMG 4739-red.jpg",
+            "author": "Ludo29 & Rama",
+            "license": "CC BY-SA 3.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+            "page_url": "https://commons.wikimedia.org/wiki/File:Sabre_off-EM-IMG_4739-red.jpg"
+          },
+          "source_canvas": [
+            49,
+            49,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            1216,
+            64,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 1119429678823902160
+          },
+          "auto": {
+            "psnr": 39.65751266479492,
+            "stops": 0.013457516208291054,
+            "coarse_stop_rms": 0.023545540869235992
+          },
+          "unity": {
+            "psnr": 40.201385498046875,
+            "stops": 0.01232647430151701,
+            "coarse_stop_rms": 0.014314592815935612
+          }
+        },
+        {
+          "source": "1567e1506f425ada747480802dcbd562594dcc60",
+          "photo_sha256": "7872c4ca8e4735f3bff6c74f6d394516d9a635908a398d7fc549e84ef9c64aa2",
+          "credit": {
+            "title": "File:Two donkeys carrying packs-MBA Lyon 1969-399-IMG 0153.jpg",
+            "author": "Photograph by Rama, Wikimedia Commons, Cc-by-sa-2.0-fr",
+            "license": "CC BY-SA 2.0 fr",
+            "license_url": "https://creativecommons.org/licenses/by-sa/2.0/fr/deed.en",
+            "page_url": "https://commons.wikimedia.org/wiki/File:Two_donkeys_carrying_packs-MBA_Lyon_1969-399-IMG_0153.jpg"
+          },
+          "source_canvas": [
+            49,
+            49,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            2368,
+            64,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 390618496610253213
+          },
+          "auto": {
+            "psnr": 32.06207275390625,
+            "stops": 0.08061675727367401,
+            "coarse_stop_rms": 0.08874810487031937
+          },
+          "unity": {
+            "psnr": 32.08543395996094,
+            "stops": 0.08063890039920807,
+            "coarse_stop_rms": 0.0883432924747467
+          }
+        },
+        {
+          "source": "1fadcdc2d3f975d958f3718ffa31ec4a42288d4e",
+          "photo_sha256": "354afcc9dad0bf0b0915eefdd4c7ee700757b8642a79f85afd6c8e05abd891e3",
+          "credit": {
+            "title": "File:Xerocrassa cretica 01.JPG",
+            "author": "H. Zell",
+            "license": "CC BY-SA 3.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+            "page_url": "https://commons.wikimedia.org/wiki/File:Xerocrassa_cretica_01.JPG"
+          },
+          "source_canvas": [
+            674,
+            138,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            3520,
+            64,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 447638598052988324
+          },
+          "auto": {
+            "psnr": 34.26785659790039,
+            "stops": 0.21684448421001434,
+            "coarse_stop_rms": 0.2696862518787384
+          },
+          "unity": {
+            "psnr": 33.95218276977539,
+            "stops": 0.2111743837594986,
+            "coarse_stop_rms": 0.2662283480167389
+          }
+        },
+        {
+          "source": "2e16db4bc58251c2c179c9f629c7d64284aed51e",
+          "photo_sha256": "77d236ded2b379dfb23157e87fbbcca23e163c23b329a21a69a69faa47c07e6c",
+          "credit": {
+            "title": "File:Roman plate fragment-IMG 4714.jpg",
+            "author": "Rama",
+            "license": "CC BY-SA 2.0 fr",
+            "license_url": "https://creativecommons.org/licenses/by-sa/2.0/fr/deed.en",
+            "page_url": "https://commons.wikimedia.org/wiki/File:Roman_plate_fragment-IMG_4714.jpg"
+          },
+          "source_canvas": [
+            49,
+            49,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            4672,
+            64,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 953058072314923227
+          },
+          "auto": {
+            "psnr": 31.21139144897461,
+            "stops": 0.09599248319864273,
+            "coarse_stop_rms": 0.11403116583824158
+          },
+          "unity": {
+            "psnr": 30.952112197875977,
+            "stops": 0.0875668004155159,
+            "coarse_stop_rms": 0.09748093038797379
+          }
+        },
+        {
+          "source": "31c008028ff741c9a677f028ea03a31c47e415af",
+          "photo_sha256": "c936e00c72dccc6998850f68d00f97b3a1a43b4c9d0c7d10d57a621ec7eda74b",
+          "credit": {
+            "title": "File:Bank safe Lisbon October 2014-1a.jpg",
+            "author": "Alvesgaspar",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+            "page_url": "https://commons.wikimedia.org/wiki/File:Bank_safe_Lisbon_October_2014-1a.jpg"
+          },
+          "source_canvas": [
+            21,
+            150,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            5824,
+            64,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 525283382832929648
+          },
+          "auto": {
+            "psnr": 35.90481185913086,
+            "stops": 0.0585070475935936,
+            "coarse_stop_rms": 0.04464418441057205
+          },
+          "unity": {
+            "psnr": 37.36669158935547,
+            "stops": 0.05038711428642273,
+            "coarse_stop_rms": 0.017934812232851982
+          }
+        },
+        {
+          "source": "3396a8a67372ce1fc0a0d1ab08ee59bfe7dc9a97",
+          "photo_sha256": "cbbce642b4354104e898356ee09449875ace3369aff86967892267bfd511f02d",
+          "credit": {
+            "title": "File:Cow-MBA Lyon-1969-401-IMG 0147 0148 0149.jpg",
+            "author": "Photograph by Rama, Wikimedia Commons, Cc-by-sa-2.0-fr",
+            "license": "CC BY-SA 2.0 fr",
+            "license_url": "https://creativecommons.org/licenses/by-sa/2.0/fr/deed.en",
+            "page_url": "https://commons.wikimedia.org/wiki/File:Cow-MBA_Lyon-1969-401-IMG_0147_0148_0149.jpg"
+          },
+          "source_canvas": [
+            49,
+            49,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            6976,
+            64,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 231360804410676458
+          },
+          "auto": {
+            "psnr": 28.395370483398438,
+            "stops": 0.09271735697984695,
+            "coarse_stop_rms": 0.12695501744747162
+          },
+          "unity": {
+            "psnr": 28.28084945678711,
+            "stops": 0.08638816326856613,
+            "coarse_stop_rms": 0.1110035851597786
+          }
+        },
+        {
+          "source": "3dc5ebb8310d13d54bb0d6eff6dc50b8a51ec6db",
+          "photo_sha256": "9b77b9080a639522e343e836de15e97d7c9f20163879419589b49b31b1d1178e",
+          "credit": {
+            "title": "File:HP-85-IMG 0439.jpg",
+            "author": "Rama & Mus\u00e9e Bolo",
+            "license": "CC BY-SA 2.0 fr",
+            "license_url": "https://creativecommons.org/licenses/by-sa/2.0/fr/deed.en",
+            "page_url": "https://commons.wikimedia.org/wiki/File:HP-85-IMG_0439.jpg"
+          },
+          "source_canvas": [
+            111,
+            111,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            8128,
+            64,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 712820153559008998
+          },
+          "auto": {
+            "psnr": 32.77972412109375,
+            "stops": 0.06312769651412964,
+            "coarse_stop_rms": 0.09623593091964722
+          },
+          "unity": {
+            "psnr": 32.48423767089844,
+            "stops": 0.05363239720463753,
+            "coarse_stop_rms": 0.06818194687366486
+          }
+        },
+        {
+          "source": "42380d8a9854bed194568a46e6d09493b0308e5a",
+          "photo_sha256": "6584a1f76b1b7f3b8d089bf4b1910db379ab2a3e488ce5ba069011739430cf80",
+          "credit": {
+            "title": "File:Couple of notables-MBA Lyon H1724-IMG 0544-IMG 0545.jpg",
+            "author": "Photograph by Rama, Wikimedia Commons, Cc-by-sa-2.0-fr",
+            "license": "CC BY-SA 2.0 fr",
+            "license_url": "https://creativecommons.org/licenses/by-sa/2.0/fr/deed.en",
+            "page_url": "https://commons.wikimedia.org/wiki/File:Couple_of_notables-MBA_Lyon_H1724-IMG_0544-IMG_0545.jpg"
+          },
+          "source_canvas": [
+            174,
+            117,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            9280,
+            64,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 759493297369087937
+          },
+          "auto": {
+            "psnr": 32.33322525024414,
+            "stops": 0.09757698327302933,
+            "coarse_stop_rms": 0.050244469195604324
+          },
+          "unity": {
+            "psnr": 32.3532600402832,
+            "stops": 0.09749453514814377,
+            "coarse_stop_rms": 0.049788471311330795
+          }
+        },
+        {
+          "source": "48a5713c999b9d74273393e33c343f172b5ad471",
+          "photo_sha256": "9d47571c7def51a53185af79661347bc0587f52b8cd1cf413a6bfe47b4632b3d",
+          "credit": {
+            "title": "File:SS dagger IMG 6808.jpg",
+            "author": "Rama",
+            "license": "CC BY-SA 2.0 fr",
+            "license_url": "https://creativecommons.org/licenses/by-sa/2.0/fr/deed.en",
+            "page_url": "https://commons.wikimedia.org/wiki/File:SS_dagger_IMG_6808.jpg"
+          },
+          "source_canvas": [
+            49,
+            49,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            10432,
+            64,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 1105558773653045532
+          },
+          "auto": {
+            "psnr": 31.378971099853516,
+            "stops": 0.09427320957183838,
+            "coarse_stop_rms": 0.13601674139499664
+          },
+          "unity": {
+            "psnr": 31.59423065185547,
+            "stops": 0.0862894281744957,
+            "coarse_stop_rms": 0.11888524144887924
+          }
+        },
+        {
+          "source": "51422de027f3d64d8a693dc69ed6d9089a61a1ad",
+          "photo_sha256": "b5a6c104425351b0adcb645b67976661394d98cd1bc9bc8e1f79c3dc167c2f74",
+          "credit": {
+            "title": "File:Sickle - \u0995\u09be\u09b8\u09cd\u09a4\u09c7 - DSC00433.jpg",
+            "author": "ROCKY",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+            "page_url": "https://commons.wikimedia.org/wiki/File:Sickle_-_%E0%A6%95%E0%A6%BE%E0%A6%B8%E0%A7%8D%E0%A6%A4%E0%A7%87_-_DSC00433.jpg"
+          },
+          "source_canvas": [
+            8,
+            8,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            64,
+            1216,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 344495223707166015
+          },
+          "auto": {
+            "psnr": 15.565510749816895,
+            "stops": 0.49607810378074646,
+            "coarse_stop_rms": 0.5152608156204224
+          },
+          "unity": {
+            "psnr": 16.979394912719727,
+            "stops": 0.21759510040283203,
+            "coarse_stop_rms": 0.2179042398929596
+          }
+        },
+        {
+          "source": "7908865ef8549b9dcfce0c328009e5570a695f3e",
+          "photo_sha256": "0fcfad76f8b2f8a015d5938882e63db0c79755067e74fc4cbfdf926da1a2d0b4",
+          "credit": {
+            "title": "File:Naxos Chora 2025-06-14 0505.jpg",
+            "author": "Tsui",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+            "page_url": "https://commons.wikimedia.org/wiki/File:Naxos_Chora_2025-06-14_0505.jpg"
+          },
+          "source_canvas": [
+            49,
+            361,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            1216,
+            1216,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 302271962079022143
+          },
+          "auto": {
+            "psnr": 28.392953872680664,
+            "stops": 0.0734446719288826,
+            "coarse_stop_rms": 0.11664465069770813
+          },
+          "unity": {
+            "psnr": 28.354934692382812,
+            "stops": 0.054409392178058624,
+            "coarse_stop_rms": 0.0601869635283947
+          }
+        },
+        {
+          "source": "7f0a4bb1503fafab457e94c575291f86a6290804",
+          "photo_sha256": "39700243fe5bdfd8cfce72615eba1fa30b3dd9d3084d70b2c75dc73ed4a91c3a",
+          "credit": {
+            "title": "File:Fragement of a god-MBA H1708-IMG 0522.jpg",
+            "author": "Photograph by Rama, Wikimedia Commons, Cc-by-sa-2.0-fr",
+            "license": "CC BY-SA 2.0 fr",
+            "license_url": "https://creativecommons.org/licenses/by-sa/2.0/fr/deed.en",
+            "page_url": "https://commons.wikimedia.org/wiki/File:Fragement_of_a_god-MBA_H1708-IMG_0522.jpg"
+          },
+          "source_canvas": [
+            49,
+            49,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            2368,
+            1216,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 1129586236847539264
+          },
+          "auto": {
+            "psnr": 38.547122955322266,
+            "stops": 0.0711899921298027,
+            "coarse_stop_rms": 0.06590893119573593
+          },
+          "unity": {
+            "psnr": 38.54467010498047,
+            "stops": 0.07128482311964035,
+            "coarse_stop_rms": 0.06603540480136871
+          }
+        },
+        {
+          "source": "9084d224b022043c099ea0084068cd05e03eb5cb",
+          "photo_sha256": "3fb94199aed12b1bc3183e03763b3531679ce967666b7d2f945b0e64b8894266",
+          "credit": {
+            "title": "File:20180925 UCI Road World Championships Innsbruck Women Elite ITT Elena Pirrone 850 9319.jpg",
+            "author": "Granada",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+            "page_url": "https://commons.wikimedia.org/wiki/File:20180925_UCI_Road_World_Championships_Innsbruck_Women_Elite_ITT_Elena_Pirrone_850_9319.jpg"
+          },
+          "source_canvas": [
+            321,
+            22,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            3520,
+            1216,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 506603367643765059
+          },
+          "auto": {
+            "psnr": 31.788131713867188,
+            "stops": 0.08946358412504196,
+            "coarse_stop_rms": 0.06144248694181442
+          },
+          "unity": {
+            "psnr": 32.35187530517578,
+            "stops": 0.09117816388607025,
+            "coarse_stop_rms": 0.07215895503759384
+          }
+        },
+        {
+          "source": "a103aa107e4cbd5bde49d4a620cd20dbf3270095",
+          "photo_sha256": "e55eab7b669df6538e37d1e3e2c490b4376848e4f4ce059e07600ff534711e39",
+          "credit": {
+            "title": "File:20180925 UCI Road World Championships Innsbruck Women Elite ITT Amber Leone Neben 850 9372.jpg",
+            "author": "Granada",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+            "page_url": "https://commons.wikimedia.org/wiki/File:20180925_UCI_Road_World_Championships_Innsbruck_Women_Elite_ITT_Amber_Leone_Neben_850_9372.jpg"
+          },
+          "source_canvas": [
+            420,
+            88,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            4672,
+            1216,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 847222295026667188
+          },
+          "auto": {
+            "psnr": 33.41995620727539,
+            "stops": 0.11277691274881363,
+            "coarse_stop_rms": 0.07605447620153427
+          },
+          "unity": {
+            "psnr": 33.59626007080078,
+            "stops": 0.11022187769412994,
+            "coarse_stop_rms": 0.07207018882036209
+          }
+        },
+        {
+          "source": "afd522b4b7e262814213f67f17273ff38aeb5497",
+          "photo_sha256": "b1ad10ce3907830c77b486cd94f552a4f42adae5d002bf47e8737fb9d95c578a",
+          "credit": {
+            "title": "File:Tower of the S\u00e3o Jo\u00e3o de Deus Church, Pra\u00e7a de Londres, Lisbon, Portugal julesvernex2.jpg",
+            "author": "Jules Verne Times Two",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+            "page_url": "https://commons.wikimedia.org/wiki/File:Tower_of_the_S%C3%A3o_Jo%C3%A3o_de_Deus_Church,_Pra%C3%A7a_de_Londres,_Lisbon,_Portugal_julesvernex2.jpg"
+          },
+          "source_canvas": [
+            298,
+            16,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            5824,
+            1216,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 724571549270781888
+          },
+          "auto": {
+            "psnr": 39.7142333984375,
+            "stops": 0.021927133202552795,
+            "coarse_stop_rms": 0.038735151290893555
+          },
+          "unity": {
+            "psnr": 39.71432113647461,
+            "stops": 0.021927518770098686,
+            "coarse_stop_rms": 0.03874760866165161
+          }
+        },
+        {
+          "source": "d3053e8f2a673a19ea0ae1f4bd4dbba82513685a",
+          "photo_sha256": "b31f876b7c0de3566c29ca08572d80ec0645aff3465f12b4cc7a4a7b624ebd7e",
+          "credit": {
+            "title": "File:Lame-IMG 2005.jpg",
+            "author": "Rama on commission for Wikim\u00e9dia France",
+            "license": "CC BY-SA 2.0 fr",
+            "license_url": "https://creativecommons.org/licenses/by-sa/2.0/fr/deed.en",
+            "page_url": "https://commons.wikimedia.org/wiki/File:Lame-IMG_2005.jpg"
+          },
+          "source_canvas": [
+            174,
+            174,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            6976,
+            1216,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 963896446661805531
+          },
+          "auto": {
+            "psnr": 25.834304809570312,
+            "stops": 0.1185891330242157,
+            "coarse_stop_rms": 0.17938639223575592
+          },
+          "unity": {
+            "psnr": 25.94072151184082,
+            "stops": 0.09211713820695877,
+            "coarse_stop_rms": 0.12215276062488556
+          }
+        },
+        {
+          "source": "d99935a126097f7657157c948447094caa6288f0",
+          "photo_sha256": "2f970fcf31f7bfd3e125773cf48dccf2aebd2f4f233e09e113f3a23bf2c0f6d9",
+          "credit": {
+            "title": "File:Le Cardon rose - Juan Sanchez Cotan.jpg",
+            "author": "GoldenArtists",
+            "license": "Public domain",
+            "license_url": null,
+            "page_url": "https://commons.wikimedia.org/wiki/File:Le_Cardon_rose_-_Juan_Sanchez_Cotan.jpg"
+          },
+          "source_canvas": [
+            155,
+            30,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            8128,
+            1216,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 672995947288131102
+          },
+          "auto": {
+            "psnr": 30.675708770751953,
+            "stops": 0.2836388051509857,
+            "coarse_stop_rms": 0.12829479575157166
+          },
+          "unity": {
+            "psnr": 30.9493408203125,
+            "stops": 0.2803281247615814,
+            "coarse_stop_rms": 0.12239762395620346
+          }
+        }
+      ]
+    },
+    {
+      "policy": "limit16",
+      "counts": {
+        "trunk": 88,
+        "dino": 0,
+        "dino-half": 88
+      },
+      "routing": {
+        "limit": 16,
+        "adaptive_native_tiles_in_full_grid": 75,
+        "uniform_half": true
+      },
+      "auto_headroom": 1.9747422933578491,
+      "rows": [
+        {
+          "source": "039a221ab23b6e79f59111752337744617f857f8",
+          "photo_sha256": "235b5b7262d3b386db424425013c72ff5b2846c0b77c822e1e66feee8188368c",
+          "credit": {
+            "title": "File:20180925 UCI Road World Championships Innsbruck Women Elite ITT Elisa Longo Borghini 850 8800.jpg",
+            "author": "Granada",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+            "page_url": "https://commons.wikimedia.org/wiki/File:20180925_UCI_Road_World_Championships_Innsbruck_Women_Elite_ITT_Elisa_Longo_Borghini_850_8800.jpg"
+          },
+          "source_canvas": [
+            456,
+            112,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            64,
+            64,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 1004883322405380123
+          },
+          "auto": {
+            "psnr": 26.31932258605957,
+            "stops": 0.14034503698349,
+            "coarse_stop_rms": 0.15800818800926208
+          },
+          "unity": {
+            "psnr": 26.601238250732422,
+            "stops": 0.13718152046203613,
+            "coarse_stop_rms": 0.17874768376350403
+          }
+        },
+        {
+          "source": "1189cdf94baa375c85d188397b241d8ea36aa9ed",
+          "photo_sha256": "3d7898728aabd44aa754fee2bc6c9830a4962195cb289540326456f9d7f0b6c4",
+          "credit": {
+            "title": "File:Sabre off-EM-IMG 4739-red.jpg",
+            "author": "Ludo29 & Rama",
+            "license": "CC BY-SA 3.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+            "page_url": "https://commons.wikimedia.org/wiki/File:Sabre_off-EM-IMG_4739-red.jpg"
+          },
+          "source_canvas": [
+            49,
+            49,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            1216,
+            64,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 1119429678823902160
+          },
+          "auto": {
+            "psnr": 39.65757751464844,
+            "stops": 0.013455917127430439,
+            "coarse_stop_rms": 0.02354549989104271
+          },
+          "unity": {
+            "psnr": 40.201385498046875,
+            "stops": 0.01232647430151701,
+            "coarse_stop_rms": 0.014314592815935612
+          }
+        },
+        {
+          "source": "1567e1506f425ada747480802dcbd562594dcc60",
+          "photo_sha256": "7872c4ca8e4735f3bff6c74f6d394516d9a635908a398d7fc549e84ef9c64aa2",
+          "credit": {
+            "title": "File:Two donkeys carrying packs-MBA Lyon 1969-399-IMG 0153.jpg",
+            "author": "Photograph by Rama, Wikimedia Commons, Cc-by-sa-2.0-fr",
+            "license": "CC BY-SA 2.0 fr",
+            "license_url": "https://creativecommons.org/licenses/by-sa/2.0/fr/deed.en",
+            "page_url": "https://commons.wikimedia.org/wiki/File:Two_donkeys_carrying_packs-MBA_Lyon_1969-399-IMG_0153.jpg"
+          },
+          "source_canvas": [
+            49,
+            49,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            2368,
+            64,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 390618496610253213
+          },
+          "auto": {
+            "psnr": 32.0651741027832,
+            "stops": 0.0779552012681961,
+            "coarse_stop_rms": 0.08448603004217148
+          },
+          "unity": {
+            "psnr": 32.088348388671875,
+            "stops": 0.07785164564847946,
+            "coarse_stop_rms": 0.0838867723941803
+          }
+        },
+        {
+          "source": "1fadcdc2d3f975d958f3718ffa31ec4a42288d4e",
+          "photo_sha256": "354afcc9dad0bf0b0915eefdd4c7ee700757b8642a79f85afd6c8e05abd891e3",
+          "credit": {
+            "title": "File:Xerocrassa cretica 01.JPG",
+            "author": "H. Zell",
+            "license": "CC BY-SA 3.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+            "page_url": "https://commons.wikimedia.org/wiki/File:Xerocrassa_cretica_01.JPG"
+          },
+          "source_canvas": [
+            674,
+            138,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            3520,
+            64,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 447638598052988324
+          },
+          "auto": {
+            "psnr": 34.271392822265625,
+            "stops": 0.250097393989563,
+            "coarse_stop_rms": 0.3257506191730499
+          },
+          "unity": {
+            "psnr": 33.94603729248047,
+            "stops": 0.2449161261320114,
+            "coarse_stop_rms": 0.3231170177459717
+          }
+        },
+        {
+          "source": "2e16db4bc58251c2c179c9f629c7d64284aed51e",
+          "photo_sha256": "77d236ded2b379dfb23157e87fbbcca23e163c23b329a21a69a69faa47c07e6c",
+          "credit": {
+            "title": "File:Roman plate fragment-IMG 4714.jpg",
+            "author": "Rama",
+            "license": "CC BY-SA 2.0 fr",
+            "license_url": "https://creativecommons.org/licenses/by-sa/2.0/fr/deed.en",
+            "page_url": "https://commons.wikimedia.org/wiki/File:Roman_plate_fragment-IMG_4714.jpg"
+          },
+          "source_canvas": [
+            49,
+            49,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            4672,
+            64,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 953058072314923227
+          },
+          "auto": {
+            "psnr": 31.271608352661133,
+            "stops": 0.07923419028520584,
+            "coarse_stop_rms": 0.09200199693441391
+          },
+          "unity": {
+            "psnr": 30.947696685791016,
+            "stops": 0.07119198143482208,
+            "coarse_stop_rms": 0.07262291759252548
+          }
+        },
+        {
+          "source": "31c008028ff741c9a677f028ea03a31c47e415af",
+          "photo_sha256": "c936e00c72dccc6998850f68d00f97b3a1a43b4c9d0c7d10d57a621ec7eda74b",
+          "credit": {
+            "title": "File:Bank safe Lisbon October 2014-1a.jpg",
+            "author": "Alvesgaspar",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+            "page_url": "https://commons.wikimedia.org/wiki/File:Bank_safe_Lisbon_October_2014-1a.jpg"
+          },
+          "source_canvas": [
+            21,
+            150,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            5824,
+            64,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 525283382832929648
+          },
+          "auto": {
+            "psnr": 36.58797073364258,
+            "stops": 0.05704517662525177,
+            "coarse_stop_rms": 0.04001430422067642
+          },
+          "unity": {
+            "psnr": 37.38127899169922,
+            "stops": 0.05010790005326271,
+            "coarse_stop_rms": 0.016909465193748474
+          }
+        },
+        {
+          "source": "3396a8a67372ce1fc0a0d1ab08ee59bfe7dc9a97",
+          "photo_sha256": "cbbce642b4354104e898356ee09449875ace3369aff86967892267bfd511f02d",
+          "credit": {
+            "title": "File:Cow-MBA Lyon-1969-401-IMG 0147 0148 0149.jpg",
+            "author": "Photograph by Rama, Wikimedia Commons, Cc-by-sa-2.0-fr",
+            "license": "CC BY-SA 2.0 fr",
+            "license_url": "https://creativecommons.org/licenses/by-sa/2.0/fr/deed.en",
+            "page_url": "https://commons.wikimedia.org/wiki/File:Cow-MBA_Lyon-1969-401-IMG_0147_0148_0149.jpg"
+          },
+          "source_canvas": [
+            49,
+            49,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            6976,
+            64,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 231360804410676458
+          },
+          "auto": {
+            "psnr": 28.414030075073242,
+            "stops": 0.08741286396980286,
+            "coarse_stop_rms": 0.12618999183177948
+          },
+          "unity": {
+            "psnr": 28.283632278442383,
+            "stops": 0.08146607130765915,
+            "coarse_stop_rms": 0.11192984133958817
+          }
+        },
+        {
+          "source": "3dc5ebb8310d13d54bb0d6eff6dc50b8a51ec6db",
+          "photo_sha256": "9b77b9080a639522e343e836de15e97d7c9f20163879419589b49b31b1d1178e",
+          "credit": {
+            "title": "File:HP-85-IMG 0439.jpg",
+            "author": "Rama & Mus\u00e9e Bolo",
+            "license": "CC BY-SA 2.0 fr",
+            "license_url": "https://creativecommons.org/licenses/by-sa/2.0/fr/deed.en",
+            "page_url": "https://commons.wikimedia.org/wiki/File:HP-85-IMG_0439.jpg"
+          },
+          "source_canvas": [
+            111,
+            111,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            8128,
+            64,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 712820153559008998
+          },
+          "auto": {
+            "psnr": 32.871463775634766,
+            "stops": 0.06069103255867958,
+            "coarse_stop_rms": 0.09540321677923203
+          },
+          "unity": {
+            "psnr": 32.47390365600586,
+            "stops": 0.05231659859418869,
+            "coarse_stop_rms": 0.0724015086889267
+          }
+        },
+        {
+          "source": "42380d8a9854bed194568a46e6d09493b0308e5a",
+          "photo_sha256": "6584a1f76b1b7f3b8d089bf4b1910db379ab2a3e488ce5ba069011739430cf80",
+          "credit": {
+            "title": "File:Couple of notables-MBA Lyon H1724-IMG 0544-IMG 0545.jpg",
+            "author": "Photograph by Rama, Wikimedia Commons, Cc-by-sa-2.0-fr",
+            "license": "CC BY-SA 2.0 fr",
+            "license_url": "https://creativecommons.org/licenses/by-sa/2.0/fr/deed.en",
+            "page_url": "https://commons.wikimedia.org/wiki/File:Couple_of_notables-MBA_Lyon_H1724-IMG_0544-IMG_0545.jpg"
+          },
+          "source_canvas": [
+            174,
+            117,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            9280,
+            64,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 759493297369087937
+          },
+          "auto": {
+            "psnr": 32.334259033203125,
+            "stops": 0.09507116675376892,
+            "coarse_stop_rms": 0.04302188754081726
+          },
+          "unity": {
+            "psnr": 32.351078033447266,
+            "stops": 0.09497133642435074,
+            "coarse_stop_rms": 0.042490482330322266
+          }
+        },
+        {
+          "source": "48a5713c999b9d74273393e33c343f172b5ad471",
+          "photo_sha256": "9d47571c7def51a53185af79661347bc0587f52b8cd1cf413a6bfe47b4632b3d",
+          "credit": {
+            "title": "File:SS dagger IMG 6808.jpg",
+            "author": "Rama",
+            "license": "CC BY-SA 2.0 fr",
+            "license_url": "https://creativecommons.org/licenses/by-sa/2.0/fr/deed.en",
+            "page_url": "https://commons.wikimedia.org/wiki/File:SS_dagger_IMG_6808.jpg"
+          },
+          "source_canvas": [
+            49,
+            49,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            10432,
+            64,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 1105558773653045532
+          },
+          "auto": {
+            "psnr": 31.63844108581543,
+            "stops": 0.06887830048799515,
+            "coarse_stop_rms": 0.10193898528814316
+          },
+          "unity": {
+            "psnr": 31.58550453186035,
+            "stops": 0.06166538596153259,
+            "coarse_stop_rms": 0.08238015323877335
+          }
+        },
+        {
+          "source": "51422de027f3d64d8a693dc69ed6d9089a61a1ad",
+          "photo_sha256": "b5a6c104425351b0adcb645b67976661394d98cd1bc9bc8e1f79c3dc167c2f74",
+          "credit": {
+            "title": "File:Sickle - \u0995\u09be\u09b8\u09cd\u09a4\u09c7 - DSC00433.jpg",
+            "author": "ROCKY",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+            "page_url": "https://commons.wikimedia.org/wiki/File:Sickle_-_%E0%A6%95%E0%A6%BE%E0%A6%B8%E0%A7%8D%E0%A6%A4%E0%A7%87_-_DSC00433.jpg"
+          },
+          "source_canvas": [
+            8,
+            8,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            64,
+            1216,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 344495223707166015
+          },
+          "auto": {
+            "psnr": 16.453189849853516,
+            "stops": 0.44321849942207336,
+            "coarse_stop_rms": 0.456786185503006
+          },
+          "unity": {
+            "psnr": 16.979158401489258,
+            "stops": 0.21759437024593353,
+            "coarse_stop_rms": 0.21791718900203705
+          }
+        },
+        {
+          "source": "7908865ef8549b9dcfce0c328009e5570a695f3e",
+          "photo_sha256": "0fcfad76f8b2f8a015d5938882e63db0c79755067e74fc4cbfdf926da1a2d0b4",
+          "credit": {
+            "title": "File:Naxos Chora 2025-06-14 0505.jpg",
+            "author": "Tsui",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+            "page_url": "https://commons.wikimedia.org/wiki/File:Naxos_Chora_2025-06-14_0505.jpg"
+          },
+          "source_canvas": [
+            49,
+            361,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            1216,
+            1216,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 302271962079022143
+          },
+          "auto": {
+            "psnr": 28.52185821533203,
+            "stops": 0.06981738656759262,
+            "coarse_stop_rms": 0.10582055151462555
+          },
+          "unity": {
+            "psnr": 28.34246063232422,
+            "stops": 0.054020073264837265,
+            "coarse_stop_rms": 0.05883018299937248
+          }
+        },
+        {
+          "source": "7f0a4bb1503fafab457e94c575291f86a6290804",
+          "photo_sha256": "39700243fe5bdfd8cfce72615eba1fa30b3dd9d3084d70b2c75dc73ed4a91c3a",
+          "credit": {
+            "title": "File:Fragement of a god-MBA H1708-IMG 0522.jpg",
+            "author": "Photograph by Rama, Wikimedia Commons, Cc-by-sa-2.0-fr",
+            "license": "CC BY-SA 2.0 fr",
+            "license_url": "https://creativecommons.org/licenses/by-sa/2.0/fr/deed.en",
+            "page_url": "https://commons.wikimedia.org/wiki/File:Fragement_of_a_god-MBA_H1708-IMG_0522.jpg"
+          },
+          "source_canvas": [
+            49,
+            49,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            2368,
+            1216,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 1129586236847539264
+          },
+          "auto": {
+            "psnr": 38.54726028442383,
+            "stops": 0.06872666627168655,
+            "coarse_stop_rms": 0.055652257055044174
+          },
+          "unity": {
+            "psnr": 38.544857025146484,
+            "stops": 0.06876972317695618,
+            "coarse_stop_rms": 0.055764224380254745
+          }
+        },
+        {
+          "source": "9084d224b022043c099ea0084068cd05e03eb5cb",
+          "photo_sha256": "3fb94199aed12b1bc3183e03763b3531679ce967666b7d2f945b0e64b8894266",
+          "credit": {
+            "title": "File:20180925 UCI Road World Championships Innsbruck Women Elite ITT Elena Pirrone 850 9319.jpg",
+            "author": "Granada",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+            "page_url": "https://commons.wikimedia.org/wiki/File:20180925_UCI_Road_World_Championships_Innsbruck_Women_Elite_ITT_Elena_Pirrone_850_9319.jpg"
+          },
+          "source_canvas": [
+            321,
+            22,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            3520,
+            1216,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 506603367643765059
+          },
+          "auto": {
+            "psnr": 31.950077056884766,
+            "stops": 0.08989138156175613,
+            "coarse_stop_rms": 0.06161243095993996
+          },
+          "unity": {
+            "psnr": 32.32848358154297,
+            "stops": 0.09194061160087585,
+            "coarse_stop_rms": 0.07284395396709442
+          }
+        },
+        {
+          "source": "a103aa107e4cbd5bde49d4a620cd20dbf3270095",
+          "photo_sha256": "e55eab7b669df6538e37d1e3e2c490b4376848e4f4ce059e07600ff534711e39",
+          "credit": {
+            "title": "File:20180925 UCI Road World Championships Innsbruck Women Elite ITT Amber Leone Neben 850 9372.jpg",
+            "author": "Granada",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+            "page_url": "https://commons.wikimedia.org/wiki/File:20180925_UCI_Road_World_Championships_Innsbruck_Women_Elite_ITT_Amber_Leone_Neben_850_9372.jpg"
+          },
+          "source_canvas": [
+            420,
+            88,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            4672,
+            1216,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 847222295026667188
+          },
+          "auto": {
+            "psnr": 33.513370513916016,
+            "stops": 0.11346832662820816,
+            "coarse_stop_rms": 0.0771736353635788
+          },
+          "unity": {
+            "psnr": 33.59532928466797,
+            "stops": 0.11129956692457199,
+            "coarse_stop_rms": 0.07445762306451797
+          }
+        },
+        {
+          "source": "afd522b4b7e262814213f67f17273ff38aeb5497",
+          "photo_sha256": "b1ad10ce3907830c77b486cd94f552a4f42adae5d002bf47e8737fb9d95c578a",
+          "credit": {
+            "title": "File:Tower of the S\u00e3o Jo\u00e3o de Deus Church, Pra\u00e7a de Londres, Lisbon, Portugal julesvernex2.jpg",
+            "author": "Jules Verne Times Two",
+            "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+            "page_url": "https://commons.wikimedia.org/wiki/File:Tower_of_the_S%C3%A3o_Jo%C3%A3o_de_Deus_Church,_Pra%C3%A7a_de_Londres,_Lisbon,_Portugal_julesvernex2.jpg"
+          },
+          "source_canvas": [
+            298,
+            16,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            5824,
+            1216,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 724571549270781888
+          },
+          "auto": {
+            "psnr": 39.714439392089844,
+            "stops": 0.021921368315815926,
+            "coarse_stop_rms": 0.03879738971590996
+          },
+          "unity": {
+            "psnr": 39.714515686035156,
+            "stops": 0.021918263286352158,
+            "coarse_stop_rms": 0.03876844793558121
+          }
+        },
+        {
+          "source": "d3053e8f2a673a19ea0ae1f4bd4dbba82513685a",
+          "photo_sha256": "b31f876b7c0de3566c29ca08572d80ec0645aff3465f12b4cc7a4a7b624ebd7e",
+          "credit": {
+            "title": "File:Lame-IMG 2005.jpg",
+            "author": "Rama on commission for Wikim\u00e9dia France",
+            "license": "CC BY-SA 2.0 fr",
+            "license_url": "https://creativecommons.org/licenses/by-sa/2.0/fr/deed.en",
+            "page_url": "https://commons.wikimedia.org/wiki/File:Lame-IMG_2005.jpg"
+          },
+          "source_canvas": [
+            174,
+            174,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            6976,
+            1216,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 963896446661805531
+          },
+          "auto": {
+            "psnr": 25.945348739624023,
+            "stops": 0.10809458792209625,
+            "coarse_stop_rms": 0.16932624578475952
+          },
+          "unity": {
+            "psnr": 25.944961547851562,
+            "stops": 0.08326771855354309,
+            "coarse_stop_rms": 0.11349176615476608
+          }
+        },
+        {
+          "source": "d99935a126097f7657157c948447094caa6288f0",
+          "photo_sha256": "2f970fcf31f7bfd3e125773cf48dccf2aebd2f4f233e09e113f3a23bf2c0f6d9",
+          "credit": {
+            "title": "File:Le Cardon rose - Juan Sanchez Cotan.jpg",
+            "author": "GoldenArtists",
+            "license": "Public domain",
+            "license_url": null,
+            "page_url": "https://commons.wikimedia.org/wiki/File:Le_Cardon_rose_-_Juan_Sanchez_Cotan.jpg"
+          },
+          "source_canvas": [
+            155,
+            30,
+            1152,
+            1152
+          ],
+          "frame_crop": [
+            8128,
+            1216,
+            1024,
+            1024
+          ],
+          "recipe": {
+            "pattern": "GRBG",
+            "wb": [
+              1.5915988575226505,
+              1.0,
+              1.0740313834071218
+            ],
+            "camera_inverse": [
+              [
+                0.6140845006170207,
+                0.2693576925768644,
+                0.11655780680611486
+              ],
+              [
+                0.016405585309260576,
+                0.6768685611177065,
+                0.30672585357303295
+              ],
+              [
+                0.01563043163780479,
+                0.01281215583680817,
+                0.9715574125253871
+              ]
+            ],
+            "exposure": 2,
+            "shot": 0.00128,
+            "read": 6.5536e-06,
+            "black": 0.03,
+            "noise_seed": 672995947288131102
+          },
+          "auto": {
+            "psnr": 30.786388397216797,
+            "stops": 0.2824254631996155,
+            "coarse_stop_rms": 0.11809487640857697
+          },
+          "unity": {
+            "psnr": 30.949190139770508,
+            "stops": 0.27962708473205566,
+            "coarse_stop_rms": 0.11303689330816269
+          }
+        }
+      ]
+    }
+  ]
+}

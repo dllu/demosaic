@@ -149,7 +149,6 @@ def parser():
     infer.add_argument(
         "--linear-headroom",
         type=linear_headroom_arg,
-        default=1.0,
         metavar="SCALE|auto",
         help="Camera-linear value encoded as TIFF white (auto fits the frame, 4 reserves two stops)",
     )
@@ -181,6 +180,12 @@ def parser():
         "--native-speed",
         action="store_true",
         help="Use native Bayer tiles at 1152/64, batch one and mixed-precision TensorRT on GB10",
+    )
+    scene_modes.add_argument(
+        "--native-100mp",
+        action="store_true",
+        help="Use the measured 1472/16 native GB10 photo profile with mixed output, "
+        "flat shading, feathered overlap, residual grain control and automatic TIFF headroom",
     )
     infer.add_argument(
         "--mesh-carriers",
@@ -226,7 +231,7 @@ def parser():
         "--noise-profile", type=Path, help="Reliable estimate from noise-profile command"
     )
     infer.add_argument("--tile", type=int, default=256)
-    infer.add_argument("--overlap", type=int, default=64)
+    infer.add_argument("--overlap", type=int)
     infer.add_argument("--batch-size", type=int, default=4)
     infer.add_argument("--device", default="cuda")
     infer.add_argument(
@@ -389,6 +394,18 @@ def dump(path, data):
 
 
 def resolve_inference_profile(args):
+    if args.native_100mp:
+        args.native_speed = True
+        args.flat_shading = args.feather_overlap = args.residual_grain = True
+        args.trt_mixed_output = True
+        if args.tile is None:
+            args.tile = 1472
+        if args.trt_preview_limit is None:
+            args.trt_preview_limit = 16
+    if args.overlap is None:
+        args.overlap = 16 if args.native_100mp else 64
+    if args.linear_headroom is None:
+        args.linear_headroom = "auto" if args.native_100mp else 1.0
     if getattr(args, "mesh_carriers", False) and (args.fast_scene_detail or args.scene_detail):
         raise ValueError(
             "--mesh-carriers already includes native wire fitting; choose one detail mode"

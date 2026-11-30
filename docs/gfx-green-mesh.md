@@ -4,6 +4,7 @@
 
 | Review | Relevant outcome |
 | --- | --- |
+| [Native 100k, mixed 1472/16 deployment](native-corpus-budget.md#real-camera-review) | Both priors and both sides retain the rail. The nominal neural output smooths away most crossings. The separate wire fit and its gap error are reviewed with the ISO100 AHD and both camera JPEGs. |
 | [Completed native Corpus 100k EMA](native-corpus-100k.md#completed-100000-update-retrain) | The rail survives under both priors. Most nominal crossings disappear. The transferred right crop retains short diagonal streaks. Both camera JPEGs and the ISO100 AHD reference are included. |
 | [Native Corpus 50k EMA](native-corpus-100k.md#update-50000) | Both priors retain the rail. A few diagonal traces survive on the transferred right crop. Most crossings are missing on both sides. [Residual grain suppression](native-corpus-grain.md#update-50000) reduces broad patches. [Bounded wire fitting](native-corpus-mesh.md#real-captures-and-runtime) recovers both right-hand directions with some continuation over the rail. Both camera JPEGs and the ISO100 AHD reference are included. |
 | [Native Corpus 18k EMA](native-corpus-100k.md#update-18000) | The rail is visible under both priors. A few right-hand diagonals emerge under transferred conditioning, with most crossings missing. The matched ISO100 AHD and both JPEGs are included. [Residual grain suppression](native-corpus-grain.md#faint-texture-and-false-crossings) reduces color patches and leaves the smallest crossings unresolved. |

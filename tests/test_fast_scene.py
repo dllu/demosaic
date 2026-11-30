@@ -24,6 +24,33 @@ def test_native_speed_profile_uses_native_tiles_and_compiled_mixed_precision():
         resolve_inference_profile(args)
 
 
+def test_native_100mp_matches_timed_export_and_respects_explicit_options():
+    command = ["infer", "model", "input", "output"]
+    cli = parser()
+    preset = cli.parse_args(command + ["--native-100mp"])
+    timed_flags = (
+        "--native-speed --tile 1472 --overlap 16 --flat-shading --feather-overlap "
+        "--residual-grain --trt-mixed-output --trt-preview-limit 16 --linear-headroom auto"
+    )
+    explicit = cli.parse_args(command + timed_flags.split())
+    resolve_inference_profile(preset)
+    resolve_inference_profile(explicit)
+    assert vars(preset) == vars(explicit) | {"native_100mp": True}
+    overrides = "--mesh-carriers --tile 1152 --overlap 64 --trt-preview-limit 0 --linear-headroom 1"
+    custom = cli.parse_args(command + ["--native-100mp"] + overrides.split())
+    resolve_inference_profile(custom)
+    assert custom.mesh_carriers and custom.flat_shading
+    assert (custom.tile, custom.overlap, custom.trt_preview_limit, custom.linear_headroom) == (
+        1152,
+        64,
+        0,
+        1.0,
+    )
+    plain = cli.parse_args(command)
+    resolve_inference_profile(plain)
+    assert (plain.overlap, plain.linear_headroom) == (64, 1.0)
+
+
 def test_flat_shading_corrects_block_means_and_preserves_native_texture():
     y, x = torch.meshgrid(torch.arange(529), torch.arange(603), indexing="ij")
     texture = ((x + y) % 2 - 0.5) / 128

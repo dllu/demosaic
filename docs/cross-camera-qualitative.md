@@ -2,6 +2,8 @@
 
 **Reviewed November 30, 2026.** V120 Small and Corpus 100k keep the narrow concrete joint and finer surface variation on the GFX50R. Both released RawNIND outputs show a wider, softer joint and coarser shading on that wall. The Leica’s dark rock contours and the Sony’s window edges remain soft across methods. The six fixed regions have no clean reference. Differences in visible texture cannot establish how much of it is true detail.
 
+The [1472-pixel mixed native export](native-corpus-budget.md#real-camera-review) was inspected on all six fixed crops. The Q2 contours stay soft, the Sony window shapes survive, and the GFX50R seam and surface texture remain visible. The linked report also includes ten 100% windows from five public 100 MP captures.
+
 The [completed native Corpus 100k review](native-corpus-100k.md#completed-100000-update-retrain) includes both windows per camera. Its Q2 surfaces look soft, the Sony windows remain distinct against smooth fuselage paint, and the GFX50R concrete retains its joint and grain.
 
 The [packed-Bayer and flow review](packed-unfolded-review.md#native-capture-review) includes the six fixed Q2, Sony and GFX50R regions for all four new endpoints alongside Corpus. The GFX50R joint stays visible with additional colored grain in the wall.

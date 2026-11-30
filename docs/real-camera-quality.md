@@ -1,9 +1,11 @@
 # Real-camera quality and coverage
 
-Reviewed November 29, 2026. **Corpus 100k EMA is the general recommendation.**
+Reviewed November 30, 2026. **Corpus 100k EMA is the general recommendation.**
 V131's newer broad review improves photographic scores but reduces the unseen
 camera mean. Scored camera panels and the unscored three-camera gallery below
 are different evidence sets.
+
+The completed nine-block native Corpus 100k EMA has measured-CFA scores and separate visual comparisons on both GFX100S scenes, both Q2/Sony/GFX50R windows per camera, and five other public 100 MP inputs. [Real-camera reviews and TIFF timings](native-corpus-budget.md#real-camera-review)
 
 The [packed-Bayer review](packed-unfolded-review.md#native-capture-review) adds the packed, FP8, multiscale and flow endpoints on the four GFX platform regions, both cab priors, and all six cross-camera regions. Their measured camera and 427-photo panels are in the [performance history](performance-history.md).
 
@@ -12,6 +14,7 @@ The [Corpus 100k scene-detail comparison](scene-detail.md#standing-gfx100s-revie
 | Endpoint | Known4 measured-CFA PSNR | Unseen5 measured-CFA PSNR | Source |
 | --- | ---: | ---: | --- |
 | Corpus 100k | 54.33708 | 53.97826 | [Fixed panels and native examples](full-corpus-long100k.md#fixed-camera-evidence) |
+| Native nine-block Corpus 100k | 54.12552 | 53.91950 | [Canonical IEEE FP32 EMA](results/native-corpus-100k/step100000/primary.json) |
 | V120 Small | 54.31272 | 54.00872 | [Primary review](v120-v121-primary.md) |
 | V131 continuation | 54.31993 | 53.96491 | [Broad review](v131-broad-primary.md) |
 | RawNIND pre-upsampled | 54.26068 | 53.86528 | [Released-reference study](rawnind-variants.md) |
