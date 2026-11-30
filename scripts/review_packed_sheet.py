@@ -50,6 +50,7 @@ def main(args):
         precision="float16",
         fp16_encoder=args.native_rgb,
         adaptive_preview=args.native_rgb,
+        mixed_output=args.trt_mixed_output,
     )
     del state
     frame, stats = restore_tiled(
@@ -65,6 +66,7 @@ def main(args):
         fused_vst=args.native_rgb,
         flat_shading=args.flat_shading,
         feather_overlap=args.feather_overlap,
+        trt_preview_limit=args.trt_preview_limit,
         packed_guide_size=args.guide_size,
         batch_size=1,
         device="cuda",
@@ -132,6 +134,11 @@ def main(args):
                     else {"packed_guide_shape": stats["packed_guide_shape"]}
                 ),
                 "restore_seconds": stats["seconds"],
+                **(
+                    {"trt_preview_budget": stats["trt_preview_budget"]}
+                    if args.trt_preview_limit is not None
+                    else {}
+                ),
                 **({"flat_shading": stats["flat_shading"]} if args.flat_shading else {}),
                 **(
                     {"feather_overlap_pixels": stats["feather_overlap_pixels"]}
@@ -157,6 +164,8 @@ if __name__ == "__main__":
     p.add_argument("--label", required=True)
     p.add_argument("--guide-size", type=int)
     p.add_argument("--flat-shading", action="store_true")
+    p.add_argument("--trt-preview-limit", type=int, metavar="TILES")
+    p.add_argument("--trt-mixed-output", action="store_true")
     p.add_argument("--feather-overlap", action="store_true")
     p.add_argument("--native-grid", nargs=2, type=int, metavar=("TILE", "OVERLAP"))
     p.add_argument(

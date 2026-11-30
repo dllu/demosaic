@@ -93,6 +93,10 @@ def main(args):
             cmd += ["--detail-flow", str(args.flow), "--flow-strength", "1", "--flow-steps", "2"]
         if args.feather_overlap:
             cmd += ["--feather-overlap"]
+        if args.trt_mixed_output:
+            cmd += ["--trt-mixed-output"]
+        if args.trt_preview_limit is not None:
+            cmd += ["--trt-preview-limit", str(args.trt_preview_limit)]
         if args.flat_shading:
             cmd += ["--flat-shading"]
         if index == 0:
@@ -120,6 +124,11 @@ def main(args):
                 "rgb16_shape": shape,
                 "checkpoint_sha256": side["checkpoint_sha256"],
                 "engine": side["tensorrt" if args.native_rgb else "packed_tensorrt"],
+                **(
+                    {"trt_preview_budget": side["trt_preview_budget"]}
+                    if "trt_preview_budget" in side
+                    else {}
+                ),
                 "flow": side.get("detail_flow"),
                 "sidecar": reference(sidecar),
             }
@@ -136,6 +145,8 @@ if __name__ == "__main__":
     parser.add_argument("--plans", type=Path, default=Path(".cache/unfolded-research/plans"))
     parser.add_argument("--flow", type=Path)
     parser.add_argument("--flat-shading", action="store_true")
+    parser.add_argument("--trt-preview-limit", type=int, metavar="TILES")
+    parser.add_argument("--trt-mixed-output", action="store_true")
     parser.add_argument("--feather-overlap", action="store_true")
     parser.add_argument("--native-grid", nargs=2, type=int, metavar=("TILE", "OVERLAP"))
     parser.add_argument("--repeats", type=int, default=2)

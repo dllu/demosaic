@@ -106,22 +106,40 @@ def correct_flat_shading(rgb, raw, colors, shot, read, *, origin, device):
     h, w = rgb.shape[-2:]
     fy, fx = top // 8, left // 8
     field = field[:, :, fy : fy + h // 8 + 1, fx : fx + w // 8 + 1]
-    count = int(torch.count_nonzero(field[:, 3:]))
+    # The blended image normally lives on the host. Transfer the small fitted grid
+    # and apply its correction there, avoiding a full RGB round trip through CUDA.
+    field = field.to(rgb.device)
+    support = field[0, 3].detach().cpu().numpy()
+    count = int(np.count_nonzero(support))
     if not count:
         return 0
-    parent = rgb.to(device)
-    mean = F.avg_pool2d(parent[None], 8, 8)
+    mean = F.avg_pool2d(rgb[None], 8, 8)
     mean = F.pad(mean, (0, 1, 0, 1), mode="replicate")
     adjustment = field[:, :3] - mean * field[:, 3:]
-    for y in range(0, h, 512):
-        stop = min(y + 512, h)
-        start = max(0, y // 8 - 1)
-        end = min((stop + 7) // 8 + 1, adjustment.shape[2])
+    for y in range(0, h, 256):
+        stop = min(y + 256, h)
+        top_cell = max(0, y // 8 - 1)
+        bottom_cell = min((stop + 7) // 8 + 1, adjustment.shape[2])
+        columns = np.flatnonzero(support[top_cell:bottom_cell].any(axis=0))
+        if not columns.size:
+            continue
+        # A neighboring zero cell supplies the same bilinear endpoints as the full grid.
+        # Use whole 256-pixel blocks so narrow admitted bands keep a vectorizable width.
+        grid_width = adjustment.shape[3]
+        left_cell = max(0, min((int(columns[0]) - 1) // 32 * 32, grid_width - 32))
+        right_cell = min(grid_width, (int(columns[-1]) + 33) // 32 * 32)
+        left = 8 * left_cell
+        right = min(w, 8 * right_cell)
         stripe = F.interpolate(
-            adjustment[:, :, start:end], scale_factor=8, mode="bilinear", align_corners=False
+            adjustment[:, :, top_cell:bottom_cell, left_cell:right_cell],
+            scale_factor=8,
+            mode="bilinear",
+            align_corners=False,
         )
-        delta = stripe[0, :, y - 8 * start : stop - 8 * start, :w]
-        rgb[:, y:stop].copy_(parent[:, y:stop] + delta)
+        first_row = y - 8 * top_cell
+        rgb[:, y:stop, left:right].add_(
+            stripe[0, :, first_row : first_row + stop - y, : right - left]
+        )
     return count
 
 

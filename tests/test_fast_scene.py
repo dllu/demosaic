@@ -160,3 +160,31 @@ def test_batch_validates_paths_across_all_jobs_before_export(tmp_path):
     )
     with pytest.raises(ValueError, match="overwrite"):
         read_jobs(manifest, checkpoint)
+
+
+def test_flat_shading_sparse_strips_agree_with_full_interpolation(monkeypatch):
+    import torch.nn.functional as F
+
+    from demosaic import fast_scene
+
+    h, w = 547, 611
+    rng = torch.Generator().manual_seed(34)
+    data = torch.rand(3, h, w, generator=rng) * 1.5 - 0.1
+    confidence = torch.zeros(1, 1, h // 8 + 1, w // 8 + 1)
+    confidence[:, :, 0:3, 3:8] = 1
+    confidence[:, :, 31:33, 38:42] = 0.7
+    confidence[:, :, -1, -2:] = 0.5
+    numerator = torch.rand(1, 3, *confidence.shape[-2:], generator=rng) * confidence
+    field = torch.cat((numerator, confidence), 1)
+    monkeypatch.setattr(fast_scene, "_flat_field", lambda *args: field)
+
+    mean = F.pad(F.avg_pool2d(data[None], 8, 8), (0, 1, 0, 1), mode="replicate")
+    delta = F.interpolate(
+        numerator - mean * confidence, scale_factor=8, mode="bilinear", align_corners=False
+    )
+    expected = data + delta[0, :, :h, :w]
+    got = fast_scene.correct_flat_shading(
+        data, data[0], [0, 1, 1, 2], 0.01, 0, origin=(0, 0), device="cpu"
+    )
+    assert got == int(confidence.count_nonzero())
+    torch.testing.assert_close(data, expected, atol=0, rtol=0)

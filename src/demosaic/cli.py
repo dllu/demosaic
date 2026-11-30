@@ -62,10 +62,20 @@ def configure_tensorrt(args, model, checkpoint):
         getattr(args, "trt_fused_pyramid", False) or getattr(args, "trt_pyramid_level", 3) != 3
     ) and args.tensorrt_cache is None:
         raise ValueError("TensorRT pyramid options require --tensorrt-cache")
+    if getattr(args, "trt_mixed_output", False) and args.tensorrt_cache is None:
+        raise ValueError("--trt-mixed-output requires --tensorrt-cache")
     if args.trt_fp16_encoder and args.tensorrt_cache is None:
         raise ValueError("--trt-fp16-encoder requires --tensorrt-cache")
     if args.trt_adaptive_preview and args.tensorrt_cache is None:
         raise ValueError("--trt-adaptive-preview requires --tensorrt-cache")
+    if getattr(args, "trt_preview_limit", None) is not None and (
+        args.trt_preview_limit < 0
+        or not args.trt_adaptive_preview
+        or getattr(args, "fast_scene_detail", False)
+    ):
+        raise ValueError(
+            "--trt-preview-limit requires a nonnegative count and native tiled adaptive TensorRT inference"
+        )
     if args.tensorrt_cache is not None:
         from .trt_inference import prepare_tensorrt
 
@@ -80,6 +90,7 @@ def configure_tensorrt(args, model, checkpoint):
             adaptive_preview=args.trt_adaptive_preview,
             fused_pyramid=getattr(args, "trt_fused_pyramid", False),
             pyramid_level=getattr(args, "trt_pyramid_level", 3),
+            **({"mixed_output": True} if getattr(args, "trt_mixed_output", False) else {}),
         )
 
 
@@ -291,6 +302,17 @@ def parser():
             "--trt-adaptive-preview",
             action="store_true",
             help="Halve the DINO preview on FP16 batches with under one percent near-white samples per tile",
+        )
+        command.add_argument(
+            "--trt-preview-limit",
+            type=int,
+            metavar="TILES",
+            help="Use half-resolution DINO throughout if adaptive FP16 batches need more native preview tiles than this count",
+        )
+        command.add_argument(
+            "--trt-mixed-output",
+            action="store_true",
+            help="Use FP16 operands and FP32 accumulation in the native RGB output convolution",
         )
         command.add_argument(
             "--trt-fused-pyramid",
@@ -576,6 +598,11 @@ def main(argv=None):
                 neutral_highlights=args.neutral_highlights,
                 flat_shading=args.flat_shading,
                 **({"feather_overlap": True} if args.feather_overlap else {}),
+                **(
+                    {"trt_preview_limit": args.trt_preview_limit}
+                    if args.trt_preview_limit is not None
+                    else {}
+                ),
                 adc_detail=args.adc_detail and profile is None,
                 roi=parent_roi,
             )
@@ -758,6 +785,11 @@ def main(argv=None):
             "partial_clipping": args.partial_clipping,
             "fused_vst": args.fused_vst,
             "skip_clipped_context": args.skip_clipped_context,
+            **(
+                {"trt_preview_limit": args.trt_preview_limit}
+                if args.trt_preview_limit is not None
+                else {}
+            ),
         }
         restore_tiled(model, raw[: args.tile, : args.tile], color_indices("RGGB"), **kwargs)
         rgb, stats = restore_tiled(model, raw, color_indices("RGGB"), **kwargs)

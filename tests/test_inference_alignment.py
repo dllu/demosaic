@@ -410,6 +410,22 @@ def test_adaptive_preview_keeps_whole_batch_native_at_one_percent_clipping():
     assert not _allows_half_preview([at, below])
 
 
+def test_frame_preview_limit_counts_companions_and_ignores_bypassed_batches():
+    from demosaic.inference import _budget_native_previews
+
+    raw = np.zeros((16, 64), np.float32)
+    raw[:, 16:32] = 1
+    raw[:, 48:64] = 1
+    batches = [
+        (("float16", False), ((0, 0), (0, 16))),
+        (("float16", False), ((0, 32),)),
+        (("float16", True), ((0, 48),)),
+    ]
+    assert _budget_native_previews(batches, raw, 16, 2) == ({(0, 0)}, 2)
+    assert _budget_native_previews(batches, raw, 16, 1) == (set(), 2)
+    assert _budget_native_previews(batches, raw * 0.5, 16, 0) == (set(), 0)
+
+
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="Requires pinned CUDA tile transfers")
 def test_tile_pipeline_preserves_order_and_short_batches_on_caller_stream(monkeypatch):
     from demosaic.inference import _CudaTilePipeline

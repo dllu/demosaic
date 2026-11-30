@@ -9,9 +9,9 @@ means. Known-camera measured CFA rises 0.02436 dB. V120 leads by 0.03046 dB
 on unseen cameras and retains a better gradient on a clipped yellow dahlia.
 Fine cab crossings remain incomplete and dark backgrounds can look mottled.
 The quickstart uses 512-pixel tiles and native DINO context. For underexposed mesh or smooth shading, add the [scene-detail option](docs/scene-detail.md).
-[Matched scores and native comparisons](docs/full-corpus-long100k.md#broader-evaluation) · [102 MP export timing](docs/fast-scene-102.md)
+[Matched scores and native comparisons](docs/full-corpus-long100k.md#broader-evaluation) · [Native 102 MP timing and image quality](docs/native-corpus-100k.md#update-5000)
 
-[Full-density packed student at 5.46–6.69 s and its quality cost](docs/packed-unfolded-review.md) · [Model choices and tradeoffs](docs/current-model.md) ·
+[Model choices and tradeoffs](docs/current-model.md) ·
 [PSNR history and camera coverage](docs/performance-history.md) ·
 [Research status](docs/experiments.md) · [All documentation](docs/index.md)
 
@@ -40,7 +40,7 @@ uv run demosaic infer /mnt/external/demosaic/models/corpus-100k.pt photo.raf \
 ```
 
 For faster repeat exports, install TensorRT 11 and add `--tensorrt-cache .cache/tensorrt`.
-For the 10 s budget, the [native 5k checkpoint and command](docs/native-corpus-100k.md#update-5000) gained 1.85 dB over fast Corpus on matched 102 MP photo windows and exported four RAWs twice each in 8.98–9.37 s. Fine cab mesh remains weak. [First-run setup](docs/v120-tensorrt.md#run-it)
+For the 10 s budget, the [native 5k checkpoint and command](docs/native-corpus-100k.md#update-5000) gained 1.85 dB over fast Corpus on matched 102 MP photo windows and exported four RAWs twice each in 8.98–9.37 s. Fine cab mesh remains weak. [Mixed output on Hasselblad and clipped highlights](docs/native-output-precision.md) · [First-run setup](docs/v120-tensorrt.md#run-it)
 Use noise coefficients appropriate to your camera and input. For known ADC-only mosaics,
 `--adc-detail --shot 0 --read 0` improves fixed-panel PSNR by 0.233 dB with V120 and 0.194 dB with Corpus. [Native comparisons](docs/adc-detail.md)
 [Usage and noise conditioning](docs/usage.md) · [Editable DNG and JPEG export](docs/dng-export.md) ·

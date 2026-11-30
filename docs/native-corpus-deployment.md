@@ -39,3 +39,5 @@ Five public camera RAWs contributed ten more full-size TIFF exports with both co
 | Fujifilm GFX100RF, 8090 | 11,662 × 8,746 | 9.25, 9.40 s |
 
 At fixed native coordinates, the yellow H6D panel is smooth and a small dark mark remains. The X2D door edges survive, but the finer surface texture is softer than full Corpus. The CFV crop has a broad color transition. The GFX100RF leaf outlines and red stems survive while small vein contrast falls. These ten regions use the same RAW, coordinates and display transforms for noisy Malvar, full Corpus and the actual candidate TIFF. They have no exact clean reference. [Ten native comparisons](results/native-corpus-100k/step005000-public/native.json) · [Export receipts](results/native-corpus-100k/step005000-public/timing.json) · [Download and replay procedures](results/native-corpus-100k/step005000-public/sources.tar.xz)
+
+The subsequent mixed-output evaluation measures the final RGB convolution, limits DINO work on clipped images and checks the sparse flat-shading export. [Precision, native crops and launch results](native-output-precision.md)

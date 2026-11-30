@@ -29,6 +29,8 @@ def main(args):
     opts = {"tile": 512, "overlap": 64, "batch_size": 4, "precision": "float16", "device": "cuda"}
     if args.feather_overlap:
         opts["feather_overlap"] = True
+    if args.trt_preview_limit is not None:
+        opts["trt_preview_limit"] = args.trt_preview_limit
     if args.flat_shading:
         opts["flat_shading"] = True
     if args.native_grid and not args.native_plans:
@@ -47,6 +49,7 @@ def main(args):
             precision="float16",
             fp16_encoder=True,
             adaptive_preview=True,
+            mixed_output=args.trt_mixed_output,
         )
     del state
     if args.flow:
@@ -91,7 +94,7 @@ def main(args):
                 (label, view[24:184, 8 + i * 168 : 168 + i * 168]) for i, label in enumerate(labels)
             ]
             noise = {k: row[k] for k in ("shot", "read")} if group == "gfx" else row["noise"]
-            restored, _ = restore_tiled(
+            restored, stats = restore_tiled(
                 model,
                 raw,
                 color_indices(metadata.pattern),
@@ -113,6 +116,11 @@ def main(args):
                     "roi": row["roi"],
                     "noise": noise,
                     "display": row["display"],
+                    **(
+                        {"trt_preview_budget": stats["trt_preview_budget"]}
+                        if args.trt_preview_limit is not None
+                        else {}
+                    ),
                     "baseline_board": prior,
                     "panels": [p[0] for p in panels],
                     "board": reference(exposure.IMAGES / (name + ".png")),
@@ -170,6 +178,7 @@ def main(args):
         "checkpoint": binding,
         "weights": "EMA",
         "policy": opts,
+        **({"mixed_output": True} if args.trt_mixed_output else {}),
         "flow": reference(args.flow) if args.flow else None,
         "steps": args.steps if args.flow else 0,
         "alpha": args.alpha if args.flow else 0,
@@ -186,6 +195,8 @@ if __name__ == "__main__":
     p.add_argument("--label", required=True)
     p.add_argument("--flow", type=Path)
     p.add_argument("--flat-shading", action="store_true")
+    p.add_argument("--trt-preview-limit", type=int, metavar="TILES")
+    p.add_argument("--trt-mixed-output", action="store_true")
     p.add_argument("--feather-overlap", action="store_true")
     p.add_argument("--native-grid", nargs=2, type=int, metavar=("TILE", "OVERLAP"))
     p.add_argument(

@@ -1,4 +1,4 @@
-"""Ordered FP32 output convolution for the TensorRT DRUNet."""
+"""Native RGB output convolution for the TensorRT DRUNet."""
 
 import torch
 import triton
@@ -17,6 +17,7 @@ def _output_rgb(
     skip_strides: tl.constexpr,
     weight_strides: tl.constexpr,
     block: tl.constexpr,
+    fp16_inputs: tl.constexpr,
 ):
     pixel = tl.program_id(0) * block + tl.arange(0, block)
     batch = tl.program_id(1)
@@ -42,12 +43,16 @@ def _output_rgb(
         )
         # Carry the FP32 accumulator through every tap. Summing separately
         # rounded per-tap convolutions would change the native RGB result.
-        acc = tl.dot(feature.to(tl.float32) + native, weight, acc, input_precision="ieee")
+        summed = feature.to(tl.float32) + native
+        if fp16_inputs:
+            acc = tl.dot(summed.to(tl.float16), weight.to(tl.float16), acc)
+        else:
+            acc = tl.dot(summed, weight, acc, input_precision="ieee")
     dst = (batch * height * width + pixel)[:, None] * 3 + out[None, :]
     tl.store(rgb + dst, acc, (pixel[:, None] < height * width) & (out[None, :] < 3))
 
 
-def output_rgb(hidden, skip, weights):
+def output_rgb(hidden, skip, weights, *, fp16_inputs=False):
     """Add the native skip in FP32 and convolve 64 channels into camera RGB."""
     batch, _, height, width = hidden.shape
     rgb = torch.empty(
@@ -69,6 +74,7 @@ def output_rgb(hidden, skip, weights):
             skip.stride(),
             weights.stride(),
             block,
+            fp16_inputs,
             num_warps=4,
             num_stages=1,
         )

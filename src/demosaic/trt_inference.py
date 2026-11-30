@@ -143,6 +143,7 @@ def prepare_tensorrt(
     adaptive_preview=False,
     fused_pyramid=False,
     pyramid_level=3,
+    mixed_output=False,
 ):
     """Compile once per model, hardware and tile profile. Load only matching local plans."""
     device = next(model.parameters()).device
@@ -150,8 +151,10 @@ def prepare_tensorrt(
         raise ValueError("TensorRT inference requires NVIDIA CUDA and --precision float16")
     if tile < 32 or tile % 16 or batch_size < 1:
         raise ValueError("TensorRT requires a valid sensor tile and positive batch size")
+    if mixed_output and not importlib.util.find_spec("triton"):
+        raise ValueError("Mixed output convolution requires Triton")
     if model.config.restoration_backbone == "packed-unfolded":
-        if fp16_encoder or adaptive_preview or fused_pyramid or pyramid_level != 3:
+        if fp16_encoder or adaptive_preview or fused_pyramid or pyramid_level != 3 or mixed_output:
             raise ValueError("DINO and DRUNet engine policies require the pretrained RGB backbone")
         from .unfolded_engine import prepare_packed_engine
 
@@ -300,7 +303,9 @@ def prepare_tensorrt(
         from .malvar_cuda import malvar
 
         rgb.fast_malvar = malvar
-        rgb.network.fast_output_rgb = output_rgb
+        rgb.network.fast_output_rgb = (
+            partial(output_rgb, fp16_inputs=True) if mixed_output else output_rgb
+        )
         if rgb.physical_anchors and not rgb.center_camera_matrix:
             from .projection_cuda import project_input_head, project_measurements
 
@@ -316,7 +321,8 @@ def prepare_tensorrt(
         **({"fp16_encoder_graph_sha256": policy_hash} if half_encoder else {}),
         "fused_fp32_malvar": rgb.fast_malvar is not None,
         "combined_fp32_head": rgb.fast_input_head is not None,
-        "ordered_fp32_tail": rgb.network.fast_output_rgb is not None,
+        "ordered_fp32_tail": rgb.network.fast_output_rgb is not None and not mixed_output,
+        **({"rgb_output_dot": "fp16 operands, fp32 accumulation"} if mixed_output else {}),
         "anchored_fp32_projection": rgb.fast_measurement_projection is not None,
         "setup_seconds": time.perf_counter() - start,
     }

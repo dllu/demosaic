@@ -140,6 +140,21 @@ def _allows_half_preview(tiles):
     )
 
 
+def _budget_native_previews(batches, mosaic, tile, limit):
+    """Keep ordinary adaptive choices when the whole frame fits the native DINO budget."""
+    bright = set()
+    native_tiles = 0
+    for (dtype, skip_context), group in batches:
+        if (
+            dtype == "float16"
+            and not skip_context
+            and not _allows_half_preview(mosaic[y : y + tile, x : x + tile] for y, x in group)
+        ):
+            bright.add(group[0])
+            native_tiles += len(group)
+    return (bright if native_tiles <= limit else set()), native_tiles
+
+
 def _tile_intersection(coord, tile, bounds):
     y, x = coord
     left, top, right, bottom = bounds
@@ -267,6 +282,7 @@ def restore_tiled(
     partial_clipping=False,
     flat_shading=False,
     feather_overlap=False,
+    trt_preview_limit=None,
     roi=None,
 ):
     """Return CPU float32 RGB and timing. `tile`/`overlap` use sensor pixels.
@@ -467,6 +483,31 @@ def restore_tiled(
     else:
         runs = [((precision, False), coords)]
     batches = ((policy, group) for policy, run in runs for group in batched(run, batch_size))
+    limited_native = None
+    if trt_preview_limit is not None:
+        if (
+            not isinstance(trt_preview_limit, int)
+            or trt_preview_limit < 0
+            or half_engine is None
+            or device.type != "cuda"
+            or not amp
+            or precision != "float16"
+            or half_engine.batch_size < batch_size
+            or model.pretrained_rgb.network.trt_engine.tile != tile
+        ):
+            raise ValueError(
+                "A preview limit requires a nonnegative count and matching adaptive FP16 TensorRT engines"
+            )
+        # Preserve the full-frame decision for every ROI, including each batch's companions.
+        batches = list(batches)
+        limited_native, native_tiles = _budget_native_previews(
+            batches, raw.numpy(), tile, trt_preview_limit
+        )
+        optional_stats["trt_preview_budget"] = {
+            "limit": trt_preview_limit,
+            "adaptive_native_tiles_in_full_grid": native_tiles,
+            "uniform_half": native_tiles > trt_preview_limit,
+        }
     if region_weights is not None:
         # Numerical kernels can depend on batch size and slot, including on
         # the short final batch. Keep every companion of a contributing tile.
@@ -561,9 +602,14 @@ def restore_tiled(
             elif adaptive_preview and dtype == "float16" and len(current) <= half_engine.batch_size:
                 # Keep the same companion tiles, including when restoring an ROI.
                 # A bright tile retains native context for its entire inference batch.
-                if _allows_half_preview(
-                    raw[y : y + tile, x : x + tile].numpy() for y, x in current
-                ):
+                use_half = (
+                    current[0] not in limited_native
+                    if limited_native is not None
+                    else _allows_half_preview(
+                        raw[y : y + tile, x : x + tile].numpy() for y, x in current
+                    )
+                )
+                if use_half:
                     half_preview = True
                     predictor = partial(model, half_preview=True)
             # Pack only each active batch on the device, avoiding a second 100 MP
