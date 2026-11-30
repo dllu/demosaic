@@ -14,3 +14,16 @@ def writable_path(path) -> Path:
     if path == Path("/mnt/external/qi") or Path("/mnt/external/qi") in path.parents:
         raise ValueError("The original Commons corpus is read-only for this project")
     return path
+
+
+def inference_path(path) -> Path:
+    """Allow user-selected exports and caches while protecting the project's originals."""
+    path = Path(path).expanduser().resolve()
+    for root in (
+        Path("/mnt/external/qi"),
+        Path("/mnt/dataz/pictures"),
+        Path("/home/dllu/pictures"),
+    ):
+        if path.is_relative_to(root):
+            raise ValueError(f"The original photo collection is read-only: {path}")
+    return path

@@ -1,5 +1,8 @@
 # Full-corpus 100k endpoint
 
+This endpoint ships as **Quality**. The [model guide](current-model.md#checkpoints) binds the inference-only weight file to the EMA evaluated here.
+
+
 The 100k EMA scores **37.24747 dB** on the fixed 427-photo panel,
 **+0.20739 dB versus V120** and **+0.15668 dB versus Corpus 20k**.
 The known measured-CFA score also improves over V120. The unseen

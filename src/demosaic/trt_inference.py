@@ -15,7 +15,7 @@ from pathlib import Path
 import torch
 
 from .dino_pyramid import DinoPyramidContext
-from .safety import writable_path
+from .safety import inference_path
 
 
 def output_strides(shape, strides, vector_dim, components):
@@ -211,7 +211,7 @@ def prepare_tensorrt(
             weights.update(tensor.detach().reshape(-1).contiguous().cpu().view(torch.uint8).numpy())
         key["dino_content_sha256"] = weights.hexdigest()
     digest = hashlib.sha256(json.dumps(key, sort_keys=True).encode()).hexdigest()
-    directory = writable_path(Path(cache) / digest)
+    directory = inference_path(Path(cache) / digest)
     directory.mkdir(parents=True, exist_ok=True)
     logger = trt.Logger(trt.Logger.ERROR)
     runtime = trt.Runtime(logger)

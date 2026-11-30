@@ -719,7 +719,7 @@ def restore_tiled(
     valid_h, valid_w = min(original_h, bottom) - top, min(original_w, right) - left
     rgb = accum[:, :valid_h, :valid_w]
     if flat_shading:
-        from .fast_scene import correct_flat_shading
+        from .flat_shading import correct_flat_shading
 
         plane_started = time.perf_counter()
         blocks = correct_flat_shading(
@@ -842,12 +842,21 @@ def load_checkpoint(
     refinement_precision="float32",
     tiled_inference=False,
     defer_frozen_dino=False,
+    expected_sha256=None,
 ):
     from .model import JointDemosaic, ModelConfig
 
     # Hash the same opened inode that was loaded, even if a live trainer
     # atomically replaces its last.pt pathname while the model is loading.
     with Path(path).open("rb") as handle:
+        verified = None
+        if expected_sha256:
+            verified = hashlib.file_digest(handle, "sha256").hexdigest()
+            if verified != expected_sha256:
+                raise ValueError(
+                    f"Unexpected checkpoint SHA256 for {path}. Check the selected model weights."
+                )
+            handle.seek(0)
         if Path(path).suffix == ".safetensors":
             from .inference_checkpoint import load_safetensors
 
@@ -856,7 +865,7 @@ def load_checkpoint(
             checkpoint = torch.load(handle, map_location="cpu", weights_only=True)
         handle.seek(0)
         with ThreadPoolExecutor(max_workers=1) as pool:
-            digest = pool.submit(hashlib.file_digest, handle, "sha256")
+            digest = None if verified else pool.submit(hashlib.file_digest, handle, "sha256")
             config = ModelConfig.from_checkpoint(checkpoint["model_config"])
             weights = checkpoint["ema"] if "ema" in checkpoint else checkpoint["model"]
             backbone = None
@@ -874,7 +883,7 @@ def load_checkpoint(
                 if backbone is None
                 else JointDemosaic(config, pyramid_backbone=backbone)
             )
-            checkpoint["loaded_sha256"] = digest.result().hexdigest()
+            checkpoint["loaded_sha256"] = verified or digest.result().hexdigest()
     missing, unexpected = model.load_state_dict(weights, strict=False)
     if unexpected or any(not key.startswith("context.backbone.") for key in missing):
         raise ValueError(f"Incompatible checkpoint: missing={missing}, unexpected={unexpected}")

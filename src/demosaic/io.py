@@ -13,7 +13,7 @@ import numpy as np
 import tifffile
 
 from .formats import bayer_phases
-from .safety import writable_path
+from .safety import inference_path
 
 
 @dataclass
@@ -248,7 +248,7 @@ def rgb16_strips(array, rows_per_strip, linear_headroom, *, dtype=np.uint16, tra
 
 
 def _write_strips(path, rgb, *, metadata, color_space, flip, transform=None, linear_headroom=1.0):
-    path = writable_path(path)
+    path = inference_path(path)
     if rgb.ndim != 3 or rgb.shape[-1] != 3 or not all(rgb.shape):
         raise ValueError("Expected finite H×W×3 RGB")
     rows_per_strip = 128

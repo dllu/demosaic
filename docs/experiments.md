@@ -1,7 +1,7 @@
 # Experiment status and workflow
 
 Reviewed November 30, 2026. This page tracks research outcomes and the next
-questions. Use the [model guide](current-model.md) to choose an implementation;
+questions. The public modes are **Fast** (nine-block endpoint) and **Quality** (full-trunk endpoint). Use the [model guide](current-model.md) for inference and the [research checkout](../research/README.md) to replay earlier workflows;
 individual reports retain exact measurements, native comparisons and receipts.
 
 ## Active and unresolved work
@@ -264,12 +264,12 @@ Do not silently substitute missing sources or refresh their hashes.
 ```bash
 source scripts/env.sh
 uv sync --extra dev --extra nonlocal
-uv run demosaic-experiment prepare configs/experiments/shared-edge.json \
+uv run python -m demosaic.experiments.cli prepare configs/experiments/shared-edge.json \
   .cache/experiments/shared-edge
-uv run demosaic-experiment inspect .cache/experiments/shared-edge
-uv run demosaic-experiment audit-cache .cache/experiments/shared-edge
-uv run demosaic-experiment train .cache/experiments/shared-edge --stop-after 8
-uv run demosaic-experiment train .cache/experiments/shared-edge --resume
+uv run python -m demosaic.experiments.cli inspect .cache/experiments/shared-edge
+uv run python -m demosaic.experiments.cli audit-cache .cache/experiments/shared-edge
+uv run python -m demosaic.experiments.cli train .cache/experiments/shared-edge --stop-after 8
+uv run python -m demosaic.experiments.cli train .cache/experiments/shared-edge --resume
 ```
 
 Use a fresh output directory for a new experiment. Preparation snapshots the

@@ -254,3 +254,7 @@ def main(argv=None):
 
                 result = train(args.run, resume=args.resume, stop_after=args.stop_after)
     print(json.dumps(result, indent=2, allow_nan=False))
+
+
+if __name__ == "__main__":
+    main()

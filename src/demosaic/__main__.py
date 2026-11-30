@@ -1,3 +1,3 @@
-from .cli import main
+from .restore import main
 
 main()

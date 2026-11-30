@@ -4,8 +4,10 @@ build-backend = "hatchling.build"
 
 [project]
 name = "demosaic"
-version = "0.1.0"
+version = "0.2.0"
 description = "Noise-conditioned, DINOv3-guided linear RAW demosaicing and denoising"
+readme = "README.md"
+license = "MIT"
 requires-python = ">=3.12"
 dependencies = [
   "torch>=2.9,<3",
@@ -21,6 +23,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+fast = ["tensorrt-cu13==11.4.0.106"]
 nonlocal = ["einops==0.8.1"]
 dev = ["pytest>=8", "ruff>=0.12"]
 eval = [
@@ -29,8 +32,7 @@ eval = [
 ]
 
 [project.scripts]
-demosaic = "demosaic.cli:main"
-demosaic-experiment = "demosaic.experiments.cli:main"
+demosaic = "demosaic.restore:main"
 
 [tool.uv.sources]
 torch = { index = "pytorch" }
@@ -41,12 +43,50 @@ url = "https://download.pytorch.org/whl/cu130"
 explicit = true
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/demosaic"]
+# The installed command contains only the two restoration paths. Research modules
+# and their command-line drivers remain available from an editable source checkout.
+sources = ["src"]
+dev-mode-dirs = ["src"]
+only-include = [
+  "src/demosaic/__init__.py",
+  "src/demosaic/__main__.py",
+  "src/demosaic/calibration.py",
+  "src/demosaic/cfa.py",
+  "src/demosaic/color.py",
+  "src/demosaic/dino_pyramid.py",
+  "src/demosaic/drunet_cuda.py",
+  "src/demosaic/flat_shading.py",
+  "src/demosaic/formats.py",
+  "src/demosaic/inference.py",
+  "src/demosaic/inference_checkpoint.py",
+  "src/demosaic/inputs.py",
+  "src/demosaic/io.py",
+  "src/demosaic/malvar_cuda.py",
+  "src/demosaic/model.py",
+  "src/demosaic/noise.py",
+  "src/demosaic/precision.py",
+  "src/demosaic/pretrained_rgb.py",
+  "src/demosaic/prior.py",
+  "src/demosaic/projection_cuda.py",
+  "src/demosaic/raw_frequency_features.py",
+  "src/demosaic/release_models.py",
+  "src/demosaic/residual_grain.py",
+  "src/demosaic/residual_grain_cuda.py",
+  "src/demosaic/restore.py",
+  "src/demosaic/safety.py",
+  "src/demosaic/trt_graph.py",
+  "src/demosaic/trt_half_encoder.py",
+  "src/demosaic/trt_inference.py",
+  "src/demosaic/vst.py",
+  "src/demosaic/vst_cuda.py",
+]
 
 [tool.hatch.build.targets.wheel.force-include]
 "third_party/gaussian" = "demosaic/licenses/gaussian"
 "third_party/dinov3/LICENSE.md" = "demosaic/licenses/dinov3-LICENSE.md"
-"third_party/nonlocal-matchfilter" = "demosaic/licenses/nonlocal-matchfilter"
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/third_party", "/README.md", "/LICENSE", "/uv.lock"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

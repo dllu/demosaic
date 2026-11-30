@@ -1,89 +1,80 @@
-# demosaic
+# Demosaic
 
-Joint Bayer demosaicing and denoising in linear camera RGB, with measured noise
-conditioning, a DRUNet restoration trunk, frozen DINOv3 context and 16-bit output.
+Turn a noisy Bayer RAW photo into a full-resolution, 16-bit RGB image. Demosaic estimates the two missing colors at each sensor pixel and removes noise in the same pass. It writes a linear TIFF for editing and can also make an sRGB TIFF for viewing.
 
-**For 100–102 MP on a GB10, use Native Corpus 100k EMA with `--native-100mp`.**
-It keeps every Bayer sample. Nine real RAWs exported twice each in **8.06–8.81 s**
-from fresh process launch through writing the linear TIFF, with cached engines and kernels.
-On 32 matched photographic windows it scored **31.09 dB**, compared with **28.41 dB**
-for binned fast Corpus. Brickwork, spokes and roofs survive better. Faint cab mesh and
-low-contrast texture remain difficult. [Timing, exact targets and real cameras](docs/native-corpus-budget.md)
+| Mode | When to use it |
+| --- | --- |
+| **Fast** (default) | A 100–102 MP photo in about **8–9 seconds** on an NVIDIA GB10, including decoding and writing the TIFF, with cached TensorRT engines. Keeps the original sensor resolution. |
+| **Quality** | A larger network for fine texture. The 102 MP train photo below took **32 seconds** on the same GB10. It scored **37.25 vs 36.63 dB** for Fast across 427 held-out photos. Both can soften very faint wires. |
 
-**For highest general quality, use the larger Corpus 100k EMA.** It leads the
-nine-block native model on all 427 fixed photos, **37.247 versus 36.633 dB**.
-It also retains more fine structure around the platform fence. For weak recurring wires
-and mottled shading, its slower `--scene-detail` stage can help.
-[Model choices and limitations](docs/current-model.md) · [PSNR history](docs/performance-history.md)
+[Timings on nine real RAWs](docs/native-corpus-budget.md) · [Model tradeoffs and benchmark conditions](docs/current-model.md)
 
 ## Setup and inference
 
-Linux, Python 3.12+, `uv` and a CUDA 13-compatible NVIDIA driver are required for
-the lockfile. The frozen DINOv3 backbone needs approved Hugging Face access
-through `HF_TOKEN` on first download. TensorRT 11 is required for the GB10 speed profile.
+Use Linux, Python 3.12+, `uv` and a CUDA 13-compatible NVIDIA driver for Fast. Install ExifTool for camera and ISO metadata. Both modes use Meta's gated DINOv3 encoder. Request access and set `HF_TOKEN` or run `.venv/bin/hf auth login` after installation. [Encoder access](https://huggingface.co/facebook/dinov3-convnext-small-pretrain-lvd1689m)
 
-```bash
-source scripts/env.sh
-uv sync --extra dev --extra eval
-uv pip install --python .venv/bin/python 'tensorrt-cu13==11.4.0.106'
+```sh
+git clone --filter=blob:none --sparse https://github.com/dllu/demosaic.git
+cd demosaic
+git sparse-checkout set src third_party
+uv sync --locked --extra fast
 
-OPENBLAS_NUM_THREADS=1 .venv/bin/demosaic infer \
-  /mnt/external/demosaic/models/native-corpus-100k.safetensors photo.raf \
-  /mnt/external/demosaic/output/photo-linear.tiff --native-100mp \
-  --shot 0.00128 --read 0.0000065536 --tensorrt-cache .cache/native-corpus-100k/plans
+.venv/bin/demosaic infer photo.raf photo-linear.tiff --preview photo-srgb.tiff
+.venv/bin/demosaic infer photo.raf photo-quality.tiff --mode quality
 ```
 
-The example noise coefficients are for the ISO6400 platform photo. Supply the input's
-shot/read coefficients or a matched `--noise-profile`. The first 1472-pixel engine
-build and small priming export took 108.5 s. A new local kernel build also took the
-first full export to 10.26 s. The preset uses automatic TIFF headroom.
-For highlight-critical photos, `--tile 1152 --overlap 64` gained 0.11 dB at +2 EV
-on 18 independent photos and met the budget on all nine RAWs.
-For recurring wire mesh, add `--mesh-carriers`. It can continue a strand across a real gap.
-[Runtime setup and flags](docs/native-corpus-budget.md#run-it) · [Using noise profiles](docs/usage.md)
+Weights download on first use. Fast also builds GPU-specific engines on the first run. Later runs reuse them. Quality works with the base install (`uv sync --locked`) and can run on CPU. The command estimates noise from the photo and records the coefficients, checkpoint and TIFF highlight scale in a JSON sidecar. [Weights](https://github.com/dllu/demosaic/releases/tag/models-1) · [Installation, noise profiles, crops and output formats](docs/usage.md)
 
-For the larger quality model, use its 512-pixel profile. A separate sRGB preview is optional.
+## Ochanomizu at ISO 6400
 
-```bash
-.venv/bin/demosaic infer /mnt/external/demosaic/models/corpus-100k.pt photo.raf \
-  /mnt/external/demosaic/output/photo-quality.tiff \
-  --shot 0.00128 --read 0.0000065536 --tile 512 --overlap 64 --batch-size 4 \
-  --precision float16 --fused-vst --linear-headroom auto
+Two 160×160 crops from a Fujifilm GFX100S photograph show the fine green fence beside the train cab. The columns show darktable **AMaZE + profiled wavelet denoising**, **RawNIND** (pre-upsampled), **Fast**, **Quality**, and an independent **ISO 100** exposure.
+
+![Two native fence crops comparing darktable, RawNIND, Fast, Quality and the independent reference](docs/comparisons/ochanomizu.png)
+
+At +4 EV the darktable crop retains visible grain. Fast smooths the dark panel. RawNIND and Quality retain more diagonal structure in the lower row, but the individual wire crossings are much clearer in the ISO 100 exposure. The reference differs in aperture, exposure time and motion. DSCF3842 origins (806, 6489) and (1026, 6449), shot/read 0.00128/6.5536e−6 for both project modes. [Full-size board, hashes, darktable settings and registration](docs/comparisons/README.md)
+
+## Two crops with exact targets
+
+The Almaty rooftop and Handorf brickwork have known clean pixels. Each row shows the same 160×160 crop before and after Fast restoration. The wheel spokes and timber frame survive while some mortar lines and rooftop markings merge.
+
+![Noisy observation, Fast restoration and exact clean target for roofs and brickwork](docs/comparisons/exact-targets.png)
+
+Nikolai Bulykin and Friedrich Haag, CC BY-SA 4.0. GRBG, capture ×0.125, display ×8, same noise coefficients as above. Local crop origins (286, 295) and (299, 314). Fast EMA SHA256 starts `8bc0a42f`. [Source pages, exact coordinates, checkpoint hash and render settings](docs/results/native-corpus-100k/step100000-grain1472/readme-gallery.json)
+
+## How it works
+
+A Bayer sensor measures one color per pixel. The model keeps those measurements, interpolates an initial RGB tile, and uses the estimated noise level to stabilize the signal. A frozen DINOv3 encoder reads a color preview. Its features guide a DRUNet encoder–decoder as it reconstructs RGB detail.
+
+```mermaid
+flowchart LR
+    RAW["Bayer RAW"] --> N["Subtract black level and normalize each color"]
+    N --> T["Native Bayer tiles + shot/read noise"]
+    T --> A["Variance stabilization + Malvar interpolation"]
+    T --> P["Color preview → frozen DINOv3"]
+    A --> U["DRUNet restoration"]
+    P --> U
+    T -->|Measured samples| U
+    U --> I["Invert stabilization and blend tiles"]
+    I --> O["16-bit linear camera RGB"]
 ```
 
-[Editing clipped highlights](docs/neutral-highlights.md) · [Known ADC-only inputs](docs/adc-detail.md) ·
-[DNG and JPEG export](docs/dng-export.md) · [Hot pixels](docs/hot-pixel-clusters.md)
+Fast uses nine residual blocks, large tiles and a final grain and smooth-field correction. Quality uses 28 blocks and smaller, overlapping tiles. A separate preview applies white balance, the camera color matrix and the sRGB transfer curve.
 
-## Representative 100% crops
+## What it learned from
 
-The two rows show Almaty rooftops and the Handorf façade at 160×160 native pixels.
-Each uses the same synthetic noisy observation and exact target across methods. GRBG,
-shot/read 0.00128/6.5536e−6, capture ×0.125 and display ×8. Native Corpus EMA
-`8bc0a42fb0a27f6d7c629ab1d420404ac0ce41721a24418c80828c0c72507e8d`.
-Local ROIs [286,295,160,160] and [299,314,160,160]. Sources by Nikolai Bulykin
-and Friedrich Haag, CC BY-SA 4.0. [Sources, coordinates and render settings](docs/results/native-corpus-100k/step100000-grain1472/readme-gallery.json)
+The Commons training set contains **90,778** freely licensed photographs. Averaging in linear light gives cleaner targets. Synthetic noise produces paired examples where the desired RGB values are known. Camera RAW examples supply real sensor characteristics.
 
-![Noisy, binned fast Corpus, Native Corpus 100k and exact targets for roofs and brickwork](docs/results/native-corpus-100k/step100000-grain1472/images/readme-native-photo-comparison.png)
-
-The real GFX100S cab shows noisy Malvar, full Corpus 100k, full Corpus with scene
-detail and the independent ISO100 AHD reference. DSCF3842, ROI [1026,6449,160,160],
-shot/read 0.00128/6.5536e−6, RAW display ×16, full Corpus EMA
-`87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760`.
-The ISO100 exposure has different aperture and motion. [Source and rendering](docs/scene-detail.md)
-
-![Noisy cab, full Corpus, full Corpus scene detail and independent ISO100 AHD](docs/images/scene-detail-v2/cab-readme.png)
-
-[Platform, foliage, sky and chain link](docs/gfx-qualitative.md) ·
-[Fine green cab mesh](docs/gfx-green-mesh.md) · [Q2, Sony and GFX50R](docs/cross-camera-qualitative.md)
-
-## Development
-
-```bash
-uv sync --extra dev --extra eval --extra nonlocal
-uv run demosaic-experiment models
-PYTHONPATH=.:src:scripts uv run pytest -q
+```mermaid
+flowchart TD
+    Q["Commons photos"] --> B["Linearize, average 4×4, crop and augment"]
+    B --> C["Final 2×2 averaging → clean patch"]
+    C --> S["Simulate exposure, camera color, Bayer sampling and shot/read noise"]
+    P["Procedural textures and shapes"] --> S
+    R["Low-noise camera RAW targets"] --> S
+    S --> L["Train against the clean target"]
+    M["Registered noisy / low-noise RAW pairs"] --> V["Train on valid measured sensor sites"]
+    L --> W["Update restoration weights"]
+    V --> W
 ```
 
-[Architecture](docs/architecture.md) · [Experiment status and workflow](docs/experiments.md) ·
-[Training pipeline](docs/training-pipeline.md) · [Native retraining and source coverage](docs/native-corpus-100k.md) ·
-[All documentation](docs/index.md) · [Research diary](diary/index.md) · [Storage](docs/storage.md)
+[Download the Wikimedia image credits (CSV.gz)](docs/credits/wikimedia-qi.csv.gz) · [Credits, licenses and split counts](docs/credits/README.md) · [Architecture](docs/architecture.md) · [Training pipeline](docs/training-pipeline.md) · [Documentation](docs/index.md) · [Research archive](research/README.md)

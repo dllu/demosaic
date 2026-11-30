@@ -203,7 +203,7 @@ def test_flat_shading_sparse_strips_agree_with_full_interpolation(monkeypatch):
     confidence[:, :, -1, -2:] = 0.5
     numerator = torch.rand(1, 3, *confidence.shape[-2:], generator=rng) * confidence
     field = torch.cat((numerator, confidence), 1)
-    monkeypatch.setattr(fast_scene, "_flat_field", lambda *args: field)
+    monkeypatch.setattr("demosaic.flat_shading._flat_field", lambda *args: field)
 
     mean = F.pad(F.avg_pool2d(data[None], 8, 8), (0, 1, 0, 1), mode="replicate")
     delta = F.interpolate(

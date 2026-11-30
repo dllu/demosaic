@@ -1,5 +1,12 @@
 # Training data, augmentation and sampling
 
+## Data used by the two released modes
+
+Both networks trained for 100,000 updates with 16 targets per update. About half the batches draw from the Commons and procedural branch, one quarter from low-noise camera RAW targets with simulated noise, and one quarter from registered noisy/low-noise RAW pairs. The ordinary photo set comprises 90,778 training images. The nine-block Fast retrain visited every one at least five times. The two Ochanomizu capture families and their siblings were held out. [Exact source coverage](results/native-corpus-100k/step100000/coverage.json) · [All Commons credits](credits/README.md) · [Overview diagram](../README.md#what-it-learned-from)
+
+## Other prepared research cohorts
+
+
 This page describes the broad full-model data pipeline and historical frozen
 recipes. New cached-head trials use the [consolidated runner](architecture.md)
 and [current experiment recipes](experiments.md); the source reviews below do

@@ -6,11 +6,11 @@ The nine-block EMA completed the same 100,000 updates and 1.6 million target slo
 
 ## Run it
 
-On the GB10 used for the measurements the environment and engine cache are already present. The example uses the platform ISO6400 prior. For another capture, supply its shot/read coefficients or its matched `--noise-profile`.
+This endpoint ships as **Fast**, the default in the [public inference guide](usage.md). The historical command below reproduces the measurement on the original research checkout using the platform ISO 6400 prior.
 
 ```bash
 source .cache/v120-trt-v1/env.sh
-.venv/bin/demosaic infer /mnt/external/demosaic/models/native-corpus-100k.safetensors \
+.venv/bin/python -m demosaic.cli infer /mnt/external/demosaic/models/native-corpus-100k.safetensors \
   photo.raf /mnt/external/demosaic/output/photo-linear.tiff \
   --native-100mp --shot 0.00128 --read 0.0000065536 \
   --tensorrt-cache .cache/native-corpus-100k/plans

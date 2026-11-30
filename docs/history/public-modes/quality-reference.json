@@ -1,0 +1,29 @@
+{
+  "preferred_version": null,
+  "preferred_endpoint": "scale-long100k",
+  "name": "Corpus 100k EMA",
+  "checkpoint": {
+    "path": "/mnt/external/demosaic/models/corpus-100k.pt",
+    "sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760"
+  },
+  "architecture": {
+    "restoration_backbone": "pretrained-rgb",
+    "rgb_trunk": "DRUNet",
+    "dino_feature_fusion": "convnext-pyramid",
+    "dino_model": "facebook/dinov3-convnext-small-pretrain-lvd1689m",
+    "dino_revision": "421020015aa4266363db803b6049a529999afb1e"
+  },
+  "parent": {
+    "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+    "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+  },
+  "selection_basis": "All seven fixed photo conditions improve over V120, with 423 of 427 source means rising. Known CFA gains 0.02436 dB, unseen CFA loses 0.03046 dB. Incomplete fine cab crossings, orange bias and some clipped-highlight regressions remain.",
+  "recommendation_scope": "General restoration and quality development.",
+  "review": "docs/current-model.md",
+  "performance_report": "docs/full-corpus-long100k.md",
+  "recorded_local": "2026-11-29T12:32:58.050838-08:00",
+  "previous_selection": {
+    "path": "docs/results/current-model-before-corpus100k.json",
+    "sha256": "d2519511945bfeeee0c89154aba872726b3b5922a7dc98279e6b868d115ec41e"
+  }
+}

@@ -1,5 +1,8 @@
 # Fine green fence beside the red train
 
+[Fast and Quality versus RawNIND and darktable AMaZE + wavelets](comparisons/README.md) shows both DSCF3842 cab crops at +4 EV using the nominal ISO 6400 profile.
+
+
 **Review map updated November 30, 2026.** Corpus 100k with `--scene-detail` restores more of both wire directions below the right cab rail. The left crop retains dark mottling and a cyan speck. Some crossings look regular or fade under either noise profile. [Current Corpus native comparisons and synthetic gap check](scene-detail.md#standing-gfx100s-review)
 
 | Review | Relevant outcome |

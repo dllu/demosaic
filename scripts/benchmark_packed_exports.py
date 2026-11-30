@@ -55,14 +55,15 @@ def main(args):
             sources.append(("daylight", path, noise["shot"], noise["read"]))
         sources = [next(row for row in sources if row[0] == name) for name in args.sources]
         shapes = dict.fromkeys(args.sources, (8746, 11662, 3))
-    cli = str(Path(sys.executable).with_name("demosaic"))
     rows = []
     bindings = {name: reference(p) for name, p, _, _ in sources}
     for index, (name, path, shot, read) in enumerate([sources[0]] + sources * args.repeats):
         stem = "prime" if index == 0 else f"{name}-{(index - 1) // len(sources) + 1}"
         image = work / (stem + ".tif")
         cmd = [
-            cli,
+            sys.executable,
+            "-m",
+            "demosaic.cli",
             "infer",
             str(args.checkpoint),
             str(path),

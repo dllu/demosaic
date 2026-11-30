@@ -1,0 +1,235 @@
+"""Restore a Bayer photograph to a 16-bit TIFF."""
+
+import argparse
+import json
+import math
+import os
+import sys
+import tempfile
+import time
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict
+from pathlib import Path
+
+from .formats import PATTERNS
+from .inputs import read_input
+from .release_models import MODES, cache_directory, checkpoint_path
+from .safety import inference_path
+
+
+def parser():
+    root = argparse.ArgumentParser(prog="demosaic", description=__doc__)
+    commands = root.add_subparsers(dest="command", required=True)
+    infer = commands.add_parser("infer", help="Restore a camera RAW or single-channel Bayer array")
+    infer.add_argument("input", type=Path)
+    infer.add_argument("output", type=Path, help="Linear camera RGB TIFF")
+    infer.add_argument("--mode", choices=MODES, default="fast", help="Default: fast")
+    infer.add_argument("--preview", type=Path, help="Also write a viewable sRGB16 TIFF")
+    infer.add_argument(
+        "--roi",
+        type=int,
+        nargs=4,
+        metavar=("X", "Y", "WIDTH", "HEIGHT"),
+        help="Export a region in visible sensor coordinates",
+    )
+    noise = infer.add_argument_group("noise (estimated from the photo by default)")
+    noise.add_argument("--noise-profile", type=Path, help="JSON from demosaic noise-profile")
+    noise.add_argument(
+        "--shot", type=float, help="Shot coefficient in variance = shot × signal + read"
+    )
+    noise.add_argument(
+        "--read", type=float, help="Normalized read-noise variance, used with --shot"
+    )
+    arrays = infer.add_argument_group("single-channel NPY or TIFF input")
+    arrays.add_argument("--pattern", choices=PATTERNS, default="RGGB")
+    arrays.add_argument("--black", type=float, default=0)
+    arrays.add_argument("--white", type=float, default=65535)
+    profile = commands.add_parser(
+        "noise-profile", help="Measure shot/read noise for a camera and ISO"
+    )
+    profile.add_argument("input", type=Path)
+    profile.add_argument("output", type=Path, help="Profile JSON")
+    return root
+
+
+def read_observation(args):
+    from .calibration import estimate_noise
+
+    profile = None
+    if args.noise_profile:
+        if args.shot is not None or args.read is not None:
+            raise ValueError("Choose a noise profile or explicit --shot and --read")
+        profile = json.loads(args.noise_profile.read_text())
+        if not isinstance(profile, dict):
+            raise ValueError("Expected a noise profile JSON object")
+        estimate = profile.get("estimate", profile)
+        if not isinstance(estimate, dict) or not estimate.get("reliable"):
+            raise ValueError("The noise profile has no reliable fit")
+        shot, read, method = estimate.get("shot"), estimate.get("read"), "profile"
+    else:
+        shot, read, method = args.shot, args.read, "explicit"
+    raw, meta, pattern, wb, matrix, flip, _ = read_input(args, profile)
+    if profile is None and shot is None and read is None:
+        estimate = estimate_noise(raw, metadata=meta)
+        if estimate.reliable:
+            shot, read, method = estimate.shot, estimate.read, "flat-patch fit"
+        elif meta and meta.iso:
+            from .noise import Sensor
+
+            shot, read = Sensor(iso=meta.iso).coefficients()
+            method = f"nominal ISO {meta.iso} ({estimate.reason})"
+        else:
+            raise ValueError(
+                "Cannot estimate noise or read the ISO. Supply --shot and --read "
+                "or a matched --noise-profile."
+            )
+    if any(type(v) not in (int, float) or not math.isfinite(v) or v < 0 for v in (shot, read)):
+        raise ValueError("Supply both --shot and --read as finite, nonnegative numbers")
+    return raw, meta, pattern, wb, matrix, flip, shot, read, method
+
+
+def write_json(path, values):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=path.parent) as staging:
+        payload = Path(staging) / "output.json"
+        payload.write_text(json.dumps(values, indent=2, allow_nan=False) + "\n")
+        payload.replace(path)
+
+
+def destinations(args, checkpoint):
+    outputs = [inference_path(args.output), inference_path(args.output.with_suffix(".json"))]
+    if args.preview:
+        outputs.append(inference_path(args.preview))
+    for path in [args.output, args.preview]:
+        if path and path.suffix.lower() not in (".tiff", ".tif"):
+            raise ValueError("Choose .tif or .tiff for image outputs")
+    inputs = {args.input.resolve(), checkpoint.resolve()}
+    if args.noise_profile:
+        inputs.add(args.noise_profile.resolve())
+    if len(set(outputs)) != len(outputs) or inputs.intersection(outputs):
+        raise ValueError(
+            "Input, checkpoint, profile, TIFFs and JSON sidecar must have distinct paths"
+        )
+    return outputs
+
+
+def restore(args):
+    from importlib.util import find_spec
+
+    start = time.perf_counter()
+    mode = MODES[args.mode]
+    fast = args.mode == "fast"
+    if fast and find_spec("tensorrt") is None:
+        raise ValueError(
+            "Fast mode requires TensorRT 11. Install tensorrt-cu13==11.4.0.106 "
+            "or use --mode quality."
+        )
+    checkpoint = checkpoint_path(args.mode)
+    linear, sidecar, *preview = destinations(args, checkpoint)
+    # Decode and measure noise while Torch starts and the model is being loaded.
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        observation = pool.submit(read_observation, args)
+        import torch
+
+        from .cfa import color_indices
+        from .inference import load_checkpoint, restore_tiled
+        from .io import write_preview16, write_rgb16
+
+        torch.set_num_threads(4)
+        torch.set_float32_matmul_precision("high")
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+        if fast and device != "cuda":
+            raise ValueError("Fast mode needs a CUDA GPU. Use --mode quality on CPU.")
+        precision = "float16" if device == "cuda" else "float32"
+        model, state = load_checkpoint(
+            checkpoint,
+            device,
+            tiled_inference=True,
+            defer_frozen_dino=fast,
+            expected_sha256=mode.sha256,
+        )
+        if fast:
+            from .trt_inference import prepare_tensorrt
+
+            plans = os.environ.get("DEMOSAIC_ENGINE_DIR") or cache_directory() / "engines"
+            prepare_tensorrt(
+                model,
+                state,
+                plans,
+                tile=mode.tile,
+                batch_size=mode.batch_size,
+                precision=precision,
+                fp16_encoder=True,
+                adaptive_preview=True,
+                mixed_output=True,
+            )
+        raw, meta, pattern, wb, matrix, flip, shot, read, method = observation.result()
+    rgb, stats = restore_tiled(
+        model,
+        raw,
+        color_indices(pattern),
+        shot=shot,
+        read=read,
+        wb=wb,
+        matrix=matrix,
+        tile=mode.tile,
+        overlap=mode.overlap,
+        batch_size=mode.batch_size,
+        device=device,
+        precision=precision,
+        refinement_precision="float32",
+        fused_vst=device == "cuda",
+        flat_shading=fast,
+        feather_overlap=fast,
+        residual_grain=fast,
+        trt_preview_limit=16 if fast else None,
+        roi=args.roi,
+    )
+    headroom = max(1.0, float(rgb.max()))
+    write_rgb16(
+        linear, rgb.permute(1, 2, 0).numpy(), metadata=meta, flip=flip, linear_headroom=headroom
+    )
+    if preview:
+        write_preview16(preview[0], rgb, wb, matrix, metadata=meta, flip=flip)
+    write_json(
+        sidecar,
+        {
+            **stats,
+            "mode": args.mode,
+            "input": str(args.input),
+            "checkpoint": str(checkpoint),
+            "checkpoint_sha256": state["loaded_sha256"],
+            "step": state["step"],
+            "linear_headroom": headroom,
+            "raw_metadata": asdict(meta) if meta else None,
+            "pattern": pattern,
+            "shot": shot,
+            "read": read,
+            "noise_method": method,
+            "noise_profile": str(args.noise_profile) if args.noise_profile else None,
+            "end_to_end_seconds": time.perf_counter() - start,
+        },
+    )
+    print(f"Wrote {linear} ({args.mode}, {method}, {time.perf_counter() - start:.2f} s)")
+
+
+def main(argv=None):
+    args = parser().parse_args(argv)
+    try:
+        if args.command == "infer":
+            if not args.input.is_file():
+                raise FileNotFoundError(args.input)
+            restore(args)
+        else:
+            from .calibration import estimate_noise
+            from .io import read_raw
+
+            out = inference_path(args.output)
+            if out == args.input.resolve() or out.suffix.lower() != ".json":
+                raise ValueError("Choose a separate .json output for the noise profile")
+            raw, meta = read_raw(args.input)
+            fit = estimate_noise(raw, metadata=meta)
+            write_json(out, {"raw_metadata": asdict(meta), "estimate": fit.to_dict()})
+            print(f"{out}: {fit.reason}")
+    except (ValueError, OSError) as error:
+        sys.exit(f"demosaic: {error}")
