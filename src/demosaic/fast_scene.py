@@ -90,6 +90,41 @@ def _blend_flat_field(raw, base, colors, shot, read):
             patch.mul_(1 - values[3:]).add_(values[:3])
 
 
+def correct_flat_shading(rgb, raw, colors, shot, read, *, origin, device):
+    """Correct block means against RAW-supported planes while retaining native texture.
+
+    The CPU RGB extent starts on the sensor's 8-pixel block grid. ROI callers
+    supply one surrounding block for interpolation. The RAW covers the full
+    visible sensor so plane admission is independent of the requested ROI.
+    """
+    left, top = origin
+    if left % 8 or top % 8:
+        raise ValueError("Flat shading requires a Bayer-aligned 8-pixel block extent")
+    if shot + read == 0 or min(raw.shape) < 256:
+        return 0
+    field = _flat_field(raw.to(device), colors, shot, read)
+    h, w = rgb.shape[-2:]
+    fy, fx = top // 8, left // 8
+    field = field[:, :, fy : fy + h // 8 + 1, fx : fx + w // 8 + 1]
+    count = int(torch.count_nonzero(field[:, 3:]))
+    if not count:
+        return 0
+    parent = rgb.to(device)
+    mean = F.avg_pool2d(parent[None], 8, 8)
+    mean = F.pad(mean, (0, 1, 0, 1), mode="replicate")
+    adjustment = field[:, :3] - mean * field[:, 3:]
+    for y in range(0, h, 512):
+        stop = min(y + 512, h)
+        start = max(0, y // 8 - 1)
+        end = min((stop + 7) // 8 + 1, adjustment.shape[2])
+        stripe = F.interpolate(
+            adjustment[:, :, start:end], scale_factor=8, mode="bilinear", align_corners=False
+        )
+        delta = stripe[0, :, y - 8 * start : stop - 8 * start, :w]
+        rgb[:, y:stop].copy_(parent[:, y:stop] + delta)
+    return count
+
+
 def _luminance_detail(error, taper, noise_energy, band, diagonal):
     """Shrink the spectrum of the noise-normalized Bayer residual and overlap-add."""
     p = taper.size(0)

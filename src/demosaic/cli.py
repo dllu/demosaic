@@ -171,6 +171,11 @@ def parser():
         action="store_true",
         help="Fit smooth fields and repeating detail from the surrounding Bayer RAW (requires SciPy)",
     )
+    scene_modes.add_argument(
+        "--flat-shading",
+        action="store_true",
+        help="Correct low-frequency shading in regions consistent with a smooth Bayer field",
+    )
     infer.add_argument(
         "--detail-flow",
         type=Path,
@@ -280,7 +285,7 @@ def parser():
         command.add_argument(
             "--trt-adaptive-preview",
             action="store_true",
-            help="Halve the DINO preview on FP16 batches with under 1% near-white samples per tile",
+            help="Halve the DINO preview on FP16 batches with under one percent near-white samples per tile",
         )
         command.add_argument(
             "--trt-fused-pyramid",
@@ -554,6 +559,7 @@ def main(argv=None):
                 skip_clipped_context=args.skip_clipped_context,
                 partial_clipping=args.partial_clipping,
                 neutral_highlights=args.neutral_highlights,
+                flat_shading=args.flat_shading,
                 adc_detail=args.adc_detail and profile is None,
                 roi=parent_roi,
             )

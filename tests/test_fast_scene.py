@@ -5,7 +5,12 @@ import torch
 
 from demosaic import inference
 from demosaic.cli import parser, resolve_inference_profile
-from demosaic.fast_scene import _native_reconstruction, bin_bayer, restore_fast_scene
+from demosaic.fast_scene import (
+    _native_reconstruction,
+    bin_bayer,
+    correct_flat_shading,
+    restore_fast_scene,
+)
 
 
 def test_native_speed_profile_uses_native_tiles_and_compiled_mixed_precision():
@@ -17,6 +22,28 @@ def test_native_speed_profile_uses_native_tiles_and_compiled_mixed_precision():
     args.fast_scene_detail = True
     with pytest.raises(ValueError, match="spatially binned"):
         resolve_inference_profile(args)
+
+
+def test_flat_shading_corrects_block_means_and_preserves_native_texture():
+    y, x = torch.meshgrid(torch.arange(529), torch.arange(603), indexing="ij")
+    texture = ((x + y) % 2 - 0.5) / 128
+    target = torch.tensor([0.17, 0.11, 0.09])
+    colors = [1, 2, 0, 1]
+    raw = target[torch.tensor(colors)[2 * (y % 2) + (x % 2)]]
+    base = target[:, None, None] + texture + 0.02
+
+    def correct(buffer, origin):
+        return correct_flat_shading(buffer, raw, colors, 0.001, 1e-6, origin=origin, device="cpu")
+
+    whole = base.clone()
+    assert correct(whole, (0, 0)) > 0
+    torch.testing.assert_close(
+        whole[:, 132:376, 132:376], (base - 0.02)[:, 132:376, 132:376], atol=2e-6, rtol=0
+    )
+    # Offset ROI abuts the partial last 8x8 block and crosses the 512-row work boundary.
+    region = base[:, 64:, 80:].clone()
+    correct(region, (80, 64))
+    torch.testing.assert_close(region[:, 16:, 16:], whole[:, 80:, 96:], atol=1e-7, rtol=0)
 
 
 @pytest.mark.parametrize("shape", [(2, 3), (39, 53), (64, 64)])

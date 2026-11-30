@@ -69,6 +69,8 @@ def main(args):
             ]
         if args.flow is not None:
             cmd += ["--detail-flow", str(args.flow), "--flow-strength", "1", "--flow-steps", "2"]
+        if args.flat_shading:
+            cmd += ["--flat-shading"]
         if index == 0:
             cmd += ["--roi", "3200", "3200", "160", "160"]
         start = time.monotonic()
@@ -107,6 +109,7 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("--plans", type=Path, default=Path(".cache/unfolded-research/plans"))
     parser.add_argument("--flow", type=Path)
+    parser.add_argument("--flat-shading", action="store_true")
     parser.add_argument("--repeats", type=int, default=2)
     parser.add_argument(
         "--sources",

@@ -265,6 +265,7 @@ def restore_tiled(
     adc_detail=False,
     neutral_highlights=False,
     partial_clipping=False,
+    flat_shading=False,
     roi=None,
 ):
     """Return CPU float32 RGB and timing. `tile`/`overlap` use sensor pixels.
@@ -383,7 +384,7 @@ def restore_tiled(
     if roi is not None:
         x, y, rw, rh = roi
         bounds = (x, y, x + rw, y + rh)
-        if apply_detail or partial_clipping or neutral_highlights:
+        if apply_detail or partial_clipping or neutral_highlights or flat_shading:
             # Partial clipping interpolates in 512-pixel blocks. Preserve
             # their boundaries and neighbours, including the shorter edge
             # block, to reproduce its FP32 interpolation at the same sites.
@@ -638,6 +639,23 @@ def restore_tiled(
     tile_seconds = time.perf_counter() - started
     valid_h, valid_w = min(original_h, bottom) - top, min(original_w, right) - left
     rgb = accum[:, :valid_h, :valid_w]
+    if flat_shading:
+        from .fast_scene import correct_flat_shading
+
+        plane_started = time.perf_counter()
+        blocks = correct_flat_shading(
+            rgb,
+            raw[:original_h, :original_w],
+            colors.tolist(),
+            shot,
+            read,
+            origin=(left, top),
+            device=device,
+        )
+        optional_stats["flat_shading"] = {
+            "supported_grid_samples_in_extent": blocks,
+            "seconds": time.perf_counter() - plane_started,
+        }
     raw = raw[top:bottom, left:right]
     optional_stats.update(
         _apply_sensor_edits(
@@ -752,6 +770,7 @@ def load_checkpoint(
     with Path(path).open("rb") as handle:
         if Path(path).suffix == ".safetensors":
             from .inference_checkpoint import load_safetensors
+
             checkpoint = load_safetensors(handle)
         else:
             checkpoint = torch.load(handle, map_location="cpu", weights_only=True)

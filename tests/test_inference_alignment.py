@@ -108,6 +108,27 @@ class LatticeModel(torch.nn.Module):
         return (values + residual).expand(-1, 3, -1, -1)
 
 
+def test_raw_flat_shading_roi_agrees_with_full_frame_on_odd_sensor():
+    raw = torch.full((345, 397), 0.03)
+    model = LatticeModel(8, packed=False, dino=False)
+    colors = color_indices("RGGB")
+    opts = {
+        "shot": 1e-4,
+        "read": 1e-6,
+        "tile": 128,
+        "overlap": 32,
+        "batch_size": 1,
+        "device": "cpu",
+        "precision": "float32",
+        "flat_shading": True,
+    }
+    full, stats = restore_tiled(model, raw, colors, **opts)
+    assert stats["flat_shading"]["supported_grid_samples_in_extent"] > 0
+    for x, y, w, h in [(115, 137, 67, 51), (313, 297, 84, 48)]:
+        crop, _ = restore_tiled(model, raw, colors, roi=(x, y, w, h), **opts)
+        torch.testing.assert_close(crop, full[:, y : y + h, x : x + w], rtol=0, atol=1e-7)
+
+
 @pytest.mark.parametrize("overlap", [16, 18])
 def test_packed_dino_context_keeps_the_32_pixel_grid(overlap):
     model = LatticeModel(32, packed=True, dino=True)

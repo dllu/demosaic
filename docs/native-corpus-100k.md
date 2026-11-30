@@ -54,3 +54,24 @@ At the Handorf façade, the beams, spokes and brick courses are clearer. Dark pa
 On the GFX100S platform, both coarse fence directions are visible, but the mesh background is mottled. Leaf edges are less blurred than in fast Corpus, with more color speckle. The thin cables and building bracket are weaker than in full Corpus. Faint patches remain in the sky. On the cab, both noise profiles give broad color blotches and few fine crossings. Fast Corpus shows a conspicuous periodic pattern even across the rail. The independent ISO100 exposures and the cab JPEGs are qualitative references. [Four platform regions, four cab/profile regions and six Q2/Sony/GFX50R windows](results/native-corpus-100k/step001000/native.json) · [Platform foliage](results/native-corpus-100k/step001000/images/main-foliage.png) · [Cab, nominal right](results/native-corpus-100k/step001000/images/mesh-nominal-fine-green-mesh-right.png)
 
 The two Q2 windows remain soft. The Sony airplane windows retain their edges and the bright wall is smooth. The GFX50R building seam remains visible, with less separation of small grains on the darker concrete than in full Corpus. These are six qualitative windows under their recorded camera profiles.
+
+### Correcting flat shading within the export budget
+
+Add `--flat-shading` to the native-speed command for broad blotches in smooth areas. It fits affine planes separately to the RAW Bayer phases over windows of 256, 512 and 1024 sensor pixels. The shot and read variances determine which windows support a plane. Only a smoothly interpolated adjustment to 8×8 block means transfers to the denoised RGB. The network supplies the native pixel detail.
+
+| Exact target, 32 cases each | Native 1k EMA | With flat shading |
+| --- | ---: | ---: |
+| Underexposed photograph | 29.207 dB | 29.207 dB |
+| Smooth wall | 46.893 dB | 55.167 dB |
+| Soft cloud | 46.945 dB | 51.515 dB |
+| Mesh with planted gaps | 42.534 dB | 43.829 dB |
+
+The separate 102 MP photography sheet also stayed at 29.874 dB. Signed weak wire response stayed near zero. The overcast platform sky became smoother, with detrended green RMS falling from 19.29 to 3.85 linear 16-bit codes. The other three platform panels, all four cab panels and all six Q2/Sony/GFX50R panels retained the same displayed RGB values. The cab still lacks true crossings. [Material means and displayed-pixel checks](results/native-corpus-100k/step001000-flat/comparison.json) · [Per-case results, sources, native boards and exact targets](results/native-corpus-100k/step001000-flat/native.json) · [102 MP sheet](results/native-corpus-100k/step001000-flat/sheet.json)
+
+Each triplet below shows noisy, corrected and exact pixels at 100%. These are procedurally generated wall and cloud fields from the locked material study, at sensor ROI [286, 295, 160, 160], GRBG, shot/read 0.00128/6.5536e−6, capture exposure ×0.25 and display ×4. Both use the same 1k EMA identified above.
+
+![Noisy wall, native EMA with corrected shading and exact wall](results/native-corpus-100k/step001000-flat/images/wall-0.png)
+
+![Noisy cloud, native EMA with corrected shading and exact cloud](results/native-corpus-100k/step001000-flat/images/cloud-0.png)
+
+Eight fresh processes exported 102 MP linear RGB16 TIFFs in **9.11–9.51 s** on the isolated GB10 with cached engines. This covers two launches each on the ISO6400 platform and cab, the ISO100 platform and an independent GFX100S daylight exposure from raw.pixls.us. All used the tracked CUDA kernels. An odd-origin sky ROI matched all 76,800 corresponding codes in the full export. [Timing, input hashes and commands](results/native-corpus-100k/step001000-flat/timing.json) · [ROI verification](results/native-corpus-100k/step001000-flat/roi-check.json)

@@ -61,6 +61,7 @@ def main(args):
         tile=tile,
         overlap=overlap,
         fused_vst=args.native_rgb,
+        flat_shading=args.flat_shading,
         packed_guide_size=args.guide_size,
         batch_size=1,
         device="cuda",
@@ -128,6 +129,7 @@ def main(args):
                     else {"packed_guide_shape": stats["packed_guide_shape"]}
                 ),
                 "restore_seconds": stats["seconds"],
+                **({"flat_shading": stats["flat_shading"]} if args.flat_shading else {}),
                 "rows": results,
                 "means": {
                     k: float(np.mean([r["scores"][k]["psnr"] for r in results]))
@@ -146,6 +148,7 @@ if __name__ == "__main__":
     p.add_argument("out", type=Path)
     p.add_argument("--label", required=True)
     p.add_argument("--guide-size", type=int)
+    p.add_argument("--flat-shading", action="store_true")
     p.add_argument(
         "--native-rgb", action="store_true", help="Use the native 1152/64 DRUNet profile"
     )

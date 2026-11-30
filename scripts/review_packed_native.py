@@ -27,6 +27,8 @@ def main(args):
     model, state = load_checkpoint(args.checkpoint, "cuda")
     binding = {"path": str(args.checkpoint.resolve()), "sha256": state["loaded_sha256"]}
     opts = {"tile": 512, "overlap": 64, "batch_size": 4, "precision": "float16", "device": "cuda"}
+    if args.flat_shading:
+        opts["flat_shading"] = True
     if args.native_plans:
         from demosaic.trt_inference import prepare_tensorrt
 
@@ -178,6 +180,7 @@ if __name__ == "__main__":
     p.add_argument("out", type=Path)
     p.add_argument("--label", required=True)
     p.add_argument("--flow", type=Path)
+    p.add_argument("--flat-shading", action="store_true")
     p.add_argument(
         "--native-plans", type=Path, help="Review the native 1152/64 TensorRT deployment"
     )

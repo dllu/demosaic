@@ -3,7 +3,7 @@
 **Review map updated November 29, 2026.** This page retains checkpoint-specific
 historical boards. Use these reports for the current completed comparisons:
 
-- The [native Corpus 1k training checkpoint](native-corpus-100k.md#real-captures-at-update-1000) preserves coarse fence directions. The building and foliage show more mottling than full Corpus, and the sky has faint color patches.
+- The [native Corpus 1k training checkpoint](native-corpus-100k.md#real-captures-at-update-1000) preserves coarse fence directions. The building and foliage show more mottling than full Corpus, and the sky has faint color patches. [Flat shading](native-corpus-100k.md#correcting-flat-shading-within-the-export-budget) lowers sky green RMS to 3.85 DN16. The other three display crops match the uncorrected checkpoint.
 
 - [Packed, FP8, multiscale and flow](packed-unfolded-review.md#native-capture-review) compare all four platform regions against Corpus. Building wires weaken, leaves pick up colored noise and the multiscale sky retains low-frequency variation.
 - [Fast Corpus 100k TIFF export](fast-scene-102.md#standing-gfx100s-review) keeps the sky smooth and the coarse diamonds legible. Foliage and fine building wires soften.

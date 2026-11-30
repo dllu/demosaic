@@ -10,6 +10,8 @@ DRUNet and frozen DINOv3 ConvNeXt-Small. It leads V120 on the fixed
 
 For shot/read-noisy Bayer frames, `uv sync --extra eval` installs SciPy for `demosaic infer --scene-detail`. Use the 512/64/batch-four settings in the quickstart and your camera noise profile. The step fits flat shading and repeating weak detail from the native RAW surrounding each region. `--roi X Y W H` exports a crop on the same sensor grid. Linear TIFF and preview share the correction. [Full cab command, timing, native examples and gap errors](scene-detail.md#run-and-verify)
 
+For the nine-block native Corpus checkpoint, use `--native-speed` on a TensorRT-enabled GB10. Add `--flat-shading` to suppress broad mottling in smooth areas. The 1k checkpoint exported four GFX100S files twice each in 9.11–9.51 s with both options and prebuilt plans. [Checkpoint, command and native crops](native-corpus-100k.md#correcting-flat-shading-within-the-export-budget)
+
 The experimental `--fast-scene-detail` preset bins most of a 102 MP frame. It loses 3.50 dB on matched photographic windows, and thin rails can disappear. Its 8.23–8.53 s fresh-process medians include writing the TIFF. [Measurements and usage](fast-scene-102.md) · [Native-resolution retraining](native-corpus-100k.md)
 
 CUDA users can add `--scene-screen-device cuda` to `--scene-detail`. The optional TensorRT pyramid and CUDA Graph controls, compact inference checkpoints and research model commands are documented with their output and timing measurements. [Export options and examples](packed-unfolded-review.md#run-the-implementations)
