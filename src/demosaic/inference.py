@@ -297,6 +297,7 @@ def restore_tiled(
     neutral_highlights=False,
     partial_clipping=False,
     flat_shading=False,
+    smooth_regions=False,
     feather_overlap=False,
     residual_grain=False,
     trt_preview_limit=None,
@@ -318,6 +319,8 @@ def restore_tiled(
     With adc_detail and explicit zero shot/read coefficients, apply the bounded
     Bayer residual and constant-cell correction after blending the full frame.
     partial_clipping estimates locally flat, partly saturated channels from Bayer samples.
+    smooth_regions reconciles flat radiance and contour bias with measured
+    CFA sites on a sensor-anchored grid after blending.
     neutral_highlights reduces colour casts in jointly saturated white highlights.
     An optional visible-sensor xywh ROI retains the full-frame tile and batch
     geometry. Local edits receive aligned surrounding pixels before cropping.
@@ -419,7 +422,7 @@ def restore_tiled(
     if roi is not None:
         x, y, rw, rh = roi
         bounds = (x, y, x + rw, y + rh)
-        if apply_detail or partial_clipping or neutral_highlights or flat_shading:
+        if apply_detail or partial_clipping or neutral_highlights or flat_shading or smooth_regions:
             # Partial clipping interpolates in 512-pixel blocks. Preserve
             # their boundaries and neighbours, including the shorter edge
             # block, to reproduce its FP32 interpolation at the same sites.
@@ -734,6 +737,23 @@ def restore_tiled(
         optional_stats["flat_shading"] = {
             "supported_grid_samples_in_extent": blocks,
             "seconds": time.perf_counter() - plane_started,
+        }
+    if smooth_regions:
+        from .flat_shading import restore_smooth_regions
+
+        started_smooth = time.perf_counter()
+        support = restore_smooth_regions(
+            rgb,
+            raw[:original_h, :original_w],
+            colors.tolist(),
+            shot,
+            read,
+            origin=(left, top),
+            device=device,
+        )
+        optional_stats["smooth_regions"] = {
+            "supported_grid_samples_in_extent": support,
+            "seconds": time.perf_counter() - started_smooth,
         }
     raw = raw[top:bottom, left:right]
     optional_stats.update(

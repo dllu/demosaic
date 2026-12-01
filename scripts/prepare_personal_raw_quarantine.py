@@ -103,6 +103,7 @@ def prepare(selection_path, output):
     for filename in [
         "configs/real-camera-qualitative.json",
         "configs/gfx-qualitative-20231231.json",
+        "configs/fixed-qualitative.json",
     ]:
         for year, month, day in re.findall(
             r"(20\d\d)-(\d\d)-(\d\d)-\d\d-\d\d-\d\d", Path(filename).read_text()

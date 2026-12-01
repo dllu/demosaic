@@ -14,11 +14,12 @@ def test_public_native_quarantine_preserves_unseen_camera_holdouts(camera):
 
 
 @pytest.mark.parametrize("camera", ["GFX100S", "GFX 100S", "FUJIFILM GFX100S"])
-def test_entire_standing_date_family_is_excluded(camera):
-    assert MODULE["protected_identity"](camera, {"DateTimeOriginal": "2023:12:31 18:12:01", "OriginalFileName": "DSCF3895.RAF"}) == "standing-GFX-capture-date-family"
+@pytest.mark.parametrize("day", ["2023:12:31", "2026:02:06"])
+def test_entire_standing_date_family_is_excluded(camera, day):
+    assert MODULE["protected_identity"](camera, {"DateTimeOriginal": f"{day} 18:12:01", "OriginalFileName": "DSCF3895.RAF"}) == "standing-GFX-capture-date-family"
 
 
-@pytest.mark.parametrize("identifier", ["DSCF3835", "DSCF3842", "DSCF3879", "DSCF3880", "DSCF3883"])
+@pytest.mark.parametrize("identifier", ["DSCF3835", "DSCF3842", "DSCF3879", "DSCF3880", "DSCF3883", "DSCF5964"])
 def test_standing_capture_identifiers_do_not_need_usable_camera_metadata(identifier):
     assert MODULE["protected_identity"]("Unknown", {"OriginalRawFileName": identifier + ".RAF"}) == "standing-GFX-capture-identifier"
 

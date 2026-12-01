@@ -1,0 +1,310 @@
+"""Cache frozen comparison media and replay native crops with the public inference policy."""
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import tempfile
+from pathlib import Path
+
+import numpy as np
+import torch
+from PIL import Image, ImageOps
+
+from demosaic.cfa import color_indices, malvar, pack, unpack
+from demosaic.color import render
+from demosaic.inference import restore_tiled
+from demosaic.io import read_raw
+from demosaic.release_models import MODES, checkpoint_path
+from demosaic.restore import load_mode
+
+ROOT = Path(__file__).resolve().parents[1]
+REGISTRY = ROOT / "configs/fixed-qualitative.json"
+CACHE = ROOT / ".cache/fixed-qualitative"
+Image.MAX_IMAGE_PIXELS = 150_000_000  # Full GFX100S camera JPEGs.
+
+
+def sha(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def checked(path, digest):
+    if sha(path) != digest:
+        raise ValueError(f"SHA256 mismatch for {path}")
+    return path
+
+
+def load_json(path):
+    return json.loads(path.read_text())
+
+
+def write_json(path, data):
+    path.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n")
+
+
+def build_sheet(path):
+    """Rebuild the original full sensor canvas, including the other tiles' context."""
+    from demosaic.scene_data import SceneRecipe, observe_scene
+
+    rows = load_json(ROOT / "docs/results/fast-scene-102-v1/sheet.json")["rows"]
+    patches = []
+    for row in rows:
+        source = checked(Path(row["source"]["path"]), row["source"]["sha256"])
+        x, y, w, h = row["canvas"]
+        rgb = np.load(source, mmap_mode="r")[y : y + h, x : x + w].astype("float32") / 65535
+        obs = observe_scene(torch.from_numpy(rgb).permute(2, 0, 1), SceneRecipe(**row["recipe"]))
+        patches.append(unpack(obs.packed[None])[0, 0].numpy())
+    sheet = np.lib.format.open_memmap(path, mode="w+", dtype="float32", shape=(8746, 11662))
+    for row, y in enumerate(range(0, sheet.shape[0], 768)):
+        for col, x in enumerate(range(0, sheet.shape[1], 768)):
+            tile = sheet[y : y + 768, x : x + 768]
+            tile[:] = patches[(7 * row + col) % len(patches)][: tile.shape[0], : tile.shape[1]]
+    sheet.flush()
+
+
+def sources(registry, directory=None):
+    directory = directory.resolve() if directory else None
+    dest = CACHE / "sources"
+    dest.mkdir(parents=True, exist_ok=True)
+    paths = {}
+    for key, item in registry["sources"].items():
+        previous = ROOT / item["path"]
+        target = dest / previous.name
+        if not target.exists():
+            source = previous
+            if not source.exists() and directory:
+                source = directory / previous.name
+            with tempfile.TemporaryDirectory(dir=dest) as staging:
+                local = Path(staging) / previous.name
+                if key == "commons-sheet" and not source.exists():
+                    build_sheet(local)
+                else:
+                    if not source.is_file():
+                        raise FileNotFoundError(
+                            f"Missing {key}: supply {previous.name} with --source-dir"
+                        )
+                    shutil.copyfile(source, local)
+                checked(local, item["sha256"]).replace(target)
+        paths[key] = checked(target, item["sha256"])
+    return paths
+
+
+def native_crop(image, xywh):
+    x, y, w, h = xywh
+    if min(x, y) < 0 or min(w, h) <= 0 or x + w > image.width or y + h > image.height:
+        raise ValueError(f"Crop {xywh} outside {image.size}")
+    return image.crop((x, y, x + w, y + h))
+
+
+def display(rgb, wb, matrix, ev, rotation=0):
+    image = render(
+        rgb[None] * 2**ev,
+        torch.as_tensor(wb).reshape(1, 3),
+        torch.as_tensor(matrix).reshape(1, 3, 3),
+    )[0]
+    if rotation:
+        image = image.rot90(rotation // 90, (1, 2))
+    return Image.fromarray(image.mul(255).round().byte().permute(1, 2, 0).numpy())
+
+
+def bayer_crop(raw, region, wb, pattern):
+    x, y, w, h = region
+    # Include a phase-aligned interpolation border on all sides.
+    left, top = max(0, (x - 6) // 2 * 2), max(0, (y - 6) // 2 * 2)
+    right, bottom = (
+        min(raw.shape[1] // 2 * 2, (x + w + 7) // 2 * 2),
+        min(raw.shape[0] // 2 * 2, (y + h + 7) // 2 * 2),
+    )
+    patch = torch.from_numpy(raw[top:bottom, left:right].copy())
+    rgb = malvar(pack(patch[None, None]), color_indices(pattern), torch.tensor(wb)[None])[0]
+    return rgb[:, y - top : y - top + h, x - left : x - left + w]
+
+
+def references(registry, paths, out):
+    """Extract immutable noisy, exact-target, independent and published baseline crops."""
+    boards = {}
+    for key, item in registry["boards"].items():
+        with Image.open(checked(ROOT / item["path"], item["sha256"])) as image:
+            boards[key] = image.convert("RGB")
+    saved = {}
+    for scene_name, scene in registry["scenes"].items():
+        raw, meta = read_raw(paths[scene["input"]]) if scene_name == "ifc" else (None, None)
+        for name, region in scene["regions"].items():
+            folder = out / scene_name / name
+            folder.mkdir(parents=True)
+            _, _, w, h = region.get("portrait_xywh", region["sensor_xywh"])
+            crops = {
+                label: native_crop(boards[board], (x, y, w, h))
+                for label, (board, x, y) in region["panels"].items()
+            }
+            if raw is not None:
+                rgb = bayer_crop(raw, region["sensor_xywh"], meta.white_balance, meta.pattern)
+                crops["noisy"] = display(
+                    rgb,
+                    meta.white_balance,
+                    meta.camera_to_srgb,
+                    scene["display_ev"],
+                    scene["rotation_ccw"],
+                )
+            if "camera_jpeg" in region:
+                ref = region["camera_jpeg"]
+                with Image.open(paths[ref["source"]]) as original:
+                    crops["camera-jpeg"] = native_crop(
+                        ImageOps.exif_transpose(original), ref["xywh"]
+                    )
+            for label, image in crops.items():
+                filename = folder / f"{label}.png"
+                image.save(filename)
+                saved[str(filename.relative_to(out))] = sha(filename)
+    return saved
+
+
+def fixed_references(registry, paths):
+    directory = CACHE / "references" / sha(REGISTRY)
+    directory.parent.mkdir(exist_ok=True)
+    if not directory.exists():
+        with tempfile.TemporaryDirectory(dir=directory.parent) as staging:
+            output = Path(staging) / "references"
+            saved = references(registry, paths, output)
+            write_json(output / "hashes.json", saved)
+            if not directory.exists():
+                output.rename(directory)
+    hashes = load_json(directory / "hashes.json")
+    for file, digest in hashes.items():
+        checked(directory / file, digest)
+    return directory
+
+
+def observation(scene, path):
+    if path.suffix == ".npz":
+        with np.load(path) as data:
+            return (
+                unpack(torch.from_numpy(data["packed"]))[0, 0],
+                torch.from_numpy(data["colors"]).flatten(),
+                data["wb"].reshape(3),
+                data["matrix"].reshape(3, 3),
+            )
+    if path.suffix == ".npy":
+        recipe = scene["camera_recipe"]
+        return (
+            torch.from_numpy(np.load(path, mmap_mode="c")),
+            color_indices(recipe["pattern"]),
+            recipe["wb"],
+            torch.linalg.inv(torch.tensor(recipe["camera_inverse"])),
+        )
+    raw, meta = read_raw(path)
+    return raw, color_indices(meta.pattern), meta.white_balance, meta.camera_to_srgb
+
+
+def run(registry, paths, refs, args, output):
+    path = args.checkpoint or checkpoint_path(args.mode)
+    digest = sha(path) if args.checkpoint else MODES[args.mode].sha256
+    model, state, policy = load_mode(args.mode, path, digest)
+    import demosaic
+
+    package = Path(demosaic.__file__).parent
+    files = (
+        "inference.py",
+        "restore.py",
+        "flat_shading.py",
+        "residual_grain.py",
+        "trt_inference.py",
+        "drunet_cuda.py",
+        "projection_cuda.py",
+    )
+    report = {
+        "mode": args.mode,
+        "checkpoint_sha256": state["loaded_sha256"],
+        "policy": policy,
+        "implementation_sha256": {k: sha(package / k) for k in files},
+        "renderer_sha256": sha(Path(__file__)),
+        "registry_sha256": sha(REGISTRY),
+        "references_sha256": sha(refs / "hashes.json"),
+        "cases": {},
+    }
+    for scene_name, scene in registry["scenes"].items():
+        raw, colors, wb, matrix = observation(scene, paths[scene["input"]])
+        for profile in scene["profiles"]:
+            noise = registry["profiles"][profile]
+            for name, region in scene["regions"].items():
+                folder = output / scene_name / profile / name
+                folder.mkdir(parents=True)
+                rgb, _ = restore_tiled(
+                    model,
+                    raw,
+                    colors,
+                    wb=wb,
+                    matrix=matrix,
+                    roi=region["sensor_xywh"],
+                    **noise,
+                    **policy,
+                )
+                image = display(rgb, wb, matrix, scene["display_ev"], scene.get("rotation_ccw", 0))
+                image.save(folder / "restored.png")
+                np.save(folder / "linear.npy", rgb.numpy())
+                record = {
+                    "sensor_xywh": region["sensor_xywh"],
+                    "display_ev": scene["display_ev"],
+                    "noise": noise,
+                    "png_sha256": sha(folder / "restored.png"),
+                    "sensor_chw_sha256": sha(folder / "linear.npy"),
+                }
+                if offset := region.get("shift_sensor_columns"):
+                    x, y, w, h = region["sensor_xywh"]
+                    shifted, _ = restore_tiled(
+                        model,
+                        raw[:, offset:],
+                        colors,
+                        wb=wb,
+                        matrix=matrix,
+                        roi=(x - offset, y, w, h),
+                        **noise,
+                        **policy,
+                    )
+                    np.save(folder / "shifted.npy", shifted.numpy())
+                    record["shifted_sensor_chw_sha256"] = sha(folder / "shifted.npy")
+                target = refs / scene_name / name / "exact-target.png"
+                if target.exists():
+                    with Image.open(target) as gt:
+                        mse = np.square(np.asarray(image, dtype=float) - np.array(gt)).mean()
+                    record["srgb8_psnr_db"] = float(10 * np.log10(255**2 / mse)) if mse else None
+                report["cases"][str(folder.relative_to(output))] = record
+        print(f"Rendered {scene_name}", flush=True)
+    write_json(output / "receipt.json", report)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=("cache", "render"))
+    parser.add_argument(
+        "--source-dir", type=Path, help="Optional flat directory of missing source files"
+    )
+    parser.add_argument("--mode", choices=MODES, default="fast")
+    parser.add_argument("--checkpoint", type=Path, help="Evaluate another compatible endpoint")
+    parser.add_argument("--label", help="Unique run directory in the cache")
+    args = parser.parse_args()
+    torch.set_num_threads(4)
+    registry = load_json(REGISTRY)
+    paths = sources(registry, args.source_dir)
+    refs = fixed_references(registry, paths)
+    print(f"Verified {len(paths)} inputs. Reference crops: {refs}", flush=True)
+    if args.action == "render":
+        if not args.label or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]*", args.label):
+            parser.error("render requires --label with a simple directory name")
+        directory = CACHE / "runs" / args.label
+        directory.parent.mkdir(exist_ok=True)
+        if directory.exists():
+            parser.error(f"Run already exists: {directory}")
+        with tempfile.TemporaryDirectory(dir=directory.parent) as staging, torch.inference_mode():
+            output = Path(staging) / "run"
+            output.mkdir()
+            run(registry, paths, refs, args, output)
+            os.rename(output, directory)
+        print(directory)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,289 @@
+"""Assemble native comparison boards and measure the fixed IFC sky and helipad crops."""
+
+import argparse
+import tempfile
+from pathlib import Path
+
+import numpy as np
+from fixed_qualitative import CACHE, REGISTRY, checked, load_json, native_crop, sha, write_json
+from PIL import Image, ImageDraw, ImageFont
+from scipy.ndimage import gaussian_filter
+
+from demosaic.io import read_raw
+
+
+def board(path, rows):
+    """Paste native pixels under their labels. All panels in each row have equal dimensions."""
+    labels = ImageFont.load_default(size=13)
+    titles = ImageFont.load_default(size=15)
+    width = max(8 + len(panels) * (panels[0][1].width + 8) for _, panels in rows)
+    height = 8 + sum(panels[0][1].height + 48 for _, panels in rows)
+    canvas = Image.new("RGB", (width, height), "#f3f5f6")
+    pen = ImageDraw.Draw(canvas)
+    y = 6
+    for title, panels in rows:
+        pen.text((8, y), title, font=titles, fill="#152631")
+        x = 8
+        for label, image in panels:
+            if image.size != panels[0][1].size:
+                raise ValueError("Native panels have different dimensions")
+            pen.text((x, y + 18), label, font=labels, fill="#283e4f")
+            canvas.paste(image, (x, y + 37))
+            x += image.width + 8
+        y += image.height + 48
+    canvas.save(path)
+
+
+def gray(values):
+    return Image.fromarray(np.uint8(np.clip(values, 0, 1) * 255 + 0.5))
+
+
+def rms(array):
+    return float(np.sqrt(np.square(array, dtype="float64").mean()))
+
+
+def case(scene, profile, name):
+    return f"{scene}/{profile}/{name}"
+
+
+def report(args, output):
+    registry = load_json(REGISTRY)
+    refs = CACHE / "references" / sha(REGISTRY)
+    ref_hashes = load_json(refs / "hashes.json")
+    runs = {
+        key: CACHE / "runs" / getattr(args, key)
+        for key in ("fast", "quality", "previous_fast", "previous_quality")
+    }
+    receipts = {key: load_json(path / "receipt.json") for key, path in runs.items()}
+    for key, receipt in receipts.items():
+        if (
+            receipt["mode"] != key.split("_")[-1]
+            or receipt["registry_sha256"] != sha(REGISTRY)
+            or receipt["references_sha256"] != sha(refs / "hashes.json")
+        ):
+            raise ValueError(f"Unmatched registry, reference crops or mode for {key}")
+
+    def ref(scene, name, label):
+        name = f"{scene}/{name}/{label}.png"
+        with Image.open(checked(refs / name, ref_hashes[name])) as im:
+            return im.convert("RGB")
+
+    def restored(key, sample):
+        path = checked(
+            runs[key] / sample / "restored.png", receipts[key]["cases"][sample]["png_sha256"]
+        )
+        with Image.open(path) as im:
+            return im.convert("RGB")
+
+    def linear(key, profile, name, shifted=False):
+        sample = case("ifc", profile, name)
+        stem, field = (
+            ("shifted", "shifted_sensor_chw_sha256") if shifted else ("linear", "sensor_chw_sha256")
+        )
+        path = checked(runs[key] / sample / (stem + ".npy"), receipts[key]["cases"][sample][field])
+        return (
+            np.rot90(np.load(path), axes=(1, 2)) * 65535
+        )  # Portrait-oriented, linear camera DN16.
+
+    def pair(sample):
+        return [(m.title(), restored(m, sample)) for m in ("fast", "quality")]
+
+    def fence(scene, profile, name):
+        return (
+            [
+                ("AMaZE + wavelets", ref(scene, name, "darktable")),
+                ("RawNIND", ref(scene, name, "rawnind")),
+            ]
+            + pair(case(scene, profile, name))
+            + [("ISO 100 reference", ref(scene, name, "iso100-ahd"))]
+        )
+
+    board(
+        output / "fences.png",
+        [
+            (
+                "Ochanomizu platform fence  |  ISO 6400, +2 EV",
+                fence("platform", "station-fit", "chain-link-fence"),
+            ),
+            (
+                "Cab mesh, right  |  ISO 6400, +4 EV",
+                fence("cab", "iso6400", "fine-green-mesh-right"),
+            ),
+        ],
+    )
+    for filename, names in (
+        ("bark-fur", ("bark", "fur")),
+        ("architecture", ("almaty-rooftops", "handorf-facade")),
+    ):
+        rows = []
+        for name in names:
+            scene, profile = (
+                (name, "iso12800") if filename == "bark-fur" else ("commons-sheet", "iso6400")
+            )
+            panels = [("Noisy (Malvar)", ref(scene, name, "noisy"))]
+            if filename == "bark-fur":
+                panels.append(("RawNIND", ref(scene, name, "rawnind")))
+            panels += pair(case(scene, profile, name)) + [
+                ("Exact target", ref(scene, name, "exact-target"))
+            ]
+            rows.append((name.replace("-", " ").capitalize(), panels))
+        board(output / (filename + ".png"), rows)
+    rows = []
+    for name in registry["scenes"]["platform"]["regions"]:
+        panels = [("Noisy (Malvar)", ref("platform", name, "noisy"))] + pair(
+            case("platform", "station-fit", name)
+        )
+        rows.append(
+            (
+                name.replace("-", " ").capitalize(),
+                panels + [("ISO 100 reference", ref("platform", name, "iso100-ahd"))],
+            )
+        )
+    board(output / "platform.png", rows)
+    rows = []
+    for profile in registry["scenes"]["cab"]["profiles"]:
+        for name in registry["scenes"]["cab"]["regions"]:
+            panels = [("Noisy (Malvar)", ref("cab", name, "noisy"))] + pair(
+                case("cab", profile, name)
+            )
+            panels += [
+                (title, ref("cab", name, field))
+                for title, field in [
+                    ("ISO 100 AHD", "iso100-ahd"),
+                    ("Camera JPEG 6400", "jpeg-6400"),
+                    ("Camera JPEG 100", "jpeg-100"),
+                ]
+            ]
+            rows.append((f"{name.replace('-', ' ').capitalize()}  |  {profile}", panels))
+    board(output / "cab.png", rows)
+
+    ifc = registry["scenes"]["ifc"]
+    source = registry["sources"][ifc["input"]]
+    raw, _ = read_raw(checked(CACHE / "sources" / Path(source["path"]).name, source["sha256"]))
+    raw = np.rot90(raw)
+
+    def measurement(name):
+        x, y, w, h = ifc["regions"][name]["portrait_xywh"]
+        return raw[y : y + h, x : x + w] * 65535
+
+    def greens(a):
+        # Native RGGB rotated CCW is GB/RG. The fixed portrait crops start on even coordinates.
+        return (a[::2, ::2] + a[1::2, 1::2]) / 2
+
+    def shadow(a):
+        mask = np.indices(a.shape).sum(0) % 2 == 0
+        measured = gaussian_filter(a * mask, 3) / gaussian_filter(mask.astype("float32"), 3)
+        return gray((measured - 240) / 125)
+
+    def band(a):
+        return (
+            (gaussian_filter(a, 1.5) - gaussian_filter(a, 5))[6:-6, 6:-6].ravel().astype("float64")
+        )
+
+    # Inner rim away from the lettering, same native sites as the historical audit.
+    rim_slice = np.s_[64:224, 32:176]
+    roof = measurement("helipad")[rim_slice]
+    g1, g2 = band(roof[::2, ::2]), band(roof[1::2, 1::2])
+    u, v, w, h = ifc["regions"]["grid-shift"]["sky_probe_in_portrait_crop_xywh"]
+    window = np.s_[v : v + h, u : u + w]
+    metrics = {
+        "registry_sha256": sha(REGISTRY),
+        "runs": {},
+        "measured_halo_green_dn16": float(greens(measurement("halo")).mean()),
+        "ifc": {},
+    }
+    for key, path in runs.items():
+        receipt = receipts[key]
+        metrics["runs"][key] = {"label": path.name, **receipt}
+        for profile in ifc["profiles"]:
+            rms_sky = {}
+            for name in ifc["regions"]:
+                if name.startswith("open-sky-"):
+                    green = linear(key, profile, name)[1]
+                    rms_sky[name] = rms((green - gaussian_filter(green, 12))[24:-24, 24:-24])
+            diff = (
+                linear(key, profile, "grid-shift", True)[1] - linear(key, profile, "grid-shift")[1]
+            )[window]
+            rim = band(greens(linear(key, profile, "helipad")[1][rim_slice]))
+            metrics["ifc"][key + "/" + profile] = {
+                "mean_halo_green_dn16": float(greens(linear(key, profile, "halo")[1]).mean()),
+                "grid_shift_green_rms_dn16": rms(diff),
+                "grid_shift_abs_p95_dn16": float(np.percentile(abs(diff), 95)),
+                "open_sky_highpass_green_rms_dn16": rms_sky,
+                "rim_response": float(rim @ ((g1 + g2) / 2) / (g1 @ g2)),
+            }
+
+    choose = [("fast", "iso2500"), ("quality", "iso1600"), ("quality", "iso700")]
+    rows = []
+    for mode, profile in choose:
+        name = "tower-sky"
+        rows.append(
+            (
+                f"{mode.title()}  |  {profile.upper()}  |  same physical green sites",
+                [
+                    ("Measured Bayer green", shadow(measurement(name))),
+                    ("Previous", shadow(linear("previous_" + mode, profile, name)[1])),
+                    ("Current", shadow(linear(mode, profile, name)[1])),
+                ],
+            )
+        )
+    board(output / "tower-sky.png", rows)
+    board(
+        output / "helipad.png",
+        [
+            (
+                "Helipad  |  +4 EV camera RGB",
+                [
+                    ("Camera JPEG", ref("ifc", "helipad", "camera-jpeg")),
+                    ("Noisy (Malvar)", ref("ifc", "helipad", "noisy")),
+                    (
+                        "Previous Quality, ISO 700",
+                        restored("previous_quality", "ifc/iso700/helipad"),
+                    ),
+                    ("Current Quality, ISO 700", restored("quality", "ifc/iso700/helipad")),
+                ],
+            ),
+            (
+                "Conditioning ISO at the same native pixels",
+                [
+                    ("Fast, ISO 2500", restored("fast", "ifc/iso2500/helipad")),
+                    ("Quality, ISO 2500", restored("quality", "ifc/iso2500/helipad")),
+                    ("Quality, ISO 1600", restored("quality", "ifc/iso1600/helipad")),
+                    ("Quality, ISO 700", restored("quality", "ifc/iso700/helipad")),
+                ],
+            ),
+        ],
+    )
+    name = "open-sky-east"
+    rows = []
+    for kind in ("RGB at +4 EV", "Green residual, shared ±4 DN16 scale"):
+        panels = []
+        for p in ("iso700", "iso1600"):
+            for key, label in (("previous_quality", "Previous"), ("quality", "Current")):
+                sample = case("ifc", p, name)
+                if kind.startswith("RGB"):
+                    im = restored(key, sample)
+                else:
+                    a = linear(key, p, name)[1]
+                    im = gray(0.5 + (a - gaussian_filter(a, 12)) / 8)
+                panels.append((f"{label}, {p.upper()}", native_crop(im, (128, 128, 256, 256))))
+        rows.append((kind, panels))
+    board(output / "open-sky.png", rows)
+    metrics["boards_sha256"] = {p.name: sha(p) for p in sorted(output.glob("*.png"))}
+    write_json(output / "measurements.json", metrics)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("fast", "quality", "previous-fast", "previous-quality"):
+        parser.add_argument("--" + name, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    if args.output.exists():
+        parser.error("Choose a fresh output directory to preserve existing comparisons")
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=args.output.parent) as stage:
+        out = Path(stage) / "report"
+        out.mkdir()
+        report(args, out)
+        out.rename(args.output)

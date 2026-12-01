@@ -39,9 +39,9 @@ def protected_identity(camera, metadata):
     if camera.endswith(("EOSM100", "DMCGH1")):
         return "camera-held-out-for-unseen-development"
     text = json.dumps(metadata)
-    if re.search(r"DSCF(?:3835|3842|3879|3880|3883)", text, re.IGNORECASE):
+    if re.search(r"DSCF(?:3835|3842|3879|3880|3883|5964)", text, re.IGNORECASE):
         return "standing-GFX-capture-identifier"
-    if "GFX100S" in camera and "2023:12:31" in text:
+    if "GFX100S" in camera and any(date in text for date in ("2023:12:31", "2026:02:06")):
         return "standing-GFX-capture-date-family"
     return None
 
@@ -87,6 +87,9 @@ def protected_hashes():
     if mesh_config.exists():
         sources[str(mesh_config)] = sha(mesh_config)
         hashes.update(qualitative_capture_hashes(mesh_config))
+    suite = Path("configs/fixed-qualitative.json")
+    sources[str(suite)] = sha(suite)
+    hashes.update(item["sha256"] for item in json.loads(suite.read_text())["sources"].values())
     return hashes, sources
 
 

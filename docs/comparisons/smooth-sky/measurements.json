@@ -1,0 +1,2478 @@
+{
+  "registry_sha256": "7490274c2a99a4a62b678adf836a3d2f87b92bbfb0613fa3336397505e9a8757",
+  "runs": {
+    "fast": {
+      "label": "release-0.2.1-fast",
+      "mode": "fast",
+      "checkpoint_sha256": "8bc0a42fb0a27f6d7c629ab1d420404ac0ce41721a24418c80828c0c72507e8d",
+      "policy": {
+        "tile": 1472,
+        "overlap": 16,
+        "batch_size": 1,
+        "device": "cuda",
+        "precision": "float16",
+        "refinement_precision": "float32",
+        "fused_vst": true,
+        "smooth_regions": true,
+        "feather_overlap": true,
+        "residual_grain": true,
+        "trt_preview_limit": 16
+      },
+      "implementation_sha256": {
+        "inference.py": "eff8f867200ad6ffd4e968c5b86d93c37988fcf86edd898b7905610508af3163",
+        "restore.py": "65e4c7190ffbcf60d557d867d2603fb842c421da6eb0538b8a589c1a65a2778e",
+        "flat_shading.py": "1cdc2f71172aa22c4c5beb7c4d636a22d2f22ca65e3b986af479dce2522befed",
+        "residual_grain.py": "4a6b98e219ee5cdecbdce13432044b8a7e0fe5cecebe4bb2c6d22b0396c2e4fc",
+        "trt_inference.py": "fb17a844618466d234cd73337142c6d9cccc46c60502ca3f29c624f384eba98a",
+        "drunet_cuda.py": "c9dd2785acdff3e82088536883b5a88e83a218c52c03b7eb6a28e331b52c8846",
+        "projection_cuda.py": "fdf9461e84cc69fb6bd145176e45ff8ec6a3cddb7cb92546931249a38809f451"
+      },
+      "renderer_sha256": "0ba091e7387267d553d6b9de9841f21cffad98e76979b8f369c6a2e6e5c59da9",
+      "registry_sha256": "7490274c2a99a4a62b678adf836a3d2f87b92bbfb0613fa3336397505e9a8757",
+      "references_sha256": "2b3671216c60d37b9df1ac8f1a0e5f154a75136fc09df5dc6553621d041e6ccf",
+      "cases": {
+        "platform/station-fit/overcast-sky": {
+          "sensor_xywh": [
+            5800,
+            1400,
+            160,
+            160
+          ],
+          "display_ev": 2,
+          "noise": {
+            "shot": 0.0014635775921166604,
+            "read": 1.0715704128646712e-06
+          },
+          "png_sha256": "ffb18579766fe179c070153d53bc7376329585b906669a422ac2571b12b23370",
+          "sensor_chw_sha256": "0289c1bf8a7e517a55921f92935573534eebff9aea49df167cded5964a40e698"
+        },
+        "platform/station-fit/building-detail": {
+          "sensor_xywh": [
+            5790,
+            2690,
+            160,
+            160
+          ],
+          "display_ev": 2,
+          "noise": {
+            "shot": 0.0014635775921166604,
+            "read": 1.0715704128646712e-06
+          },
+          "png_sha256": "80cfb6f89682aa9afcfcc0510654588b98b08c6162d121a2b5174ed74b25865e",
+          "sensor_chw_sha256": "d36b7a3a9fe40c8d68c8fcf2fb043548fa9996a8ca01b850c2fa18db453d500d"
+        },
+        "platform/station-fit/foliage": {
+          "sensor_xywh": [
+            8890,
+            5570,
+            160,
+            160
+          ],
+          "display_ev": 2,
+          "noise": {
+            "shot": 0.0014635775921166604,
+            "read": 1.0715704128646712e-06
+          },
+          "png_sha256": "6394796d2b392b0fba0b3c5e54bb82bdc1994191ae556a7ce78cd85aa813df9a",
+          "sensor_chw_sha256": "3205a02829fa548d07feb9b982233e55acd70c4a4b9f3339413af3d5d4a0283e"
+        },
+        "platform/station-fit/chain-link-fence": {
+          "sensor_xywh": [
+            2240,
+            6000,
+            160,
+            160
+          ],
+          "display_ev": 2,
+          "noise": {
+            "shot": 0.0014635775921166604,
+            "read": 1.0715704128646712e-06
+          },
+          "png_sha256": "a19ebbbb0d99c7698c5f95986ceff4a03b056325e0aedfd2f0514a6086aef3e4",
+          "sensor_chw_sha256": "2f4bca611f7e9787d6e435f87e7216fb9d659a4c204d8eed5f57926e5f5a5d26"
+        },
+        "cab/iso6400/fine-green-mesh-left": {
+          "sensor_xywh": [
+            806,
+            6489,
+            160,
+            160
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0012799999999999999,
+            "read": 6.5535999999999985e-06
+          },
+          "png_sha256": "8131c28076c3a0759d1423bd9e468fefa75c2728410bc3f09a45a37b0dd329f9",
+          "sensor_chw_sha256": "103f9a2ecf9ca01200d74049556d590afeed024026064da8bfe93b096bc901da"
+        },
+        "cab/iso6400/fine-green-mesh-right": {
+          "sensor_xywh": [
+            1026,
+            6449,
+            160,
+            160
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0012799999999999999,
+            "read": 6.5535999999999985e-06
+          },
+          "png_sha256": "1e47cf68543ff73e68b90cfacc1c694d8f4e1d6aaa64cae7f7c2f66cd7b75ddf",
+          "sensor_chw_sha256": "aaf1b6c57a7e554fe53f27adf51a77870d489a7f6b81ec923e7f54d3272d6064"
+        },
+        "cab/station-fit/fine-green-mesh-left": {
+          "sensor_xywh": [
+            806,
+            6489,
+            160,
+            160
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0014635775921166604,
+            "read": 1.0715704128646712e-06
+          },
+          "png_sha256": "969d2626c03976df0e90a98d4ef4b808fb6d8eb91b5cb380fb295d6c732e281c",
+          "sensor_chw_sha256": "eef1eedfa1a0246b3ece2d0d9adcc572625887d6813941b493d2956d35601d97"
+        },
+        "cab/station-fit/fine-green-mesh-right": {
+          "sensor_xywh": [
+            1026,
+            6449,
+            160,
+            160
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0014635775921166604,
+            "read": 1.0715704128646712e-06
+          },
+          "png_sha256": "7f9bbe2043234de3cca59861da220ef79e3f5b4f4544a747d19fb23272211657",
+          "sensor_chw_sha256": "68ef4591394e38eed91f4fa768622db6e68c6752ed223037c66fbc78d5b633c3"
+        },
+        "bark/iso12800/bark": {
+          "sensor_xywh": [
+            48,
+            48,
+            160,
+            160
+          ],
+          "display_ev": 0,
+          "noise": {
+            "shot": 0.0025599999999999998,
+            "read": 2.6214399999999994e-05
+          },
+          "png_sha256": "dc6b81e30157391d73a14f620e4702095c9fc51450225bfe1a7991d5396f8f47",
+          "sensor_chw_sha256": "d3117b483831a6e9922b2fecba77eaeb342b66db62917b56c5b95539e7a17bf4",
+          "srgb8_psnr_db": 29.89678224614633
+        },
+        "fur/iso12800/fur": {
+          "sensor_xywh": [
+            48,
+            48,
+            160,
+            160
+          ],
+          "display_ev": 0,
+          "noise": {
+            "shot": 0.0025599999999999998,
+            "read": 2.6214399999999994e-05
+          },
+          "png_sha256": "3b94f526bc42486d1864ec5db9757dfd44ae4eafb9ecbd1f8d13854cff4010ff",
+          "sensor_chw_sha256": "4ab104fb325db6c810614bcdf6f8a281cdf4cb960fcb538da2721cdc9809e26b",
+          "srgb8_psnr_db": 33.6503280010209
+        },
+        "commons-sheet/iso6400/almaty-rooftops": {
+          "sensor_xywh": [
+            286,
+            295,
+            160,
+            160
+          ],
+          "display_ev": 3,
+          "noise": {
+            "shot": 0.0012799999999999999,
+            "read": 6.5535999999999985e-06
+          },
+          "png_sha256": "715e085c5901339afdf346f173ff681b5aa3cb3ad9cf801d7d8d182735cdf322",
+          "sensor_chw_sha256": "c1a4504aa7aa39106c42466f34d8c82ee46fcac4f6211edbc18afd67891c3569",
+          "srgb8_psnr_db": 27.59956080277144
+        },
+        "commons-sheet/iso6400/handorf-facade": {
+          "sensor_xywh": [
+            1067,
+            314,
+            160,
+            160
+          ],
+          "display_ev": 3,
+          "noise": {
+            "shot": 0.0012799999999999999,
+            "read": 6.5535999999999985e-06
+          },
+          "png_sha256": "620e36eac6d7a71550f701283a7b37f0f2c32c36b1488b4c8817073f35eb6223",
+          "sensor_chw_sha256": "b78a07ea2a9c6989714eabca48f0db55c845a36155adfcdea7545901009774a3",
+          "srgb8_psnr_db": 26.11712578876748
+        },
+        "ifc/iso700/helipad": {
+          "sensor_xywh": [
+            9694,
+            3728,
+            256,
+            256
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00014,
+            "read": 7.839999999999999e-08
+          },
+          "png_sha256": "0fee0d9b02d88a50dcf7baac850ccc7bf17a3d022ef96ca2c2d832b48cb9d1c3",
+          "sensor_chw_sha256": "685cf7828237efd212c8e2daf80a707cc37ac3d6e7fde64047ec7e8c5030681b"
+        },
+        "ifc/iso700/tower-sky": {
+          "sensor_xywh": [
+            5702,
+            4956,
+            240,
+            288
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00014,
+            "read": 7.839999999999999e-08
+          },
+          "png_sha256": "d5f7c3b7a471eb49edd67c48f516d87aa05779c8f02a41487cc43b3414943a22",
+          "sensor_chw_sha256": "94b5dba5e40c475534a1bff874cb6aefa33d8c07814142738bd49a1148042e92"
+        },
+        "ifc/iso700/halo": {
+          "sensor_xywh": [
+            5742,
+            5024,
+            96,
+            96
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00014,
+            "read": 7.839999999999999e-08
+          },
+          "png_sha256": "374513d855d4dae4febd83a331629201b2187953c10f7894c4ae284ab7a3985b",
+          "sensor_chw_sha256": "b8713a66decc17757a77405b9e33891f548ab3bc25eeac6e0121cb6ee5382dde"
+        },
+        "ifc/iso700/grid-shift": {
+          "sensor_xywh": [
+            5638,
+            4960,
+            448,
+            288
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00014,
+            "read": 7.839999999999999e-08
+          },
+          "png_sha256": "6586d10b5bcda0675ae9adfdfa1b34e2096dc0c4585e4315c27fc378ae83c284",
+          "sensor_chw_sha256": "9b8830dd01c0a60d5b32087c951c4e87ac64faaada944db9882055a7b540076a",
+          "shifted_sensor_chw_sha256": "21f1f8f993f1fcbb1bcaea8219f4ef9fe0dc3de770e4e5f691bcddcdb03a0230"
+        },
+        "ifc/iso700/open-sky-west": {
+          "sensor_xywh": [
+            8750,
+            1024,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00014,
+            "read": 7.839999999999999e-08
+          },
+          "png_sha256": "32e78b9ad4684f194ec4dc7a12e4b3ad69f036d76b31db99594a53716ff94069",
+          "sensor_chw_sha256": "e7390810e3da681d8d515ae7e96f501e871fbc23ec9e72ebdf9bafbdd4fb4dbf"
+        },
+        "ifc/iso700/open-sky-midwest": {
+          "sensor_xywh": [
+            8078,
+            2432,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00014,
+            "read": 7.839999999999999e-08
+          },
+          "png_sha256": "38e58331468c85f0bb0aa402f6225316350cd169bb90c7643583730edf15e8a4",
+          "sensor_chw_sha256": "e61ca76797c68e9e73dfd698f6549f86e294bb486e686181672165cf9abe3559"
+        },
+        "ifc/iso700/open-sky-east": {
+          "sensor_xywh": [
+            7694,
+            5760,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00014,
+            "read": 7.839999999999999e-08
+          },
+          "png_sha256": "740e9168c0b0d076dc12e580477ed88703e1fb58ebd5eccf6cfe5cd0d0a8c34c",
+          "sensor_chw_sha256": "9fc7459138cd92c4d31ea3fe23bfab273d880abea5989d898413e0140d05f41a"
+        },
+        "ifc/iso700/open-sky-far-east": {
+          "sensor_xywh": [
+            6734,
+            6944,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00014,
+            "read": 7.839999999999999e-08
+          },
+          "png_sha256": "5fd28f33ef7225d094d938fe443a77901f788a3ecbf292d136e62206b5a92a70",
+          "sensor_chw_sha256": "2762484ea1095c70d64d732f768c04f043c64c4086da78bdd2eef360ae845e01"
+        },
+        "ifc/iso1600/helipad": {
+          "sensor_xywh": [
+            9694,
+            3728,
+            256,
+            256
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00031999999999999997,
+            "read": 4.095999999999999e-07
+          },
+          "png_sha256": "fde085bebfe4ad50dd441ede63f7a3fc374d4038c26d48c942393cc8931d6176",
+          "sensor_chw_sha256": "e4d694fba6497fee3e9e0922577ee5ed6363417deab955f45c793feaa78561c3"
+        },
+        "ifc/iso1600/tower-sky": {
+          "sensor_xywh": [
+            5702,
+            4956,
+            240,
+            288
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00031999999999999997,
+            "read": 4.095999999999999e-07
+          },
+          "png_sha256": "b449645a43b6e03e73c582772ff9a5edbc9c6e531eac8767af8219381296949b",
+          "sensor_chw_sha256": "ffe0fbdadba07e892bec48ebab039b08e627dc0cc726f450e7f4338f37b67ab4"
+        },
+        "ifc/iso1600/halo": {
+          "sensor_xywh": [
+            5742,
+            5024,
+            96,
+            96
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00031999999999999997,
+            "read": 4.095999999999999e-07
+          },
+          "png_sha256": "c3d4e908377134228f6c67a5463988efce261d851be3a62f8551971fe305d67b",
+          "sensor_chw_sha256": "749bb3f6e33c3f5ca6fcc8ff9679ffd7b5198ae46b961ac14068b6100b5005ce"
+        },
+        "ifc/iso1600/grid-shift": {
+          "sensor_xywh": [
+            5638,
+            4960,
+            448,
+            288
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00031999999999999997,
+            "read": 4.095999999999999e-07
+          },
+          "png_sha256": "33457fcc574574261c53c6783b2facad2b826514457fc57afa80641bf94c30ac",
+          "sensor_chw_sha256": "260f68313e7a4fe97aa53f5e11ba9e8b6a3b26ef6e868f7454c7b6c8736abd06",
+          "shifted_sensor_chw_sha256": "fb27e873c6cf177525c4b873a267c657a08dbac696202a348be4d78cfba0865e"
+        },
+        "ifc/iso1600/open-sky-west": {
+          "sensor_xywh": [
+            8750,
+            1024,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00031999999999999997,
+            "read": 4.095999999999999e-07
+          },
+          "png_sha256": "873348944ad8f1b50115da04ff567112b136c37a84303807c470866d5fa390fe",
+          "sensor_chw_sha256": "290f4782f6b1ffaf4669f60a3c58dd2ac34feb7d4c485faabdb8c55e805db156"
+        },
+        "ifc/iso1600/open-sky-midwest": {
+          "sensor_xywh": [
+            8078,
+            2432,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00031999999999999997,
+            "read": 4.095999999999999e-07
+          },
+          "png_sha256": "bfaf6f24f8e8ba089432f83f728aabe94e3c28d79ca8d5af8877c28e49243f46",
+          "sensor_chw_sha256": "f8650d405c15803964bc7cd6cbedc2ef5157b588896e7dca1e8bc6a25ac4095f"
+        },
+        "ifc/iso1600/open-sky-east": {
+          "sensor_xywh": [
+            7694,
+            5760,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00031999999999999997,
+            "read": 4.095999999999999e-07
+          },
+          "png_sha256": "ba2d9caed964f5eb81e1c97b1dedab9f4485ab6605235072b5c90d1aaa018bb0",
+          "sensor_chw_sha256": "1bc121aed736d91434eec2c19760f09bb56c637dd73275fb21c696f699c1b056"
+        },
+        "ifc/iso1600/open-sky-far-east": {
+          "sensor_xywh": [
+            6734,
+            6944,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00031999999999999997,
+            "read": 4.095999999999999e-07
+          },
+          "png_sha256": "37690fba260e72c244464bb0009cd1ae328efd9b5e31f0cd522c9ea99987af37",
+          "sensor_chw_sha256": "a6be7c048a0ab93b81acdf0d1c3b60041c75c0b82de78ad30f099a6eb151e57f"
+        },
+        "ifc/iso2500/helipad": {
+          "sensor_xywh": [
+            9694,
+            3728,
+            256,
+            256
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0005,
+            "read": 1e-06
+          },
+          "png_sha256": "752b74d6b7b97e10e8025ba5b0ad6177add1dedd07246cbcb1636b387f44c44e",
+          "sensor_chw_sha256": "e93774aa38eebf0ab1e7edbdc18401bbd643fbbe0d9ba36964a43812d891761a"
+        },
+        "ifc/iso2500/tower-sky": {
+          "sensor_xywh": [
+            5702,
+            4956,
+            240,
+            288
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0005,
+            "read": 1e-06
+          },
+          "png_sha256": "a08b947d1b1bf1a0492d3b287fd6b7303012232f81829665ab86bc9b521cfda9",
+          "sensor_chw_sha256": "e01c9cd50e3ab8d08eb3eab1b31f9a50727ee751599aae9dd52a78f54811f470"
+        },
+        "ifc/iso2500/halo": {
+          "sensor_xywh": [
+            5742,
+            5024,
+            96,
+            96
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0005,
+            "read": 1e-06
+          },
+          "png_sha256": "9e1159e90ebca341030e7e2ccdcb2ef57d73d72c6230099f71e7eeff060c2e54",
+          "sensor_chw_sha256": "43181c907514cf70407a15260b05ddedcb67bd38956d5af290dc2f64e5f0e81c"
+        },
+        "ifc/iso2500/grid-shift": {
+          "sensor_xywh": [
+            5638,
+            4960,
+            448,
+            288
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0005,
+            "read": 1e-06
+          },
+          "png_sha256": "0a020248acda45c3ffd7a9c414db9ca66d3da561553dd33d501fff0de86341be",
+          "sensor_chw_sha256": "2ff3e82d1b01c5b36b3ff5a9909a79a6675b7f5ce2a76e66a77eab56dc728bf4",
+          "shifted_sensor_chw_sha256": "437769d8f3f5f50307f96ff9bcc575566c2a7c6bc3981cbf028042d3071bf93f"
+        },
+        "ifc/iso2500/open-sky-west": {
+          "sensor_xywh": [
+            8750,
+            1024,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0005,
+            "read": 1e-06
+          },
+          "png_sha256": "0e057438e1da26faf136d9859591272891ca6f5c992d0a44d949d8facf8885fc",
+          "sensor_chw_sha256": "5008bae754fcf48b2df62ed095b3ed674b59e1c6666513a78fd31e8d90a5e640"
+        },
+        "ifc/iso2500/open-sky-midwest": {
+          "sensor_xywh": [
+            8078,
+            2432,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0005,
+            "read": 1e-06
+          },
+          "png_sha256": "58188f877fc02c8403b37e39399c755f6c1d15514351c781587fad5d439318fe",
+          "sensor_chw_sha256": "48a7a490291c4d41a1186b37234ab36d19516dd4005e38d1b5b66d09639ac0b3"
+        },
+        "ifc/iso2500/open-sky-east": {
+          "sensor_xywh": [
+            7694,
+            5760,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0005,
+            "read": 1e-06
+          },
+          "png_sha256": "64b2d0bcca5028eb39808f99318abc9b1b017daba797c057563c4ec932337400",
+          "sensor_chw_sha256": "e638a07de5f24181a897b70406199d8b73d98ce8951ce9975cc7d8c80ea081ff"
+        },
+        "ifc/iso2500/open-sky-far-east": {
+          "sensor_xywh": [
+            6734,
+            6944,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0005,
+            "read": 1e-06
+          },
+          "png_sha256": "f6b17222efaba2861f0befd7c141df2ae736405aa8f5a270d1fc4fdef3c2abef",
+          "sensor_chw_sha256": "6961c6dea9b9849891b38749d03e45c3621d84f63e8398a7735f8dd8e6424330"
+        }
+      }
+    },
+    "quality": {
+      "label": "release-0.2.1-quality",
+      "mode": "quality",
+      "checkpoint_sha256": "9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09",
+      "policy": {
+        "tile": 512,
+        "overlap": 64,
+        "batch_size": 4,
+        "device": "cuda",
+        "precision": "float16",
+        "refinement_precision": "float32",
+        "fused_vst": true,
+        "smooth_regions": true,
+        "feather_overlap": false,
+        "residual_grain": false,
+        "trt_preview_limit": null
+      },
+      "implementation_sha256": {
+        "inference.py": "eff8f867200ad6ffd4e968c5b86d93c37988fcf86edd898b7905610508af3163",
+        "restore.py": "65e4c7190ffbcf60d557d867d2603fb842c421da6eb0538b8a589c1a65a2778e",
+        "flat_shading.py": "1cdc2f71172aa22c4c5beb7c4d636a22d2f22ca65e3b986af479dce2522befed",
+        "residual_grain.py": "4a6b98e219ee5cdecbdce13432044b8a7e0fe5cecebe4bb2c6d22b0396c2e4fc",
+        "trt_inference.py": "fb17a844618466d234cd73337142c6d9cccc46c60502ca3f29c624f384eba98a",
+        "drunet_cuda.py": "c9dd2785acdff3e82088536883b5a88e83a218c52c03b7eb6a28e331b52c8846",
+        "projection_cuda.py": "fdf9461e84cc69fb6bd145176e45ff8ec6a3cddb7cb92546931249a38809f451"
+      },
+      "renderer_sha256": "0ba091e7387267d553d6b9de9841f21cffad98e76979b8f369c6a2e6e5c59da9",
+      "registry_sha256": "7490274c2a99a4a62b678adf836a3d2f87b92bbfb0613fa3336397505e9a8757",
+      "references_sha256": "2b3671216c60d37b9df1ac8f1a0e5f154a75136fc09df5dc6553621d041e6ccf",
+      "cases": {
+        "platform/station-fit/overcast-sky": {
+          "sensor_xywh": [
+            5800,
+            1400,
+            160,
+            160
+          ],
+          "display_ev": 2,
+          "noise": {
+            "shot": 0.0014635775921166604,
+            "read": 1.0715704128646712e-06
+          },
+          "png_sha256": "4a6f1a87b8bbc0ed3b9ae0fb8d74da12450e673130cf5857d2545c7d31cc0e38",
+          "sensor_chw_sha256": "f6c30f7f3f4d2e4e61fb4508b561813ede832f1611270cac4eda8a81e3c6e3ea"
+        },
+        "platform/station-fit/building-detail": {
+          "sensor_xywh": [
+            5790,
+            2690,
+            160,
+            160
+          ],
+          "display_ev": 2,
+          "noise": {
+            "shot": 0.0014635775921166604,
+            "read": 1.0715704128646712e-06
+          },
+          "png_sha256": "49c782c7ab17c70990ccca066f3543484dde1811dbd91faedfca6cf51cc85f34",
+          "sensor_chw_sha256": "31b30a7290b67720d8bfb0e949138a6c8191d05207eb8456e881234c1cc92344"
+        },
+        "platform/station-fit/foliage": {
+          "sensor_xywh": [
+            8890,
+            5570,
+            160,
+            160
+          ],
+          "display_ev": 2,
+          "noise": {
+            "shot": 0.0014635775921166604,
+            "read": 1.0715704128646712e-06
+          },
+          "png_sha256": "8ceb9fe7e91d4f47823d62e9810c5dad59a481716a198d26b61dbd12889c9417",
+          "sensor_chw_sha256": "319eacbc892d19a5913ce86e37f00625f0cb340a643ec217adc82224e9c724ce"
+        },
+        "platform/station-fit/chain-link-fence": {
+          "sensor_xywh": [
+            2240,
+            6000,
+            160,
+            160
+          ],
+          "display_ev": 2,
+          "noise": {
+            "shot": 0.0014635775921166604,
+            "read": 1.0715704128646712e-06
+          },
+          "png_sha256": "be222ff1cbcd98f1b9f4c1a1b028ec76bd2a32697f91e72d847b333dac116992",
+          "sensor_chw_sha256": "2b20bc7f49f387d219ddf7889f978e602cdc00cde8bd65899422d1cb6cc5908b"
+        },
+        "cab/iso6400/fine-green-mesh-left": {
+          "sensor_xywh": [
+            806,
+            6489,
+            160,
+            160
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0012799999999999999,
+            "read": 6.5535999999999985e-06
+          },
+          "png_sha256": "6c4de39b0d693a913b22fd47bc06472af70635e0ec375420ac51f04c9f736847",
+          "sensor_chw_sha256": "3429e4cc6ad6a20d70437eb68a87ee933d66f4feed228837dae909461fce3117"
+        },
+        "cab/iso6400/fine-green-mesh-right": {
+          "sensor_xywh": [
+            1026,
+            6449,
+            160,
+            160
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0012799999999999999,
+            "read": 6.5535999999999985e-06
+          },
+          "png_sha256": "1a5a9f62ee7c613bb74a625cbeeed24f2285408e630263f134e2eccfc96a033f",
+          "sensor_chw_sha256": "1c8756feca6e7fc3c8d380b710656b640f4f90dcccac033c9f0d63dcfaadb93b"
+        },
+        "cab/station-fit/fine-green-mesh-left": {
+          "sensor_xywh": [
+            806,
+            6489,
+            160,
+            160
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0014635775921166604,
+            "read": 1.0715704128646712e-06
+          },
+          "png_sha256": "48ad4a3cbce94a1f4eeb4ff611f753f9ca5d3e66092b583f748453d36c602c96",
+          "sensor_chw_sha256": "7c4c5fabdeeb41d50fb94e7c4e84085ce117351812cb6918fe2c8dff76ce8ff2"
+        },
+        "cab/station-fit/fine-green-mesh-right": {
+          "sensor_xywh": [
+            1026,
+            6449,
+            160,
+            160
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0014635775921166604,
+            "read": 1.0715704128646712e-06
+          },
+          "png_sha256": "2b4e23d4f57900d1f3deb7ade21c97ab5f28d6e758e55e11389e06b1af37f4cc",
+          "sensor_chw_sha256": "acbd19d2c6a4b212128fb0437ae88c9eb8643a6d6f0ed91ac894c389444c8460"
+        },
+        "bark/iso12800/bark": {
+          "sensor_xywh": [
+            48,
+            48,
+            160,
+            160
+          ],
+          "display_ev": 0,
+          "noise": {
+            "shot": 0.0025599999999999998,
+            "read": 2.6214399999999994e-05
+          },
+          "png_sha256": "54348ddc67c43d10d0a43ea65e59e203b880829863727d3b40ef3f3d9cabf4a9",
+          "sensor_chw_sha256": "ea772a1e79cb7ee45492e5cca4e8612d728d15c08665c52314922f0e876c6caf",
+          "srgb8_psnr_db": 30.0556198065048
+        },
+        "fur/iso12800/fur": {
+          "sensor_xywh": [
+            48,
+            48,
+            160,
+            160
+          ],
+          "display_ev": 0,
+          "noise": {
+            "shot": 0.0025599999999999998,
+            "read": 2.6214399999999994e-05
+          },
+          "png_sha256": "50ca1e245e5a63949aea68c41189e82e382299050c9db74046dd17b8bd2f6e54",
+          "sensor_chw_sha256": "68f2979647dc2b83c3557aaddc57038127ec7a1d04646c0591ecabadf098bbc0",
+          "srgb8_psnr_db": 33.93641168788537
+        },
+        "commons-sheet/iso6400/almaty-rooftops": {
+          "sensor_xywh": [
+            286,
+            295,
+            160,
+            160
+          ],
+          "display_ev": 3,
+          "noise": {
+            "shot": 0.0012799999999999999,
+            "read": 6.5535999999999985e-06
+          },
+          "png_sha256": "4c1f23302a6798617b399d38efd8982c8a2de057e5b3556dd152f563d4c20a33",
+          "sensor_chw_sha256": "89a451281d086eb80d0f48ce12c89edf7d6921b3055334ff09d5c39634d4e8b4",
+          "srgb8_psnr_db": 27.955615717557794
+        },
+        "commons-sheet/iso6400/handorf-facade": {
+          "sensor_xywh": [
+            1067,
+            314,
+            160,
+            160
+          ],
+          "display_ev": 3,
+          "noise": {
+            "shot": 0.0012799999999999999,
+            "read": 6.5535999999999985e-06
+          },
+          "png_sha256": "2f9cabf6fd941cbd32e026b6779c2037eaad6bc8ff0abf71a826dad7b2c645df",
+          "sensor_chw_sha256": "f6e383dd86c0ea00692c6c63dc066a9e167910f6ffde0345880467e47b979b0f",
+          "srgb8_psnr_db": 27.58062229164385
+        },
+        "ifc/iso700/helipad": {
+          "sensor_xywh": [
+            9694,
+            3728,
+            256,
+            256
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00014,
+            "read": 7.839999999999999e-08
+          },
+          "png_sha256": "aa9aa2964618acd4422d57ab0d047dd072aad9b70a096e4727242d760b232a94",
+          "sensor_chw_sha256": "a220eaee49d4ba12de4a5781ad90381eb94f36da2762451402b86b1fd451e9ab"
+        },
+        "ifc/iso700/tower-sky": {
+          "sensor_xywh": [
+            5702,
+            4956,
+            240,
+            288
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00014,
+            "read": 7.839999999999999e-08
+          },
+          "png_sha256": "e1d0b0320b26105d8ce0a4f648458b92049805c464776e31c27b792d21b3ac8e",
+          "sensor_chw_sha256": "5e3784b4717187fd8926dda6a03b0fd5abaf0d16b4f2e8e0112ee343ba9ff4d4"
+        },
+        "ifc/iso700/halo": {
+          "sensor_xywh": [
+            5742,
+            5024,
+            96,
+            96
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00014,
+            "read": 7.839999999999999e-08
+          },
+          "png_sha256": "e074e589ae114264f448ce53be17baaeef6fdf05c2a4ff0daabafa281eccf641",
+          "sensor_chw_sha256": "201537d0c6ea0546b337f64eddb25475b8617e7028b73277b04f4a0d073283ad"
+        },
+        "ifc/iso700/grid-shift": {
+          "sensor_xywh": [
+            5638,
+            4960,
+            448,
+            288
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00014,
+            "read": 7.839999999999999e-08
+          },
+          "png_sha256": "cb1776f7dea42a038f828dfb89d6a04d47e0c84d0b4d23cc50f0738635bf2c19",
+          "sensor_chw_sha256": "7c91640b8a11eab6b6d220461b17eec8d96ea9e00d337aa914061aaafb920647",
+          "shifted_sensor_chw_sha256": "6f5474d3b62df79771c1569fdcd52aad76cb2a88c4767c77b088e933ed11cef3"
+        },
+        "ifc/iso700/open-sky-west": {
+          "sensor_xywh": [
+            8750,
+            1024,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00014,
+            "read": 7.839999999999999e-08
+          },
+          "png_sha256": "8fafe846720ad5d60a79de076476ab89c7531c70200e53ddc1389ad96980b018",
+          "sensor_chw_sha256": "8097e2d1d2799d60c337e00e0b76f3d6ccfcf4945e4ae05b20b410b882984850"
+        },
+        "ifc/iso700/open-sky-midwest": {
+          "sensor_xywh": [
+            8078,
+            2432,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00014,
+            "read": 7.839999999999999e-08
+          },
+          "png_sha256": "e3b36313d6c9f949a2e29943781b175b99cad02ed494084583ad0554a4f2cf70",
+          "sensor_chw_sha256": "1d3a9bb10b0e234ce23aa4832bbe015048a3708046290510a01ee9c6a506d787"
+        },
+        "ifc/iso700/open-sky-east": {
+          "sensor_xywh": [
+            7694,
+            5760,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00014,
+            "read": 7.839999999999999e-08
+          },
+          "png_sha256": "fac0f10d6106fde76e30733b6ea3ad7df2ca92bf9cb92585863ad57fd5506f82",
+          "sensor_chw_sha256": "fb6d238acee5c1760cf2c9fb222dc9b0b73d80c3fdd3111b7b26a8817e8aeaee"
+        },
+        "ifc/iso700/open-sky-far-east": {
+          "sensor_xywh": [
+            6734,
+            6944,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00014,
+            "read": 7.839999999999999e-08
+          },
+          "png_sha256": "4f9ddaf589d50ab8481a28fae0eb9a1bc661da29196b8214756ef6d31d881215",
+          "sensor_chw_sha256": "554d781427a673cce66e49e9672ac1d0dd7135a35f2e4693793f79f011d7e64e"
+        },
+        "ifc/iso1600/helipad": {
+          "sensor_xywh": [
+            9694,
+            3728,
+            256,
+            256
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00031999999999999997,
+            "read": 4.095999999999999e-07
+          },
+          "png_sha256": "93f483a25ceda36b2cdb01a2e6069e66a0907fde9573408d6d2b757e3adf36c7",
+          "sensor_chw_sha256": "378cabeb181c31a3d4342d696ee94e05ff4f990860b4262ab373a1083c4c949a"
+        },
+        "ifc/iso1600/tower-sky": {
+          "sensor_xywh": [
+            5702,
+            4956,
+            240,
+            288
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00031999999999999997,
+            "read": 4.095999999999999e-07
+          },
+          "png_sha256": "f147bb87dd04b5a961a618065059f294c44b1ba0aedb0393ec63910e4577b21b",
+          "sensor_chw_sha256": "f4955c9d76a0926be4ddaffa608a74870466cd34cac6dc0c3f706098395fec67"
+        },
+        "ifc/iso1600/halo": {
+          "sensor_xywh": [
+            5742,
+            5024,
+            96,
+            96
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00031999999999999997,
+            "read": 4.095999999999999e-07
+          },
+          "png_sha256": "3d8bd431542c978fd6ba43e3cd59350936241f05887d203bfe3b5448b16574f0",
+          "sensor_chw_sha256": "8645a72ef801116fe0c5ea69a069469c4d318c83146d449b3e9e2503a8a72067"
+        },
+        "ifc/iso1600/grid-shift": {
+          "sensor_xywh": [
+            5638,
+            4960,
+            448,
+            288
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00031999999999999997,
+            "read": 4.095999999999999e-07
+          },
+          "png_sha256": "d0c5b8239f0f8c531aa47a98bc835e59586501d79c44760b368212579e6a4697",
+          "sensor_chw_sha256": "824466ae346720823be712a779d415ce9de057bba62de56f03fda8e3c9ef8540",
+          "shifted_sensor_chw_sha256": "45fef5c55983f106ae531b46649f4b4097d99cb2db61564ae72eb3bf410f07f8"
+        },
+        "ifc/iso1600/open-sky-west": {
+          "sensor_xywh": [
+            8750,
+            1024,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00031999999999999997,
+            "read": 4.095999999999999e-07
+          },
+          "png_sha256": "eb2da875f812a67ddc24edaa90c263e2165cf3dda916bb3da53a4cfd72423031",
+          "sensor_chw_sha256": "6151a8ee7ebf97c4d5f00c224b33748fc81e15158eaacabe69071400b73c1a6c"
+        },
+        "ifc/iso1600/open-sky-midwest": {
+          "sensor_xywh": [
+            8078,
+            2432,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00031999999999999997,
+            "read": 4.095999999999999e-07
+          },
+          "png_sha256": "f46049342a14535761995b99d1b7994573a76aa1726c03ac38903e8698777eb0",
+          "sensor_chw_sha256": "95a94e880876b8416e51409f1447e97bf2a260daf14cb9eb99dd9a12ba9c167b"
+        },
+        "ifc/iso1600/open-sky-east": {
+          "sensor_xywh": [
+            7694,
+            5760,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00031999999999999997,
+            "read": 4.095999999999999e-07
+          },
+          "png_sha256": "d360b539f6072966d1e817b10465d1c70448a411fa1a9c2aa039d4ecd2f3f68b",
+          "sensor_chw_sha256": "666f40f46f37d58d4b1ec4ad478122ff043013a2ab0134db4f8d6aed98632fdb"
+        },
+        "ifc/iso1600/open-sky-far-east": {
+          "sensor_xywh": [
+            6734,
+            6944,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00031999999999999997,
+            "read": 4.095999999999999e-07
+          },
+          "png_sha256": "e650343cace405e21162a43a258e33e37ff2e623c05cf8fb97ea1fd99afe9951",
+          "sensor_chw_sha256": "55195197ab9de7275c9268e65af3c061ec38480a082a5376d66cf6bfa5bea9fb"
+        },
+        "ifc/iso2500/helipad": {
+          "sensor_xywh": [
+            9694,
+            3728,
+            256,
+            256
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0005,
+            "read": 1e-06
+          },
+          "png_sha256": "900e61d3b83053ccf006348811ae2016b82f86821195119b24fb504945dd2bfd",
+          "sensor_chw_sha256": "2baed8eb46d4707156c6db73d849e401d8f1c988021b4c0df347944a221a1614"
+        },
+        "ifc/iso2500/tower-sky": {
+          "sensor_xywh": [
+            5702,
+            4956,
+            240,
+            288
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0005,
+            "read": 1e-06
+          },
+          "png_sha256": "27a7f2e6803241f190ffe256fcfba5b04e5a086534b50f328402c7c7d7de3483",
+          "sensor_chw_sha256": "784d027d4fcec80cb3b1e93d3f29a483ac702107f8340fab9575ba0d3f7fa662"
+        },
+        "ifc/iso2500/halo": {
+          "sensor_xywh": [
+            5742,
+            5024,
+            96,
+            96
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0005,
+            "read": 1e-06
+          },
+          "png_sha256": "8173a762b821459bffd7e845738eb9a998f466c0f1b59798ed33eb1514d62357",
+          "sensor_chw_sha256": "680c7c1e509b884d0cfce5aee8882a563cbc5454bcaf573fd86a93854bd2772d"
+        },
+        "ifc/iso2500/grid-shift": {
+          "sensor_xywh": [
+            5638,
+            4960,
+            448,
+            288
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0005,
+            "read": 1e-06
+          },
+          "png_sha256": "448a5698a37a15cca5bb26c9b182c83d075ab051086eb6f5171ad078996f81ad",
+          "sensor_chw_sha256": "a55489a80249a7a8301a8706070d2b521459a7083604ee2f28744a980e5c203c",
+          "shifted_sensor_chw_sha256": "343ec5c187ac830241a750e87093895414f42b722c7214528e9fe74012a3544d"
+        },
+        "ifc/iso2500/open-sky-west": {
+          "sensor_xywh": [
+            8750,
+            1024,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0005,
+            "read": 1e-06
+          },
+          "png_sha256": "a2efb15acdb4a60e45be4aff1935853901596b33e52cd508ade9e8820326c514",
+          "sensor_chw_sha256": "7f557b02e0c0cfe35418b94d5df34db30a97331cf4a8714d1cd48839e214ab43"
+        },
+        "ifc/iso2500/open-sky-midwest": {
+          "sensor_xywh": [
+            8078,
+            2432,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0005,
+            "read": 1e-06
+          },
+          "png_sha256": "54fb7552f1c940e3af70a52912005b9edd85d255451f5c23c57ea245be225b4e",
+          "sensor_chw_sha256": "d396e7d955b7e35c5e411ae8414cf0be3e31303d7bc2830c30a23121ca336919"
+        },
+        "ifc/iso2500/open-sky-east": {
+          "sensor_xywh": [
+            7694,
+            5760,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0005,
+            "read": 1e-06
+          },
+          "png_sha256": "9a7f8fc049715bb02f279b4f4c21d167fa9d8379e1dd55f7ecc33e7416a947a6",
+          "sensor_chw_sha256": "ec4c3a41ffb482dde02dcb49afe5af6f1b5efeb20d8e0e4db383e56d64db2e83"
+        },
+        "ifc/iso2500/open-sky-far-east": {
+          "sensor_xywh": [
+            6734,
+            6944,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0005,
+            "read": 1e-06
+          },
+          "png_sha256": "19bcbbd01847f72c0d4f99611bf37bd508f8a7ec1827c0a6f180c0bf366b6a9f",
+          "sensor_chw_sha256": "63bb24e27d81f90304f305fff97532b0e597cfb68d879ba5168bad7a44035e78"
+        }
+      }
+    },
+    "previous_fast": {
+      "label": "release-reference-fast",
+      "mode": "fast",
+      "checkpoint_sha256": "8bc0a42fb0a27f6d7c629ab1d420404ac0ce41721a24418c80828c0c72507e8d",
+      "policy": {
+        "tile": 1472,
+        "overlap": 16,
+        "batch_size": 1,
+        "device": "cuda",
+        "precision": "float16",
+        "refinement_precision": "float32",
+        "fused_vst": true,
+        "flat_shading": true,
+        "feather_overlap": true,
+        "residual_grain": true,
+        "trt_preview_limit": 16
+      },
+      "implementation_sha256": {
+        "inference.py": "76e77e0d2599231d86a6d99cd6c989ab947a0e51ccc80ca76201e53c6ad29389",
+        "restore.py": "dbdf58385e6ca94c308b5e1f56ff1de6ec1f89368b07e2875ac864b46477159c",
+        "flat_shading.py": "e4e141b9757f1a853f9b83e514ea98896d261e78479043ea03f0b1182c37d86b",
+        "residual_grain.py": "4a6b98e219ee5cdecbdce13432044b8a7e0fe5cecebe4bb2c6d22b0396c2e4fc",
+        "trt_inference.py": "fb17a844618466d234cd73337142c6d9cccc46c60502ca3f29c624f384eba98a",
+        "drunet_cuda.py": "c9dd2785acdff3e82088536883b5a88e83a218c52c03b7eb6a28e331b52c8846",
+        "projection_cuda.py": "fdf9461e84cc69fb6bd145176e45ff8ec6a3cddb7cb92546931249a38809f451"
+      },
+      "renderer_sha256": "cf36b00e55cb35e57b73ae1ec293807f81897c0e49b25500a18014835e136638",
+      "registry_sha256": "7490274c2a99a4a62b678adf836a3d2f87b92bbfb0613fa3336397505e9a8757",
+      "references_sha256": "2b3671216c60d37b9df1ac8f1a0e5f154a75136fc09df5dc6553621d041e6ccf",
+      "cases": {
+        "platform/station-fit/overcast-sky": {
+          "sensor_xywh": [
+            5800,
+            1400,
+            160,
+            160
+          ],
+          "display_ev": 2,
+          "noise": {
+            "shot": 0.0014635775921166604,
+            "read": 1.0715704128646712e-06
+          },
+          "png_sha256": "76c8b93d5041813bdd191e03de6cdf13ecf04c3a3fbdae07f2da4123947d2881",
+          "sensor_chw_sha256": "17b5b6132ba995786f71771dba57b03920874bdfff8c997339e63e9e317d5750"
+        },
+        "platform/station-fit/building-detail": {
+          "sensor_xywh": [
+            5790,
+            2690,
+            160,
+            160
+          ],
+          "display_ev": 2,
+          "noise": {
+            "shot": 0.0014635775921166604,
+            "read": 1.0715704128646712e-06
+          },
+          "png_sha256": "80cfb6f89682aa9afcfcc0510654588b98b08c6162d121a2b5174ed74b25865e",
+          "sensor_chw_sha256": "d36b7a3a9fe40c8d68c8fcf2fb043548fa9996a8ca01b850c2fa18db453d500d"
+        },
+        "platform/station-fit/foliage": {
+          "sensor_xywh": [
+            8890,
+            5570,
+            160,
+            160
+          ],
+          "display_ev": 2,
+          "noise": {
+            "shot": 0.0014635775921166604,
+            "read": 1.0715704128646712e-06
+          },
+          "png_sha256": "6394796d2b392b0fba0b3c5e54bb82bdc1994191ae556a7ce78cd85aa813df9a",
+          "sensor_chw_sha256": "3205a02829fa548d07feb9b982233e55acd70c4a4b9f3339413af3d5d4a0283e"
+        },
+        "platform/station-fit/chain-link-fence": {
+          "sensor_xywh": [
+            2240,
+            6000,
+            160,
+            160
+          ],
+          "display_ev": 2,
+          "noise": {
+            "shot": 0.0014635775921166604,
+            "read": 1.0715704128646712e-06
+          },
+          "png_sha256": "a19ebbbb0d99c7698c5f95986ceff4a03b056325e0aedfd2f0514a6086aef3e4",
+          "sensor_chw_sha256": "2f4bca611f7e9787d6e435f87e7216fb9d659a4c204d8eed5f57926e5f5a5d26"
+        },
+        "cab/iso6400/fine-green-mesh-left": {
+          "sensor_xywh": [
+            806,
+            6489,
+            160,
+            160
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0012799999999999999,
+            "read": 6.5535999999999985e-06
+          },
+          "png_sha256": "8131c28076c3a0759d1423bd9e468fefa75c2728410bc3f09a45a37b0dd329f9",
+          "sensor_chw_sha256": "103f9a2ecf9ca01200d74049556d590afeed024026064da8bfe93b096bc901da"
+        },
+        "cab/iso6400/fine-green-mesh-right": {
+          "sensor_xywh": [
+            1026,
+            6449,
+            160,
+            160
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0012799999999999999,
+            "read": 6.5535999999999985e-06
+          },
+          "png_sha256": "1e47cf68543ff73e68b90cfacc1c694d8f4e1d6aaa64cae7f7c2f66cd7b75ddf",
+          "sensor_chw_sha256": "aaf1b6c57a7e554fe53f27adf51a77870d489a7f6b81ec923e7f54d3272d6064"
+        },
+        "cab/station-fit/fine-green-mesh-left": {
+          "sensor_xywh": [
+            806,
+            6489,
+            160,
+            160
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0014635775921166604,
+            "read": 1.0715704128646712e-06
+          },
+          "png_sha256": "969d2626c03976df0e90a98d4ef4b808fb6d8eb91b5cb380fb295d6c732e281c",
+          "sensor_chw_sha256": "eef1eedfa1a0246b3ece2d0d9adcc572625887d6813941b493d2956d35601d97"
+        },
+        "cab/station-fit/fine-green-mesh-right": {
+          "sensor_xywh": [
+            1026,
+            6449,
+            160,
+            160
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0014635775921166604,
+            "read": 1.0715704128646712e-06
+          },
+          "png_sha256": "7f9bbe2043234de3cca59861da220ef79e3f5b4f4544a747d19fb23272211657",
+          "sensor_chw_sha256": "68ef4591394e38eed91f4fa768622db6e68c6752ed223037c66fbc78d5b633c3"
+        },
+        "bark/iso12800/bark": {
+          "sensor_xywh": [
+            48,
+            48,
+            160,
+            160
+          ],
+          "display_ev": 0,
+          "noise": {
+            "shot": 0.0025599999999999998,
+            "read": 2.6214399999999994e-05
+          },
+          "png_sha256": "dc6b81e30157391d73a14f620e4702095c9fc51450225bfe1a7991d5396f8f47",
+          "sensor_chw_sha256": "d3117b483831a6e9922b2fecba77eaeb342b66db62917b56c5b95539e7a17bf4",
+          "srgb8_psnr_db": 29.89678224614633
+        },
+        "fur/iso12800/fur": {
+          "sensor_xywh": [
+            48,
+            48,
+            160,
+            160
+          ],
+          "display_ev": 0,
+          "noise": {
+            "shot": 0.0025599999999999998,
+            "read": 2.6214399999999994e-05
+          },
+          "png_sha256": "3b94f526bc42486d1864ec5db9757dfd44ae4eafb9ecbd1f8d13854cff4010ff",
+          "sensor_chw_sha256": "4ab104fb325db6c810614bcdf6f8a281cdf4cb960fcb538da2721cdc9809e26b",
+          "srgb8_psnr_db": 33.6503280010209
+        },
+        "commons-sheet/iso6400/almaty-rooftops": {
+          "sensor_xywh": [
+            286,
+            295,
+            160,
+            160
+          ],
+          "display_ev": 3,
+          "noise": {
+            "shot": 0.0012799999999999999,
+            "read": 6.5535999999999985e-06
+          },
+          "png_sha256": "715e085c5901339afdf346f173ff681b5aa3cb3ad9cf801d7d8d182735cdf322",
+          "sensor_chw_sha256": "c1a4504aa7aa39106c42466f34d8c82ee46fcac4f6211edbc18afd67891c3569",
+          "srgb8_psnr_db": 27.59956080277144
+        },
+        "commons-sheet/iso6400/handorf-facade": {
+          "sensor_xywh": [
+            1067,
+            314,
+            160,
+            160
+          ],
+          "display_ev": 3,
+          "noise": {
+            "shot": 0.0012799999999999999,
+            "read": 6.5535999999999985e-06
+          },
+          "png_sha256": "620e36eac6d7a71550f701283a7b37f0f2c32c36b1488b4c8817073f35eb6223",
+          "sensor_chw_sha256": "b78a07ea2a9c6989714eabca48f0db55c845a36155adfcdea7545901009774a3",
+          "srgb8_psnr_db": 26.11712578876748
+        },
+        "ifc/iso700/helipad": {
+          "sensor_xywh": [
+            9694,
+            3728,
+            256,
+            256
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00014,
+            "read": 7.839999999999999e-08
+          },
+          "png_sha256": "247fac629f15709db3ba1ec67cc9b46b553b53800f776157820f1710382a33ca",
+          "sensor_chw_sha256": "8b7c26a46ebf429e016da83d32c81ffdd4e95ea5c882a91aae00e0e3bfad2460"
+        },
+        "ifc/iso700/tower-sky": {
+          "sensor_xywh": [
+            5702,
+            4956,
+            240,
+            288
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00014,
+            "read": 7.839999999999999e-08
+          },
+          "png_sha256": "4a40b7c1ba2bdd3811689329d3403bcfbfa21b9c5517b7c242bd98e478cb36db",
+          "sensor_chw_sha256": "fb785d0f72e9ddba9810c9c40f4998e3961be0d355aadaa5c9c49f945a9aeca4"
+        },
+        "ifc/iso700/halo": {
+          "sensor_xywh": [
+            5742,
+            5024,
+            96,
+            96
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00014,
+            "read": 7.839999999999999e-08
+          },
+          "png_sha256": "e1b6adb7068de0042d3319ad05e05efc758032bfe25935be86dce2c81fb3db64",
+          "sensor_chw_sha256": "a268c015b67e1c603e7c64553bb0d423baae06aa4579d1e87c106b05f52a7aff"
+        },
+        "ifc/iso700/grid-shift": {
+          "sensor_xywh": [
+            5638,
+            4960,
+            448,
+            288
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00014,
+            "read": 7.839999999999999e-08
+          },
+          "png_sha256": "b3bfe3d113f30a86154f4d500e8bea881d323cab20ad20bfe4693a398143a3b6",
+          "sensor_chw_sha256": "4a34778165a36fbf7e4fab75a3b47a9fc8eb1981591327a32e3f817cdce2f511",
+          "shifted_sensor_chw_sha256": "d819b4540b5bf78d5be54a978cb7cf22dd33f556109c8d108bd5e5dab3e6074c"
+        },
+        "ifc/iso700/open-sky-west": {
+          "sensor_xywh": [
+            8750,
+            1024,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00014,
+            "read": 7.839999999999999e-08
+          },
+          "png_sha256": "dd900fccc9755177e053a61801d64a2fa0b9dbf88090ebef583e10fdda82ba9d",
+          "sensor_chw_sha256": "48dfa83905757e88cd36aa71cbdd974078acedfe3281ecaa0282225d667ad2ab"
+        },
+        "ifc/iso700/open-sky-midwest": {
+          "sensor_xywh": [
+            8078,
+            2432,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00014,
+            "read": 7.839999999999999e-08
+          },
+          "png_sha256": "65e23ca46eeb75e2c57150aac3089ce07c87c3d2ee03af4606e325874ee1b09a",
+          "sensor_chw_sha256": "5dd25152da4c0c0057afb2a97e1d263672847ef80ab032614f01f28614ef48a1"
+        },
+        "ifc/iso700/open-sky-east": {
+          "sensor_xywh": [
+            7694,
+            5760,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00014,
+            "read": 7.839999999999999e-08
+          },
+          "png_sha256": "3fe4a7cecc94f792e80b27f99cdd7b9af7cf8921bc3d76bccb2292aa234a55ad",
+          "sensor_chw_sha256": "ec801faa8b0c10775402a839fc61a3e9c32f6d98b5f68382b132f64fdf064aa0"
+        },
+        "ifc/iso700/open-sky-far-east": {
+          "sensor_xywh": [
+            6734,
+            6944,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00014,
+            "read": 7.839999999999999e-08
+          },
+          "png_sha256": "2586fa51d31c7e521d3d5b733fcf3a8425213e8d1fb8fcb9c8202300bcec4f95",
+          "sensor_chw_sha256": "5ab265fe8fc8005f700676d958c3ecd80f62aebf137c63200d670f98bc38688e"
+        },
+        "ifc/iso1600/helipad": {
+          "sensor_xywh": [
+            9694,
+            3728,
+            256,
+            256
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00031999999999999997,
+            "read": 4.095999999999999e-07
+          },
+          "png_sha256": "7b1564e3c39bb6d1effcaee8954544974aca222231e739d6f76103c7c0f9b850",
+          "sensor_chw_sha256": "b5490f082261bb57492f2292c84229afeabcd182b4a61a522f680682fb8da0ce"
+        },
+        "ifc/iso1600/tower-sky": {
+          "sensor_xywh": [
+            5702,
+            4956,
+            240,
+            288
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00031999999999999997,
+            "read": 4.095999999999999e-07
+          },
+          "png_sha256": "cbe0cb602b906cba6246a94a8ce41ddedf64170bfc971b0161ad17de2d0616d1",
+          "sensor_chw_sha256": "39cd3e5787679b9e8610a8cf07acdcf205e649a99a621de5b0220adde09f01bc"
+        },
+        "ifc/iso1600/halo": {
+          "sensor_xywh": [
+            5742,
+            5024,
+            96,
+            96
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00031999999999999997,
+            "read": 4.095999999999999e-07
+          },
+          "png_sha256": "ae0c2a2e3cdb809705be9b838b29dfd03ba8570259fac30b13b2d852cf83692c",
+          "sensor_chw_sha256": "6c27de0861f4f79d9ffe0a1b12f53e168797e0152f792ea2bc5a1319fb8ddfec"
+        },
+        "ifc/iso1600/grid-shift": {
+          "sensor_xywh": [
+            5638,
+            4960,
+            448,
+            288
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00031999999999999997,
+            "read": 4.095999999999999e-07
+          },
+          "png_sha256": "fe3698182c0dd5783db7e41ba49c607709d132477abd52b1a00124d0de0c34f8",
+          "sensor_chw_sha256": "6d6aad946662c921fa96832c0db571ae5621db632967cb689f63ac2a75b0e716",
+          "shifted_sensor_chw_sha256": "0ead487517db54220f16ae38e66a8f5adb4e273e504e87d0865430f62b08c8ff"
+        },
+        "ifc/iso1600/open-sky-west": {
+          "sensor_xywh": [
+            8750,
+            1024,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00031999999999999997,
+            "read": 4.095999999999999e-07
+          },
+          "png_sha256": "e4084ea2081e36d00a204e517506c13e0d6e1dfbf52f30aa23a3d455e24935de",
+          "sensor_chw_sha256": "969c78d3b93c6776fabf439ec96e69a68ca52b064e081ddc222aa372a2f69c79"
+        },
+        "ifc/iso1600/open-sky-midwest": {
+          "sensor_xywh": [
+            8078,
+            2432,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00031999999999999997,
+            "read": 4.095999999999999e-07
+          },
+          "png_sha256": "cd6d8c797723a69f48fe684ae34910050828260f7014e2ea752dc1a8689089fb",
+          "sensor_chw_sha256": "c6c2d83ee35f54bb484f7a2384d0eed85a2c0d2bedb6e4560282f5c585da825f"
+        },
+        "ifc/iso1600/open-sky-east": {
+          "sensor_xywh": [
+            7694,
+            5760,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00031999999999999997,
+            "read": 4.095999999999999e-07
+          },
+          "png_sha256": "874a342de54658c773d5298d47e6689ea83b28f1381bf621b8d80f2254fa260b",
+          "sensor_chw_sha256": "8b638f07d64ef268fdb8d09eafdef7cf7bcd4c923029f2426b34f0ff63cb77f7"
+        },
+        "ifc/iso1600/open-sky-far-east": {
+          "sensor_xywh": [
+            6734,
+            6944,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00031999999999999997,
+            "read": 4.095999999999999e-07
+          },
+          "png_sha256": "e2cdd9b53c2f2a409aa3448b80a4e422b8fc8c424cd6f1c585f6386bdae20803",
+          "sensor_chw_sha256": "1465670c7f0a4342f95cb92673acf64116af065b7758c115d33382bb597a05ca"
+        },
+        "ifc/iso2500/helipad": {
+          "sensor_xywh": [
+            9694,
+            3728,
+            256,
+            256
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0005,
+            "read": 1e-06
+          },
+          "png_sha256": "a0530ba93b9d325e7b8aba349b515f3aea75ada895f87387e22dd234f5e2acb6",
+          "sensor_chw_sha256": "c01954e4676c04ea2bcaee7deb46b939d66da14aeac99a791fdc2349004dc0aa"
+        },
+        "ifc/iso2500/tower-sky": {
+          "sensor_xywh": [
+            5702,
+            4956,
+            240,
+            288
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0005,
+            "read": 1e-06
+          },
+          "png_sha256": "f4ea89aa89141eaeaa51d1e650826ad1d155e5095d2bcea04f3d926e78ca3862",
+          "sensor_chw_sha256": "9be89e30fb8b1496eddca56c866d18dbb866c43821640484a258be8ef7b3d46f"
+        },
+        "ifc/iso2500/halo": {
+          "sensor_xywh": [
+            5742,
+            5024,
+            96,
+            96
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0005,
+            "read": 1e-06
+          },
+          "png_sha256": "de92ca7c822cefb0e8d39969052e9baf77645f28186a5d9d0ee9352da7b5a42e",
+          "sensor_chw_sha256": "da4de23d1f41df951c968f32df99087ca3d890697a8f17bebd6e91dbae33bd7f"
+        },
+        "ifc/iso2500/grid-shift": {
+          "sensor_xywh": [
+            5638,
+            4960,
+            448,
+            288
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0005,
+            "read": 1e-06
+          },
+          "png_sha256": "6ae8fbdbb1e3812e69af6797a1e3d696eee803ba695abd7f166490c6f3032e51",
+          "sensor_chw_sha256": "a03bb07b519bfab720b1611fa32c2135e1d26c22888f9a4c17ce5aa81c2b7761",
+          "shifted_sensor_chw_sha256": "97db40ea4b6fe46b09392c575e681ec29f44f25302ab00a6d17bcca0b34eb7f1"
+        },
+        "ifc/iso2500/open-sky-west": {
+          "sensor_xywh": [
+            8750,
+            1024,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0005,
+            "read": 1e-06
+          },
+          "png_sha256": "2967c49506294733991683c8f6a95dffb32959b28c27f7d5bcca189ed89133cc",
+          "sensor_chw_sha256": "8d61e339552e377547b56e6a395e75d0c51c4dc4d37b7fa2d098bd862754f0fe"
+        },
+        "ifc/iso2500/open-sky-midwest": {
+          "sensor_xywh": [
+            8078,
+            2432,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0005,
+            "read": 1e-06
+          },
+          "png_sha256": "d75437fa97333a227c3aef2c25323ddf2c9b0ce1d8c218743b098f3d0fdf52b2",
+          "sensor_chw_sha256": "5531423e908481527e6ce53d116f83f6fc089adeb0842c2c1580e0291305c383"
+        },
+        "ifc/iso2500/open-sky-east": {
+          "sensor_xywh": [
+            7694,
+            5760,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0005,
+            "read": 1e-06
+          },
+          "png_sha256": "0b14e485c245b5533571ff4943f59ac0ef913b5627aa5429e30aa842957c3f3f",
+          "sensor_chw_sha256": "ee722bc4882d0f50eb0a62259dbd2d51caa226de50f62f4bc726db15c1e554c4"
+        },
+        "ifc/iso2500/open-sky-far-east": {
+          "sensor_xywh": [
+            6734,
+            6944,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0005,
+            "read": 1e-06
+          },
+          "png_sha256": "bcd97be482d97acc7b6e106fe82e05eb53c6ae7088e9cfd2fcafd44d99ca9654",
+          "sensor_chw_sha256": "98d0db74cbd9cf14d766e45fae13e6f82655a8f677ef69d00c94ab795180c705"
+        }
+      }
+    },
+    "previous_quality": {
+      "label": "release-reference-quality",
+      "mode": "quality",
+      "checkpoint_sha256": "9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09",
+      "policy": {
+        "tile": 512,
+        "overlap": 64,
+        "batch_size": 4,
+        "device": "cuda",
+        "precision": "float16",
+        "refinement_precision": "float32",
+        "fused_vst": true,
+        "flat_shading": false,
+        "feather_overlap": false,
+        "residual_grain": false,
+        "trt_preview_limit": null
+      },
+      "implementation_sha256": {
+        "inference.py": "76e77e0d2599231d86a6d99cd6c989ab947a0e51ccc80ca76201e53c6ad29389",
+        "restore.py": "dbdf58385e6ca94c308b5e1f56ff1de6ec1f89368b07e2875ac864b46477159c",
+        "flat_shading.py": "e4e141b9757f1a853f9b83e514ea98896d261e78479043ea03f0b1182c37d86b",
+        "residual_grain.py": "4a6b98e219ee5cdecbdce13432044b8a7e0fe5cecebe4bb2c6d22b0396c2e4fc",
+        "trt_inference.py": "fb17a844618466d234cd73337142c6d9cccc46c60502ca3f29c624f384eba98a",
+        "drunet_cuda.py": "c9dd2785acdff3e82088536883b5a88e83a218c52c03b7eb6a28e331b52c8846",
+        "projection_cuda.py": "fdf9461e84cc69fb6bd145176e45ff8ec6a3cddb7cb92546931249a38809f451"
+      },
+      "renderer_sha256": "cf36b00e55cb35e57b73ae1ec293807f81897c0e49b25500a18014835e136638",
+      "registry_sha256": "7490274c2a99a4a62b678adf836a3d2f87b92bbfb0613fa3336397505e9a8757",
+      "references_sha256": "2b3671216c60d37b9df1ac8f1a0e5f154a75136fc09df5dc6553621d041e6ccf",
+      "cases": {
+        "platform/station-fit/overcast-sky": {
+          "sensor_xywh": [
+            5800,
+            1400,
+            160,
+            160
+          ],
+          "display_ev": 2,
+          "noise": {
+            "shot": 0.0014635775921166604,
+            "read": 1.0715704128646712e-06
+          },
+          "png_sha256": "2d41a82f2250aead9290bbd01007048ce7022850da3a56f85b9a38085aafa5d8",
+          "sensor_chw_sha256": "734887457fe53ce760ff956ea9e5d340afd72ab3c8d6fd957d41a374caf9df0c"
+        },
+        "platform/station-fit/building-detail": {
+          "sensor_xywh": [
+            5790,
+            2690,
+            160,
+            160
+          ],
+          "display_ev": 2,
+          "noise": {
+            "shot": 0.0014635775921166604,
+            "read": 1.0715704128646712e-06
+          },
+          "png_sha256": "49c782c7ab17c70990ccca066f3543484dde1811dbd91faedfca6cf51cc85f34",
+          "sensor_chw_sha256": "31b30a7290b67720d8bfb0e949138a6c8191d05207eb8456e881234c1cc92344"
+        },
+        "platform/station-fit/foliage": {
+          "sensor_xywh": [
+            8890,
+            5570,
+            160,
+            160
+          ],
+          "display_ev": 2,
+          "noise": {
+            "shot": 0.0014635775921166604,
+            "read": 1.0715704128646712e-06
+          },
+          "png_sha256": "8ceb9fe7e91d4f47823d62e9810c5dad59a481716a198d26b61dbd12889c9417",
+          "sensor_chw_sha256": "319eacbc892d19a5913ce86e37f00625f0cb340a643ec217adc82224e9c724ce"
+        },
+        "platform/station-fit/chain-link-fence": {
+          "sensor_xywh": [
+            2240,
+            6000,
+            160,
+            160
+          ],
+          "display_ev": 2,
+          "noise": {
+            "shot": 0.0014635775921166604,
+            "read": 1.0715704128646712e-06
+          },
+          "png_sha256": "be222ff1cbcd98f1b9f4c1a1b028ec76bd2a32697f91e72d847b333dac116992",
+          "sensor_chw_sha256": "2b20bc7f49f387d219ddf7889f978e602cdc00cde8bd65899422d1cb6cc5908b"
+        },
+        "cab/iso6400/fine-green-mesh-left": {
+          "sensor_xywh": [
+            806,
+            6489,
+            160,
+            160
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0012799999999999999,
+            "read": 6.5535999999999985e-06
+          },
+          "png_sha256": "6c4de39b0d693a913b22fd47bc06472af70635e0ec375420ac51f04c9f736847",
+          "sensor_chw_sha256": "3429e4cc6ad6a20d70437eb68a87ee933d66f4feed228837dae909461fce3117"
+        },
+        "cab/iso6400/fine-green-mesh-right": {
+          "sensor_xywh": [
+            1026,
+            6449,
+            160,
+            160
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0012799999999999999,
+            "read": 6.5535999999999985e-06
+          },
+          "png_sha256": "1a5a9f62ee7c613bb74a625cbeeed24f2285408e630263f134e2eccfc96a033f",
+          "sensor_chw_sha256": "1c8756feca6e7fc3c8d380b710656b640f4f90dcccac033c9f0d63dcfaadb93b"
+        },
+        "cab/station-fit/fine-green-mesh-left": {
+          "sensor_xywh": [
+            806,
+            6489,
+            160,
+            160
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0014635775921166604,
+            "read": 1.0715704128646712e-06
+          },
+          "png_sha256": "48ad4a3cbce94a1f4eeb4ff611f753f9ca5d3e66092b583f748453d36c602c96",
+          "sensor_chw_sha256": "7c4c5fabdeeb41d50fb94e7c4e84085ce117351812cb6918fe2c8dff76ce8ff2"
+        },
+        "cab/station-fit/fine-green-mesh-right": {
+          "sensor_xywh": [
+            1026,
+            6449,
+            160,
+            160
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0014635775921166604,
+            "read": 1.0715704128646712e-06
+          },
+          "png_sha256": "2b4e23d4f57900d1f3deb7ade21c97ab5f28d6e758e55e11389e06b1af37f4cc",
+          "sensor_chw_sha256": "acbd19d2c6a4b212128fb0437ae88c9eb8643a6d6f0ed91ac894c389444c8460"
+        },
+        "bark/iso12800/bark": {
+          "sensor_xywh": [
+            48,
+            48,
+            160,
+            160
+          ],
+          "display_ev": 0,
+          "noise": {
+            "shot": 0.0025599999999999998,
+            "read": 2.6214399999999994e-05
+          },
+          "png_sha256": "54348ddc67c43d10d0a43ea65e59e203b880829863727d3b40ef3f3d9cabf4a9",
+          "sensor_chw_sha256": "ea772a1e79cb7ee45492e5cca4e8612d728d15c08665c52314922f0e876c6caf",
+          "srgb8_psnr_db": 30.0556198065048
+        },
+        "fur/iso12800/fur": {
+          "sensor_xywh": [
+            48,
+            48,
+            160,
+            160
+          ],
+          "display_ev": 0,
+          "noise": {
+            "shot": 0.0025599999999999998,
+            "read": 2.6214399999999994e-05
+          },
+          "png_sha256": "50ca1e245e5a63949aea68c41189e82e382299050c9db74046dd17b8bd2f6e54",
+          "sensor_chw_sha256": "68f2979647dc2b83c3557aaddc57038127ec7a1d04646c0591ecabadf098bbc0",
+          "srgb8_psnr_db": 33.93641168788537
+        },
+        "commons-sheet/iso6400/almaty-rooftops": {
+          "sensor_xywh": [
+            286,
+            295,
+            160,
+            160
+          ],
+          "display_ev": 3,
+          "noise": {
+            "shot": 0.0012799999999999999,
+            "read": 6.5535999999999985e-06
+          },
+          "png_sha256": "4c1f23302a6798617b399d38efd8982c8a2de057e5b3556dd152f563d4c20a33",
+          "sensor_chw_sha256": "89a451281d086eb80d0f48ce12c89edf7d6921b3055334ff09d5c39634d4e8b4",
+          "srgb8_psnr_db": 27.955615717557794
+        },
+        "commons-sheet/iso6400/handorf-facade": {
+          "sensor_xywh": [
+            1067,
+            314,
+            160,
+            160
+          ],
+          "display_ev": 3,
+          "noise": {
+            "shot": 0.0012799999999999999,
+            "read": 6.5535999999999985e-06
+          },
+          "png_sha256": "2f9cabf6fd941cbd32e026b6779c2037eaad6bc8ff0abf71a826dad7b2c645df",
+          "sensor_chw_sha256": "f6e383dd86c0ea00692c6c63dc066a9e167910f6ffde0345880467e47b979b0f",
+          "srgb8_psnr_db": 27.58062229164385
+        },
+        "ifc/iso700/helipad": {
+          "sensor_xywh": [
+            9694,
+            3728,
+            256,
+            256
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00014,
+            "read": 7.839999999999999e-08
+          },
+          "png_sha256": "1b018254a3a5c930ac52e72593f1c82533569479d26482b0fa8350fa21f24aac",
+          "sensor_chw_sha256": "f34182873a52b20ff353fe0a0248b36d82d1e2f2193c3898d1b22da6f01b899d"
+        },
+        "ifc/iso700/tower-sky": {
+          "sensor_xywh": [
+            5702,
+            4956,
+            240,
+            288
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00014,
+            "read": 7.839999999999999e-08
+          },
+          "png_sha256": "5b747e139d9bd0d46c12cfcc9dd4b144f55460cd46e671e4038121683946918f",
+          "sensor_chw_sha256": "cd9782fcd6fd2b6225b85ade828c9fc02c09ab1218545acdca2ee0fab3b2075b"
+        },
+        "ifc/iso700/halo": {
+          "sensor_xywh": [
+            5742,
+            5024,
+            96,
+            96
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00014,
+            "read": 7.839999999999999e-08
+          },
+          "png_sha256": "b8805d16be18da9a67b52099ca30f09693ab54d303275018250f85c6d5bfe082",
+          "sensor_chw_sha256": "413087e6a7b0f16a85e046aaf60e1cfe2970c592461d029ddd2198ffc144f29a"
+        },
+        "ifc/iso700/grid-shift": {
+          "sensor_xywh": [
+            5638,
+            4960,
+            448,
+            288
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00014,
+            "read": 7.839999999999999e-08
+          },
+          "png_sha256": "77cb64a16eef09114b92ffe8193b05af8728d86833fe605be527efc438c00d05",
+          "sensor_chw_sha256": "cc06b9e8ec4c536865002f842318f8798685dbeeb67e4e3110493a32580ba700",
+          "shifted_sensor_chw_sha256": "170cd795ca91d05f5839cafe61affcfd20d38aa27b7bb5d888fa3f7fe317f856"
+        },
+        "ifc/iso700/open-sky-west": {
+          "sensor_xywh": [
+            8750,
+            1024,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00014,
+            "read": 7.839999999999999e-08
+          },
+          "png_sha256": "a1e3f8b0d390f4e92bcfda508c3a489708d2cf9fbd68d4d80e23cfa8bb1364ef",
+          "sensor_chw_sha256": "4dfe1230af1a5e568a7df2884be6b09cdb9f73151f111f7f49e8940ad01e9157"
+        },
+        "ifc/iso700/open-sky-midwest": {
+          "sensor_xywh": [
+            8078,
+            2432,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00014,
+            "read": 7.839999999999999e-08
+          },
+          "png_sha256": "3baec2b6fabfe0cdc4cf2099853c877a57c23a27635492a10a9e8d37aaf2d5d4",
+          "sensor_chw_sha256": "300ee8461e0eed7842130bade94d9b104d3559a379d6822b0bfcf31f38d130c5"
+        },
+        "ifc/iso700/open-sky-east": {
+          "sensor_xywh": [
+            7694,
+            5760,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00014,
+            "read": 7.839999999999999e-08
+          },
+          "png_sha256": "e96258ae5c36d65acaf506476f5f5fc25afa25c6bd4dbb5fcdedea80ed116acb",
+          "sensor_chw_sha256": "c4c93de79d7bf1bd79163d38da5d1f998f38e4e7bab5a32fdb5027c01e585a33"
+        },
+        "ifc/iso700/open-sky-far-east": {
+          "sensor_xywh": [
+            6734,
+            6944,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00014,
+            "read": 7.839999999999999e-08
+          },
+          "png_sha256": "c6fde6cd569b674496de68b2e178ce56894b41ae3d963ecbfe449db6a6285075",
+          "sensor_chw_sha256": "df285a52d581989510c9c7125ac0efb126e47cd229e4d3bbe2df851550cf3204"
+        },
+        "ifc/iso1600/helipad": {
+          "sensor_xywh": [
+            9694,
+            3728,
+            256,
+            256
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00031999999999999997,
+            "read": 4.095999999999999e-07
+          },
+          "png_sha256": "5575bd6d46455ff9128a9502c511454cca1be823e5d6219ebd807a7ed01e1206",
+          "sensor_chw_sha256": "727ca00e5943984ecbb102778c766f3fc675f624635c51c01928fc38e335958a"
+        },
+        "ifc/iso1600/tower-sky": {
+          "sensor_xywh": [
+            5702,
+            4956,
+            240,
+            288
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00031999999999999997,
+            "read": 4.095999999999999e-07
+          },
+          "png_sha256": "a1213f15d7c422ffaae64edaa9eb9cfa277c5cdf069fe94e350d04a4e6dfafe2",
+          "sensor_chw_sha256": "d87e9199e993d3a6fe3f5cf3390f51bccc38b0eff26a95d30483487914431a04"
+        },
+        "ifc/iso1600/halo": {
+          "sensor_xywh": [
+            5742,
+            5024,
+            96,
+            96
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00031999999999999997,
+            "read": 4.095999999999999e-07
+          },
+          "png_sha256": "816f869c21ce943680ff81af240c84bc5fc13e751f253d9b889705edbc9664c5",
+          "sensor_chw_sha256": "76eb921a756bcb81fad6624f1add00d6aa2ed3964f463b23c23d09d5cf25395c"
+        },
+        "ifc/iso1600/grid-shift": {
+          "sensor_xywh": [
+            5638,
+            4960,
+            448,
+            288
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00031999999999999997,
+            "read": 4.095999999999999e-07
+          },
+          "png_sha256": "9f7514d73c03aa3483795892a763ed7ce9541a01f95ba26f9b9afec33735fe12",
+          "sensor_chw_sha256": "ac25d427dab84f1a5dd900481b8a7d1ec04426b0e038416faab4409eb3725c64",
+          "shifted_sensor_chw_sha256": "4873b9e0f71c6ee278234b7bb081e2cb2cc90d2112e8c45f4a9fb81a655a5b2d"
+        },
+        "ifc/iso1600/open-sky-west": {
+          "sensor_xywh": [
+            8750,
+            1024,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00031999999999999997,
+            "read": 4.095999999999999e-07
+          },
+          "png_sha256": "4f619d4446f42e0abd360a460c714b6e3bd3f5699d93284a8e59b39c16eef1f0",
+          "sensor_chw_sha256": "4ddc097d689855a982c04443e824e4f5afdfd31fae7644d7634ac20964cd7c67"
+        },
+        "ifc/iso1600/open-sky-midwest": {
+          "sensor_xywh": [
+            8078,
+            2432,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00031999999999999997,
+            "read": 4.095999999999999e-07
+          },
+          "png_sha256": "95ac6fd9db6c3ca63809b5713d2b14d5043e4fc1f3fbee49f96daa30043ebba6",
+          "sensor_chw_sha256": "b6ce4e8c4d4df85becd31764eed67074ce5ef22a66840ce4a0566e2134e60781"
+        },
+        "ifc/iso1600/open-sky-east": {
+          "sensor_xywh": [
+            7694,
+            5760,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00031999999999999997,
+            "read": 4.095999999999999e-07
+          },
+          "png_sha256": "1c6b7697f4ebf1c2a7faa53f01d510628a7718f0e40d699424f8aaaf45852c5e",
+          "sensor_chw_sha256": "63c68cad28b1084796e8fb0cd77870c3d284479a0c0395e6aead4516efe4736d"
+        },
+        "ifc/iso1600/open-sky-far-east": {
+          "sensor_xywh": [
+            6734,
+            6944,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.00031999999999999997,
+            "read": 4.095999999999999e-07
+          },
+          "png_sha256": "dbdc2948325e59570c6c6de4216bd05f4aebe35e9a5d52ef8f79d537b80f7975",
+          "sensor_chw_sha256": "6924dd074e4be8ba360824a9a167b0498e1734ae7a1166dca518422ca101dc2f"
+        },
+        "ifc/iso2500/helipad": {
+          "sensor_xywh": [
+            9694,
+            3728,
+            256,
+            256
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0005,
+            "read": 1e-06
+          },
+          "png_sha256": "f459394df98a9b04f2373cabd2ab66df9e8b7e29681945337ee9422b23b61252",
+          "sensor_chw_sha256": "8c44652e6f38492d0ed884435ec33b908e9d968b76b66f645914b5286a31f6a2"
+        },
+        "ifc/iso2500/tower-sky": {
+          "sensor_xywh": [
+            5702,
+            4956,
+            240,
+            288
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0005,
+            "read": 1e-06
+          },
+          "png_sha256": "1418441a3dd68b49ad4ca9620d21e3824227d93a2473f19cde26ca93b55250b4",
+          "sensor_chw_sha256": "4d2858b60439d7b98ca305714bbe40662a2b5ce84ff6fe9f362d7d226368da4e"
+        },
+        "ifc/iso2500/halo": {
+          "sensor_xywh": [
+            5742,
+            5024,
+            96,
+            96
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0005,
+            "read": 1e-06
+          },
+          "png_sha256": "ed9e4e1d99c73f5637e1d2a9472973daa4a671665169e7b0580b95391f53064f",
+          "sensor_chw_sha256": "ea774c9269106c6f1342ea8cbbeda92622408b0baeb37d247f6245da8a2a7266"
+        },
+        "ifc/iso2500/grid-shift": {
+          "sensor_xywh": [
+            5638,
+            4960,
+            448,
+            288
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0005,
+            "read": 1e-06
+          },
+          "png_sha256": "c51638949f448bb8e87c3fb55f0f96defc8f9b8223cc1e71e70be3c85b51eb31",
+          "sensor_chw_sha256": "ca91a7bb7c7b6e16c807d6835c01c18104c08880be4cd86721ccf9429b7c92e4",
+          "shifted_sensor_chw_sha256": "429c011fa6267b3b4e3f571fddc056ce568737acb51d11fce9a6eec06f505558"
+        },
+        "ifc/iso2500/open-sky-west": {
+          "sensor_xywh": [
+            8750,
+            1024,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0005,
+            "read": 1e-06
+          },
+          "png_sha256": "aaaf89e45d3254a39c38a6d47f930e930f3243dc125c4feed0f4db18a888a213",
+          "sensor_chw_sha256": "b627810de70173c68d7ca32342571670cfaf3efa3f2272ec6458e69571a317a3"
+        },
+        "ifc/iso2500/open-sky-midwest": {
+          "sensor_xywh": [
+            8078,
+            2432,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0005,
+            "read": 1e-06
+          },
+          "png_sha256": "a87a547d7ecd8518b28d79465e6f59877713a9b4f3442aad3da2a0994e804b07",
+          "sensor_chw_sha256": "cd5477876c45b09a358181150d1dd979009ddff540a763d326a800b9dff17cdc"
+        },
+        "ifc/iso2500/open-sky-east": {
+          "sensor_xywh": [
+            7694,
+            5760,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0005,
+            "read": 1e-06
+          },
+          "png_sha256": "e39c2e548846b0da67cb1c7b8c9b9c1cc43585cbcebf0e06dc3b3b2dee7946eb",
+          "sensor_chw_sha256": "39882a2f7790b927b34c6d8cfe25bd08dcecd4298168466c86e8c69b37b8adf2"
+        },
+        "ifc/iso2500/open-sky-far-east": {
+          "sensor_xywh": [
+            6734,
+            6944,
+            512,
+            512
+          ],
+          "display_ev": 4,
+          "noise": {
+            "shot": 0.0005,
+            "read": 1e-06
+          },
+          "png_sha256": "cea3d3fda1cfe44b4808cdc01594b4edb3905306d637c161ce81d9c101dd953f",
+          "sensor_chw_sha256": "6ad96e7de96194345bc190d5b593d1149df05527187d33a1ba78313b5bdbfdac"
+        }
+      }
+    }
+  },
+  "measured_halo_green_dn16": 337.7125244140625,
+  "ifc": {
+    "fast/iso700": {
+      "mean_halo_green_dn16": 337.2568359375,
+      "grid_shift_green_rms_dn16": 0.5570523291717571,
+      "grid_shift_abs_p95_dn16": 1.21722412109375,
+      "open_sky_highpass_green_rms_dn16": {
+        "open-sky-west": 0.06213832018744106,
+        "open-sky-midwest": 0.03184472530343741,
+        "open-sky-east": 0.11065041361214886,
+        "open-sky-far-east": 0.048788663083080545
+      },
+      "rim_response": 0.8573877157980588
+    },
+    "fast/iso1600": {
+      "mean_halo_green_dn16": 336.5567626953125,
+      "grid_shift_green_rms_dn16": 1.2908494420835044,
+      "grid_shift_abs_p95_dn16": 2.8423798084259033,
+      "open_sky_highpass_green_rms_dn16": {
+        "open-sky-west": 0.0479692696336809,
+        "open-sky-midwest": 0.027702477808698944,
+        "open-sky-east": 0.009351913756980107,
+        "open-sky-far-east": 0.03443609673598043
+      },
+      "rim_response": 0.690617607154195
+    },
+    "fast/iso2500": {
+      "mean_halo_green_dn16": 335.9081115722656,
+      "grid_shift_green_rms_dn16": 1.5480614367896492,
+      "grid_shift_abs_p95_dn16": 1.1518646478652954,
+      "open_sky_highpass_green_rms_dn16": {
+        "open-sky-west": 0.04759924438744042,
+        "open-sky-midwest": 0.021403649488026505,
+        "open-sky-east": 0.009771299373388382,
+        "open-sky-far-east": 0.03238959958317364
+      },
+      "rim_response": 0.5953732450293443
+    },
+    "quality/iso700": {
+      "mean_halo_green_dn16": 337.5467834472656,
+      "grid_shift_green_rms_dn16": 0.2409624851672507,
+      "grid_shift_abs_p95_dn16": 0.4302200376987457,
+      "open_sky_highpass_green_rms_dn16": {
+        "open-sky-west": 0.08878239266842138,
+        "open-sky-midwest": 0.02937968110204304,
+        "open-sky-east": 0.0875802316947543,
+        "open-sky-far-east": 0.054708134367385086
+      },
+      "rim_response": 1.002466907299201
+    },
+    "quality/iso1600": {
+      "mean_halo_green_dn16": 337.5457458496094,
+      "grid_shift_green_rms_dn16": 0.4806704046837477,
+      "grid_shift_abs_p95_dn16": 0.913500964641571,
+      "open_sky_highpass_green_rms_dn16": {
+        "open-sky-west": 0.07285705666993063,
+        "open-sky-midwest": 0.011935469975398818,
+        "open-sky-east": 0.010888228685481408,
+        "open-sky-far-east": 0.024491547306391748
+      },
+      "rim_response": 0.936565116413145
+    },
+    "quality/iso2500": {
+      "mean_halo_green_dn16": 336.9435729980469,
+      "grid_shift_green_rms_dn16": 0.4186132425575256,
+      "grid_shift_abs_p95_dn16": 0.6065200567245483,
+      "open_sky_highpass_green_rms_dn16": {
+        "open-sky-west": 0.08703666044464757,
+        "open-sky-midwest": 0.03082291692107695,
+        "open-sky-east": 0.011598374646208737,
+        "open-sky-far-east": 0.0540878849961319
+      },
+      "rim_response": 0.9476289976480532
+    },
+    "previous_fast/iso700": {
+      "mean_halo_green_dn16": 335.6945495605469,
+      "grid_shift_green_rms_dn16": 2.9964657580153227,
+      "grid_shift_abs_p95_dn16": 7.0575456619262695,
+      "open_sky_highpass_green_rms_dn16": {
+        "open-sky-west": 0.37233269529304996,
+        "open-sky-midwest": 0.43587534544804346,
+        "open-sky-east": 0.6609710735018435,
+        "open-sky-far-east": 0.5414779148718044
+      },
+      "rim_response": 0.8605025168274166
+    },
+    "previous_fast/iso1600": {
+      "mean_halo_green_dn16": 323.7320556640625,
+      "grid_shift_green_rms_dn16": 6.218920782449631,
+      "grid_shift_abs_p95_dn16": 15.286483764648438,
+      "open_sky_highpass_green_rms_dn16": {
+        "open-sky-west": 0.3443528355729066,
+        "open-sky-midwest": 0.42280334339077685,
+        "open-sky-east": 0.5819739538844693,
+        "open-sky-far-east": 0.40743525553987764
+      },
+      "rim_response": 0.6994213131735396
+    },
+    "previous_fast/iso2500": {
+      "mean_halo_green_dn16": 303.3629150390625,
+      "grid_shift_green_rms_dn16": 10.97549236940508,
+      "grid_shift_abs_p95_dn16": 22.812896728515625,
+      "open_sky_highpass_green_rms_dn16": {
+        "open-sky-west": 0.39869188026416347,
+        "open-sky-midwest": 0.5357885673440378,
+        "open-sky-east": 0.7735010264991142,
+        "open-sky-far-east": 0.4887616165548626
+      },
+      "rim_response": 0.602358975723037
+    },
+    "previous_quality/iso700": {
+      "mean_halo_green_dn16": 338.01177978515625,
+      "grid_shift_green_rms_dn16": 0.8220215617879628,
+      "grid_shift_abs_p95_dn16": 1.6818984746932983,
+      "open_sky_highpass_green_rms_dn16": {
+        "open-sky-west": 0.9949200900672724,
+        "open-sky-midwest": 1.0511764599172166,
+        "open-sky-east": 0.937969242123486,
+        "open-sky-far-east": 0.7017099867018655
+      },
+      "rim_response": 1.0117197812437135
+    },
+    "previous_quality/iso1600": {
+      "mean_halo_green_dn16": 332.84234619140625,
+      "grid_shift_green_rms_dn16": 3.621636083687804,
+      "grid_shift_abs_p95_dn16": 6.499056816101074,
+      "open_sky_highpass_green_rms_dn16": {
+        "open-sky-west": 1.3441352949219758,
+        "open-sky-midwest": 1.4338468725797116,
+        "open-sky-east": 1.4869965418141733,
+        "open-sky-far-east": 1.5984113257998869
+      },
+      "rim_response": 0.9701649822198858
+    },
+    "previous_quality/iso2500": {
+      "mean_halo_green_dn16": 326.54058837890625,
+      "grid_shift_green_rms_dn16": 3.773543768703316,
+      "grid_shift_abs_p95_dn16": 7.0221757888793945,
+      "open_sky_highpass_green_rms_dn16": {
+        "open-sky-west": 1.0026464295009117,
+        "open-sky-midwest": 1.1152246039178058,
+        "open-sky-east": 1.2773735120450533,
+        "open-sky-far-east": 1.3353080403463211
+      },
+      "rim_response": 0.9784210895550737
+    }
+  },
+  "boards_sha256": {
+    "architecture.png": "769a0c6726e134c32b2727f1d89559be9d9b03b2960832c4d40d0b4ca1266593",
+    "bark-fur.png": "349ba4272eda66b4faf678e19db0cfb8d5943041065a7f46a764609efaa6900b",
+    "cab.png": "aa562e09ddd6aef5660e5c70cd9b86da613ce355251627d481899072d4868133",
+    "fences.png": "d9b711ec9c445e000ac7f8e23c62f0753b89e7bf34b10248300c9e619e9db756",
+    "helipad.png": "6593f54cab087059d3ab07eb48c09a41cebeb34639707f369b2e8f180297c392",
+    "open-sky.png": "8c129a7d8e8d7b0a7ee6821a182e999ce696de8b05a8bd2d12209d96a9225cf8",
+    "platform.png": "14e0249b3f19cfd0cd03270ff553f687ca9c7f542af6aa080a1029d61b59ce8c",
+    "tower-sky.png": "8466aeec879a56ebc13b2c10555ae77af7c89028b9099acf37e8c3048668388c"
+  }
+}

@@ -1,5 +1,7 @@
 # Ochanomizu station, Tokyo
 
+[Current Fast and Quality boards, including the IFC sky](smooth-sky/README.md) · [Replay the fixed crops](../fixed-qualitative.md)
+
 [Compare the platform fence and the fine cab mesh](fence-replay.md) with darktable, the stronger RawNIND release, Fast and Quality. The comparison also revisits V37 and V112 and includes bark and fur with exact targets. The original two cab crops and their processing details follow.
 
 The installed inference wheel exported the full 101.996 MP cab frame in **8.64 s with Fast** and **31.98 s with Quality** on the GB10, including process launch, automatic noise conditioning, linear TIFF, JSON and exit. Both used cached weights. Fast used cached engines. These are single-frame observations; the nine-camera-file speed study is linked from the [model guide](../current-model.md).

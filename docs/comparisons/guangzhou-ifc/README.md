@@ -1,5 +1,7 @@
 # Guangzhou IFC at night
 
+This report documents version 0.2.0. [Current +4 EV crops, sky correction and tile-grid measurements](../smooth-sky/README.md)
+
 Fast loses the dim curved rim and braces of the rooftop helipad in DSCF5964. It also darkens the adjacent sky in patches. On this photograph, **Quality with a denoising ISO of 700** preserves much more of the rim and removes most of the darkening we measured. The camera exposed at ISO 2500. The lower number changes only the noise estimate used during reconstruction.
 
 Daniel Lawrence Lu photographed the tower with a Fujifilm GFX100S and 55 mm lens at f/2.5, 1/42 s, on February 6, 2026. The camera JPEG shows the same exposure with Fuji’s Provia rendering and lens corrections. It gives a visual reference. The RAW supplies a separate check on the measured signal. [Source hashes, coordinates, weights, conditioning, display transforms and output hashes](measurements.json)

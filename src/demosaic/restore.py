@@ -113,57 +113,77 @@ def destinations(args, checkpoint):
     return outputs
 
 
-def restore(args):
+def load_mode(name, checkpoint, expected_sha256):
+    """Load and verify an endpoint with the same runtime used by the public command."""
     from importlib.util import find_spec
 
-    start = time.perf_counter()
-    mode = MODES[args.mode]
-    fast = args.mode == "fast"
+    mode = MODES[name]
+    fast = name == "fast"
     if fast and find_spec("tensorrt") is None:
         raise ValueError(
             "Fast mode requires TensorRT 11. Install tensorrt-cu13==11.4.0.106 "
             "or use --mode quality."
         )
+    import torch
+
+    from .inference import load_checkpoint
+
+    torch.set_num_threads(4)
+    torch.set_float32_matmul_precision("high")
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    if fast and device != "cuda":
+        raise ValueError("Fast mode needs a CUDA GPU. Use --mode quality on CPU.")
+    precision = "float16" if device == "cuda" else "float32"
+    model, state = load_checkpoint(
+        checkpoint,
+        device,
+        tiled_inference=True,
+        defer_frozen_dino=fast,
+        expected_sha256=expected_sha256,
+    )
+    if fast:
+        from .trt_inference import prepare_tensorrt
+
+        plans = os.environ.get("DEMOSAIC_ENGINE_DIR") or cache_directory() / "engines"
+        prepare_tensorrt(
+            model,
+            state,
+            plans,
+            tile=mode.tile,
+            batch_size=mode.batch_size,
+            precision=precision,
+            fp16_encoder=True,
+            adaptive_preview=True,
+            mixed_output=True,
+        )
+    options = {
+        "tile": mode.tile,
+        "overlap": mode.overlap,
+        "batch_size": mode.batch_size,
+        "device": device,
+        "precision": precision,
+        "refinement_precision": "float32",
+        "fused_vst": device == "cuda",
+        "smooth_regions": True,
+        "feather_overlap": fast,
+        "residual_grain": fast,
+        "trt_preview_limit": 16 if fast else None,
+    }
+    return model, state, options
+
+
+def restore(args):
+    start = time.perf_counter()
     checkpoint = checkpoint_path(args.mode)
     linear, sidecar, *preview = destinations(args, checkpoint)
-    # Decode and measure noise while Torch starts and the model is being loaded.
     with ThreadPoolExecutor(max_workers=1) as pool:
         observation = pool.submit(read_observation, args)
-        import torch
-
-        from .cfa import color_indices
-        from .inference import load_checkpoint, restore_tiled
-        from .io import write_preview16, write_rgb16
-
-        torch.set_num_threads(4)
-        torch.set_float32_matmul_precision("high")
-        device = "cuda" if torch.cuda.is_available() else "cpu"
-        if fast and device != "cuda":
-            raise ValueError("Fast mode needs a CUDA GPU. Use --mode quality on CPU.")
-        precision = "float16" if device == "cuda" else "float32"
-        model, state = load_checkpoint(
-            checkpoint,
-            device,
-            tiled_inference=True,
-            defer_frozen_dino=fast,
-            expected_sha256=mode.sha256,
-        )
-        if fast:
-            from .trt_inference import prepare_tensorrt
-
-            plans = os.environ.get("DEMOSAIC_ENGINE_DIR") or cache_directory() / "engines"
-            prepare_tensorrt(
-                model,
-                state,
-                plans,
-                tile=mode.tile,
-                batch_size=mode.batch_size,
-                precision=precision,
-                fp16_encoder=True,
-                adaptive_preview=True,
-                mixed_output=True,
-            )
+        model, state, options = load_mode(args.mode, checkpoint, MODES[args.mode].sha256)
         raw, meta, pattern, wb, matrix, flip, shot, read, method = observation.result()
+    from .cfa import color_indices
+    from .inference import restore_tiled
+    from .io import write_preview16, write_rgb16
+
     rgb, stats = restore_tiled(
         model,
         raw,
@@ -172,18 +192,8 @@ def restore(args):
         read=read,
         wb=wb,
         matrix=matrix,
-        tile=mode.tile,
-        overlap=mode.overlap,
-        batch_size=mode.batch_size,
-        device=device,
-        precision=precision,
-        refinement_precision="float32",
-        fused_vst=device == "cuda",
-        flat_shading=fast,
-        feather_overlap=fast,
-        residual_grain=fast,
-        trt_preview_limit=16 if fast else None,
         roi=args.roi,
+        **options,
     )
     headroom = max(1.0, float(rgb.max()))
     write_rgb16(

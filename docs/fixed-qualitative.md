@@ -1,0 +1,36 @@
+# Replaying the fixed qualitative comparisons
+
+Use the same Bayer observations and native sensor coordinates for every model review. The [registry](../configs/fixed-qualitative.json) identifies each input and historical reference board by SHA256. It fixes the sensor rectangles, orientation, noise coefficients and display gain. All of the photographs, saved noise draws and capture siblings in this suite are held out of training.
+
+| Scene | What to inspect | Reference and display |
+| --- | --- | --- |
+| Ochanomizu platform, DSCF3879 | Coarse chain link, foliage, building and overcast sky | Independent DSCF3880 ISO 100 AHD rendering. Nearby fitted noise profile, +2 EV. |
+| Ochanomizu cab, DSCF3842 | Left and right fine green mesh at nominal ISO 6400 and the nearby profile | Independent DSCF3835 ISO 100 AHD and both camera JPEGs. RAW panels +4 EV. |
+| Kentucky coffee-tree bark and raccoon fur | Fissures and individual hairs on the two frozen ISO 12800 RGGB observations | Exact synthetic RGB targets, 160×160 native at (48, 48), 0 EV. |
+| Almaty rooftops and Handorf façade | Mortar, edges and small repeating structure within the original 102 MP synthetic sheet | Exact RGB targets. Frozen noise draw and full inference canvas, +3 EV. |
+| Guangzhou IFC, DSCF5964 | Helipad rim, adjacent tower sky, a 96×96 halo, a shifted-grid control and four 512×512 open-sky regions | Same-exposure camera JPEG for the rim. Measured Bayer sites for the sky. Conditioning ISO 700, 1600 and 2500, +4 EV. |
+
+The station ISO 100 photographs differ in aperture, exposure time and moving subjects. The IFC camera JPEG has its own tone curve and lens geometry. Only the simulated captures have exact targets. RawNIND and darktable crops in the README use matching native coordinates. [Station sources and processing](comparisons/fence-replay.md) · [Commons targets and credits](comparisons/README.md)
+
+## Cache and replay
+
+From a full research checkout, install the evaluation and inference dependencies with `uv sync --locked --extra fast --extra eval`. Configure the encoder as in the [inference guide](usage.md). The cache command verifies all source bytes, extracts each reference into an individual PNG and checks existing cached crops on repeat runs. It reads the existing local caches first. `--source-dir DIR` can point to a flat backup containing any missing inputs under their registered filenames. The personal full frames stay local. The synthetic sheet can also be rebuilt from the original 32 hash-bound prepared photos and recipes.
+
+```sh
+.venv/bin/python scripts/fixed_qualitative.py cache
+.venv/bin/python scripts/fixed_qualitative.py render --mode fast --label review-fast
+.venv/bin/python scripts/fixed_qualitative.py render --mode quality --label review-quality
+```
+
+The runner stores inputs under `.cache/fixed-qualitative/sources/`, fixed reference PNGs under `references/<registry SHA256>/`, and predictions under `runs/<label>/<scene>/<profile>/<region>/` within the same cache. Each result has native display pixels, floating-point camera RGB in sensor orientation, and a receipt binding inputs, checkpoint, inference settings, code and output hashes. IFC RGB panels rotate 90° counterclockwise for display. Each shifted-grid control drops 128 columns at the far sensor edge and restores the same physical pixels. The RAW panels use the same white balance, matrix, exposure and sRGB transfer function within a comparison. The +4 EV display for IFC is independent of the editor pipeline.
+
+For a new compatible training endpoint, add `--checkpoint /path/to/endpoint` and choose the corresponding mode policy. Use a fresh label for each run and each policy. For a component, evaluate its complete composed inference path and record its component identities as well. Rebuild the contact sheets from the completed candidate and parent runs, then inspect the individual crops at 100%.
+
+```sh
+.venv/bin/python scripts/report_fixed_qualitative.py \
+  --fast review-fast --quality review-quality \
+  --previous-fast parent-fast --previous-quality parent-quality \
+  --output docs/comparisons/my-review
+```
+
+[Latest native boards and measurements](comparisons/smooth-sky/README.md) · [Bookkeeping after training](../AGENTS.md#bookkeeping-after-every-completed-training-run)

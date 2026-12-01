@@ -86,7 +86,23 @@ do not mark a model's quality review complete merely because training exited.
    the chart and run `tests/test_version_history.py` when changing the generator.
    Plot regressions as well as gains; missing measurements stay explicitly missing.
 
-3. **Refresh both standing fence comparisons.** Evaluate the new endpoint on the
+3. **Render and inspect the fixed qualitative set.** Follow
+   [the replay instructions](docs/fixed-qualitative.md) and
+   `configs/fixed-qualitative.json` for every completed endpoint. Also rerun the
+   set whenever a change to the inference policy improves either public mode.
+   Use the frozen observations, full sensor grid, exact ROIs, profiles, display
+   exposures and references in `.cache/fixed-qualitative/`. Save the individual
+   native crops, linear outputs and receipt under a new run label. Compare with
+   the matched parent and shipping modes. Refresh the representative README
+   boards and link the complete review when the shipping result changes.
+   Include the bark, fur, Almaty rooftop and Handorf façade exact targets.
+   Review Guangzhou IFC DSCF5964 at +4 EV at conditioning ISO 700, 1600 and
+   2500. Inspect its helipad against the camera JPEG, open sky for swirls,
+   and the tower edge for halos and tile-grid sensitivity. Preserve the RAW,
+   its JPEG and sidecar locally. Exclude this scene and siblings from training.
+   Keep the source hashes, previous boards, and any still-missing evaluations.
+
+   **Refresh both standing fence comparisons.** Evaluate the new endpoint on the
    cached main DSCF3879/3880 scene, including chain-link fence, foliage, sky and
    building, and the separate DSCF3842/3835 fine green cab mesh, including both
    left/right ROIs, both established noise-conditioning profiles and camera JPEG

@@ -15,13 +15,7 @@ uv sync --locked --extra fast
 .venv/bin/demosaic infer photo.raf photo-quality.tiff --mode quality
 ```
 
-For Quality alone, use `uv sync --locked`. The sparse checkout skips the large research galleries. To install the release wheel directly, use a Python 3.12 virtual environment with a compatible PyTorch build. With `uv`:
-
-```sh
-uv venv --python 3.12
-uv pip install --torch-backend=cu130 \
-  'demosaic[fast] @ https://github.com/dllu/demosaic/releases/download/models-1/demosaic-0.2.0-py3-none-any.whl'
-```
+For Quality alone, use `uv sync --locked`. The sparse checkout skips the large research galleries. The sky correction is in source version 0.2.1. The earlier `models-1` wheel contains version 0.2.0. Both use the published `models-1` checkpoint files.
 
 The first export downloads the chosen restoration checkpoint and the pinned DINOv3 weights. Fast also builds tile engines for the local GPU. The first engine build and priming export took about 109 s on the GB10. Subsequent launches reuse the plans. Disk caches must be writable. [Cold and warm timings](native-corpus-budget.md)
 
