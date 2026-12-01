@@ -12,6 +12,8 @@
 
 The benchmark uses the EMA checkpoints in FP32. The released GPU modes use mixed precision. On the Ochanomizu platform fence both resolve diamonds that RawNIND renders as beads. Quality traces the wires more continuously. The much darker cab mesh exposes a limit of Fast even with its grain filter disabled. Transferring a noise profile from another ISO 6400 frame recovers some diagonal texture in both modes. [Matched crops and filter controls](comparisons/fence-replay.md) · [Speed and image quality](native-corpus-budget.md) · [Comparable PSNR history](performance-history.md)
 
+For a night skyline, Fast introduced a tile-aligned dark patch beside Guangzhou IFC. Quality with a noise estimate fitted to that exposure recovered the helipad rim and reduced the measured sky darkening. [Native crops and edit settings](comparisons/guangzhou-ifc/README.md)
+
 ## Checkpoints
 
 | Release weight | SHA256 | Training and evaluation record |
