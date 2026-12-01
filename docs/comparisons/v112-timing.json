@@ -1,0 +1,64 @@
+{
+  "input": "DSCF3842, Fujifilm GFX100S, ISO 6400, 11662 x 8746 visible Bayer sites",
+  "input_sha256": "6b62382150df3d336e2847cfda2a83593e6223295d03f4e481c5326aee72ae7e",
+  "gpu": "NVIDIA GB10",
+  "software": {
+    "wheel": "demosaic-0.2.0-py3-none-any.whl",
+    "wheel_sha256": "428a0f797e2c9d5d88352e9ee417ee66fc1ebfb91f1e16ff0c727d5b85094b9b",
+    "torch": "2.14.1+cu130"
+  },
+  "timing_scope": "One fresh process per checkpoint, sequentially in listed order, same cached RAF and available weights. Fast engines cached. External wall clock covers launch, decode, automatic noise estimation, checkpoint verification and load, tiled restoration, writing one 16-bit linear TIFF plus JSON, and process exit. Restore seconds use the internal restoration timer.",
+  "v112_policy": "Historical V112 final20000 PT checkpoint through the installed release restore function with Quality settings and verified V112 digest. The temporary benchmark runner supplied the model entry and checkpoint path. Public Fast and Quality settings and weights were used for the controls.",
+  "runs": [
+    {
+      "mode": "v112",
+      "checkpoint_sha256": "21c3cca8370df21e3412f9ccbf441c35afcfad8fd03174c7727f4f88874783b1",
+      "tile": 512,
+      "overlap": 64,
+      "batch_size": 4,
+      "tiles": 520,
+      "compute_precision": "float16",
+      "refinement_compute_precision": "float32",
+      "noise_method": "nominal ISO 6400 (insufficient_intensity_span)",
+      "shot": 0.00128,
+      "read": 6.553600000000001e-06,
+      "restore_seconds": 28.171568761987146,
+      "process_wall_seconds": 31.82,
+      "linear16_sha256": "5376a619955056b85161dd9d1834434ccfbf17dee6d28d6e9c4ddd169c3b3171"
+    },
+    {
+      "mode": "fast",
+      "checkpoint_sha256": "8bc0a42fb0a27f6d7c629ab1d420404ac0ce41721a24418c80828c0c72507e8d",
+      "tile": 1472,
+      "overlap": 16,
+      "batch_size": 1,
+      "tiles": 48,
+      "compute_precision": "float16",
+      "refinement_compute_precision": "float32",
+      "noise_method": "nominal ISO 6400 (insufficient_intensity_span)",
+      "shot": 0.00128,
+      "read": 6.553600000000001e-06,
+      "restore_seconds": 6.893861067976104,
+      "process_wall_seconds": 9.27,
+      "linear16_sha256": "07f9153a4582c863caf8bf4f11037465abf77d1a77bbbdef5b8e6a98f7c3ae91",
+      "matches_previous_release_tiff_sha256": true
+    },
+    {
+      "mode": "quality",
+      "checkpoint_sha256": "9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09",
+      "tile": 512,
+      "overlap": 64,
+      "batch_size": 4,
+      "tiles": 520,
+      "compute_precision": "float16",
+      "refinement_compute_precision": "float32",
+      "noise_method": "nominal ISO 6400 (insufficient_intensity_span)",
+      "shot": 0.00128,
+      "read": 6.553600000000001e-06,
+      "restore_seconds": 30.974862219998613,
+      "process_wall_seconds": 34.2,
+      "linear16_sha256": "82bfc40c57e47916e563762bae77803a7ba3742d265dfce1edd75c75e7540390",
+      "matches_previous_release_tiff_sha256": true
+    }
+  ]
+}
