@@ -7,7 +7,7 @@ Turn a noisy Bayer RAW photo into a full-resolution, 16-bit RGB image. Demosaic 
 | **Fast** (default) | A 100–102 MP photo in about **8–9 seconds** on an NVIDIA GB10, including decoding and writing the TIFF, with cached TensorRT engines. Keeps the original sensor resolution. |
 | **Quality** | A larger network for fine texture. The 102 MP train photo below took **32 seconds** on the same GB10. It scored **37.25 vs 36.63 dB** for Fast across 427 held-out photos. Both can soften very faint wires. |
 
-[Timings on nine real RAWs](docs/native-corpus-budget.md) · [Model tradeoffs and benchmark conditions](docs/current-model.md) · [Night-sky tiles, swirls and helipad detail](docs/comparisons/smooth-sky/README.md)
+[Timings on nine real RAWs](docs/native-corpus-budget.md) · [Model tradeoffs and benchmark conditions](docs/current-model.md) · [Guangzhou IFC helipad and night sky](docs/comparisons/ifc/README.md)
 
 ## Setup and inference
 
@@ -31,7 +31,7 @@ These are two different fences at the same station, photographed with a Fujifilm
 
 ![Native crops of the platform fence and cab mesh, each comparing darktable, RawNIND, Fast, Quality and the ISO 100 reference](docs/comparisons/smooth-sky/fences.png)
 
-Each cell spans 160×160 sensor pixels. The platform crop is DSCF3879 at (2240, 6000), displayed at +2 EV. The cab crop is DSCF3842 at (1026, 6449), displayed at +4 EV. Each ISO 100 reference is a separate, longer exposure at f/5.6. [Both cab regions and all four platform crops](docs/comparisons/smooth-sky/README.md#detail-checks) · [Classical and RawNIND settings](docs/comparisons/fence-replay.md)
+Each cell spans 160×160 sensor pixels. The platform crop is DSCF3879 at (2240, 6000), displayed at +2 EV. The cab crop is DSCF3842 at (1026, 6449), displayed at +4 EV. Each ISO 100 reference is a separate, longer exposure at f/5.6. [Platform crops](docs/comparisons/smooth-sky/platform.png) · [Both cab regions](docs/comparisons/smooth-sky/cab.png) · [Classical and RawNIND settings](docs/comparisons/fence-replay.md)
 
 ## Two crops with exact targets
 
@@ -43,9 +43,11 @@ Bark by Derek Ramsey (CC BY-SA 2.5), raccoon by Korall (CC BY 3.0). [Credits, tr
 
 ## Guangzhou IFC at night
 
-At +4 EV, earlier versions left tile boundaries and swirling texture in the sky. Both modes now use the measured Bayer samples to reconstruct smooth shading. Quality with a denoising ISO of 700 preserves the dim helipad rim best on this ISO 2500 capture. [Native before/after crops, camera JPEG and shifted-grid test](docs/comparisons/smooth-sky/README.md)
+The curved rim of the rooftop helipad is barely visible above the lit windows. RawNIND picks up the rim and leaves colored patches around the lit windows. Fast softens the rim. Quality separates the outer rail from several inner braces. In the open sky, darktable retains visible grain and both Demosaic modes produce a smooth field.
 
-![Guangzhou IFC sky at +4 EV and the same native pixels with magnified green residuals, before and after the correction](docs/comparisons/smooth-sky/open-sky.png)
+![Guangzhou IFC helipad and open sky at native scale, comparing darktable AMaZE with profiled wavelets, RawNIND, Fast and Quality. The first column shows the camera JPEG for the helipad and noisy RAW for the sky.](docs/comparisons/ifc/ifc-methods.png)
+
+Each panel is 256×256 native pixels from DSCF5964 (GFX100S, ISO 2500). The RAW panels share a +4 EV display lift. Fast and Quality both use a denoising ISO of 700, estimated from the shadows in this exposure. The camera JPEG retains its own rendering. [Crop coordinates, processing settings and magnified sky texture](docs/comparisons/ifc/README.md)
 
 ## How it works
 

@@ -5,7 +5,17 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
-from fixed_qualitative import CACHE, REGISTRY, checked, load_json, native_crop, sha, write_json
+from fixed_qualitative import (
+    CACHE,
+    REGISTRY,
+    ROOT,
+    checked,
+    ifc_sky_texture,
+    load_json,
+    native_crop,
+    sha,
+    write_json,
+)
 from PIL import Image, ImageDraw, ImageFont
 from scipy.ndimage import gaussian_filter
 
@@ -46,6 +56,70 @@ def case(scene, profile, name):
     return f"{scene}/{profile}/{name}"
 
 
+def ifc_gallery(output, registry, receipts, ref, restored, linear):
+    """Build current-only README panels against the two frozen external methods."""
+    folder = ROOT / "docs/comparisons/ifc/baselines"
+    manifest = load_json(folder / "manifest.json")
+    scene = registry["scenes"]["ifc"]
+    if (
+        manifest["raw_sha256"] != registry["sources"][scene["input"]]["sha256"]
+        or manifest["display_ev"] != scene["display_ev"]
+        or manifest["rotation_ccw"] != scene["rotation_ccw"]
+    ):
+        raise ValueError("IFC baselines use a different RAW or display")
+    labels = {"darktable": "darktable · AMaZE + wavelets", "rawnind": "RawNIND"}
+
+    def baseline_panel(region, key):
+        source = region["panels"][key]
+        with Image.open(checked(folder / source["file"], source["sha256"])) as im:
+            return im.copy()
+
+    rows, texture = [], []
+    receipt = {
+        "registry_sha256": sha(REGISTRY),
+        "baselines_sha256": sha(folder / "manifest.json"),
+        "noise_profile": registry["profiles"]["iso700"],
+        "modes": {
+            mode: {
+                k: receipts[mode][k]
+                for k in ("checkpoint_sha256", "implementation_sha256", "policy")
+            }
+            for mode in ("fast", "quality")
+        },
+        "regions": {},
+    }
+    for name, title in (("helipad", "Helipad"), ("open-sky-east", "Open sky")):
+        region = manifest["regions"][name]
+        if region["sensor_xywh"] != scene["regions"][name]["sensor_xywh"]:
+            raise ValueError(f"IFC baseline coordinates differ for {name}")
+        crop = region["display_crop_xywh"]
+        ref_label, ref_key = (
+            ("Camera JPEG", "camera-jpeg") if name == "helipad" else ("Noisy RAW · Malvar", "noisy")
+        )
+        panels = [(ref_label, native_crop(ref("ifc", name, ref_key), crop))]
+        for key, method in labels.items():
+            panels.append((method, baseline_panel(region, key)))
+            if name == "open-sky-east":
+                texture.append((method, baseline_panel(region, key + "-texture")))
+        sample = case("ifc", "iso700", name)
+        for mode in ("fast", "quality"):
+            panel = native_crop(restored(mode, sample), crop)
+            panels.append((mode.title() + " · ISO 700", panel))
+            if name == "open-sky-east":
+                view = ifc_sky_texture(linear(mode, "iso700", name)[1])
+                texture.append((mode.title() + " · ISO 700", native_crop(view, crop)))
+        rows.append((title, panels))
+        receipt["regions"][name] = {
+            mode: receipts[mode]["cases"][sample] for mode in ("fast", "quality")
+        }
+    board(output / "ifc-methods.png", rows)
+    board(output / "ifc-sky-texture.png", [("Open sky · magnified green residual", texture)])
+    receipt["boards_sha256"] = {
+        name: sha(output / name) for name in ("ifc-methods.png", "ifc-sky-texture.png")
+    }
+    write_json(output / "ifc-methods.json", receipt)
+
+
 def report(args, output):
     registry = load_json(REGISTRY)
     refs = CACHE / "references" / sha(REGISTRY)
@@ -53,6 +127,7 @@ def report(args, output):
     runs = {
         key: CACHE / "runs" / getattr(args, key)
         for key in ("fast", "quality", "previous_fast", "previous_quality")
+        if getattr(args, key) is not None
     }
     receipts = {key: load_json(path / "receipt.json") for key, path in runs.items()}
     for key, receipt in receipts.items():
@@ -84,6 +159,8 @@ def report(args, output):
         return (
             np.rot90(np.load(path), axes=(1, 2)) * 65535
         )  # Portrait-oriented, linear camera DN16.
+
+    ifc_gallery(output, registry, receipts, ref, restored, linear)
 
     def pair(sample):
         return [(m.title(), restored(m, sample)) for m in ("fast", "quality")]
@@ -156,6 +233,9 @@ def report(args, output):
             ]
             rows.append((f"{name.replace('-', ' ').capitalize()}  |  {profile}", panels))
     board(output / "cab.png", rows)
+
+    if args.previous_fast is None:
+        return
 
     ifc = registry["scenes"]["ifc"]
     source = registry["sources"][ifc["input"]]
@@ -275,10 +355,14 @@ def report(args, output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("fast", "quality", "previous-fast", "previous-quality"):
+    for name in ("fast", "quality"):
         parser.add_argument("--" + name, required=True)
+    for name in ("previous-fast", "previous-quality"):
+        parser.add_argument("--" + name, help="Parent run label for a matched historical review")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    if (args.previous_fast is None) != (args.previous_quality is None):
+        parser.error("Supply --previous-fast and --previous-quality together for a matched review")
     if args.output.exists():
         parser.error("Choose a fresh output directory to preserve existing comparisons")
     args.output.parent.mkdir(parents=True, exist_ok=True)

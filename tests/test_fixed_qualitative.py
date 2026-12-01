@@ -40,3 +40,25 @@ def test_standing_registration_and_published_reference_panels():
             for board, x, y in region["panels"].values():
                 width, height = sizes[board]
                 assert 0 <= x <= width - w and 0 <= y <= height - h
+
+
+def test_ifc_readme_baselines_match_fixed_inputs_and_native_panel_sizes():
+    folder = ROOT / "docs/comparisons/ifc"
+    registry = read("configs/fixed-qualitative.json")
+    scene = registry["scenes"]["ifc"]
+    baseline = folder / "baselines/manifest.json"
+    sources = json.loads(baseline.read_text())
+    receipt = json.loads((folder / "ifc-methods.json").read_text())
+    assert hashlib.sha256(baseline.read_bytes()).hexdigest() == receipt["baselines_sha256"]
+    assert sources["raw_sha256"] == registry["sources"][scene["input"]]["sha256"]
+    assert sources["display_ev"] == scene["display_ev"]
+    assert set(receipt["modes"]) == {"fast", "quality"}
+    for name, region in sources["regions"].items():
+        assert region["sensor_xywh"] == scene["regions"][name]["sensor_xywh"]
+        for source in region["panels"].values():
+            panel = baseline.parent / source["file"]
+            assert hashlib.sha256(panel.read_bytes()).hexdigest() == source["sha256"]
+            with Image.open(panel) as image:
+                assert image.size == tuple(region["display_crop_xywh"][2:])
+    for name, digest in receipt["boards_sha256"].items():
+        assert hashlib.sha256((folder / name).read_bytes()).hexdigest() == digest

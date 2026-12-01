@@ -45,7 +45,10 @@ of training, and preserve original files read-only.
 Keep README a quickstart, aiming for roughly 100 lines: project purpose, the
 recommended model and its main limitations, setup/inference commands, a small
 representative native-crop set, and links to current guidance and results.
-Replace outdated summaries instead of appending each experiment's findings.
+Show the current modes alongside external methods or photographic references.
+Put comparisons with previous implementations and evidence of iterative gains
+in the diary. Replace outdated summaries instead of appending each experiment's
+findings.
 Do not add a chronological model catalogue, detailed score tables, training logs,
 or every new comparison image. Keep the required crop provenance concise and
 link the complete report. A new experiment does not automatically need a new

@@ -110,6 +110,15 @@ def display(rgb, wb, matrix, ev, rotation=0):
     return Image.fromarray(image.mul(255).round().byte().permute(1, 2, 0).numpy())
 
 
+def ifc_sky_texture(green_dn16):
+    """Magnify signed sky texture with one display curve across all methods."""
+    from scipy.ndimage import gaussian_filter
+
+    residual = green_dn16 - gaussian_filter(green_dn16, 12)
+    view = 0.5 + 0.5 * np.arcsinh(residual / 2) / np.arcsinh(96 / 2)
+    return Image.fromarray((255 * view.clip(0, 1)).round().astype("uint8"))
+
+
 def bayer_crop(raw, region, wb, pattern):
     x, y, w, h = region
     # Include a phase-aligned interpolation border on all sides.

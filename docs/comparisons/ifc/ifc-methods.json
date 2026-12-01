@@ -1,0 +1,130 @@
+{
+  "registry_sha256": "7490274c2a99a4a62b678adf836a3d2f87b92bbfb0613fa3336397505e9a8757",
+  "baselines_sha256": "c23732ce805832d6b027264748cedaf6fc99fe081748bde296bcb28e51b51bb5",
+  "noise_profile": {
+    "shot": 0.00014,
+    "read": 7.839999999999999e-08
+  },
+  "modes": {
+    "fast": {
+      "checkpoint_sha256": "8bc0a42fb0a27f6d7c629ab1d420404ac0ce41721a24418c80828c0c72507e8d",
+      "implementation_sha256": {
+        "inference.py": "eff8f867200ad6ffd4e968c5b86d93c37988fcf86edd898b7905610508af3163",
+        "restore.py": "65e4c7190ffbcf60d557d867d2603fb842c421da6eb0538b8a589c1a65a2778e",
+        "flat_shading.py": "1cdc2f71172aa22c4c5beb7c4d636a22d2f22ca65e3b986af479dce2522befed",
+        "residual_grain.py": "4a6b98e219ee5cdecbdce13432044b8a7e0fe5cecebe4bb2c6d22b0396c2e4fc",
+        "trt_inference.py": "fb17a844618466d234cd73337142c6d9cccc46c60502ca3f29c624f384eba98a",
+        "drunet_cuda.py": "c9dd2785acdff3e82088536883b5a88e83a218c52c03b7eb6a28e331b52c8846",
+        "projection_cuda.py": "fdf9461e84cc69fb6bd145176e45ff8ec6a3cddb7cb92546931249a38809f451"
+      },
+      "policy": {
+        "tile": 1472,
+        "overlap": 16,
+        "batch_size": 1,
+        "device": "cuda",
+        "precision": "float16",
+        "refinement_precision": "float32",
+        "fused_vst": true,
+        "smooth_regions": true,
+        "feather_overlap": true,
+        "residual_grain": true,
+        "trt_preview_limit": 16
+      }
+    },
+    "quality": {
+      "checkpoint_sha256": "9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09",
+      "implementation_sha256": {
+        "inference.py": "eff8f867200ad6ffd4e968c5b86d93c37988fcf86edd898b7905610508af3163",
+        "restore.py": "65e4c7190ffbcf60d557d867d2603fb842c421da6eb0538b8a589c1a65a2778e",
+        "flat_shading.py": "1cdc2f71172aa22c4c5beb7c4d636a22d2f22ca65e3b986af479dce2522befed",
+        "residual_grain.py": "4a6b98e219ee5cdecbdce13432044b8a7e0fe5cecebe4bb2c6d22b0396c2e4fc",
+        "trt_inference.py": "fb17a844618466d234cd73337142c6d9cccc46c60502ca3f29c624f384eba98a",
+        "drunet_cuda.py": "c9dd2785acdff3e82088536883b5a88e83a218c52c03b7eb6a28e331b52c8846",
+        "projection_cuda.py": "fdf9461e84cc69fb6bd145176e45ff8ec6a3cddb7cb92546931249a38809f451"
+      },
+      "policy": {
+        "tile": 512,
+        "overlap": 64,
+        "batch_size": 4,
+        "device": "cuda",
+        "precision": "float16",
+        "refinement_precision": "float32",
+        "fused_vst": true,
+        "smooth_regions": true,
+        "feather_overlap": false,
+        "residual_grain": false,
+        "trt_preview_limit": null
+      }
+    }
+  },
+  "regions": {
+    "helipad": {
+      "fast": {
+        "sensor_xywh": [
+          9694,
+          3728,
+          256,
+          256
+        ],
+        "display_ev": 4,
+        "noise": {
+          "shot": 0.00014,
+          "read": 7.839999999999999e-08
+        },
+        "png_sha256": "0fee0d9b02d88a50dcf7baac850ccc7bf17a3d022ef96ca2c2d832b48cb9d1c3",
+        "sensor_chw_sha256": "685cf7828237efd212c8e2daf80a707cc37ac3d6e7fde64047ec7e8c5030681b"
+      },
+      "quality": {
+        "sensor_xywh": [
+          9694,
+          3728,
+          256,
+          256
+        ],
+        "display_ev": 4,
+        "noise": {
+          "shot": 0.00014,
+          "read": 7.839999999999999e-08
+        },
+        "png_sha256": "aa9aa2964618acd4422d57ab0d047dd072aad9b70a096e4727242d760b232a94",
+        "sensor_chw_sha256": "a220eaee49d4ba12de4a5781ad90381eb94f36da2762451402b86b1fd451e9ab"
+      }
+    },
+    "open-sky-east": {
+      "fast": {
+        "sensor_xywh": [
+          7694,
+          5760,
+          512,
+          512
+        ],
+        "display_ev": 4,
+        "noise": {
+          "shot": 0.00014,
+          "read": 7.839999999999999e-08
+        },
+        "png_sha256": "740e9168c0b0d076dc12e580477ed88703e1fb58ebd5eccf6cfe5cd0d0a8c34c",
+        "sensor_chw_sha256": "9fc7459138cd92c4d31ea3fe23bfab273d880abea5989d898413e0140d05f41a"
+      },
+      "quality": {
+        "sensor_xywh": [
+          7694,
+          5760,
+          512,
+          512
+        ],
+        "display_ev": 4,
+        "noise": {
+          "shot": 0.00014,
+          "read": 7.839999999999999e-08
+        },
+        "png_sha256": "fac0f10d6106fde76e30733b6ea3ad7df2ca92bf9cb92585863ad57fd5506f82",
+        "sensor_chw_sha256": "fb6d238acee5c1760cf2c9fb222dc9b0b73d80c3fdd3111b7b26a8817e8aeaee"
+      }
+    }
+  },
+  "boards_sha256": {
+    "ifc-methods.png": "4ae94a0d1082680411188bf4245115c128b52bc94d9ab6e4581afebe0e83d8f4",
+    "ifc-sky-texture.png": "fc7115f645f57d3e8f2d656c1b8c8c226b92b64f60ecfd4b8857dd8e946769ae"
+  }
+}

@@ -10,7 +10,7 @@ Use the same Bayer observations and native sensor coordinates for every model re
 | Almaty rooftops and Handorf façade | Mortar, edges and small repeating structure within the original 102 MP synthetic sheet | Exact RGB targets. Frozen noise draw and full inference canvas, +3 EV. |
 | Guangzhou IFC, DSCF5964 | Helipad rim, adjacent tower sky, a 96×96 halo, a shifted-grid control and four 512×512 open-sky regions | Same-exposure camera JPEG for the rim. Measured Bayer sites for the sky. Conditioning ISO 700, 1600 and 2500, +4 EV. |
 
-The station ISO 100 photographs differ in aperture, exposure time and moving subjects. The IFC camera JPEG has its own tone curve and lens geometry. Only the simulated captures have exact targets. RawNIND and darktable crops in the README use matching native coordinates. [Station sources and processing](comparisons/fence-replay.md) · [Commons targets and credits](comparisons/README.md)
+The station ISO 100 photographs differ in aperture, exposure time and moving subjects. The IFC camera JPEG has its own tone curve and lens geometry. Only the simulated captures have exact targets. RawNIND and darktable crops in the README use matching native coordinates. The [IFC baselines](comparisons/ifc/README.md) use the fixed helipad and the central 256×256 pixels of the eastern sky region. [Station sources and processing](comparisons/fence-replay.md) · [Commons targets and credits](comparisons/README.md)
 
 ## Cache and replay
 
@@ -24,13 +24,16 @@ From a full research checkout, install the evaluation and inference dependencies
 
 The runner stores inputs under `.cache/fixed-qualitative/sources/`, fixed reference PNGs under `references/<registry SHA256>/`, and predictions under `runs/<label>/<scene>/<profile>/<region>/` within the same cache. Each result has native display pixels, floating-point camera RGB in sensor orientation, and a receipt binding inputs, checkpoint, inference settings, code and output hashes. IFC RGB panels rotate 90° counterclockwise for display. Each shifted-grid control drops 128 columns at the far sensor edge and restores the same physical pixels. The RAW panels use the same white balance, matrix, exposure and sRGB transfer function within a comparison. The +4 EV display for IFC is independent of the editor pipeline.
 
-For a new compatible training endpoint, add `--checkpoint /path/to/endpoint` and choose the corresponding mode policy. Use a fresh label for each run and each policy. For a component, evaluate its complete composed inference path and record its component identities as well. Rebuild the contact sheets from the completed candidate and parent runs, then inspect the individual crops at 100%.
+To rebuild the public comparison boards, use the labels of the two completed runs and a fresh output directory, then inspect the individual crops at 100%.
 
 ```sh
 .venv/bin/python scripts/report_fixed_qualitative.py \
   --fast review-fast --quality review-quality \
-  --previous-fast parent-fast --previous-quality parent-quality \
-  --output docs/comparisons/my-review
+  --output .cache/fixed-qualitative/public-boards
 ```
+
+The report builds `ifc-methods.png`, `ifc-sky-texture.png` and `ifc-methods.json` from those two runs and the frozen external baselines. Refresh those three files in `docs/comparisons/ifc/` when the public modes change. The baseline rebuild is documented on the [IFC comparison page](comparisons/ifc/README.md).
+
+For a new compatible training endpoint, render with `--checkpoint /path/to/endpoint` and the corresponding mode policy. Use a fresh label for every run and policy. For a component, evaluate the complete composed inference path and record its component identities. To include historical IFC metrics and before-and-after boards in the training report, add `--previous-fast parent-fast --previous-quality parent-quality` to the report command and choose a fresh report directory. Link the comparison from the diary.
 
 [Latest native boards and measurements](comparisons/smooth-sky/README.md) · [Bookkeeping after training](../AGENTS.md#bookkeeping-after-every-completed-training-run)
