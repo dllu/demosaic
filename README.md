@@ -7,7 +7,7 @@ Turn a noisy Bayer RAW photo into a full-resolution, 16-bit RGB image. Demosaic 
 | **Fast** (default) | A 100–102 MP photo in about **8–9 seconds** on an NVIDIA GB10, including decoding and writing the TIFF, with cached TensorRT engines. Keeps the original sensor resolution. |
 | **Quality** | A larger network for fine texture. The 102 MP train photo below took **32 seconds** on the same GB10. It scored **37.25 vs 36.63 dB** for Fast across 427 held-out photos. Both can soften very faint wires. |
 
-[Timings on nine real RAWs](docs/native-corpus-budget.md) · [Model tradeoffs and benchmark conditions](docs/current-model.md) · [Guangzhou IFC helipad and night sky](docs/comparisons/ifc/README.md)
+[Timings on nine real RAWs](docs/native-corpus-budget.md) · [Model tradeoffs and benchmark conditions](docs/current-model.md) · [Night sky](docs/comparisons/ifc/README.md) · [Clipped ornament lights](docs/comparisons/clipped-lights/README.md)
 
 ## Setup and inference
 

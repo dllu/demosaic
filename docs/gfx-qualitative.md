@@ -1,6 +1,6 @@
 # GFX100S qualitative comparisons
 
-[Current Fast and Quality native crops](comparisons/smooth-sky/platform.png) · [Fixed-set review and settings](comparisons/smooth-sky/README.md#detail-checks)
+[Current Fast and Quality native crops](comparisons/smooth-sky/platform.png) · [Fixed-set review and settings](comparisons/smooth-sky/README.md#detail-checks) · [0.2.2 replay](comparisons/clipped-lights/README.md#fixed-set-replay)
 
 **Review map updated November 30, 2026.** This page retains checkpoint-specific
 historical boards. Use these reports for the current completed comparisons:

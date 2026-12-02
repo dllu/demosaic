@@ -14,6 +14,8 @@ The benchmark uses the EMA checkpoints in FP32. The released GPU modes use mixed
 
 Both modes fit smooth shading to the measured Bayer grid after tile blending. On Guangzhou IFC this reduces tile-aligned shadows and false open-sky texture. Quality at denoising ISO 700 keeps the helipad rim considerably clearer than automatic Fast. The 427-photo and camera scores above are checkpoint measurements from the original evaluation. The new inference policy has a separate native-crop review. [Sky, fences and exact-target checks](comparisons/smooth-sky/README.md)
 
+Both public modes protect the cores of small lights when every Bayer phase clips. On DSCF3929 this removes a false blue center while preserving nearby blue and violet bulbs. Fully clipped cores have uncertain hue. [Native ornament crops and pixel measurements](comparisons/clipped-lights/README.md)
+
 ## Checkpoints
 
 | Release weight | SHA256 | Training and evaluation record |

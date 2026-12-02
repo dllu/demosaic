@@ -15,7 +15,7 @@ uv sync --locked --extra fast
 .venv/bin/demosaic infer photo.raf photo-quality.tiff --mode quality
 ```
 
-For Quality alone, use `uv sync --locked`. The sparse checkout skips the large research galleries. The sky correction is in source version 0.2.1. The earlier `models-1` wheel contains version 0.2.0. Both use the published `models-1` checkpoint files.
+For Quality alone, use `uv sync --locked`. The sparse checkout skips the large research galleries. Source version 0.2.2 includes the smooth-sky and clipped-light corrections. The original `models-1` wheel contains version 0.2.0. All versions use the same published checkpoints. [Clipped-light comparison](comparisons/clipped-lights/README.md)
 
 The first export downloads the chosen restoration checkpoint and the pinned DINOv3 weights. Fast also builds tile engines for the local GPU. The first engine build and priming export took about 109 s on the GB10. Subsequent launches reuse the plans. Disk caches must be writable. [Cold and warm timings](native-corpus-budget.md)
 

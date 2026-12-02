@@ -36,4 +36,4 @@ The report builds `ifc-methods.png`, `ifc-sky-texture.png` and `ifc-methods.json
 
 For a new compatible training endpoint, render with `--checkpoint /path/to/endpoint` and the corresponding mode policy. Use a fresh label for every run and policy. For a component, evaluate the complete composed inference path and record its component identities. To include historical IFC metrics and before-and-after boards in the training report, add `--previous-fast parent-fast --previous-quality parent-quality` to the report command and choose a fresh report directory. Link the comparison from the diary.
 
-[Latest native boards and measurements](comparisons/smooth-sky/README.md) · [Bookkeeping after training](../AGENTS.md#bookkeeping-after-every-completed-training-run)
+[Clipped-light replay against 0.2.1](comparisons/clipped-lights/README.md#fixed-set-replay) · [Smooth-sky boards and measurements](comparisons/smooth-sky/README.md) · [Bookkeeping after training](../AGENTS.md#bookkeeping-after-every-completed-training-run)

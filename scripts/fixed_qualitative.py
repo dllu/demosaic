@@ -219,6 +219,7 @@ def run(registry, paths, refs, args, output):
         "inference.py",
         "restore.py",
         "flat_shading.py",
+        "highlights.py",
         "residual_grain.py",
         "trt_inference.py",
         "drunet_cuda.py",

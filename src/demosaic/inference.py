@@ -65,6 +65,7 @@ def _apply_sensor_edits(
     apply_detail,
     partial_clipping,
     neutral_highlights,
+    clipped_lights=False,
 ):
     """Apply optional edits on the physical sensor grid after the final RGB blend."""
     valid_h, valid_w = valid_shape
@@ -95,18 +96,30 @@ def _apply_sensor_edits(
             "active_grid_locations": locations,
             "seconds": time.perf_counter() - correction_started,
         }
+    if neutral_highlights or clipped_lights:
+        gains = None if wb is None else torch.as_tensor(wb).detach().cpu().numpy()
+        transform = None if matrix is None else torch.as_tensor(matrix).detach().cpu().numpy()
     if neutral_highlights:
         from .highlights import neutral_highlights as apply_neutral_highlights
 
         highlight_started = time.perf_counter()
-        gains = None if wb is None else torch.as_tensor(wb).detach().cpu().numpy()
-        transform = None if matrix is None else torch.as_tensor(matrix).detach().cpu().numpy()
         count = apply_neutral_highlights(
             rgb.numpy(), raw[:valid_h, :valid_w].numpy(), gains, transform
         )
         optional_stats["neutral_highlights"] = {
             "eligible_pixels": count,
             "seconds": time.perf_counter() - highlight_started,
+        }
+    if clipped_lights:
+        from .highlights import restore_clipped_lights
+
+        started = time.perf_counter()
+        count = restore_clipped_lights(
+            rgb.numpy(), raw[:valid_h, :valid_w].numpy(), gains, transform
+        )
+        optional_stats["clipped_lights"] = {
+            "pixels": count,
+            "seconds": time.perf_counter() - started,
         }
     optional_stats["adc_detail"] = {"applied": apply_detail, "seconds": detail_seconds}
     return optional_stats
@@ -295,6 +308,7 @@ def restore_tiled(
     skip_clipped_context=False,
     adc_detail=False,
     neutral_highlights=False,
+    clipped_lights=False,
     partial_clipping=False,
     flat_shading=False,
     smooth_regions=False,
@@ -321,6 +335,7 @@ def restore_tiled(
     partial_clipping estimates locally flat, partly saturated channels from Bayer samples.
     smooth_regions reconciles flat radiance and contour bias with measured
     CFA sites on a sensor-anchored grid after blending.
+    clipped_lights restores the brightness of compact, jointly saturated cores.
     neutral_highlights reduces colour casts in jointly saturated white highlights.
     An optional visible-sensor xywh ROI retains the full-frame tile and batch
     geometry. Local edits receive aligned surrounding pixels before cropping.
@@ -422,7 +437,14 @@ def restore_tiled(
     if roi is not None:
         x, y, rw, rh = roi
         bounds = (x, y, x + rw, y + rh)
-        if apply_detail or partial_clipping or neutral_highlights or flat_shading or smooth_regions:
+        if (
+            apply_detail
+            or partial_clipping
+            or neutral_highlights
+            or clipped_lights
+            or flat_shading
+            or smooth_regions
+        ):
             # Partial clipping interpolates in 512-pixel blocks. Preserve
             # their boundaries and neighbours, including the shorter edge
             # block, to reproduce its FP32 interpolation at the same sites.
@@ -770,6 +792,7 @@ def restore_tiled(
             apply_detail=apply_detail,
             partial_clipping=partial_clipping,
             neutral_highlights=neutral_highlights,
+            clipped_lights=clipped_lights,
         )
     )
     if getattr(model, "trt_receipt", None) is not None:

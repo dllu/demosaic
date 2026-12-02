@@ -11,6 +11,8 @@ Each panel contains 256×256 native pixels. The coordinates below are top-left o
 | Helipad | (3728, 1712) | (9694, 3728) | Camera JPEG at upright (3724, 1714), aligned on the surrounding windows by integer translation |
 | Open sky | (5888, 3584) | (7822, 5888) | Central 256×256 pixels of the fixed 512×512 eastern sky crop |
 
+The 0.2.2 clipped-light replay reproduced both boards byte for byte. [Previous 0.2.1 receipt](ifc-methods-0.2.1.json) · [Fixed-set comparison](../clipped-lights/README.md#fixed-set-replay)
+
 ## Processing
 
 | Method | Reconstruction settings |

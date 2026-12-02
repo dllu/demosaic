@@ -165,6 +165,7 @@ def load_mode(name, checkpoint, expected_sha256):
         "refinement_precision": "float32",
         "fused_vst": device == "cuda",
         "smooth_regions": True,
+        "clipped_lights": True,
         "feather_overlap": fast,
         "residual_grain": fast,
         "trt_preview_limit": 16 if fast else None,
