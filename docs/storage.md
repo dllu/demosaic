@@ -1,5 +1,44 @@
 # Storage maintenance
 
+## Workstation cache layout
+
+The December 2 cleanup reduced the checkout's internal SSD allocation from
+**1.33 TiB to 58.7 GiB**. After verification, the internal SSD had **1.27 TiB
+free** and the external SSD had **96.5 GiB free**. SHA-256 readback and path
+checks cover all 331,254 relocated filenames.
+[Cleanup receipt and archive inventory hashes](results/storage-maintenance-20261202.json).
+
+On the training workstation, `runs/` and `checkpoints/` write to
+`/mnt/external/demosaic/workspace-cache/`. Source `scripts/env.sh` to put
+package downloads, Hugging Face models, PyTorch and CUDA compiler caches,
+published inference weights, TensorRT plans and temporary files on the same
+SSD. The script follows the checkout's `.cache/tool-cache` directory link.
+Checkouts without that link use their own `.cache`.
+
+Give new experiments an output under `runs/`. For a controller that requires
+a fresh `.cache/experiments/<label>`, create its external directory and link
+it **before** generating a plan that records resolved paths. For example,
+with `label` set to the new run's name, use these commands from the checkout.
+
+```bash
+mkdir "runs/${label:?set a new run label}"
+ln -sT "$(realpath "runs/$label")" ".cache/experiments/$label"
+```
+
+Large historical arrays, checkpoints and renders are readable at their original
+filenames through links into the workstation owner's archive at
+`/mnt/external/demosaic/ssd-cleanup-20261202/files/`.
+The tree below `files/` mirrors paths relative to the checkout's `.cache/`.
+Mount the external SSD before using those links. Archived payloads are
+read-only and identical files may share an inode and modification time. Copy
+a payload to a writable run directory before modifying it. Historical checks
+that compare resolved physical names can use the relocation inventory to
+identify the original location. Both standing fence caches and the fixed
+qualitative sources, including the Guangzhou RAF, JPEG and sidecar, stay
+on the internal SSD.
+
+## November 2026 cleanups
+
 The follow-up 2026-11-08 cleanup consolidated **133.724 GiB** of byte-identical
 archives: **133.589 GiB externally** and **0.135 GiB locally**. All 42,761
 original artifact paths survive in 11,829 read-only shared groups. It also

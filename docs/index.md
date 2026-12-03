@@ -13,3 +13,4 @@
 | Understand the model or reproduce the training data | [Overview diagrams](../README.md#how-it-works) · [Data preparation and sampling](training-pipeline.md) |
 | Export a linear DNG for darktable | [DNG export](dng-export.md) |
 | Reproduce research | [Research checkout](../research/README.md) · [Experiment status](experiments.md) · [Full report index](research-index.md) |
+| Find archived experiment artifacts or place a new run on the external SSD | [Workstation storage layout](storage.md) |

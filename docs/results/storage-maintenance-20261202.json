@@ -1,0 +1,428 @@
+{
+  "status": "complete",
+  "timestamp_local": "2026-12-02T23:12:12-08:00",
+  "checkout": "/home/dllu/proj/demosaic",
+  "archive_root": "/mnt/external/demosaic/ssd-cleanup-20261202",
+  "writable_cache_root": "/mnt/external/demosaic/workspace-cache",
+  "before": {
+    "project_allocated_bytes": 1460068892672,
+    "internal_available_bytes": 11569934336,
+    "external_available_bytes": 1180343087104
+  },
+  "after": {
+    "project_allocated_bytes": 63029833728,
+    "internal_available_bytes": 1391132753920,
+    "external_available_bytes": 103655428096
+  },
+  "project_allocation_reduction_bytes": 1397039058944,
+  "local_inventory": {
+    "eligible_inodes": 247023,
+    "eligible_original_paths": 331260,
+    "offloaded_original_paths": 331254,
+    "offloaded_original_inodes": 247021,
+    "offloaded_original_allocated_bytes": 1317475663872,
+    "offloaded_unique_archive_inodes": 227300,
+    "offloaded_distinct_content_and_permissions": 227300,
+    "source_logical_bytes_excluding_original_hardlinks": 1316597751731,
+    "archived_distinct_content_and_permissions_logical_bytes": 1189637830312,
+    "retained_eligible_allocated_bytes": 2629632,
+    "locally_pinned_fixed_inputs": {
+      "source_groups": 2,
+      "original_paths": 6,
+      "names": [
+        "bark",
+        "fur"
+      ]
+    },
+    "retained_eligible_by_suffix": {
+      ".npz": 2629632
+    },
+    "per_root_allocated_bytes_offloaded_and_retained": {
+      "adc-transfer": [
+        2656694272,
+        0
+      ],
+      "benchmarks": [
+        5571973120,
+        0
+      ],
+      "compact-proxy": [
+        10403721216,
+        0
+      ],
+      "current-quality-20261022-v1": [
+        289607680,
+        0
+      ],
+      "current-quality-20261023-v1": [
+        206528045056,
+        2629632
+      ],
+      "dino-preview-half": [
+        8082251776,
+        0
+      ],
+      "dng-headroom-v1": [
+        1232650240,
+        0
+      ],
+      "drunet-input-speed": [
+        3059920896,
+        0
+      ],
+      "encoder-precision": [
+        11415539712,
+        0
+      ],
+      "export-speed": [
+        14141980672,
+        0
+      ],
+      "flat-photometry": [
+        6731821056,
+        0
+      ],
+      "gb10-physical-forward": [
+        3027439616,
+        0
+      ],
+      "highlight-preview": [
+        4283895808,
+        0
+      ],
+      "malvar-native": [
+        10422644736,
+        0
+      ],
+      "native-corpus-100k": [
+        2837393408,
+        0
+      ],
+      "physical-speed": [
+        2447937536,
+        0
+      ],
+      "pretrained-rgb-v28-cpu-smoke": [
+        762011648,
+        0
+      ],
+      "quality-20261102": [
+        70452736000,
+        0
+      ],
+      "quality-20261103": [
+        138027417600,
+        0
+      ],
+      "quality-20261107": [
+        2653573120,
+        0
+      ],
+      "quality-20261108": [
+        6386212864,
+        0
+      ],
+      "quality-first-20261020": [
+        8103931904,
+        0
+      ],
+      "three-camera-current": [
+        3453603840,
+        0
+      ],
+      "tile-pipeline": [
+        5507854336,
+        0
+      ],
+      "trunk-geometry": [
+        5204692992,
+        0
+      ],
+      "unfolded-research": [
+        2564775936,
+        0
+      ],
+      "v120-block-depth": [
+        1348198400,
+        0
+      ],
+      "v120-headroom-v1": [
+        3717607424,
+        0
+      ],
+      "v120-precision-nov27": [
+        4896927744,
+        0
+      ],
+      "v120-precision-split-v1": [
+        2657288192,
+        0
+      ],
+      "v120-projection": [
+        3671904256,
+        0
+      ],
+      "v120-trt-v1": [
+        8439562240,
+        0
+      ],
+      "experiments": [
+        756493848576,
+        0
+      ]
+    }
+  },
+  "scratch": {
+    "fixture_directories_removed": 50,
+    "superseded_release_smoke_venv_exclusive_regular_file_bytes": 8517746688,
+    "fixture_removal_observed_free_delta_bytes": 59787677696,
+    "uv_report": "45,180 files, 21.1 GiB logical",
+    "uv_before_and_after_observed_free_delta_bytes": 5253214208
+  },
+  "existing_external_archives": {
+    "duplicate_allocated_bytes_reclaimed": 90164355072,
+    "duplicate_paths_consolidated": 1875
+  },
+  "verification": {
+    "readback_unique_inodes": 227302,
+    "readback_bytes": 1189640454876,
+    "all_relocated_paths_and_all_retained_candidates_checked": true,
+    "fixed_qualitative_sources_local_and_sha256_verified": [
+      "platform-noisy",
+      "platform-reference",
+      "cab-noisy",
+      "cab-reference",
+      "cab-noisy_camera_jpeg",
+      "cab-reference_camera_jpeg",
+      "bark",
+      "fur",
+      "commons-sheet",
+      "ifc-raf",
+      "ifc-jpg",
+      "ifc-edit"
+    ],
+    "current_checkpoint_parent_and_both_release_sha256_verified": true,
+    "offline_cpu_quality_cli": "96x96x3 uint16 TIFF, nonconstant output",
+    "file_readers": "Read relocated NPY, NPZ, TIFF and PyTorch container through the checkout filenames.",
+    "tests": "33 passed (compact project archives, fixed qualitative replay, quality recipe storage, version history and release inference)",
+    "environment": "External and checkout-local bootstrap, uv clear/recreate, package imports, resolution of all routed cache directories verified."
+  },
+  "storage_notes": [
+    "The inventory selects inactive regular payloads at least 48 hours old in the study roots listed by index.py. The threshold was 256 KiB for arrays, images, models and engines, and 16 MiB for JSON, JSONL and gzip files. Sources with extended attributes or hard links outside the inventory were excluded.",
+    "External files under files/ mirror original names relative to .cache/. The inventory records source permissions, mtimes and original hardlink groups. Distinct archived files with matching bytes and read permissions may share a read-only inode.",
+    "Historical directories, small receipt files, registered worktrees, the installed environment and protected inputs stay in the checkout. Some large receipt payloads are covered by the file relocation inventory.",
+    "The main project allocation is measured with du -sx -B1 and excludes linked external payloads. Filesystem-wide available space can also change from unrelated activity. Scratch and deduplication figures overlap transfer accounting and should not be added to the project allocation reduction."
+  ],
+  "evidence_files_relative_to_archive_root": [
+    {
+      "file": "README.md",
+      "bytes": 1058,
+      "sha256": "e04ac690d9429500ee6dc288e3a6abad547d876fab430e0fd73ff41f941114c3"
+    },
+    {
+      "file": "inventory.json.gz",
+      "bytes": 4196751,
+      "sha256": "b9c591c1ed10202c8ed6454f86dc3427881f2863f853a99366c1661b6fab97ac"
+    },
+    {
+      "file": "hashed.jsonl",
+      "bytes": 19425438,
+      "sha256": "c41123d8d672929ac332cde59f183d2760d6bc3b80a35084be1c36337f542066"
+    },
+    {
+      "file": "moved.jsonl",
+      "bytes": 47589276,
+      "sha256": "9350135d3b9b930bc3970319284f59362b44200aadd1ce7dbd3f88003f288074"
+    },
+    {
+      "file": "readback.jsonl",
+      "bytes": 42140185,
+      "sha256": "095d3398aa2016695637731e6060c995e25353cc5c71d12dc4b0b3ef68046969"
+    },
+    {
+      "file": "fixtures.jsonl",
+      "bytes": 4924,
+      "sha256": "e5be3c5606c8445c9a6cade91ba91fdb293fe8de0668fff888b31bf45a9d5334"
+    },
+    {
+      "file": "release-qa-venv.json",
+      "bytes": 3104,
+      "sha256": "dee7ab892c4d8f9aebc3c625b46ac8c1d6d6fb5f7925390b6d323dc69cfd62c0"
+    },
+    {
+      "file": "retire-release-venv.py",
+      "bytes": 2134,
+      "sha256": "3b875d8318ba52a3c8b2ae62edb01a474ac0644b913fba6d3cecb20894d949b0"
+    },
+    {
+      "file": "external-consolidation.jsonl",
+      "bytes": 1017623,
+      "sha256": "0d2d634f9200587f5ac4867f0bb41821c2d5a677d41698d242f3fc00e045ca27"
+    },
+    {
+      "file": "export-consolidation.jsonl",
+      "bytes": 24737,
+      "sha256": "914a14864c96cbce4318cd2255d12413a0fa90e58e509def133de46a88d10cab"
+    },
+    {
+      "file": "existing.jsonl",
+      "bytes": 4589470,
+      "sha256": "d753423168fbfee20a589137fdecf31708081dc63e36f15263de9df4fdb7be46"
+    },
+    {
+      "file": "existing-extra.jsonl",
+      "bytes": 316168,
+      "sha256": "58009cec150abcbab51e5c4052f2f78e4ce6bc7dde9882b2be8fd998177ada67"
+    },
+    {
+      "file": "existing-exports.jsonl",
+      "bytes": 13603,
+      "sha256": "4b9d1dec1bfcafc482c22b967789647fdd2c8d495952deccaad7d525b317a075"
+    },
+    {
+      "file": "overlap.jsonl",
+      "bytes": 2338109,
+      "sha256": "b85c98e1891654992b7b998bcfbfa12f6c711e912b90bf83a750bf25d98d73bf"
+    },
+    {
+      "file": "remaining-exports.jsonl",
+      "bytes": 2058084,
+      "sha256": "708e7500231ebf7935bf2ff649f192224fc11c6700a028add8f2a5ff1b3cc45f"
+    },
+    {
+      "file": "export-input.jsonl",
+      "bytes": 27005,
+      "sha256": "f60b8823e2673715536058917c54b3bdcd5a07fa59e0e900ff40bafad7421e5e"
+    },
+    {
+      "file": "runtime.jsonl",
+      "bytes": 1524,
+      "sha256": "793691999f36e627d5fd98fc1ea894133fae11b1660e06e6eba118b70eea933d"
+    },
+    {
+      "file": "runtime-tmp.jsonl",
+      "bytes": 110,
+      "sha256": "1c28654514911b367dbe2e15a69177cddcafd51c28b699f6a8286c860c3c7c01"
+    },
+    {
+      "file": "offload-pass1.log",
+      "bytes": 3035,
+      "sha256": "208bf588993459955b5dff932cc4bdfb8d1e1db68d1188debb7268ee5a0d24e6"
+    },
+    {
+      "file": "offload-next-other.log",
+      "bytes": 3278,
+      "sha256": "7ecf7fde3901deb5c4d586c1cd29435c252529a0835f53ab7b6bd822e87db490"
+    },
+    {
+      "file": "offload-next-old.log",
+      "bytes": 1919,
+      "sha256": "8543445acffe30611dc6e00d49adf0d3e3e23a0897b4b593010e3a6eb5cb278c"
+    },
+    {
+      "file": "offload-tail.log",
+      "bytes": 146,
+      "sha256": "ad1c109a2251ef82b4cc808715a53379d50d79ed0d4f926fdd43cf1f79d579bc"
+    },
+    {
+      "file": "pinned-local.jsonl",
+      "bytes": 1158,
+      "sha256": "5f6a7b356b78941942232b096bcbc82c844c8801a7423ec36506907ede006c84"
+    },
+    {
+      "file": "pin-fixed-inputs.py",
+      "bytes": 1647,
+      "sha256": "8581e4b7efe1891ea1009bab19053ae8de643f0499f57543e2ed8f454492945c"
+    },
+    {
+      "file": "offload-tail.py",
+      "bytes": 6504,
+      "sha256": "ab7faf527fc3fc2bb9f979cc82962f3fbf3d852034d99244221bf9ba00328cf1"
+    },
+    {
+      "file": "readback-tail.py",
+      "bytes": 821,
+      "sha256": "8bc7c81c78857a6c264fbc5a4645c236d07ad0866e80cd8e5f2ea919315446bf"
+    },
+    {
+      "file": "readback-tail.jsonl",
+      "bytes": 509,
+      "sha256": "7ada9c318b68c14e1adc8df04694d15fa92b5977e27943fe8d90b1249e85c505"
+    },
+    {
+      "file": "readback.log",
+      "bytes": 2294,
+      "sha256": "285a29f01b59e61a4302d570d1907f935f0dc74afb1e1c5d3320d61ecfca494b"
+    },
+    {
+      "file": "quality-smoke.log",
+      "bytes": 149,
+      "sha256": "8e8a62252f6fcbf14a4bce65911fe12d188ff45881d60629824dca7ed2a73c37"
+    },
+    {
+      "file": "reader-smoke.json",
+      "bytes": 1063,
+      "sha256": "23112d308ed7a3ae4d40892596f6eee78ca12b0c09e47fefcced0f94c27bc2e9"
+    },
+    {
+      "file": "verification-tests.log",
+      "bytes": 99,
+      "sha256": "b3812e2c49eeb1b2e847271385bf2bae9c20f86324b49b16dc22cdcce7a4d526"
+    },
+    {
+      "file": "history-release-research-path-tests.log",
+      "bytes": 99,
+      "sha256": "5110edcdae0984c01da8c296eec860f06f3323cafe4898165ff49a4cae968cc8"
+    },
+    {
+      "file": "index.py",
+      "bytes": 3409,
+      "sha256": "eeecea0af3c345aa27bea9a4e42bacfe11112daccf8345871643ae6e235d64a9"
+    },
+    {
+      "file": "offload.py",
+      "bytes": 5903,
+      "sha256": "2141e8709666030f8eed08a62e506d97cbef1bba50ca40ac30b362cd57783838"
+    },
+    {
+      "file": "offload-next.py",
+      "bytes": 6504,
+      "sha256": "3a555df78934b00f8db24d9c18f991ad25b4edb401752f29f2ab2e51e504ad71"
+    },
+    {
+      "file": "readback.py",
+      "bytes": 2044,
+      "sha256": "5bc7559fa49c2ec8e9207a1a29c91b3403e8dfcba3db8fd0b6d3c688ef397f47"
+    },
+    {
+      "file": "finish.py",
+      "bytes": 8213,
+      "sha256": "9bc6214018022c54448dd3493adb59f9624542fa8fc7d013917480b4381d3445"
+    },
+    {
+      "file": "compact-external.py",
+      "bytes": 3462,
+      "sha256": "7ee251232de4c4fbc86a571837d81041f3c30af636cbb326fc075499a3c347ca"
+    },
+    {
+      "file": "compact-exports.py",
+      "bytes": 3676,
+      "sha256": "2ec0de885344e47395347801bbd626a7800170bd76fa30c070530c35d288a54c"
+    },
+    {
+      "file": "fixtures.py",
+      "bytes": 1981,
+      "sha256": "9dea91bc83760ef90008b98bd99dcc7733ef26251836177efad5245fe591b518"
+    },
+    {
+      "file": "runtime.py",
+      "bytes": 2471,
+      "sha256": "1c87639984bc07664a7606beb6496904543e12f015f1f26af851ed21705816b2"
+    },
+    {
+      "file": "runtime-tmp.py",
+      "bytes": 2383,
+      "sha256": "7a836e567b688232eb0222d4f6aa4b1743dd8f7a86ad7fcfabb714d44deea9f4"
+    }
+  ]
+}
