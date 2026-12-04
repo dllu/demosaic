@@ -16,6 +16,8 @@ def main():
     parser.add_argument(
         "--direct", help="Native standalone CA run to compare with the previous joint fit"
     )
+    parser.add_argument("--spectral", help="Calibrated spectral measurement run label")
+    parser.add_argument("--previous-spectral", help="Matched spectral parent run label")
     args = parser.parse_args()
     output = args.output
     output.mkdir(parents=True, exist_ok=True)
@@ -29,6 +31,10 @@ def main():
     }
     if args.direct:
         runs["Direct CA"] = CACHE / "runs" / args.direct
+    if args.previous_spectral:
+        runs["Spectral parent"] = CACHE / "runs" / args.previous_spectral
+    if args.spectral:
+        runs["Spectral CA"] = CACHE / "runs" / args.spectral
     receipts = {name: load_json(path / "receipt.json") for name, path in runs.items()}
     for receipt in receipts.values():
         assert receipt["registry_sha256"] == digest and receipt["references_sha256"] == sha(

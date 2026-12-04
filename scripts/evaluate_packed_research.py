@@ -4,6 +4,7 @@ import argparse
 import gzip
 import hashlib
 import json
+import tempfile
 import time
 from collections import defaultdict
 from pathlib import Path
@@ -30,39 +31,68 @@ def sha(path):
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
-def primary(model, out):
+def _primary_batch(model, record):
+    stage, context = record["stage"], record["context"]
+    source = record["arrays"]
+    with np.load(source["path"]) as items:
+        batch = {k: torch.from_numpy(items[k]).cuda() for k in items.files}
+    noise = context["condition" if stage == "photo" else "noise"]
+    model.set_noise(noise["shot"], noise["read"])
+    value = model(*[batch[k] for k in ARGUMENTS])
+    metrics = numbers({k: v.cpu().tolist() for k, v in score(stage, value, batch).items()})
+    return [
+        dict(stage=stage, input_sha256=source["sha256"], **row)
+        for row in metric_rows_for(record, "candidate", metrics)
+        if row.get("kind") != "synthetic"
+    ]
+
+
+def primary(model, out, *, cache=None):
     if sha(CANONICAL) != INDEX_SHA:
         raise ValueError("Fixed evaluation inventory hash mismatch")
     records = json.loads(CANONICAL.read_text())["records"]
     scores = defaultdict(lambda: defaultdict(list))
+    if cache is not None:
+        cache.mkdir(parents=True, exist_ok=True)
     saved = out / "primary-rows.jsonl.gz"
-    with gzip.open(saved.with_suffix(".tmp"), "wt") as f:
-        for record in records:
-            stage, context = record["stage"], record["context"]
-            source = record["arrays"]
-            if sha(source["path"]) != source["sha256"]:
-                raise ValueError("Observation hash mismatch")
-            with np.load(source["path"]) as items:
-                batch = {k: torch.from_numpy(items[k]).cuda() for k in items.files}
-            noise = context["condition" if stage == "photo" else "noise"]
-            model.set_noise(noise["shot"], noise["read"])
-            value = model(*[batch[k] for k in ARGUMENTS])
-            metrics = numbers({k: v.cpu().tolist() for k, v in score(stage, value, batch).items()})
-            for row in metric_rows_for(record, "candidate", metrics):
-                if row.get("kind") == "synthetic":
-                    continue
-                metric = row["metrics"]["srgb_psnr" if stage == "photo" else "sensor_psnr"]
-                scores[stage][
-                    row["id"] if stage == "photo" else (row["scene"], row["pair"])
-                ].append(metric)
-                f.write(json.dumps(dict(stage=stage, input_sha256=source["sha256"], **row)) + "\n")
-    saved.with_suffix(".tmp").replace(saved)
-    expected = {"photo": (427, 28), "known": (8, 9), "unseen": (10, 9)}
-    for stage, (n, observations) in expected.items():
-        if len(scores[stage]) != n or any(
-            len(rows) != observations for rows in scores[stage].values()
-        ):
-            raise ValueError(f"Incomplete canonical {stage} panel")
+    with tempfile.TemporaryDirectory(dir=out, prefix=".primary-") as directory:
+        staging = Path(directory)
+        with gzip.open(staging / "primary-rows.jsonl.tmp", "wt") as f:
+            for index, record in enumerate(records):
+                source = record["arrays"]
+                if sha(source["path"]) != source["sha256"]:
+                    raise ValueError("Observation hash mismatch")
+                slot = cache / f"{index:05d}.json" if cache is not None else None
+                if slot is not None and slot.exists():
+                    cached = json.loads(slot.read_text())
+                    if cached["input"] != source["sha256"]:
+                        raise ValueError("Cached primary measurement refers to another input")
+                    rows = cached["rows"]
+                else:
+                    rows = _primary_batch(model, record)
+                    if slot is not None:
+                        # Publish within the cache filesystem so concurrent readers see
+                        # either the previous complete batch or the new complete batch.
+                        with tempfile.TemporaryDirectory(dir=slot.parent, prefix=".batch-") as temp:
+                            pending = Path(temp) / "rows.json"
+                            pending.write_text(
+                                json.dumps({"input": source["sha256"], "rows": rows}, allow_nan=False)
+                            )
+                            pending.replace(slot)
+                for row in rows:
+                    stage = row["stage"]
+                    metric = row["metrics"]["srgb_psnr" if stage == "photo" else "sensor_psnr"]
+                    scores[stage][
+                        row["id"] if stage == "photo" else (row["scene"], row["pair"])
+                    ].append(metric)
+                    f.write(json.dumps(row) + "\n")
+        expected = {"photo": (427, 28), "known": (8, 9), "unseen": (10, 9)}
+        for stage, (n, observations) in expected.items():
+            if len(scores[stage]) != n or any(
+                len(rows) != observations for rows in scores[stage].values()
+            ):
+                raise ValueError(f"Incomplete canonical {stage} panel")
+        (staging / "primary-rows.jsonl.tmp").replace(saved)
     return {
         "canonical_sha256": INDEX_SHA,
         "observations_sha256": sha(saved),

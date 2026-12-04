@@ -315,6 +315,9 @@ def restore_tiled(
     feather_overlap=False,
     residual_grain=False,
     trt_preview_limit=None,
+    lens_profile=None,
+    lens_grid_origin=(0, 0),
+    lens_sensor_shape=None,
     roi=None,
 ):
     """Return CPU float32 RGB and timing. `tile`/`overlap` use sensor pixels.
@@ -376,6 +379,8 @@ def restore_tiled(
         raise ValueError(f"Unknown compute precision {precision!r}")
     if self_ensemble not in ("none", "dihedral8"):
         raise ValueError(f"Unknown self-ensemble policy {self_ensemble!r}")
+    if lens_profile is not None and (cuda_graph or self_ensemble != "none"):
+        raise ValueError("Per-tile lens offsets require single-view eager inference")
     if refinement_precision is not None:
         model.set_refinement_precision(refinement_precision)
     device = torch.device(device)
@@ -711,6 +716,20 @@ def restore_tiled(
                     outputs = graphs[key](*inputs)
                     for name in graph_tiles[key]:
                         trt_engines[name].counts.tiles = trt_engines[name].tiles + len(current)
+                elif lens_profile is not None:
+                    from .spectral_ca import tile_offsets
+
+                    ox, oy = lens_grid_origin
+                    tile_origins = [(y + oy, x + ox) for y, x in current]
+                    maps = tile_offsets(
+                        tiles,
+                        tile_origins,
+                        lens_sensor_shape or (original_h, original_w),
+                        lens_profile,
+                    )
+                    outputs = predictor(
+                        tiles, variance, batch_colors, batch_wb, batch_matrix, lens_offsets=maps
+                    )
                 else:
                     outputs = predictor(tiles, variance, batch_colors, batch_wb, batch_matrix)
             outputs = outputs.float()

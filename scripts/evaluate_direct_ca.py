@@ -18,7 +18,7 @@ from demosaic.ca_data import CACorpus
 from demosaic.ca_direct import load_direct
 from demosaic.ca_edges import geometric
 from demosaic.ca_optics import observe
-from demosaic.cfa import color_indices, unpack
+from demosaic.cfa import color_indices, pack, unpack
 from demosaic.inference import restore_tiled
 from demosaic.precision import ieee_fp32
 from demosaic.release_models import MODES, checkpoint_path
@@ -75,7 +75,18 @@ def measure(image, truth):
     }
 
 
-def ca_panel(model, binding, out):
+def ca_panel(model, binding, out, *, spectral=False):
+    label = "Spectral CA" if spectral else "Direct CA"
+
+    def predict(raw, field, colors, wb, shot, read, matrix):
+        if not spectral:
+            return model(raw, field, colors, wb, shot, read)
+        model.set_noise(shot, read)
+        packed = pack(raw[:, None])
+        var = packed.clamp_min(0) * shot[:, None, None, None] + read[:, None, None, None]
+        camera = torch.as_tensor(matrix, device=raw.device, dtype=raw.dtype).reshape(-1, 3, 3)
+        return model(packed, var, colors, wb, camera, lens_offsets=field)
+
     cfg = json.loads(Path("configs/ca-corpus.json").read_text())
     assert sha(Path(cfg["manifest"])) == cfg["manifest_sha256"]
     parent, _, policy = load_mode("quality", checkpoint_path("quality"), MODES["quality"].sha256)
@@ -106,8 +117,8 @@ def ca_panel(model, binding, out):
             "Quality": q[:, 16:-16, 16:-16],
             "Q + geometric": torch.from_numpy(geometric(q.numpy(), (0, 0), roi, raw.shape, w)),
         }
-        for name, field in (("Direct CA", m), ("Zero field", m * 0), ("Reversed field", -m)):
-            image = model(raw.cuda()[None], field, *args)[0].cpu()
+        for name, field in ((label, m), ("Zero field", m * 0), ("Reversed field", -m)):
+            image = predict(raw.cuda()[None], field, *args, matrix)[0].cpu()
             predictions[name] = image[:, 16:-16, 16:-16]
             if name == "Zero field":
                 predictions["Direct then geometric"] = torch.from_numpy(
@@ -121,7 +132,7 @@ def ca_panel(model, binding, out):
             panels = [
                 ("Noisy CFA", bayer_crop(raw.numpy(), roi, wb, cam["pattern"])),
                 ("Q + geometric", predictions["Q + geometric"]),
-                ("Direct CA", predictions["Direct CA"]),
+                (label, predictions[label]),
                 ("Exact target", gt),
             ]
             board(
@@ -167,8 +178,9 @@ def ca_panel(model, binding, out):
             size,
             metadata=metadata,
         )
-        pred = model(raw, field, colors, wb, shot, read)[0].cpu()
-        zero = model(raw, field * 0, colors, wb, shot, read)[0].cpu()
+        matrix = torch.linalg.inv(metadata["camera_inverse"])
+        pred = predict(raw, field, colors, wb, shot, read, matrix)[0].cpu()
+        zero = predict(raw, field * 0, colors, wb, shot, read, matrix)[0].cpu()
         q = quality(
             raw[0].cpu().numpy(),
             colors[0].cpu(),
@@ -185,6 +197,26 @@ def ca_panel(model, binding, out):
         blue_grid = (yy + blue_dy, xx + blue_dx)
         cut = np.s_[:, 12:-12, 12:-12]
         truth = gt[0].cpu()[cut]
+        estimates = {
+            "Quality": q,
+            "Q + geometric": warp_rgb(q, red_grid, blue_grid),
+            "Direct then geometric": warp_rgb(zero, red_grid, blue_grid),
+            label: pred,
+            "Zero field": zero,
+        }
+        sharp_scores = {}
+        if spectral:
+            sharp_raw, *_, sharp = observe(
+                torch.from_numpy(canvas).cuda()[None],
+                torch.Generator(device="cuda").manual_seed(seed),
+                size,
+                target_sigma_subtract=0.45,
+            )
+            if not torch.equal(sharp_raw, raw):
+                raise ValueError("Changing the target changed the sensor observation")
+            sharp_scores["sharp_target_metrics"] = {
+                k: measure(a[cut], sharp[0].cpu()[cut]) for k, a in estimates.items()
+            }
         fresh_rows.append(
             {
                 "kind": kind,
@@ -199,30 +231,20 @@ def ca_panel(model, binding, out):
                 "read": read.item(),
                 "max_offset": float(field.abs().max()),
                 "optics": {k: v[0].cpu().tolist() for k, v in metadata.items()},
-                "metrics": {
-                    k: measure(a[cut], truth)
-                    for k, a in (
-                        ("Quality", q),
-                        ("Q + geometric", warp_rgb(q, red_grid, blue_grid)),
-                        ("Direct then geometric", warp_rgb(zero, red_grid, blue_grid)),
-                        ("Direct CA", pred),
-                        ("Zero field", zero),
-                    )
-                },
+                "metrics": {k: measure(a[cut], truth) for k, a in estimates.items()},
+                **sharp_scores,
             }
         )
 
-    def means(rr):
+    def means(rr, key="metrics"):
         return {
-            name: {
-                metric: float(np.mean([r["metrics"][name][metric] for r in rr])) for metric in mm
-            }
-            for name, mm in rr[0]["metrics"].items()
+            name: {metric: float(np.mean([r[key][name][metric] for r in rr])) for metric in mm}
+            for name, mm in rr[0][key].items()
         }
 
     report = {
         "checkpoint": binding,
-        "initialization": "random",
+        "initialization": "Quality backbone and new measurement path" if spectral else "random",
         "quality_control_sha256": MODES["quality"].sha256,
         "manifest_sha256": cfg["manifest_sha256"],
         "matched32": means(rows),
@@ -231,6 +253,14 @@ def ca_panel(model, binding, out):
         "rows": rows,
         "fresh_rows": fresh_rows,
     }
+    if spectral:
+        report["sharp_target_sigma_subtract"] = 0.45
+        report["sharp_fresh128"] = means(
+            [r for r in fresh_rows if r["kind"] == "photo"], "sharp_target_metrics"
+        )
+        report["sharp_procedural48"] = means(
+            [r for r in fresh_rows if r["kind"] == "procedural"], "sharp_target_metrics"
+        )
     (out / "optical.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
     print({k: report[k] for k in ("matched32", "fresh128", "procedural48")}, flush=True)
 
@@ -241,22 +271,71 @@ def main():
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--step", type=int, required=True)
+    parser.add_argument("--spectral", action="store_true")
+    parser.add_argument(
+        "--primary-cache", type=Path, help="Resume hash-bound per-batch fixed-panel measurements"
+    )
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     torch.set_num_threads(2)
-    model, digest = load_direct(args.checkpoint, "cuda")
+    if args.spectral:
+        from demosaic.spectral_ca import build_spectral
+
+        model, _ = build_spectral(args.checkpoint)
+        digest = sha(args.checkpoint)
+    else:
+        model, digest = load_direct(args.checkpoint, "cuda")
     binding = {"sha256": digest, "step": args.step, "weights": "EMA"}
     with torch.inference_mode(), ieee_fp32():
         if args.panel == "primary":
             start = time.monotonic()
-            report = primary(CanonicalAdapter(model), args.output)
+            cache = None
+            if args.primary_cache:
+                import hashlib
+
+                from evaluate_packed_research import INDEX_SHA
+
+                import demosaic
+
+                package = Path(demosaic.__file__).parent
+                sources = [
+                    Path(__file__),
+                    Path(__file__).with_name("evaluate_packed_research.py"),
+                    Path(__file__).with_name("collect_scene_primary_compact.py"),
+                    *(
+                        package / name
+                        for name in (
+                            "spectral_ca.py",
+                            "ca_direct.py",
+                            "model.py",
+                            "pretrained_rgb.py",
+                            "vst.py",
+                            "cfa.py",
+                            "precision.py",
+                        )
+                    ),
+                ]
+                identity = [
+                    digest,
+                    INDEX_SHA,
+                    torch.__version__,
+                    torch.cuda.get_device_name(),
+                    "CUDA IEEE FP32",
+                    *(sha(p) for p in sources),
+                ]
+                cache = (
+                    args.primary_cache / hashlib.sha256(json.dumps(identity).encode()).hexdigest()
+                )
+            report = primary(
+                model if args.spectral else CanonicalAdapter(model), args.output, cache=cache
+            )
             report.update(
                 checkpoint=binding, precision="CUDA IEEE FP32", seconds=time.monotonic() - start
             )
             (args.output / "primary.json").write_text(json.dumps(report, indent=2) + "\n")
             print(report["means"], flush=True)
         else:
-            ca_panel(model, binding, args.output)
+            ca_panel(model, binding, args.output, spectral=args.spectral)
 
 
 if __name__ == "__main__":

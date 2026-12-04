@@ -1,5 +1,7 @@
 """Joint CFA reconstruction using radial lens geometry, a learned inverse and material fits."""
 
+from concurrent.futures import ThreadPoolExecutor
+
 import numpy as np
 import torch
 from scipy.ndimage import gaussian_filter, map_coordinates
@@ -165,9 +167,12 @@ def refine_profile(raw, pattern, profile, shot, read):
     masks = phases[gy % 2, gx % 2]
     den = [gaussian_filter((masks == c).astype("f"), 1.25) for c in range(3)]
     step = np.hypot(w, h) / 2
-    fits = [[], []]
-    for y in np.unique(np.linspace(0, h - size, 20).astype(int) // 2 * 2):
-        for x in np.unique(np.linspace(0, w - size, 26).astype(int) // 2 * 2):
+    rows_y = np.unique(np.linspace(0, h - size, 20).astype(int) // 2 * 2)
+    columns = np.unique(np.linspace(0, w - size, 26).astype(int) // 2 * 2)
+
+    def fit_row(y):
+        row_fits = [[], []]
+        for x in columns:
             region = raw[y : y + size, x : x + size]
             pos = np.array([x + size / 2 - w / 2, y + size / 2 - h / 2])
             dist = np.linalg.norm(pos)
@@ -182,7 +187,7 @@ def refine_profile(raw, pattern, profile, shot, read):
             ref = channels[1][cut]
             if np.mean(ref**2) < max(1e-10, 0.5 * (shot * max(0, float(region.mean())) + read)):
                 continue
-            for c, rows in zip((0, 2), fits):
+            for c, rows in zip((0, 2), row_fits):
                 dx, dy = profile.offset(x + gx[cut], y + gy[cut], raw.shape, c)
                 xx, yy = gx[cut] + dx, gy[cut] + dy
                 a = channels[c]
@@ -202,6 +207,15 @@ def refine_profile(raw, pattern, profile, shot, read):
                     if curvature > 0.002:
                         peak = offsets[k] + 0.25 * (scores[k + 1] - scores[k - 1]) / curvature
                         rows.append((dist / step, peak, curvature * (scores[k] - 0.87)))
+        return row_fits
+
+    fits = [[], []]
+    # Patches are independent. Ordered collection preserves the original
+    # floating-point order in the robust radial least-squares fit below.
+    with ThreadPoolExecutor(max_workers=min(4, len(rows_y))) as pool:
+        for row_fits in pool.map(fit_row, rows_y):
+            for values, observations in zip(fits, row_fits):
+                values.extend(observations)
     knots = np.unique(np.r_[profile.radii, np.linspace(0, 1, 13)])
     tables = []
     details = {"counts": [len(rows) for rows in fits], "radial_residual_px": []}

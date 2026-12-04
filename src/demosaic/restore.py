@@ -24,7 +24,7 @@ def parser():
     infer.add_argument("input", type=Path)
     infer.add_argument("output", type=Path, help="Linear camera RGB TIFF")
     infer.add_argument(
-        "--mode", choices=(*MODES, "direct-ca"), default="fast", help="Default: fast"
+        "--mode", choices=(*MODES, "direct-ca", "spectral-ca"), default="fast", help="Default: fast"
     )
     infer.add_argument("--preview", type=Path, help="Also write a viewable sRGB16 TIFF")
     infer.add_argument(
@@ -127,6 +127,28 @@ def load_mode(name, checkpoint, expected_sha256):
     """Load and verify an endpoint with the same runtime used by the public command."""
     from importlib.util import find_spec
 
+    if name == "spectral-ca":
+        import hashlib
+
+        from safetensors import safe_open
+
+        from .spectral_ca import build_spectral
+
+        if find_spec("scipy") is None:
+            raise ValueError("Install the ca extra with uv sync --locked --extra ca")
+        with checkpoint.open("rb") as handle:
+            digest = hashlib.file_digest(handle, "sha256").hexdigest()
+        if digest != expected_sha256:
+            raise ValueError("Spectral CA checkpoint hash mismatch")
+        with safe_open(checkpoint, framework="pt") as f:
+            md = f.metadata()
+        if md["parent"] != MODES["quality"].sha256:
+            raise ValueError("Unexpected Spectral CA backbone")
+        model, options = build_spectral(checkpoint)
+        if model.measurements.harmonics and options["device"] == "cuda":
+            options.update(tile=768, overlap=32, batch_size=2)
+        return model, {"loaded_sha256": digest, "step": int(md["step"])}, options
+
     if name == "direct-ca":
         import torch
         from safetensors import safe_open
@@ -206,30 +228,35 @@ def restore(args):
         raise ValueError("--ca-weights requires --joint-ca")
     if args.joint_ca and args.mode != "quality":
         raise ValueError("--joint-ca requires --mode quality")
-    from .release_models import DIRECT_CA_SHA256
+    from .release_models import DIRECT_CA_SHA256, SPECTRAL_CA_SHA256
 
     direct = args.mode == "direct-ca"
+    spectral = args.mode == "spectral-ca"
+    expected = (
+        SPECTRAL_CA_SHA256 if spectral else DIRECT_CA_SHA256 if direct else MODES[args.mode].sha256
+    )
     checkpoint = checkpoint_path(args.mode)
     linear, sidecar, *preview = destinations(args, checkpoint)
     with ThreadPoolExecutor(max_workers=1) as pool:
         observation = pool.submit(read_observation, args)
-        model, state, options = load_mode(
-            args.mode, checkpoint, DIRECT_CA_SHA256 if direct else MODES[args.mode].sha256
-        )
+        model, state, options = load_mode(args.mode, checkpoint, expected)
         raw, meta, pattern, wb, matrix, flip, shot, read, method = observation.result()
     from .cfa import color_indices
     from .inference import restore_tiled
     from .io import write_preview16, write_rgb16
 
     restore_image = restore_tiled
-    if direct:
+    if direct or spectral:
         from .ca_direct import capture_field, restore_direct
 
         field, calibration = capture_field(
             args.input, raw, pattern, shot, read, camera=meta is not None
         )
-        restore_image = restore_direct
-        options["profile"] = field
+        if direct:
+            restore_image = restore_direct
+            options["profile"] = field
+        else:
+            options["lens_profile"] = field
     if args.joint_ca:
         from importlib.util import find_spec
 
@@ -254,7 +281,13 @@ def restore(args):
         roi=args.roi,
         **options,
     )
-    if direct:
+    if spectral:
+        stats["joint_ca"] = {
+            "profile": vars(field),
+            "method": "spectral-ca",
+            "backbone_sha256": MODES["quality"].sha256,
+        }
+    if direct or spectral:
         stats["joint_ca"].update(calibration)
     if args.joint_ca:
         stats["joint_ca"]["component_sha256"] = component_sha

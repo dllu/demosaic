@@ -44,9 +44,25 @@ def displacement(u, v, half_diagonal, coeff, inverse=False):
 
 
 @torch.no_grad()
-def observe(canvas, generator, size=64, *, metadata=None):
+def observe(
+    canvas,
+    generator,
+    size=64,
+    *,
+    metadata=None,
+    target_sigma_subtract=0.0,
+    noise_profile=None,
+    ideal_lens=False,
+    target_headroom=False,
+    exposure_stops=(-3, 2),
+    native_sampling=False,
+):
     """Input HWC uint16 linear sRGB; return mosaic, geometry, camera and aligned sensor target."""
     device = canvas.device
+    if native_sampling:
+        if not ideal_lens:
+            raise ValueError("Native source pixels require an ideal lens")
+        canvas = canvas.repeat_interleave(2, 1).repeat_interleave(2, 2)
     batch, high, width, channels = canvas.shape
     if high != width or channels != 3 or high < 2 * size + 44 or size % 8:
         raise ValueError("Expected a square 2x linear RGB canvas with an optical guard border")
@@ -63,18 +79,23 @@ def observe(canvas, generator, size=64, *, metadata=None):
     camera = camera + torch.diag_embed(1 - camera.sum(2))
     wb = 2 ** (draw(3) * 2.5 - 0.6)
     wb[:, 1] = 1
-    exposure = 2 ** (draw(1, 1, 1) * 5 - 3)
+    lo, hi = exposure_stops
+    exposure = 2 ** (draw(1, 1, 1) * (hi - lo) + lo)
     scene = canvas.permute(0, 3, 1, 2).float() / 65535
     radiance = (camera @ scene.flatten(2)).reshape_as(scene) * exposure / wb[:, :, None, None]
 
     # Target is an aligned, finite-aperture exposure. An achromatic optical
-    # floor survives in the target. Channel-dependent excess blur belongs to the lens.
+    # floor can be reduced in the target. Excess blur belongs to the observed lens.
     floor = draw(1) * 0.45
     extra = (draw(1) ** 1.25) * 1.6 * (0.65 + 0.7 * draw(3))
     extra *= draw(1) > 0.16
+    if ideal_lens:
+        floor.zero_()
+        extra.zero_()
     sigma = (floor.square() + extra.square()).sqrt()
     lens = optical_blur(radiance, sigma)
-    target_planes = optical_blur(radiance, floor.expand(-1, 3))
+    target_sigma = (floor - target_sigma_subtract).clamp_min(0)
+    target_planes = optical_blur(radiance, target_sigma.expand(-1, 3))
     sensor_hw = torch.tensor([[4000, 6000], [6336, 9504], [8746, 11662]], device=device)[
         integer(0, 3)
     ]
@@ -84,6 +105,8 @@ def observe(canvas, generator, size=64, *, metadata=None):
     diag = center.norm(dim=1)[:, None, None, None]
     coeff = (draw(2, 2) * 2 - 1) * torch.tensor([3.6, 1.8], device=device)
     coeff *= draw(1, 1) > 0.15
+    if ideal_lens:
+        coeff.zero_()
     supplied = coeff * (0.80 + 0.4 * draw(2, 1))
     # Transform subpixel centers first, then integrate four quadrature samples.
     axis = (torch.arange(2 * size, device=device) + 0.5) * 0.5 - 0.5
@@ -93,6 +116,8 @@ def observe(canvas, generator, size=64, *, metadata=None):
     dx = torch.stack((dx[:, 0], zero, dx[:, 1]), 1)
     dy = torch.stack((dy[:, 0], zero, dy[:, 1]), 1)
     start = integer(22, high - 2 * size - 21, 2)[:, :, None, None]
+    if native_sampling:
+        start = (start // 2) * 2
     sy, sx = torch.meshgrid(
         torch.arange(size * 2, device=device), torch.arange(size * 2, device=device), indexing="ij"
     )
@@ -106,7 +131,9 @@ def observe(canvas, generator, size=64, *, metadata=None):
     ).reshape(batch, 3, 2 * size, 2 * size)
     rows = torch.arange(batch, device=device)[:, None, None]
     target = target_planes.permute(0, 2, 3, 1)[rows, sy[:, 0], sx[:, 0]].permute(0, 3, 1, 2)
-    target = F.avg_pool2d(target, 2).clamp(0, 1)
+    target = F.avg_pool2d(target, 2)
+    if not target_headroom:
+        target = target.clamp(0, 1)
     obs = F.avg_pool2d(obs, 2)
     phases = torch.tensor([["RGB".index(c) for c in p] for p in PATTERNS], device=device)[
         integer(0, 4)
@@ -118,6 +145,9 @@ def observe(canvas, generator, size=64, *, metadata=None):
     read = ((0.7 + 4.3 * draw()) / capacity) ** 2
     quiet = draw() < 0.09
     shot, read = shot.masked_fill(quiet, 0), read.masked_fill(quiet, 0)
+    if noise_profile is not None:
+        shot, read = (torch.full_like(shot, v) for v in noise_profile)
+        quiet = shot == 0
     signal = (
         torch.poisson(clean / shot[:, None, None].clamp_min(1e-10), generator=generator)
         * shot[:, None, None]
@@ -145,7 +175,7 @@ def observe(canvas, generator, size=64, *, metadata=None):
             coefficients=coeff,
             supplied_coefficients=supplied,
             sensor_sigma=sigma,
-            target_sigma=floor,
+            target_sigma=target_sigma,
             subpixel_origin_xy=start,
             adc_levels=levels,
             black=black,
