@@ -100,6 +100,7 @@ def main():
     }
     q_condition = {k: v["scale-long100k"] for k, v in q["per_condition_srgb_PSNR"].items()}
     result = {}
+    scored = {}
     parent_name, parent = "Quality", quality
     for name in args.endpoints:
         scores, conditions, receipt = read_endpoint(args.root, name, q)
@@ -116,6 +117,23 @@ def main():
                 for k in ("known", "unseen")
             },
         }
+        scored[name] = scores
+        composition = args.root / name / "composition.json"
+        if composition.exists():
+            recorded = read(composition)["sources"]
+            components = {}
+            for source in ("context", "directional", "chromatic"):
+                digest = recorded[source + "_source_sha256"]
+                labels = [
+                    label for label, row in result.items() if row["checkpoint"]["sha256"] == digest
+                ]
+                if len(labels) != 1:
+                    raise ValueError(f"Missing scored {source} component for {name}")
+                label = labels[0]
+                components[label] = {
+                    k: compare_scores(values, scored[label][k]) for k, values in scores.items()
+                }
+            result[name]["against_composed_parents"] = components
         parent_name, parent = name, scores
     args.output.write_text(
         json.dumps(

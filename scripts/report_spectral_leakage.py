@@ -16,6 +16,7 @@ LABELS = {
     "spectral-ca-context": "Spatial support",
     "spectral-ca-directional": "Directional model",
     "spectral-ca-chromatic": "Chromatic support",
+    "spectral-ca-boundary": "Boundary model",
 }
 COLORS = ("#425466", "#af542f", "#80649f", "#247e80", "#1464a5", "#527a38")
 

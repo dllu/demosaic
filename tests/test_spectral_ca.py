@@ -427,3 +427,32 @@ def test_optical_readout_uses_each_pixels_displacement_and_skips_absent_geometry
     result = model(raw, raw, c, lens_offsets=field)
     torch.testing.assert_close(result[..., :8], torch.full_like(result[..., :8], 0.25))
     assert torch.count_nonzero(result[..., 8:]) == 0
+
+
+def test_boundary_support_conditions_on_which_side_of_an_edge_contains_photons():
+    from demosaic.spectral_support import BoundarySpectralSupport
+
+    class UnitGain(torch.nn.Module):
+        def forward(self, template, *args):
+            return torch.ones_like(template[:, :1])
+
+    gate = BoundarySpectralSupport()
+    gate.learned = UnitGain()
+    template = torch.ones(1, 4, 47, 74)
+    variance = torch.full_like(template, 0.03)
+    colors = torch.tensor([[2, 1, 1, 0]])
+    blank = gate(template * 0, template * 0, variance, colors)
+    torch.testing.assert_close(blank[:, 1], torch.ones_like(blank[:, 1]))
+    torch.testing.assert_close(blank[:, 0], torch.full_like(blank[:, 0], 0.78))
+    torch.testing.assert_close(blank[:, 2], blank[:, 0])
+
+    measured = template.clone()
+    measured[..., 35:] = 0
+    response = gate(template, measured, variance, colors)
+    assert response.shape == (1, 3, 47, 74)
+    assert (response[0, :, 23, 27] > 1.3).all()
+    assert (response[0, :, 23, 43] < 0.65).all()
+    order = [3, 2, 1, 0]
+    torch.testing.assert_close(
+        response, gate(template[:, order], measured[:, order], variance[:, order], colors[:, order])
+    )

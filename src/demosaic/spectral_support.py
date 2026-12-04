@@ -1,5 +1,7 @@
 """Local evidence for repeating detail and a noise-conditioned Bayer reconstruction readout."""
 
+import math
+
 import torch
 from torch import nn
 from torch.nn import functional as F
@@ -242,3 +244,87 @@ class ChromaticSpectralSupport(nn.Module):
         )
         # Opponent-color detail may legitimately have the opposite sign in red or blue.
         return 0.7 + 1.7 * self.net(torch.cat(features, 1)).tanh()
+
+
+class BoundarySpectralSupport(nn.Module):
+    """Combine learned directional evidence with the likelihood of a finite wire on each color."""
+
+    def __init__(self):
+        super().__init__()
+        self.learned = SpatialSpectralSupport()
+        radius = 19
+        axis = torch.arange(-radius, radius + 1, dtype=torch.float32)
+        y, x = torch.meshgrid(axis, axis, indexing="ij")
+        masks = [torch.ones_like(x), torch.zeros_like(x)]
+        active = [True, False]
+        for orientation in range(8):
+            angle = orientation * math.pi / 4
+            position = x * math.cos(angle) + y * math.sin(angle)
+            for distance in (-13.0, -8.5, -4.5, -1.5, 1.5, 4.5, 8.5, 13.0):
+                masks.append(position > distance)
+                active.append(distance < 0)
+        self.register_buffer("masks", torch.stack(masks)[:, None].float(), persistent=False)
+        self.register_buffer("central", torch.tensor(active)[None, :, None, None], persistent=False)
+        priors = [math.log(0.25)] * 2 + [math.log(0.5 / (len(masks) - 2))] * (len(masks) - 2)
+        self.register_buffer(
+            "log_prior", torch.tensor(priors)[None, :, None, None], persistent=False
+        )
+
+    @staticmethod
+    def log_evidence(cross, energy, mean, variance):
+        """Gaussian marginal log likelihood relative to a zero-amplitude wire."""
+        scale = 1 + variance * energy
+        return (
+            mean * cross + 0.5 * variance * cross.square() - 0.5 * energy * mean**2
+        ) / scale - 0.5 * scale.log()
+
+    def forward(self, template, observed, variance, colors):
+        indices = colors.argsort(dim=1, stable=True)[:, :, None, None].expand_as(template)
+
+        def color_sums(values):
+            ordered = values.gather(1, indices)
+            return torch.cat(
+                (ordered[:, :1], ordered[:, 1:3].sum(1, keepdim=True), ordered[:, 3:]), 1
+            )
+
+        cross = color_sums(template * observed / variance)
+        energy = color_sums(template.square() / variance)
+        h, w = template.shape[-2:]
+        stats = torch.cat((cross, energy), 1)
+        # The full, empty, and 64 half-plane hypotheses use precisely the same
+        # detector observations. Zero outside the detector contributes no evidence.
+        pooled = F.conv2d(
+            stats.reshape(-1, 1, h, w), self.masks, stride=3, padding=self.masks.shape[-1] // 2
+        )
+        pooled = pooled.reshape(len(stats), 6, *pooled.shape[1:])
+        cross, energy = pooled[:, :3], pooled[:, 3:].clamp_min(0)
+        gx, ge = cross[:, 1], energy[:, 1]
+        green_likelihood = self.log_evidence(gx, ge, 1.0, 0.6)
+        green = ((gx + 1) / (ge + 1)).clamp(0.15, 3)
+        common = self.log_evidence(cross, energy, green[:, None], 0.18**2)
+        independent = self.log_evidence(cross, energy, 0.0, 1.3**2)
+        color_models = torch.stack(
+            (
+                torch.full_like(cross, math.log(0.22)),
+                common + math.log(0.56),
+                independent + math.log(0.22),
+            )
+        )
+        evidence = color_models.logsumexp(0)
+        # The optical PSF and template estimation correlate nearby measurements.
+        location = (
+            0.5 * (green_likelihood + evidence[:, 0] + evidence[:, 2]) + self.log_prior
+        ).softmax(1) * self.central
+        probabilities = color_models.softmax(0)
+        shared_mean = (green[:, None] + 0.18**2 * cross) / (1 + 0.18**2 * energy)
+        separate_mean = (1.3**2 * cross) / (1 + 1.3**2 * energy)
+        ratio = (probabilities[1] * shared_mean + probabilities[2] * separate_mean) / green[:, None]
+        ratio = torch.cat((ratio[:, :1], torch.ones_like(ratio[:, :1]), ratio[:, 2:]), 1)
+        gain = (location[:, None] * ratio.clamp(-1.3, 2.6)).sum(2)
+        # The strided hypotheses are centered at packed coordinates 0, 3, 6, ...
+        size = (3 * (gain.shape[-2] - 1) + 1, 3 * (gain.shape[-1] - 1) + 1)
+        sampled = F.interpolate(gain, size=size, mode="bilinear", align_corners=True)
+        posterior = F.pad(sampled, (0, (w - 1) % 3, 0, (h - 1) % 3), mode="replicate")
+        return self.learned(template, observed, variance, colors) * (
+            0.5 + posterior.clamp(-0.5, 1.5)
+        )

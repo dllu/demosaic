@@ -531,6 +531,7 @@ def build_spectral(path=None, *, confirm=True):
             model.measurements.directional_support = True
         if support_kind:
             from .spectral_support import (
+                BoundarySpectralSupport,
                 ChromaticSpectralSupport,
                 LocalSpectralSupport,
                 SensorReadout,
@@ -541,11 +542,12 @@ def build_spectral(path=None, *, confirm=True):
                 "local-v2": LocalSpectralSupport,
                 "spatial-v3": SpatialSpectralSupport,
                 "chromatic-v5": ChromaticSpectralSupport,
+                "boundary-v1": BoundarySpectralSupport,
             }
             if support_kind not in classes:
                 raise ValueError(f"Unknown spectral support model {support_kind!r}")
             model.measurements.finite_aperture = support_kind != "local-v2"
-            model.calibrated_detail_only = support_kind == "chromatic-v5"
+            model.calibrated_detail_only = support_kind in ("chromatic-v5", "boundary-v1")
 
             model.measurements.support = classes[support_kind]().to(policy["device"])
             model.measurements.condition_optics = True
