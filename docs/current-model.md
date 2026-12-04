@@ -2,6 +2,8 @@
 
 **Fast** is the default for full-size camera files. **Quality** is the slower mode for photographs where fine texture matters most. Both use the original Bayer samples and the same frozen DINOv3 encoder. Their restoration networks have different weights.
 
+**Spectral CA** is an opt-in alternative for repeating detail under strong noise. It uses per-position calibration on the RAW measurements and the full Quality backbone. The released endpoint recovers 60–93% of the ISO 100 cab-mesh contrast in both directions under the two noise priors. Some left-side windows are substantially weaker and the right intersections appear too round. The overcast sky stays visually close to Quality. The new training preserves highlight headroom on bright photos. Standard-panel results are 37.094 dB on 427 photos and 54.194 / 53.767 dB on known / unseen cameras. Three 102 MP cab exports took a median 28.86 s versus 30.82 s for Quality on the same GB10. A 475×244 plaque ROI took 5.43 s versus 4.63 s. [Measured contrast, ordinary photos and blank-field controls](comparisons/spectral-ca/README.md)
+
 **Direct CA** is the opt-in mode for photographs with visible lateral chromatic aberration. It uses per-pixel red and blue lens displacement during reconstruction. It retains measured shading across the plaque stars and separates the date and shields better than Quality with the same geometric correction. On 128 held-out photos with simulated optics it gains 1.67 dB over applying CA correction after the same network. On the general 427-photo test it scores 33.29 dB, with higher noise and weaker low-light texture than Quality. The earlier `--joint-ca` material fit flattened all three stars. [Plaque, optical controls and standing scenes](comparisons/direct-ca/README.md) · [Historical material fit](comparisons/celebration/README.md)
 
 | | Fast | Quality |
@@ -23,6 +25,7 @@ Fast and Quality protect the cores of small lights when every Bayer phase clips.
 | Release weight | SHA256 | Training and evaluation record |
 | --- | --- | --- |
 | `fast.safetensors` | `8bc0a42fb0a27f6d7c629ab1d420404ac0ce41721a24418c80828c0c72507e8d` | [Nine-block endpoint](native-corpus-100k.md#completed-100000-update-retrain) |
+| `spectral-ca-measured.safetensors` | `bb8498ee6278e68a84a0e87d9c9ac5f1b65b07aa10dcf94c4b87f10b9d582a8b` | [Bundled EMA optical and decoder weights on the Quality backbone](comparisons/spectral-ca/README.md) |
 | `ca-direct-v1.safetensors` | `288d93c4792f3050c33792cde8278afae80e9efe2335e20fd1a33c17e2ab71f7` | [Standalone model, bundled EMA](comparisons/direct-ca/README.md) |
 | `quality.safetensors` | `9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09` | [Full-trunk endpoint](full-corpus-long100k.md) |
 

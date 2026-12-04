@@ -4,7 +4,7 @@ Give `demosaic infer` an ordinary 2×2 Bayer RAW and a destination ending in `.t
 
 ## Install
 
-The lockfile targets Python 3.12+ and CUDA 13 on Linux. Install ExifTool (the `libimage-exiftool-perl` package on Debian/Ubuntu) for RAW camera and ISO metadata. For Fast or Quality, request access to Meta's frozen feature encoder and authenticate with `hf auth login` after installation or set `HF_TOKEN`. [DINOv3 ConvNeXt-Small](https://huggingface.co/facebook/dinov3-convnext-small-pretrain-lvd1689m)
+The lockfile targets Python 3.12+ and CUDA 13 on Linux. Install ExifTool (the `libimage-exiftool-perl` package on Debian/Ubuntu) for RAW camera and ISO metadata. For Fast, Quality or Spectral CA, request access to Meta's frozen feature encoder and authenticate with `hf auth login` after installation or set `HF_TOKEN`. [DINOv3 ConvNeXt-Small](https://huggingface.co/facebook/dinov3-convnext-small-pretrain-lvd1689m)
 
 ```sh
 git clone --filter=blob:none --sparse https://github.com/dllu/demosaic.git
@@ -15,7 +15,7 @@ uv sync --locked --extra fast
 .venv/bin/demosaic infer photo.raf photo-quality.tiff --mode quality
 ```
 
-For Quality alone, use `uv sync --locked`. The sparse checkout skips the large research galleries. Source version 0.2.2 includes the smooth-sky and clipped-light corrections. The original `models-1` wheel contains version 0.2.0. These Fast and Quality versions use the same published checkpoints. [Clipped-light comparison](comparisons/clipped-lights/README.md)
+For Quality alone, use `uv sync --locked`. The sparse checkout skips the large research galleries. Use the current source checkout for Spectral CA and Direct CA. Source version 0.2.2 also includes the smooth-sky and clipped-light corrections. The original `models-1` wheel contains version 0.2.0. These Fast and Quality versions use the same published checkpoints. [Clipped-light comparison](comparisons/clipped-lights/README.md)
 
 The first Fast or Quality export downloads the chosen restoration checkpoint and the pinned DINOv3 weights. Fast also builds tile engines for the local GPU. The first engine build and priming export took about 109 s on the GB10. Subsequent launches reuse the plans. Disk caches must be writable. [Cold and warm timings](native-corpus-budget.md)
 
@@ -52,6 +52,8 @@ Direct CA predicts linear camera RGB directly from the Bayer mosaic. Each red an
 uv sync --locked --extra ca
 .venv/bin/demosaic infer photo.raf corrected.tiff --mode direct-ca
 ```
+
+For repeating detail in a dark capture, run `.venv/bin/demosaic infer photo.raf restored.tiff --mode spectral-ca` with the same CA extra. It uses the Quality checkpoint and pinned DINOv3 encoder together with bundled optical and decoder weights. It estimates the red/blue displacement on the full frame, including when exporting a crop. [Cab mesh, independent gap and sky checks](comparisons/spectral-ca/README.md)
 
 The earlier `--mode quality --joint-ca` reproduces the material-fit experiment. That fit flattens some shaded surfaces, including the plaque stars. [Direct CA comparison and scope](comparisons/direct-ca/README.md) · [Historical material-fit report](comparisons/celebration/README.md)
 

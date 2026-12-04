@@ -125,7 +125,10 @@ def test_packed_history_binds_all_four_comparable_endpoints_and_composed_flow():
 def test_native_corpus_history_reproduces_the_source_bound_registry():
     points, evidence = history.collect_native_corpus()
     assert [point["step"] for point in points] == [1000, 5000, 18_000, 50_000, 100_000]
-    path = history.REPO / f"docs/results/version-PSNR-history-corpus-v{history.CORPUS_REGISTRY_VERSION}.json"
+    path = (
+        history.REPO
+        / f"docs/results/version-PSNR-history-corpus-v{history.CORPUS_REGISTRY_VERSION}.json"
+    )
     registry = json.loads(path.read_text())
     assert points and all(point in registry["points"] for point in points)
     assert all(item in registry["sources"] for item in evidence)
@@ -134,7 +137,25 @@ def test_native_corpus_history_reproduces_the_source_bound_registry():
 
 def test_direct_ca_history_binds_canonical_rows_and_the_distributed_model():
     points, sources = history.collect_direct_ca()
-    path = history.REPO / f"docs/results/version-PSNR-history-corpus-v{history.CORPUS_REGISTRY_VERSION}.json"
+    path = (
+        history.REPO
+        / f"docs/results/version-PSNR-history-corpus-v{history.CORPUS_REGISTRY_VERSION}.json"
+    )
     registry = json.loads(path.read_text())
+    assert len(points) == 1 and points[0] in registry["points"]
+    assert all(source in registry["sources"] for source in sources)
+
+
+@pytest.mark.parametrize(
+    "endpoint", [key for key in history.CA_ENDPOINTS if key.startswith("spectral-ca")]
+)
+def test_spectral_endpoint_binds_parent_and_all_standard_panels(endpoint):
+    points, sources = history.collect_direct_ca(endpoint)
+    directory = history.REPO / "docs/results"
+    registry = json.loads(
+        (
+            directory / f"version-PSNR-history-corpus-v{history.CORPUS_REGISTRY_VERSION}.json"
+        ).read_text()
+    )
     assert len(points) == 1 and points[0] in registry["points"]
     assert all(source in registry["sources"] for source in sources)

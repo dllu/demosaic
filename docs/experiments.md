@@ -1,12 +1,13 @@
 # Experiment status and workflow
 
-Reviewed December 3, 2026. This page tracks research outcomes and the next
+Reviewed December 4, 2026. This page tracks research outcomes and the next
 questions. Fast and Quality use DINO-guided restoration. Direct CA is a standalone Bayer model with explicit lens geometry. Use the [model guide](current-model.md) for inference and the [research checkout](../research/README.md) to replay earlier workflows. The individual reports retain exact measurements, native comparisons and receipts.
 
 ## Active and unresolved work
 
 | Work | Evidence available | Next unresolved question |
 | --- | --- | --- |
+| [Spectral CA on the Ochanomizu mesh](comparisons/spectral-ca/README.md) | Calibrated Bayer measurements, sharper integrated targets, measured RAW pairs and unclipped radiance targets. The release clears 50% in both cab directions under both priors. The overcast sky differs from Quality by 0.040 of an 8-bit code RMS. | Uneven recovery of higher harmonics makes some mesh openings too round or dark. Known gaps retain false contrast. On full427 the release scores 37.094 dB versus Quality’s 37.247 dB. [Standard panels](performance-history.md) |
 | [Direct CA from simulated optics](comparisons/direct-ca/README.md) | Random initialization, entire QI training split plus procedural scenes, 1.31M observations. Gains 2.14 dB over geometric Quality on the historical 32 CA photos and 1.67 dB over deferred correction in the same network on 128 fresh photos. Native plaque shading and date detail improve. | Geometric Quality leads by 1.60 dB on 48 procedural cases and Quality leads by 3.96 dB on full427. Weak cab crossings and IFC sky remain poor. The [earlier material fit](comparisons/celebration/README.md) erased real star variation. [All three standard panels](performance-history.md) |
 | [Clipped point lights](comparisons/clipped-lights/README.md) | Both public modes recover pale cores on DSCF3929. All 36 fixed crops per mode match 0.2.1. | Lights that saturate every Bayer phase have ambiguous hue. |
 | [Sky reconstruction on the native sensor grid](comparisons/smooth-sky/README.md) | Inference-only update to Fast and Quality. Reviewed IFC at three noise levels, both station scenes and four exact targets. The shifted-grid test measures the remaining tile sensitivity. | Faint real detail near the tower still depends on the restoration model and noise estimate. |

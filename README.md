@@ -6,13 +6,14 @@ Turn a noisy Bayer RAW photo into a full-resolution, 16-bit RGB image. Demosaic 
 | --- | --- |
 | **Fast** (default) | A 100–102 MP photo in about **8–9 seconds** on an NVIDIA GB10, including decoding and writing the TIFF, with cached TensorRT engines. Keeps the original sensor resolution. |
 | **Quality** | A larger network for fine texture. The 102 MP train photo below took **32 seconds** on the same GB10. It scored **37.25 vs 36.63 dB** for Fast across 427 held-out photos. Both can soften very faint wires. |
+| **Spectral CA** | Recovers both wire directions in the ISO 6400 cab mesh in **29 seconds** for 102 MP on the GB10. Some wire openings still look rounded. [Native wire contrast, smooth sky and exact targets](docs/comparisons/spectral-ca/README.md) |
 | **Direct CA** | Reduces lateral color fringing and preserves star shading. Quality retains more faint structure at high ISO. [Native plaque, shaded lettering and wreath](docs/comparisons/direct-ca/README.md) |
 
 [Timings on nine real RAWs](docs/native-corpus-budget.md) · [Model tradeoffs and benchmark conditions](docs/current-model.md) · [Night sky](docs/comparisons/ifc/README.md) · [Clipped ornament lights](docs/comparisons/clipped-lights/README.md)
 
 ## Setup and inference
 
-Use Linux, Python 3.12+, `uv` and a CUDA 13-compatible NVIDIA driver for Fast. Install ExifTool for camera and ISO metadata. For Fast or Quality, request access to Meta’s gated DINOv3 encoder and set `HF_TOKEN` or run `.venv/bin/hf auth login` after installation. Direct CA ships its own weights. [Encoder access](https://huggingface.co/facebook/dinov3-convnext-small-pretrain-lvd1689m)
+Use Linux, Python 3.12+, `uv` and a CUDA 13-compatible NVIDIA driver for Fast. Install ExifTool for camera and ISO metadata. For Fast, Quality or Spectral CA, request access to Meta’s gated DINOv3 encoder and set `HF_TOKEN` or run `.venv/bin/hf auth login` after installation. Direct CA ships its own weights. [Encoder access](https://huggingface.co/facebook/dinov3-convnext-small-pretrain-lvd1689m)
 
 ```sh
 git clone --filter=blob:none --sparse https://github.com/dllu/demosaic.git
@@ -24,7 +25,7 @@ uv sync --locked --extra fast
 .venv/bin/demosaic infer photo.raf photo-quality.tiff --mode quality
 ```
 
-For Direct CA, install `uv sync --locked --extra ca` and use `--mode direct-ca`. Fast and Quality weights download on first use. Fast also builds GPU-specific engines on the first run. Later runs reuse them. Quality works with the base install (`uv sync --locked`) and can run on CPU. The command estimates noise from the photo and records the coefficients, checkpoint and TIFF highlight scale in a JSON sidecar. [Weights](https://github.com/dllu/demosaic/releases/tag/models-1) · [Installation, noise profiles, crops and output formats](docs/usage.md)
+For the CA modes, install `uv sync --locked --extra ca` and use `--mode spectral-ca` or `--mode direct-ca`. Fast and Quality weights download on first use. Fast also builds GPU-specific engines on the first run. Later runs reuse them. Quality works with the base install (`uv sync --locked`) and can run on CPU. The command estimates noise from the photo and records the coefficients, checkpoint and TIFF highlight scale in a JSON sidecar. [Weights](https://github.com/dllu/demosaic/releases/tag/models-1) · [Installation, noise profiles, crops and output formats](docs/usage.md)
 
 ## Calibrated CA on a train plaque
 
@@ -40,6 +41,10 @@ These are two different fences at the same station, photographed with a Fujifilm
 
 Each cell spans 160×160 sensor pixels. The platform crop is DSCF3879 at (2240, 6000), displayed at +2 EV. The cab crop is DSCF3842 at (1026, 6449), displayed at +4 EV. Each ISO 100 reference is a separate, longer exposure at f/5.6. [Platform crops](docs/comparisons/smooth-sky/platform.png) · [Both cab regions](docs/comparisons/smooth-sky/cab.png) · [Classical and RawNIND settings](docs/comparisons/fence-replay.md)
 
+![Native left and right cab mesh showing Quality, original Direct CA, released Spectral CA and the separate ISO 100 reference](docs/results/spectral-ca-measured-v1/cab-native.png)
+
+Spectral CA recovers 71% and 66% of the reference contrast on the left, and 93% and 90% on the right, at nominal ISO 6400 and +4 EV. The left crop is at (806, 6489), the right at (1026, 6449). Some intersections still appear dotted. [Per-direction contrast, exposure, checkpoint and both camera JPEGs](docs/comparisons/spectral-ca/README.md)
+
 ## Two crops with exact targets
 
 Here the clean RGB pixels are known. Fast and Quality preserve bark fissures and individual hairs that RawNIND blurs. Some of the finest fur still merges together. The rows use the same frozen Bayer observations for every method, with simulated ISO 12800 noise, a 160×160 crop at (48, 48) and no display exposure lift.
@@ -50,7 +55,7 @@ Bark by Derek Ramsey (CC BY-SA 2.5), raccoon by Korall (CC BY 3.0). [Credits, tr
 
 ## Guangzhou IFC at night
 
-The curved rim of the rooftop helipad is barely visible above the lit windows. RawNIND picks up the rim and leaves colored patches around the lit windows. Fast softens the rim. Quality separates the outer rail from several inner braces. In the open sky, darktable retains visible grain and both Demosaic modes produce a smooth field.
+The curved rim of the rooftop helipad is barely visible above the lit windows. RawNIND picks up the rim and leaves colored patches around the lit windows. Fast softens the rim. Quality separates the outer rail from several inner braces. In the open sky, darktable retains visible grain and Fast and Quality both produce a smooth field.
 
 ![Guangzhou IFC helipad and open sky at native scale, comparing darktable AMaZE with profiled wavelets, RawNIND, Fast and Quality. The first column shows the camera JPEG for the helipad and noisy RAW for the sky.](docs/comparisons/ifc/ifc-methods.png)
 

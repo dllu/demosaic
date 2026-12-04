@@ -13,10 +13,10 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 MODEL_SELECTION = REPO / "configs/current-model.json"
-CORPUS_REGISTRY_VERSION = 23
+CORPUS_REGISTRY_VERSION = 24
 NATIVE_CORPUS_STEPS = (1000, 5000, 18_000, 50_000, 100_000)
 COVERAGE_NOTE = (
-    "**Coverage reviewed December 3, 2026.** The [standalone Direct CA model](comparisons/direct-ca/README.md) "
+    "**Coverage reviewed December 4, 2026.** The four trained [Spectral CA endpoints and their measured-color inference comparison](comparisons/spectral-ca/README.md) have all three standard panels and separate calibrated optics and wire measurements. The [standalone Direct CA model](comparisons/direct-ca/README.md) "
     "has all three standard panels at zero supplied CA, alongside separate calibrated optical tests. Corpus 20k and Corpus 100k have "
     "completed the fixed photo and both camera panels. The [packed-Bayer research models](packed-unfolded-review.md) also have all three panels. "
     "The [native nine-block Corpus checkpoints](native-corpus-100k.md) have fixed photo and camera measurements at 1,000, 5,000, 18,000, 50,000 and 100,000 updates. "
@@ -1032,27 +1032,63 @@ def collect_native_corpus():
     return points, evidence
 
 
-def collect_direct_ca():
-    directory = REPO / "docs/results/direct-ca-v1"
-    training = directory / "training.json"
+CA_ENDPOINTS = {
+    "direct-ca-v1": ("Direct CA", "ca-direct-v1.safetensors"),
+    "spectral-ca-v1": ("Spectral first", "spectral-ca-v1.safetensors"),
+    "spectral-ca-detail-v1": ("Spectral detail", "spectral-ca-detail.safetensors"),
+    "spectral-ca-balanced-v1": ("Spectral balanced", "spectral-ca-balanced.safetensors"),
+    "spectral-ca-radiance-v1": ("Spectral radiance", "spectral-ca-radiance.safetensors"),
+    "spectral-ca-measured-v1": ("Spectral measured color", "spectral-ca-measured.safetensors"),
+}
+
+
+def collect_direct_ca(endpoint="direct-ca-v1"):
+    label, filename = CA_ENDPOINTS[endpoint]
+    spectral = endpoint.startswith("spectral-ca")
+    directory = REPO / "docs/results" / endpoint
+    measured = endpoint == "spectral-ca-measured-v1"
+    training = directory / ("policy.json" if measured else "training.json")
     receipt = json.loads(training.read_text())
     path = directory / "primary.json"
     result, rows = read_canonical_primary(path)
-    weights = REPO / "src/demosaic/weights/ca-direct-v1.safetensors"
+    weights = REPO / "src/demosaic/weights" / filename
+    if spectral:
+        # The component is tied to this historical Quality export even if the
+        # general recommendation or release manifest changes in a later study.
+        from safetensors import safe_open
+
+        optical = json.loads((directory / "optical.json").read_text())
+        with safe_open(weights, framework="np") as file:
+            assert (
+                file.metadata()["parent"] == receipt["parent"] == optical["quality_control_sha256"]
+            )
+        parents = {
+            "spectral-ca-detail-v1": "spectral-ca-v1",
+            "spectral-ca-balanced-v1": "spectral-ca-detail-v1",
+            "spectral-ca-radiance-v1": "spectral-ca-balanced-v1",
+            "spectral-ca-measured-v1": "spectral-ca-radiance-v1",
+        }
+        if endpoint in parents:
+            parent_weights = weights.with_name(CA_ENDPOINTS[parents[endpoint]][1])
+            assert digest(parent_weights) == receipt["parent_component_sha256"]
     assert result["checkpoint"]["sha256"] == receipt["checkpoint_sha256"] == digest(weights)
     assert result["checkpoint"]["step"] == receipt["updates"]
     assert result["checkpoint"]["weights"] == receipt["weights"] == "EMA"
-    endpoint = "direct-ca-v1"
-    report = "comparisons/direct-ca/README.md"
+    report = "comparisons/spectral-ca/README.md" if spectral else "comparisons/direct-ca/README.md"
+    policy = "EMA, CUDA IEEE FP32, zero supplied CA on canonical inputs"
+    if endpoint == "spectral-ca-detail-v1":
+        policy = "EMA with calibrated modulation, CUDA IEEE FP32, zero supplied CA on canonical inputs"
+    if measured:
+        policy = "Radiance EMA, measured-site color estimate, CUDA IEEE FP32, zero supplied CA"
     point = {
         "version": None,
-        "label": "Direct CA",
+        "label": label,
         "endpoint": endpoint,
         "step": receipt["updates"],
         "checkpoint_sha256": receipt["checkpoint_sha256"],
         "source": str(path.relative_to(directory.parent)),
         "report": report,
-        "inference_policy": "EMA, CUDA IEEE FP32, zero supplied CA on canonical inputs",
+        "inference_policy": policy,
         "photo_srgb_PSNR": result["means"]["photo"],
         "known_CFA_PSNR": result["means"]["known"],
         "unseen_CFA_PSNR": result["means"]["unseen"],
@@ -1065,6 +1101,9 @@ def collect_direct_ca():
             for stage, count in result["counts"].items()
         },
     }
+    evidence_paths = [training, path, rows, weights]
+    if spectral:
+        evidence_paths.append(directory / "optical.json")
     evidence = [
         {
             "path": str(file.relative_to(REPO)),
@@ -1072,7 +1111,7 @@ def collect_direct_ca():
             "endpoints": [endpoint],
             "report": report,
         }
-        for file in (training, path, rows, weights)
+        for file in evidence_paths
     ]
     return [point], evidence
 
@@ -1108,11 +1147,16 @@ def main():
         for version in range(CORPUS_REGISTRY_VERSION - 1, 0, -1):
             previous = registry_dir / f"version-PSNR-history-corpus-v{version}.json"
             if previous.exists():
-                if version == 22:
+                if version in (22, 23):
                     historical = json.loads(previous.read_text())
-                    direct_points, direct_evidence = collect_direct_ca()
-                    historical["points"].extend(direct_points)
-                    historical["sources"].extend(direct_evidence)
+                    present = {
+                        point["endpoint"] for point in historical["points"] if "endpoint" in point
+                    }
+                    for endpoint in CA_ENDPOINTS:
+                        if endpoint not in present:
+                            new_points, new_sources = collect_direct_ca(endpoint)
+                            historical["points"].extend(new_points)
+                            historical["sources"].extend(new_sources)
                     historical["coverage_note"] = COVERAGE_NOTE
                     destination.write_text(json.dumps(historical, indent=2, allow_nan=False) + "\n")
                 else:
@@ -1166,9 +1210,10 @@ def main():
         native_points, native_evidence = collect_native_corpus()
         points.extend(native_points)
         evidence.extend(native_evidence)
-        direct_points, direct_evidence = collect_direct_ca()
-        points.extend(direct_points)
-        evidence.extend(direct_evidence)
+        for endpoint in CA_ENDPOINTS:
+            direct_points, direct_evidence = collect_direct_ca(endpoint)
+            points.extend(direct_points)
+            evidence.extend(direct_evidence)
         label = endpoint_label(working_reference(points, selection, args.preferred_version))
         result = {
             "coverage_note": COVERAGE_NOTE,
@@ -1240,11 +1285,16 @@ def main():
     preferred = reference.get("plot_position", reference["version"])
     assert all(field in reference for field in METRICS.values()), "Reference panels are incomplete"
     for row in range(2):
-        shown = points if row == 0 else [
-            p for p in points
-            if p["version"] not in (72, 73)
-            and not p["endpoint"].startswith(("packed-unfolded-", "direct-ca-"))
-        ]
+        shown = (
+            points
+            if row == 0
+            else [
+                p
+                for p in points
+                if p["version"] not in (72, 73)
+                and not p["endpoint"].startswith(("packed-unfolded-", "direct-ca-", "spectral-ca-"))
+            ]
+        )
         photo, camera = axes[row]
         photo.scatter(*metric_points(shown, "photo_srgb_PSNR"), c="#2563a6", s=24)
         photo.axhline(
@@ -1376,7 +1426,7 @@ def main():
         + "\n\n![PSNR versus model version](images/version-PSNR-history.png)\n\n"
         + result["description"]
         + pending_note
-        + f" Camera references are measured CFA samples; independently demosaiced RGB references are not exact GT. Small camera panels have scene uncertainty. The plot describes checkpoints with unequal budgets and data; use the linked comparisons to assess particular gains and weaknesses. Dashed lines show {endpoint_label(reference)}'s measured means. There are {len(metric_points(points, 'photo_srgb_PSNR')[0])} completed photo endpoints and {len(metric_points(points, 'known_CFA_PSNR')[0])}/{len(metric_points(points, 'unseen_CFA_PSNR')[0])} known/unseen camera endpoints. The upper panels show all evaluated families. The lower panels magnify the established RGB families, excluding V72/V73 and the standalone packed-Bayer and Direct CA architectures.\n\nAll photo points use the full fixed427-source panel, seven conditions and four CFAs. Known/unseen points balance captures within scenes, then scenes (4/5 scenes,72/90 crops). Precision, checkpoint hashes and per-source results remain in the source reports.\n\nV98/V99 use common ADC-only inference projection; only V99 trained through it. Their original V43/V95 references retain their checkpoint policies. The [completed ADC study](v95-adc-training-quality-review.md) improves ADC color but retains positive-noise color/detail weaknesses. Study-specific statistical gates do not prevent showing progress or choosing a stronger development baseline.\n\n"
+        + f" Camera references are measured CFA samples; independently demosaiced RGB references are not exact GT. Small camera panels have scene uncertainty. The plot describes checkpoints with unequal budgets and data; use the linked comparisons to assess particular gains and weaknesses. Dashed lines show {endpoint_label(reference)}'s measured means. There are {len(metric_points(points, 'photo_srgb_PSNR')[0])} completed photo endpoints and {len(metric_points(points, 'known_CFA_PSNR')[0])}/{len(metric_points(points, 'unseen_CFA_PSNR')[0])} known/unseen camera endpoints. The upper panels show all evaluated families. The lower panels magnify the established RGB families, excluding V72/V73 and the packed-Bayer, Direct CA and Spectral CA families.\n\nAll photo points use the full fixed427-source panel, seven conditions and four CFAs. Known/unseen points balance captures within scenes, then scenes (4/5 scenes,72/90 crops). Precision, checkpoint hashes and per-source results remain in the source reports.\n\nV98/V99 use common ADC-only inference projection; only V99 trained through it. Their original V43/V95 references retain their checkpoint policies. The [completed ADC study](v95-adc-training-quality-review.md) improves ADC color but retains positive-noise color/detail weaknesses. Study-specific statistical gates do not prevent showing progress or choosing a stronger development baseline.\n\n"
         + "\n".join(rows)
         + f"\n\n[CSV]({csv_link}) · [Source records, checkpoint hashes and evaluation metadata]({data_link}) · [SVG](images/version-PSNR-history.svg) · [PDF](images/version-PSNR-history.pdf). Rebuild from the shipped JSON with `source scripts/env.sh` then `.venv/bin/python scripts/plot_version_history.py`; `--refresh-sources` additionally audits and recollects the original local report archives. `--data docs/results/NAME.json` chooses another recorded registry. These figures reuse completed reports and perform no model inference. Native noisy/restored/reference crops remain in each linked review and the README.\n"
     )
