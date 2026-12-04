@@ -1,0 +1,607 @@
+{
+  "scope": "Project-owned superseded checkpoint and model files on the external SSD, including published historical endpoints. Remove project file symlinks to the retired weights. Keep current releases, frozen inputs, dependencies, active research, numeric receipts, native comparisons and datasets.",
+  "root": "/mnt/external/demosaic",
+  "started_utc": "2026-12-04T19:37:18.898553+00:00",
+  "completed_unlinks_utc": "2026-12-04T19:42:12.988231+00:00",
+  "verified_utc": "2026-12-04T19:44:03.554284+00:00",
+  "accounting": "Allocated bytes on the external filesystem, counting a regular file with several hard links once. Directory and symlink blocks are included. Format categories use the regular filename. The audit directory is excluded from tree totals and included in volume free space. GiB = 2^30 bytes, TiB = 2^40 bytes.",
+  "external_tree_bytes_before": 2991116828672,
+  "external_tree_bytes_after": 2490200801280,
+  "external_free_bytes_before": 103654125568,
+  "external_free_bytes_after_sync": 604569915392,
+  "retired_checkpoint_allocated_bytes": 500916023296,
+  "format_bytes_before": {
+    "directories_and_links": 269139968,
+    "other_files": 31137767424,
+    "manifests_and_metrics": 17808883712,
+    "weights": 613986807808,
+    "photos_and_renders": 28144115712,
+    "arrays": 1807492706304,
+    "high_resolution_images": 483958407168,
+    "engines": 8319000576
+  },
+  "format_bytes_after": {
+    "directories_and_links": 269135872,
+    "other_files": 31137767424,
+    "manifests_and_metrics": 17808883712,
+    "weights": 113070784512,
+    "photos_and_renders": 28144115712,
+    "arrays": 1807492706304,
+    "high_resolution_images": 483958407168,
+    "engines": 8319000576
+  },
+  "checkpoint_inodes_before": 1958,
+  "checkpoint_inodes_after": 741,
+  "array_bytes_by_directory_purpose": {
+    "Experiment working directories": 545145233408,
+    "Historical model-quality working directories": 428726222848,
+    "Other Commons photo banks and preparation": 300977635328,
+    "Other evaluation, camera and experiment directories": 278542860288,
+    "Four quarantined Commons intakes": 254100754432
+  },
+  "largest_array_studies_bytes": {
+    "commons-frozen44732-bin4-v1/images": 178558763008,
+    "commons-incoming-20261016-v3-quarantine/extension4": 65280675840,
+    "experiments/scene-primary-cpu-v1": 57118580736,
+    "cold-full-frame-20261108-v1/.cache": 46918414336,
+    "commons-incoming-20261016-v2-quarantine/extension4": 45713059840,
+    "commons-incoming-20261017-v5-quarantine/extension4": 45012590592,
+    "commons-v1/images": 44720070656,
+    "commons-incoming-20261017-v4-quarantine/extension4": 42085031936,
+    "quality-20261107/V160-paired-response-v1": 36481933312,
+    "experiments/full-corpus-control20k-analysis-queue-v1": 32533499904,
+    "quality-20261103/V148-phase-matrix-v1": 31961702400,
+    "quality-20261102/large-context-phase-v1": 30728900608,
+    "commons-post4557-preparation-20261019-v1/work": 29557448704,
+    "experiments/expanded-scene-12000-primary-v3": 29125218304,
+    "experiments/neural-nuisance-full-panel-v1": 26045894656,
+    "commons-post4000-preparation-20261022-v1/work": 25619886080,
+    "experiments/scene-local-contrast-2400-v1": 23789969408,
+    "current-quality-20261023-v1/V117-V118-band-quality-v1": 23161339904,
+    "current-quality-20261023-v1/V120-V121-paired32-weak-detail-quality-v1": 23161339904,
+    "current-quality-20261023-v1/V122-V123-learned-frequency-quality-recovery-v3": 23161339904,
+    "V112-continuations-quality-20261024-v3/photo": 21014220800,
+    "commons-incoming-20261016-v3-quarantine/prepared8": 18482225152,
+    "quality-20261103/V148-spectral-capacity-v2": 16732602368,
+    "experiments/near-adc-bridge-training-v1": 15090540544,
+    "commons-incoming-20261016-v2-quarantine/prepared8": 12968837120
+  },
+  "largest_tiff_dng_directories_bytes": {
+    "evaluation": 148099973120,
+    "runs": 138230988800,
+    "cold-full-frame-20261108-v1": 52630568960,
+    "fast-scene-102": 13463789568,
+    "sky-repair": 11872346112,
+    "export-speed": 10470096896,
+    "packed-unfolded-exports": 10404495360,
+    "guangzhou-ifc": 8200445952,
+    "experiments": 7343800320,
+    "compact-proxy": 5507854336,
+    "encoder-precision": 4895875072,
+    "benchmarks": 4895866880,
+    "v120-precision-nov27": 4284678144,
+    "highlight-preview": 4283895808,
+    "flat-photometry": 4283887616,
+    "v101-detail-diversity-fullframe-20261022-v1": 4283883520,
+    "v104-loss-scale-fullframe-20261023-v2": 4283883520,
+    "real-raw": 3671900160,
+    "v102-reviewed-corpus-fullframe-20261023-v1": 3671900160,
+    "v84-quality-fullframe-20261022-v1": 3671900160
+  },
+  "retired_allocations_by_reason": {
+    "weights staged for historical evaluation": {
+      "inodes": 132,
+      "allocated_bytes": 43808899072
+    },
+    "superseded research training or inference endpoint": {
+      "inodes": 604,
+      "allocated_bytes": 221573246976
+    },
+    "completed benchmark, qualification or discarded snapshot": {
+      "inodes": 210,
+      "allocated_bytes": 93070229504
+    },
+    "previously archived checkpoint from closed October studies": {
+      "inodes": 125,
+      "allocated_bytes": 65499701248
+    },
+    "intermediate scene training state before retained paired 50k": {
+      "inodes": 144,
+      "allocated_bytes": 75917856768
+    },
+    "discarded training attempt": {
+      "inodes": 2,
+      "allocated_bytes": 1046089728
+    }
+  },
+  "verified": {
+    "retained_inodes_rehashed": 741,
+    "retained_distinct_sha256": 707,
+    "retained_regular_paths": 1208,
+    "retained_file_symlinks": 439,
+    "retired_inodes": 1217,
+    "retired_distinct_sha256": 1150,
+    "retired_regular_paths": 2109,
+    "retired_symlinks": 624,
+    "retired_sha256_with_unpacked_local_copy": [
+      "b0d07ac3f9a7138867fbd19b59e1419e48b41a8cbd01ccc9797d8c8e92b7b6b8"
+    ]
+  },
+  "verified_bindings": {
+    "platform-noisy": {
+      "path": ".cache/gfx-qualitative-20231231/2023-12-31-17-13-27_DSCF3879_0412de8b8eaac075351e2fe2605cd2558376d7f4.raf",
+      "sha256": "15b98ea5d27a88a698cc8fd350fa433ff953aa570b379d7feab975c4a8b60634"
+    },
+    "platform-reference": {
+      "path": ".cache/gfx-qualitative-20231231/2023-12-31-17-17-05_DSCF3880_fad45f6c7220eba9bad23a04e886c364157f9985.raf",
+      "sha256": "10afc189888370bec67499e9ea6fe28a4ffe925e3296c288580efd7b6c4d08cb"
+    },
+    "cab-noisy": {
+      "path": ".cache/gfx-qualitative-20231231/2023-12-31-17-07-56_DSCF3842_7af769eaa6d030dfad426b272c29c286df13c88b.raf",
+      "sha256": "6b62382150df3d336e2847cfda2a83593e6223295d03f4e481c5326aee72ae7e"
+    },
+    "cab-reference": {
+      "path": ".cache/gfx-green-mesh-20231231/2023-12-31-17-07-10_DSCF3835_51f913c3376f7335d5b5f8dede720c5c73ff15ce.raf",
+      "sha256": "89be15b298e32844de067700a277996119cb5c8ad25fc2c4cb03556485d1a7e9"
+    },
+    "cab-noisy_camera_jpeg": {
+      "path": ".cache/gfx-green-mesh-20231231/2023-12-31-17-07-56_DSCF3842_7af769eaa6d030dfad426b272c29c286df13c88b.jpg",
+      "sha256": "517bf4a00898061570cbd727150a993b893bb7fef6ad17a01f34f6dd505657de"
+    },
+    "cab-reference_camera_jpeg": {
+      "path": ".cache/gfx-green-mesh-20231231/2023-12-31-17-07-10_DSCF3835_51f913c3376f7335d5b5f8dede720c5c73ff15ce.jpg",
+      "sha256": "893146ad29c3e1128b3331f2c7c24cfc6db4b15f802cde7d06c46285e36151c3"
+    },
+    "bark": {
+      "path": ".cache/current-quality-20261023-v1/heldout-detail-followup-v1/inputs/0ae232278265dabbdd54f52c34045a3d03323aa7-iso12800-prior-RGGB.npz",
+      "sha256": "bedb51d2acad1a205f8b0902df657197bfd871769d8984c2fe4c7e183d2f670a"
+    },
+    "fur": {
+      "path": ".cache/current-quality-20261023-v1/heldout-detail-followup-v1/inputs/2b5a51667b9906eecead8f82e08c7ba11750f8c6-iso12800-prior-RGGB.npz",
+      "sha256": "5999c0e141b7e992791570f745d13c8f468b78b09b8388e551b36285ef698655"
+    },
+    "commons-sheet": {
+      "path": ".cache/fixed-qualitative/sources/commons-sheet.npy",
+      "sha256": "d825b0ac34a781df83e5e68f97fe2a466253d8650b7b3cc2ca2f026bc58d6706"
+    },
+    "plaque-raf": {
+      "path": ".cache/fixed-qualitative/sources/2026-11-21-12-34-35_DSCF3689_18ff3820c5dbfb367dba60eb97a884e2dd65ef97.raf",
+      "sha256": "f1b8fcc0bd662bb887dff72f98577f19f102b74e56bfa6c90fb34cf77a3f90a5"
+    },
+    "plaque-jpg": {
+      "path": ".cache/fixed-qualitative/sources/2026-11-21-12-34-35_DSCF3689_18ff3820c5dbfb367dba60eb97a884e2dd65ef97.jpg",
+      "sha256": "e1d69c63866e90d1b42488426721d45312d75621bc0a4f4e18b9ea43bcda1b93"
+    },
+    "ifc-raf": {
+      "path": ".cache/guangzhou-ifc/2026-02-06-20-39-15_DSCF5964_7311ccfa7d2c591d042ccc978abc9eaf868c3123.raf",
+      "sha256": "1834995afff24627c06a7cdf218213e11c033b5c71ace88d9260343e20d9340d"
+    },
+    "ifc-jpg": {
+      "path": ".cache/guangzhou-ifc/2026-02-06-20-39-15_DSCF5964_7311ccfa7d2c591d042ccc978abc9eaf868c3123.jpg",
+      "sha256": "69116f8607bc88e0e744658a5b9852b6d0392263758c904a537f5b96be589d34"
+    },
+    "ifc-edit": {
+      "path": ".cache/fixed-qualitative/sources/ifc-edit.xmp",
+      "sha256": "e3d2296e0187ff232aa7aadede15851d4ba672083f97de4b9847e8cbd2a922b6"
+    },
+    "fast": {
+      "path": "/home/dllu/proj/demosaic/.cache/tool-cache/demosaic/models/fast.safetensors",
+      "sha256": "8bc0a42fb0a27f6d7c629ab1d420404ac0ce41721a24418c80828c0c72507e8d"
+    },
+    "quality": {
+      "path": "/home/dllu/proj/demosaic/.cache/tool-cache/demosaic/models/quality.safetensors",
+      "sha256": "9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09"
+    },
+    "spectral-ca": {
+      "path": "/home/dllu/proj/demosaic/src/demosaic/weights/spectral-ca-measured.safetensors",
+      "sha256": "bb8498ee6278e68a84a0e87d9c9ac5f1b65b07aa10dcf94c4b87f10b9d582a8b"
+    },
+    "direct-ca": {
+      "path": "/home/dllu/proj/demosaic/src/demosaic/weights/ca-direct-v1.safetensors",
+      "sha256": "288d93c4792f3050c33792cde8278afae80e9efe2335e20fd1a33c17e2ab71f7"
+    },
+    "checkpoint": {
+      "path": "/mnt/external/demosaic/models/corpus-100k.pt",
+      "sha256": "87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760"
+    },
+    "parent": {
+      "path": "/mnt/external/demosaic/models/v120-final20000.pt",
+      "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
+    },
+    "scene-50k-none": {
+      "path": "/home/dllu/proj/demosaic/.cache/experiments/scene-full-epoch-v1/none-050000/segments/through-050000/attempt-01/work/step050000.pt",
+      "sha256": "62f4e9ce84075c8df1a254a1889033b5787133e8c98c63e0ec3d174a94734959"
+    },
+    "scene-50k-spatial": {
+      "path": "/home/dllu/proj/demosaic/.cache/experiments/scene-full-epoch-v1/spatial-050000/segments/through-050000/attempt-01/work/step050000.pt",
+      "sha256": "3cfe9517164e621e112c7bff436a02c064d6db5f310a13afc0d3b7d0054c33bf"
+    },
+    "dino-encoder": {
+      "path": "/home/dllu/proj/demosaic/.cache/tool-cache/huggingface/hub/models--facebook--dinov3-convnext-small-pretrain-lvd1689m/snapshots/421020015aa4266363db803b6049a529999afb1e/model.safetensors",
+      "sha256": "8182492b73345ceb449ed6be0de486d778a73afb273ba2684de785a71ef1da9d"
+    }
+  },
+  "tests": "47 passed in 3.26s",
+  "charted_endpoints_retired": [
+    {
+      "version": "32",
+      "label": "",
+      "endpoint": "step-1000",
+      "checkpoint_sha256": "bd3f1d05d04ca1a8609f44d01a38ae8fcfe894c31f17097aece04ad70348fe9a",
+      "report": "docs/geometry-corpus-v34-v36-review.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "35",
+      "label": "",
+      "endpoint": "step-1000",
+      "checkpoint_sha256": "09a491b65e618e5b33819717f57bf54f8b7dd520ce3108b8c888caeb71d65741",
+      "report": "docs/geometry-corpus-v34-v36-review.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "36",
+      "label": "",
+      "endpoint": "step-1000",
+      "checkpoint_sha256": "e086d0e8ef2e2ea84f4b31ecc3d7eb26220f5000ae73d0935ef5af951f96fb02",
+      "report": "docs/geometry-corpus-v34-v36-review.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "64",
+      "label": "",
+      "endpoint": "V64-expanded-original20k",
+      "checkpoint_sha256": "69d08a3bacf8ea436d807512c7a5fd61cb7f119d1f869bd5eab555c2473efe6d",
+      "report": "docs/long-commons-v63-v64-original20k-review.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "68",
+      "label": "",
+      "endpoint": "V68-normalization-control-original4k",
+      "checkpoint_sha256": "5bcb45adb6ace6aed3cd2071ad56f36bd019645ec4c117c4d6f65beda220b737",
+      "report": "docs/normalization-v68-v69-original4k-review.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "69",
+      "label": "",
+      "endpoint": "V69-normalization-augmented-original4k",
+      "checkpoint_sha256": "8162020f954426a9fb5f657eb3e7d74ec7cde65c5c58f1f369ee556d0d535e59",
+      "report": "docs/normalization-v68-v69-original4k-review.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "72",
+      "label": "",
+      "endpoint": "V72-no-dino-mixed16-quarter160000examples",
+      "checkpoint_sha256": "d6e3bc6d98b1ffc294ac651c731636ef4072bef284925f357b690b78cc7fa9c1",
+      "report": "docs/packed-isotropic-mixed16-quarter-review.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "73",
+      "label": "",
+      "endpoint": "V73-dino-mixed16-quarter160000examples",
+      "checkpoint_sha256": "64c5649a41669aa7e5276094278f3debb96b55174871c493ca380bf68ee3759f",
+      "report": "docs/packed-isotropic-mixed16-quarter-review.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "74",
+      "label": "",
+      "endpoint": "V74-first1000",
+      "checkpoint_sha256": "be6fd22593420656fc9c4eb93845a80b8731808ee2e20f2655a015c4c0641cee",
+      "report": "docs/reconstruction-objective-first1k-review.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "75",
+      "label": "",
+      "endpoint": "V75-first1000",
+      "checkpoint_sha256": "f052ebbbe6bc377653a7f29813cda57132a70b0393ea788e77520c11c1d8d6ea",
+      "report": "docs/reconstruction-objective-first1k-review.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "76",
+      "label": "",
+      "endpoint": "V76-first1000",
+      "checkpoint_sha256": "10f179cb9134fe537806add4b8470ca3961e3ef0b6ad7a9732b68b589fa0800a",
+      "report": "docs/camera-supervision-first1k-review.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "77",
+      "label": "",
+      "endpoint": "V77-first1000",
+      "checkpoint_sha256": "785cf617158ff3232b7cd165f3bfd1bea557caa77775764ce0f0644cff8df15c",
+      "report": "docs/camera-supervision-first1k-review.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "78",
+      "label": "",
+      "endpoint": "V78-original4000",
+      "checkpoint_sha256": "26e43921d2f4f46b39d9385c8399699f9fe1f0294f34efa4e6da0d4ad9baa7c4",
+      "report": "docs/directional-interval-original4k-review.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "79",
+      "label": "",
+      "endpoint": "V79-original4000",
+      "checkpoint_sha256": "2f3e567e4bca7bf308f79d5e613d791d612e7d950c0cd64c9c21ac548aa1f11f",
+      "report": "docs/directional-interval-original4k-review.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "80",
+      "label": "",
+      "endpoint": "V80-original4000",
+      "checkpoint_sha256": "6cd2295b945c38c95855dd6c7bb44380f12a6f48d56329d2103ec0793a66c2d9",
+      "report": "docs/directional-bank-original4k-review.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "81",
+      "label": "",
+      "endpoint": "V81-original4000",
+      "checkpoint_sha256": "d05c1774a25164de0ce00b8210109c6d63930b14161f985c1c344bd4839eab42",
+      "report": "docs/directional-bank-original4k-review.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "82",
+      "label": "",
+      "endpoint": "V82-original4000",
+      "checkpoint_sha256": "00de9839cb41fe50fcbc9dcc518e357a4279f377ee3aac43319ad404eab6c0be",
+      "report": "docs/bank-detachment-original4k-review.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "83",
+      "label": "",
+      "endpoint": "V83-original4000",
+      "checkpoint_sha256": "f08de7d978ddfbb1512c7fc9016e9467c47cc6f5a458023d4829b8762544cbca",
+      "report": "docs/bank-detachment-original4k-review.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "85",
+      "label": "",
+      "endpoint": "V85-original20000",
+      "checkpoint_sha256": "44d46580d1026f8581e4a9404dbd7c3eed9721459cf19edd1efecdc266594c57",
+      "report": "docs/native-data-original20k-review.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "86",
+      "label": "",
+      "endpoint": "V86-original4000",
+      "checkpoint_sha256": "0b1329fed98b93b35b9fa0364e3cbc55debca7de89e71776670ce5ff4a0b3a25",
+      "report": "docs/training-context-original4k-review.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "87",
+      "label": "",
+      "endpoint": "V87-original4000",
+      "checkpoint_sha256": "fb0c6d20b97760c218bb3d69b05791081467e8e40d25184e320a3b27aa02daf7",
+      "report": "docs/training-context-original4k-review.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "88",
+      "label": "",
+      "endpoint": "V88-original4000",
+      "checkpoint_sha256": "d17891aa95cadfffe02dc497a96a9de3481f6044a3c270762bc014cbca0c16e4",
+      "report": "docs/spectral-original4k-review.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "89",
+      "label": "",
+      "endpoint": "V89-original4000",
+      "checkpoint_sha256": "bf6e15b8d6493a9dad491576d9da7a7a710081f234e56870009db38b779a29a3",
+      "report": "docs/spectral-original4k-review.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "90",
+      "label": "",
+      "endpoint": "V90-original4000",
+      "checkpoint_sha256": "ba40d88149726c48f90d33399cf6ee4666daad470bff82bdfddf994a5e5eb3c4",
+      "report": "docs/late-rgb-original4k-review.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "91",
+      "label": "",
+      "endpoint": "V91-original4000",
+      "checkpoint_sha256": "80ade7b792a8621c214d4450b9e0befa7d06be2d4797ecfaaa7227def9b609e7",
+      "report": "docs/late-rgb-original4k-review.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "92",
+      "label": "",
+      "endpoint": "V92-head-only-original4000",
+      "checkpoint_sha256": "fa0825f7b5f33482953714a99741eec30d21362b81d9574d836086cabfb81908",
+      "report": "docs/late-rgb-head-only-original4k-review.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "93",
+      "label": "",
+      "endpoint": "step-20000",
+      "checkpoint_sha256": "7a5f091b17b64a44611bd2dad53d7ec8ecd0f76ef48463f74b61b576a0b43182",
+      "report": "docs/v43-curated-original20k-review.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "94",
+      "label": "",
+      "endpoint": "step-20000",
+      "checkpoint_sha256": "7fbb24691c10b9ba23881aee264e61165a189e7f704a54e622b30edab160251f",
+      "report": "docs/v43-curated-original20k-review.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "95",
+      "label": "",
+      "endpoint": "step-20000",
+      "checkpoint_sha256": "189f5530ef8be6384e101e00fe50ece19297436b0c65b5bb3cabbb2f327e2bb6",
+      "report": "docs/v43-curated-original20k-review.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "96",
+      "label": "",
+      "endpoint": "step-4000",
+      "checkpoint_sha256": "c3754741e210ece42093064bf8f95035c7735e79a82541b6edac83c24a510c0f",
+      "report": "docs/v95-flat-palette-quality-review.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "97",
+      "label": "",
+      "endpoint": "step-4000",
+      "checkpoint_sha256": "1ab0b6a3d2e30260eb41eeb11a7990ef55b15bbfec9dbfa4257e091b2f47ce27",
+      "report": "docs/v95-flat-palette-quality-review.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "98",
+      "label": "",
+      "endpoint": "step-4000 (ADC-projected)",
+      "checkpoint_sha256": "6d8263f50b26dc6ab9fe18db1bcae6d6714cdbc5985db750e58a00b4e8765a88",
+      "report": "docs/v95-adc-training-quality-review.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "99",
+      "label": "",
+      "endpoint": "step-4000 (ADC-projected)",
+      "checkpoint_sha256": "e74656e5f556c1fa9a6f6655b59f979b89ee3adba7b30cfa08bd5a5a9d6de979",
+      "report": "docs/v95-adc-training-quality-review.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "100",
+      "label": "",
+      "endpoint": "step-10000",
+      "checkpoint_sha256": "4b689fb187b13df72fbf79ebd46f98cf7361c3ca8a97fb1f7afee940b249ad3e",
+      "report": "docs/v84-curated-quality-review.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "103",
+      "label": "",
+      "endpoint": "step-20000",
+      "checkpoint_sha256": "eb20e21163d0ff411be9598d12d93963fa9cd0be57c22c5a147228230cf26ba1",
+      "report": "docs/v102-v103-quality-review.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "111",
+      "label": "",
+      "endpoint": "step-20000",
+      "checkpoint_sha256": "97ab9ca5f1f182ff42a4245c630bba810607a3d13b61cf8aae5842192a18da15",
+      "report": "docs/v111-v112-primary-quality.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "114",
+      "label": "",
+      "endpoint": "V114-step-20000",
+      "checkpoint_sha256": "2285c84b7015bcf122e71b890723f80aaf216bde849256c77f070c2493f9d2d2",
+      "report": "docs/v114-v115-quality.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "116",
+      "label": "",
+      "endpoint": "V116-step-20000",
+      "checkpoint_sha256": "5ca4fc829de631ea718e324eb567b807e15f3bfb7ba3ed0f1305a489ae030a2c",
+      "report": "docs/v116-quality.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "117",
+      "label": "",
+      "endpoint": "V117-step-20000",
+      "checkpoint_sha256": "f69452432a852ac4c5ffdcbf7d6fe6837a3ab46adbc8a7fdae073111220b8ab0",
+      "report": "docs/v117-v118-quality.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "118",
+      "label": "",
+      "endpoint": "V118-step-20000",
+      "checkpoint_sha256": "5307c1789a9d29343de9e6c1ee35fd31f7551ef9b2b40bbf7e7cbf28cdaee751",
+      "report": "docs/v117-v118-quality.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "122",
+      "label": "",
+      "endpoint": "step-20000",
+      "checkpoint_sha256": "691823cefa44adf94c431e0bfa9539f0ceb1917e089682496f0abf388726a437",
+      "report": "docs/v122-v123-quality.md",
+      "has_local_unpacked_copy": false
+    },
+    {
+      "version": "123",
+      "label": "",
+      "endpoint": "step-20000",
+      "checkpoint_sha256": "4e9f1165c57ee7b3955ffd1dba1dfc13df2b192fcc28f7b86b17a2c1ae8c1c8a",
+      "report": "docs/v122-v123-quality.md",
+      "has_local_unpacked_copy": false
+    }
+  ],
+  "replay": "The 42 affected rows are bound by checkpoint SHA256 to the v24 history CSV. None of those SHA256s remain as unpacked weight files in the external project or in the checkout scan. The checkout scan excludes Git internals and virtual environments. Published scores, native images, previous receipts and frozen archives are retained. Other backups and embedded archive members were outside the scan.",
+  "history_registry": {
+    "path": "docs/results/version-PSNR-history-corpus-v24.csv",
+    "sha256": "69d15336a7068c315d4f4d87e91412c30685f30b4624a4549575214f4cdba1de"
+  },
+  "retirement_ledger": {
+    "path": "docs/results/checkpoint-retirement-20261204-files.json.gz",
+    "sha256": "65dbae5e60e406eb98b6d89e7c62465ee08234cdb8da8c38a312a70d72be586c",
+    "fields": "One record per retired inode with all regular paths relative to root, absolute project file symlinks with their targets, original SHA256, size, allocated blocks in bytes, reason and historical chart bindings."
+  },
+  "workstation_audit": {
+    "directory": "/mnt/external/demosaic/checkpoint-pruning-20261204",
+    "sha256": {
+      "before-sizes.json": "520c022b9c4f57f88a89b96b446b889eb8f5d1b0b3fbd00e1875273262de0c51",
+      "after-sizes.json": "a964cc4179a626b4cb319fa3a90f90f8b6412387e2e10b6cf4bdfabcad675f12",
+      "purpose.json": "2181005553f7cb7e81c96e2b85adaa09f7cb5141a7f30a1808fb6469c98cb14a",
+      "before-weights.json.gz": "a48e0cc9e900fe84e71d39da2f6955678c56e5ab755f8edc0d3366c2ce33a9c0",
+      "after-weights.json.gz": "6b027201a610e329ca232cb38ce2d986cd036f16ff6f32805efd17b453805139",
+      "weight-hashes.jsonl": "c12dbd86a6f624ae126c71192e20c7c780002eac34b339172a8cceace11f88a8",
+      "active-hashes.json": "97b4b7a0ad6a0fcb06c7dae82b9eff1908f512e3cf075dd6e3815da57e839cdd",
+      "protected.json": "f0b48b5e6dcbd774fd4a41b374acbc688b8d62a75a6b3ad7f366c2541c33ba66",
+      "local-weights.json.gz": "92e248525dbb4b515281c40a977bb8d9b1c38c3c58c9c98146f16682f95bddd2",
+      "roles.json.gz": "cddf4d93e4b4f1fb78b3241cfa8f56b5b9a767281c9e066cd6a25aa7707b5d9f",
+      "aliases-before.json.gz": "02830d4b0dd39db430efe0cbc1b20be9a991f67791d37a1db7889cbb4cdf0912",
+      "plan.json.gz": "65dbae5e60e406eb98b6d89e7c62465ee08234cdb8da8c38a312a70d72be586c",
+      "operations.jsonl": "3f0431ea33e2a2cbd3bfb5c766245517884867a6286856e984feb843db0af21a",
+      "before-pins.json": "f6c69468be8dabb0ddaf508c4c3c84dda4c52c5e72e6e603b95169f5156b786a",
+      "after-pins.json": "f6c69468be8dabb0ddaf508c4c3c84dda4c52c5e72e6e603b95169f5156b786a",
+      "verification.json": "4ea355b6e0f0ea304ea073c789b6304640ebf3a934c740fc7545d7c28627c713",
+      "regression-checks.txt": "968a58307c4e0e39c8b3a9c5d87c3a48a95058e337d7d4ddda931ab017463b79",
+      "inventory.py": "8b3e69ea20684bf850a0aa03ba3f707d436e2eb45499c803b380ec44aac143d0",
+      "detail.py": "c98764fb56c7be59f24b5b2147ae4df3cd29c4f89412094203c8c2c5c44eb0f7",
+      "local.py": "39707e222a3c87662f8cfdc78e6e0e50616e1161c7dac8494ea48d88f8ab4ff5",
+      "guards.py": "f7f3d5fd23f4e8c9e68cc9482faa955daee2cb7268dc7267895b5bfe6bec0663",
+      "aliases.py": "3c4a6a4eeb83c6e775498e805cce50828c00de789251295afe54179ae744c511",
+      "roles.py": "2d1b24bd6b2e035c08ac0d99df77047861ef7eccaba21344b33ebb202fdbefbe",
+      "hash.py": "c1f06aac6cb85d65d581f5fbbd3fa14e68a82ddb7e845059dc2cec2216106e54",
+      "plan.py": "fb23b765dbd3526c9463535a53cedc20e9285ec1244f7eb89935c7463c71ce2b",
+      "apply.py": "c26b5df854968fb7f260e4a1bf2a6dcb2bd6f4ebb909f18e4e33209004b61598",
+      "verify.py": "4c2d1a3ec414afdf4b2eaa3b2bc42be5b44e8fc2c926ebf5f0d6a4b08339cb60",
+      "check_remaining.py": "8904fcbd9dedcd630fc68d19e164100d5e61d9c9aa8f2ed437059f03dbf992f0",
+      "receipt.py": "be0ff1b544d5d70430248fecab9c246ceb0342dca9dc882f520733094feadedd"
+    }
+  }
+}

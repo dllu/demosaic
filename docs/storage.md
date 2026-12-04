@@ -1,5 +1,53 @@
 # Storage maintenance
 
+## December 4 external checkpoint retirement
+
+The external project occupied **2.720 TiB** before pruning. Retiring **466.5 GiB**
+of checkpoints reduced it to **2.265 TiB** and increased free space on the
+external SSD from **96.5 to 563.0 GiB**. The four released restoration weight
+files together occupy 166.6 MiB. The shared DINOv3 encoder adds 188.7 MiB.
+Most of this SSD holds data from training and comparisons.
+
+| Allocated space under `/mnt/external/demosaic` | Before (GiB) | After (GiB) |
+| --- | ---: | ---: |
+| NumPy arrays, archives and compressed native outputs | 1,683.4 | 1,683.4 |
+| Checkpoint and model file formats | 571.8 | 105.3 |
+| TIFF and DNG images | 450.7 | 450.7 |
+| Other photos and renders, including camera RAWs and PNGs | 26.2 | 26.2 |
+| Manifests, logs, metrics and databases | 16.6 | 16.6 |
+| Compiled inference engines | 7.7 | 7.7 |
+| Remaining files and directory metadata, including PFM and RGB images | 29.2 | 29.2 |
+
+The inventory counts allocated filesystem blocks once per inode. The table
+groups files by format. For example, the Hugging Face encoder blob has a
+hash for its filename and falls in the last row. The small audit directory
+is excluded.
+
+- **907.0 GiB of experiment and quality-study arrays** include saved model
+  predictions, Bayer observations, feature maps, activations and full parameter
+  gradients. Another **259.4 GiB** sits in evaluation, camera and other working
+  directories, including archived floating-point full-frame outputs.
+- **517.0 GiB of Commons arrays** include **166.3 GiB** for the frozen 44,732-photo
+  bin4 bank and **236.6 GiB** across four quarantined intakes. Other prepared
+  banks, intake work and image scales account for the balance.
+- Of the **450.7 GiB of TIFF/DNG images**, historical evaluation directories
+  hold **137.9 GiB**, the Native Corpus 100k run holds **128.7 GiB** of exports
+  across settings and checkpoints, and the cold full-frame archive holds
+  **49.0 GiB**.
+
+The retirement covers closed training runs and their evaluation copies, CPU
+and CUDA qualification runs, and superseded intermediate saves from the paired
+50k scene study. Fast, Quality, Direct CA, Spectral CA, the pinned encoder,
+both 50k scene endpoints and checkpoints used by active research were retained.
+All 14 fixed qualitative inputs were verified at their local paths.
+
+**Historical replay.** The scores and images for 42 entries in the PSNR chart
+remain available. Rerunning those exact entries now requires obtaining the
+recorded checkpoint SHA256 separately. The receipt lists the affected versions
+and the ledger records each retired regular path, symlink, SHA256 and reason.
+[Storage receipt and affected chart entries](results/checkpoint-retirement-20261204.json) ·
+[Per-file retirement ledger (gzip JSON)](results/checkpoint-retirement-20261204-files.json.gz).
+
 ## Workstation cache layout
 
 The December 2 cleanup reduced the checkout's internal SSD allocation from
@@ -25,7 +73,7 @@ mkdir "runs/${label:?set a new run label}"
 ln -sT "$(realpath "runs/$label")" ".cache/experiments/$label"
 ```
 
-Large historical arrays, checkpoints and renders are readable at their original
+Retained historical arrays, checkpoints and renders are readable at their original
 filenames through links into the workstation owner's archive at
 `/mnt/external/demosaic/ssd-cleanup-20261202/files/`.
 The tree below `files/` mirrors paths relative to the checkout's `.cache/`.
@@ -78,8 +126,8 @@ and all 103 neural source hashes still matched. The two protected GFX caches
 remain local. The cleanup removed 34 stale generated cache directories containing
 37,764 files; recent compiler/test caches were left in place.
 
-Keep unique experiment evidence, checkpoints, frozen source, machine receipts
-and the two protected GFX photo caches. Historical artifacts can share storage
+Keep unique experiment evidence, active checkpoints and their dependencies,
+frozen source, machine receipts and the protected photo caches. Historical artifacts can share storage
 when their complete file bytes match. Removing old generated pytest fixtures
 and compiler caches is also safe after confirming that no worker uses them.
 
