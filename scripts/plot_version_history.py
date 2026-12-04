@@ -13,10 +13,11 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 MODEL_SELECTION = REPO / "configs/current-model.json"
-CORPUS_REGISTRY_VERSION = 22
+CORPUS_REGISTRY_VERSION = 23
 NATIVE_CORPUS_STEPS = (1000, 5000, 18_000, 50_000, 100_000)
 COVERAGE_NOTE = (
-    "**Coverage reviewed November 30, 2026.** Corpus 20k and Corpus 100k have "
+    "**Coverage reviewed December 3, 2026.** The [standalone Direct CA model](comparisons/direct-ca/README.md) "
+    "has all three standard panels at zero supplied CA, alongside separate calibrated optical tests. Corpus 20k and Corpus 100k have "
     "completed the fixed photo and both camera panels. The [packed-Bayer research models](packed-unfolded-review.md) also have all three panels. "
     "The [native nine-block Corpus checkpoints](native-corpus-100k.md) have fixed photo and camera measurements at 1,000, 5,000, 18,000, 50,000 and 100,000 updates. "
     "Corpus 100k gains 0.20739 dB on the 427-photo panel over V120, with "
@@ -1031,6 +1032,51 @@ def collect_native_corpus():
     return points, evidence
 
 
+def collect_direct_ca():
+    directory = REPO / "docs/results/direct-ca-v1"
+    training = directory / "training.json"
+    receipt = json.loads(training.read_text())
+    path = directory / "primary.json"
+    result, rows = read_canonical_primary(path)
+    weights = REPO / "src/demosaic/weights/ca-direct-v1.safetensors"
+    assert result["checkpoint"]["sha256"] == receipt["checkpoint_sha256"] == digest(weights)
+    assert result["checkpoint"]["step"] == receipt["updates"]
+    assert result["checkpoint"]["weights"] == receipt["weights"] == "EMA"
+    endpoint = "direct-ca-v1"
+    report = "comparisons/direct-ca/README.md"
+    point = {
+        "version": None,
+        "label": "Direct CA",
+        "endpoint": endpoint,
+        "step": receipt["updates"],
+        "checkpoint_sha256": receipt["checkpoint_sha256"],
+        "source": str(path.relative_to(directory.parent)),
+        "report": report,
+        "inference_policy": "EMA, CUDA IEEE FP32, zero supplied CA on canonical inputs",
+        "photo_srgb_PSNR": result["means"]["photo"],
+        "known_CFA_PSNR": result["means"]["known"],
+        "unseen_CFA_PSNR": result["means"]["unseen"],
+        "evaluation_metadata": {
+            stage: {
+                "canonical_inputs_sha256": result["canonical_sha256"],
+                "observations_per_model": count,
+                "precision": result["precision"],
+            }
+            for stage, count in result["counts"].items()
+        },
+    }
+    evidence = [
+        {
+            "path": str(file.relative_to(REPO)),
+            "sha256": digest(file),
+            "endpoints": [endpoint],
+            "report": report,
+        }
+        for file in (training, path, rows, weights)
+    ]
+    return [point], evidence
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -1062,7 +1108,15 @@ def main():
         for version in range(CORPUS_REGISTRY_VERSION - 1, 0, -1):
             previous = registry_dir / f"version-PSNR-history-corpus-v{version}.json"
             if previous.exists():
-                destination = previous
+                if version == 22:
+                    historical = json.loads(previous.read_text())
+                    direct_points, direct_evidence = collect_direct_ca()
+                    historical["points"].extend(direct_points)
+                    historical["sources"].extend(direct_evidence)
+                    historical["coverage_note"] = COVERAGE_NOTE
+                    destination.write_text(json.dumps(historical, indent=2, allow_nan=False) + "\n")
+                else:
+                    destination = previous
                 break
         else:
             destination = registry_dir / "version-PSNR-history-v131-current-v1.json"
@@ -1112,6 +1166,9 @@ def main():
         native_points, native_evidence = collect_native_corpus()
         points.extend(native_points)
         evidence.extend(native_evidence)
+        direct_points, direct_evidence = collect_direct_ca()
+        points.extend(direct_points)
+        evidence.extend(direct_evidence)
         label = endpoint_label(working_reference(points, selection, args.preferred_version))
         result = {
             "coverage_note": COVERAGE_NOTE,
@@ -1183,7 +1240,11 @@ def main():
     preferred = reference.get("plot_position", reference["version"])
     assert all(field in reference for field in METRICS.values()), "Reference panels are incomplete"
     for row in range(2):
-        shown = points if row == 0 else [p for p in points if p["version"] not in (72, 73) and not p["endpoint"].startswith("packed-unfolded-")]
+        shown = points if row == 0 else [
+            p for p in points
+            if p["version"] not in (72, 73)
+            and not p["endpoint"].startswith(("packed-unfolded-", "direct-ca-"))
+        ]
         photo, camera = axes[row]
         photo.scatter(*metric_points(shown, "photo_srgb_PSNR"), c="#2563a6", s=24)
         photo.axhline(
@@ -1315,7 +1376,7 @@ def main():
         + "\n\n![PSNR versus model version](images/version-PSNR-history.png)\n\n"
         + result["description"]
         + pending_note
-        + f" Camera references are measured CFA samples; independently demosaiced RGB references are not exact GT. Small camera panels have scene uncertainty. The plot describes checkpoints with unequal budgets and data; use the linked comparisons to assess particular gains and weaknesses. Dashed lines show {endpoint_label(reference)}'s measured means. There are {len(metric_points(points, 'photo_srgb_PSNR')[0])} completed photo endpoints and {len(metric_points(points, 'known_CFA_PSNR')[0])}/{len(metric_points(points, 'unseen_CFA_PSNR')[0])} known/unseen camera endpoints. The lower panels omit V72/V73 RAW-native prototypes only to show the mature RGB range more clearly.\n\nAll photo points use the full fixed427-source panel, seven conditions and four CFAs. Known/unseen points balance captures within scenes, then scenes (4/5 scenes,72/90 crops). Precision, checkpoint hashes and per-source results remain in the source reports.\n\nV98/V99 use common ADC-only inference projection; only V99 trained through it. Their original V43/V95 references retain their checkpoint policies. The [completed ADC study](v95-adc-training-quality-review.md) improves ADC color but retains positive-noise color/detail weaknesses. Study-specific statistical gates do not prevent showing progress or choosing a stronger development baseline.\n\n"
+        + f" Camera references are measured CFA samples; independently demosaiced RGB references are not exact GT. Small camera panels have scene uncertainty. The plot describes checkpoints with unequal budgets and data; use the linked comparisons to assess particular gains and weaknesses. Dashed lines show {endpoint_label(reference)}'s measured means. There are {len(metric_points(points, 'photo_srgb_PSNR')[0])} completed photo endpoints and {len(metric_points(points, 'known_CFA_PSNR')[0])}/{len(metric_points(points, 'unseen_CFA_PSNR')[0])} known/unseen camera endpoints. The upper panels show all evaluated families. The lower panels magnify the established RGB families, excluding V72/V73 and the standalone packed-Bayer and Direct CA architectures.\n\nAll photo points use the full fixed427-source panel, seven conditions and four CFAs. Known/unseen points balance captures within scenes, then scenes (4/5 scenes,72/90 crops). Precision, checkpoint hashes and per-source results remain in the source reports.\n\nV98/V99 use common ADC-only inference projection; only V99 trained through it. Their original V43/V95 references retain their checkpoint policies. The [completed ADC study](v95-adc-training-quality-review.md) improves ADC color but retains positive-noise color/detail weaknesses. Study-specific statistical gates do not prevent showing progress or choosing a stronger development baseline.\n\n"
         + "\n".join(rows)
         + f"\n\n[CSV]({csv_link}) · [Source records, checkpoint hashes and evaluation metadata]({data_link}) · [SVG](images/version-PSNR-history.svg) · [PDF](images/version-PSNR-history.pdf). Rebuild from the shipped JSON with `source scripts/env.sh` then `.venv/bin/python scripts/plot_version_history.py`; `--refresh-sources` additionally audits and recollects the original local report archives. `--data docs/results/NAME.json` chooses another recorded registry. These figures reuse completed reports and perform no model inference. Native noisy/restored/reference crops remain in each linked review and the README.\n"
     )

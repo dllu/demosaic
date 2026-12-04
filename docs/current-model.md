@@ -2,7 +2,7 @@
 
 **Fast** is the default for full-size camera files. **Quality** is the slower mode for photographs where fine texture matters most. Both use the original Bayer samples and the same frozen DINOv3 encoder. Their restoration networks have different weights.
 
-The opt-in calibrated Quality path (`--joint-ca`) removes visible lateral color fringes and narrows the three plaque stars to 0.80–1.51 pixels on the registered row. A reblurring check limits where the two-material fit can flatten shading. On 32 held-out photos with simulated CA, it gains 0.48 dB on average over a geometric warp after Quality, with individual losses up to 3.06 dB. [Native comparisons and trained component](comparisons/celebration/README.md)
+**Direct CA** is the opt-in mode for photographs with visible lateral chromatic aberration. It uses per-pixel red and blue lens displacement during reconstruction. It retains measured shading across the plaque stars and separates the date and shields better than Quality with the same geometric correction. On 128 held-out photos with simulated optics it gains 1.67 dB over applying CA correction after the same network. On the general 427-photo test it scores 33.29 dB, with higher noise and weaker low-light texture than Quality. The earlier `--joint-ca` material fit flattened all three stars. [Plaque, optical controls and standing scenes](comparisons/direct-ca/README.md) · [Historical material fit](comparisons/celebration/README.md)
 
 | | Fast | Quality |
 | --- | --- | --- |
@@ -16,13 +16,14 @@ The benchmark uses the EMA checkpoints in FP32. The released GPU modes use mixed
 
 Both modes fit smooth shading to the measured Bayer grid after tile blending. On Guangzhou IFC this reduces tile-aligned shadows and false open-sky texture. Quality at denoising ISO 700 keeps the helipad rim considerably clearer than automatic Fast. The 427-photo and camera scores above are checkpoint measurements from the original evaluation. The new inference policy has a separate native-crop review. [Sky, fences and exact-target checks](comparisons/smooth-sky/README.md)
 
-Both public modes protect the cores of small lights when every Bayer phase clips. On DSCF3929 this removes a false blue center while preserving nearby blue and violet bulbs. Fully clipped cores have uncertain hue. [Native ornament crops and pixel measurements](comparisons/clipped-lights/README.md)
+Fast and Quality protect the cores of small lights when every Bayer phase clips. On DSCF3929 this removes a false blue center while preserving nearby blue and violet bulbs. Fully clipped cores have uncertain hue. [Native ornament crops and pixel measurements](comparisons/clipped-lights/README.md)
 
 ## Checkpoints
 
 | Release weight | SHA256 | Training and evaluation record |
 | --- | --- | --- |
 | `fast.safetensors` | `8bc0a42fb0a27f6d7c629ab1d420404ac0ce41721a24418c80828c0c72507e8d` | [Nine-block endpoint](native-corpus-100k.md#completed-100000-update-retrain) |
+| `ca-direct-v1.safetensors` | `288d93c4792f3050c33792cde8278afae80e9efe2335e20fd1a33c17e2ab71f7` | [Standalone model, bundled EMA](comparisons/direct-ca/README.md) |
 | `quality.safetensors` | `9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09` | [Full-trunk endpoint](full-corpus-long100k.md) |
 
 Quality is the inference-only EMA export of training file SHA256 `87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760`. The chart uses that original file as its quality reference. Each release weight identifies its source checkpoint in its safetensors metadata. [Release downloads](https://github.com/dllu/demosaic/releases/tag/models-1)

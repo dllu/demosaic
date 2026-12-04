@@ -5,25 +5,8 @@ from torch import nn
 from torch.nn import functional as F
 
 
-class CalibratedReconstruction(nn.Module):
-    def __init__(self, width=48, depth=6):
-        super().__init__()
-        # Four rectified CFA planes at four output phases, four untouched sensor
-        # planes, four lens-offset channels, Bayer identity, shot and read noise.
-        self.stem = nn.Conv2d(16 + 4 + 4 + 4 + 2, width, 3, padding=1)
-        self.blocks = nn.ModuleList(
-            [
-                nn.Sequential(
-                    nn.Conv2d(width, width, 3, padding=1),
-                    nn.SiLU(),
-                    nn.Conv2d(width, width, 3, padding=1),
-                )
-                for _ in range(depth)
-            ]
-        )
-        self.head = nn.Conv2d(width, 12, 3, padding=1)
-        nn.init.zeros_(self.head.weight)
-        nn.init.zeros_(self.head.bias)
+class CalibratedBayerModel(nn.Module):
+    """Common geometry and radiometry of the native Bayer input and RGB output."""
 
     def forward(self, raw, offsets, colors, wb, shot, read):
         batch, h, w = raw.shape
@@ -67,8 +50,33 @@ class CalibratedReconstruction(nn.Module):
             ),
             1,
         )
+        correction = self.predict_correction(signals)
+        restored = base + F.pixel_shuffle(correction, 2).float()
+        return (restored.clamp_min(0).square() - 1e-6) / wb[:, :, None, None]
+
+
+class CalibratedReconstruction(CalibratedBayerModel):
+    def __init__(self, width=48, depth=6):
+        super().__init__()
+        # Four rectified CFA planes at four output phases, four untouched sensor
+        # planes, four lens-offset channels, Bayer identity, shot and read noise.
+        self.stem = nn.Conv2d(16 + 4 + 4 + 4 + 2, width, 3, padding=1)
+        self.blocks = nn.ModuleList(
+            [
+                nn.Sequential(
+                    nn.Conv2d(width, width, 3, padding=1),
+                    nn.SiLU(),
+                    nn.Conv2d(width, width, 3, padding=1),
+                )
+                for _ in range(depth)
+            ]
+        )
+        self.head = nn.Conv2d(width, 12, 3, padding=1)
+        nn.init.zeros_(self.head.weight)
+        nn.init.zeros_(self.head.bias)
+
+    def predict_correction(self, signals):
         hidden = self.stem(signals)
         for block in self.blocks:
             hidden = hidden + 0.2 * block(hidden)
-        restored = base + F.pixel_shuffle(self.head(hidden), 2).float()
-        return (restored.clamp_min(0).square() - 1e-6) / wb[:, :, None, None]
+        return self.head(hidden)

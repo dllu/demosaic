@@ -1,0 +1,263 @@
+"""Source-bound direct CA evaluations on canonical inputs and held-out optical scenes."""
+
+import argparse
+import json
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+from evaluate_ca_corpus import Window
+from evaluate_packed_research import primary
+from fixed_qualitative import bayer_crop, display, sha
+from prepare_ca_scenes import synthetic_canvas
+from report_fixed_qualitative import board
+from scipy.ndimage import map_coordinates
+
+from demosaic.ca_data import CACorpus
+from demosaic.ca_direct import load_direct
+from demosaic.ca_edges import geometric
+from demosaic.ca_optics import observe
+from demosaic.cfa import color_indices, unpack
+from demosaic.inference import restore_tiled
+from demosaic.precision import ieee_fp32
+from demosaic.release_models import MODES, checkpoint_path
+from demosaic.restore import load_mode
+
+
+class CanonicalAdapter:
+    def __init__(self, model):
+        self.model = model
+
+    def set_noise(self, shot, read):
+        self.shot, self.read = shot, read
+
+    def __call__(self, packed, variance, colors, wb, matrix):
+        raw = unpack(packed)[:, 0]
+        n, h, w = raw.shape
+        return self.model(
+            raw,
+            raw.new_zeros(n, 4, h, w),
+            colors,
+            wb,
+            raw.new_full((n,), self.shot),
+            raw.new_full((n,), self.read),
+        )
+
+
+def quality(raw, colors, wb, matrix, shot, read, parent, policy):
+    return restore_tiled(parent, raw, colors, shot=shot, read=read, wb=wb, matrix=matrix, **policy)[
+        0
+    ]
+
+
+def warp_rgb(image, red_grid, blue_grid):
+    planes = image.numpy()
+    return torch.from_numpy(
+        np.stack(
+            (
+                map_coordinates(planes[0], red_grid, order=3, mode="nearest"),
+                planes[1],
+                map_coordinates(planes[2], blue_grid, order=3, mode="nearest"),
+            )
+        )
+    )
+
+
+def measure(image, truth):
+    err = image - truth
+    mse = err.square().mean().clamp_min(1e-20)
+    # Error relative to known scene derivatives penalizes both softening and false texture.
+    grad = (err.diff(dim=-1).abs().mean() + err.diff(dim=-2).abs().mean()) * 0.5
+    return {
+        "linear_psnr_db": float(-10 * torch.log10(mse)),
+        "gradient_mae_dn16": float(65535 * grad),
+    }
+
+
+def ca_panel(model, binding, out):
+    cfg = json.loads(Path("configs/ca-corpus.json").read_text())
+    assert sha(Path(cfg["manifest"])) == cfg["manifest_sha256"]
+    parent, _, policy = load_mode("quality", checkpoint_path("quality"), MODES["quality"].sha256)
+    corpus = CACorpus(cfg["manifest"], split="val", size=128, seed=814063)
+    selected = np.random.default_rng(65137).choice(len(corpus), 32, replace=False)
+    rows = []
+    for i in selected:
+        item = corpus[int(i)]
+        cam = item["camera"]
+        w = Window(item)
+        raw = item["raw"]
+        wb = cam["wb"]
+        matrix = torch.tensor(cam["camera_inverse"]).inverse().tolist()
+        colors = color_indices(cam["pattern"])
+        q = quality(raw.numpy(), colors, wb, matrix, cam["shot"], cam["read"], parent, policy)
+        roi = (16, 16, 96, 96)
+        n = raw.shape[-1]
+        yy, xx = np.mgrid[:n, :n]
+        offsets = np.stack([z for c in (0, 2) for z in w.offset(xx, yy, raw.shape, c)])
+        m = torch.from_numpy(offsets).float().cuda()[None]
+        args = (
+            colors.cuda()[None],
+            torch.tensor(wb, device="cuda")[None],
+            torch.tensor([cam["shot"]], device="cuda"),
+            torch.tensor([cam["read"]], device="cuda"),
+        )
+        predictions = {
+            "Quality": q[:, 16:-16, 16:-16],
+            "Q + geometric": torch.from_numpy(geometric(q.numpy(), (0, 0), roi, raw.shape, w)),
+        }
+        for name, field in (("Direct CA", m), ("Zero field", m * 0), ("Reversed field", -m)):
+            image = model(raw.cuda()[None], field, *args)[0].cpu()
+            predictions[name] = image[:, 16:-16, 16:-16]
+            if name == "Zero field":
+                predictions["Direct then geometric"] = torch.from_numpy(
+                    geometric(image.numpy(), (0, 0), roi, raw.shape, w)
+                )
+        gt = item["target"][:, 16:-16, 16:-16]
+        row = {k: v for k, v in item.items() if k not in ("raw", "target")}
+        row["metrics"] = {k: measure(im, gt) for k, im in predictions.items()}
+        rows.append(row)
+        if len(rows) <= 2:
+            panels = [
+                ("Noisy CFA", bayer_crop(raw.numpy(), roi, wb, cam["pattern"])),
+                ("Q + geometric", predictions["Q + geometric"]),
+                ("Direct CA", predictions["Direct CA"]),
+                ("Exact target", gt),
+            ]
+            board(
+                out / f"target-{len(rows)}.png",
+                [
+                    (
+                        f"CA validation   0 EV   {cam['pattern']}",
+                        [(name, display(im, wb, matrix, 0)) for name, im in panels],
+                    )
+                ],
+            )
+    # Fresh held-out photos and independent procedural seeds under the same physical
+    # sensor model as training, sampled from the validation split before inference.
+    lookup = {
+        r["id"]: r
+        for r in map(json.loads, Path(cfg["manifest"]).read_text().splitlines())
+        if r["split"] == "val"
+    }
+    rng = np.random.default_rng(914357)
+    fresh = rng.choice(sorted(set(lookup) - {r["source_id"] for r in rows}), 128, replace=False)
+    fresh_rows = []
+    for index in range(len(fresh) + 48):
+        seed = 988533 + index
+        if index < len(fresh):
+            ident = str(fresh[index])
+            im = np.load(Path(cfg["manifest"]).parent / lookup[ident]["cache"], mmap_mode="r")
+            side = min(244, min(im.shape[:2]))
+            size = min(96, ((side - 44) // 2) // 8 * 8)
+            y, x = [int(rng.integers(v - side + 1)) for v in im.shape[:2]]
+            canvas = np.array(im[y : y + side, x : x + side], copy=True)
+            source_roi = [x, y, side, side]
+            kind = "photo"
+        else:
+            size, side = 96, 244
+            ident = f"optical-procedural-holdout-{seed}"
+            canvas = synthetic_canvas(side, seed)
+            source_roi = [0, 0, side, side]
+            kind = "procedural"
+        metadata = {}
+        raw, field, colors, wb, shot, read, gt = observe(
+            torch.from_numpy(canvas).cuda()[None],
+            torch.Generator(device="cuda").manual_seed(seed),
+            size,
+            metadata=metadata,
+        )
+        pred = model(raw, field, colors, wb, shot, read)[0].cpu()
+        zero = model(raw, field * 0, colors, wb, shot, read)[0].cpu()
+        q = quality(
+            raw[0].cpu().numpy(),
+            colors[0].cpu(),
+            wb[0].tolist(),
+            torch.linalg.inv(metadata["camera_inverse"][0]).cpu().tolist(),
+            shot.item(),
+            read.item(),
+            parent,
+            policy,
+        )
+        red_dx, red_dy, blue_dx, blue_dy = field[0].cpu().numpy()
+        yy, xx = np.mgrid[:size, :size]
+        red_grid = (yy + red_dy, xx + red_dx)
+        blue_grid = (yy + blue_dy, xx + blue_dx)
+        cut = np.s_[:, 12:-12, 12:-12]
+        truth = gt[0].cpu()[cut]
+        fresh_rows.append(
+            {
+                "kind": kind,
+                "source_id": ident,
+                "source_xywh": source_roi,
+                "seed": seed,
+                "size": size,
+                "crop_border": 12,
+                "colors": colors[0].tolist(),
+                "wb": wb[0].tolist(),
+                "shot": shot.item(),
+                "read": read.item(),
+                "max_offset": float(field.abs().max()),
+                "optics": {k: v[0].cpu().tolist() for k, v in metadata.items()},
+                "metrics": {
+                    k: measure(a[cut], truth)
+                    for k, a in (
+                        ("Quality", q),
+                        ("Q + geometric", warp_rgb(q, red_grid, blue_grid)),
+                        ("Direct then geometric", warp_rgb(zero, red_grid, blue_grid)),
+                        ("Direct CA", pred),
+                        ("Zero field", zero),
+                    )
+                },
+            }
+        )
+
+    def means(rr):
+        return {
+            name: {
+                metric: float(np.mean([r["metrics"][name][metric] for r in rr])) for metric in mm
+            }
+            for name, mm in rr[0]["metrics"].items()
+        }
+
+    report = {
+        "checkpoint": binding,
+        "initialization": "random",
+        "quality_control_sha256": MODES["quality"].sha256,
+        "manifest_sha256": cfg["manifest_sha256"],
+        "matched32": means(rows),
+        "fresh128": means([r for r in fresh_rows if r["kind"] == "photo"]),
+        "procedural48": means([r for r in fresh_rows if r["kind"] == "procedural"]),
+        "rows": rows,
+        "fresh_rows": fresh_rows,
+    }
+    (out / "optical.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    print({k: report[k] for k in ("matched32", "fresh128", "procedural48")}, flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("panel", choices=["primary", "optical"])
+    parser.add_argument("checkpoint", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--step", type=int, required=True)
+    args = parser.parse_args()
+    args.output.mkdir(parents=True, exist_ok=True)
+    torch.set_num_threads(2)
+    model, digest = load_direct(args.checkpoint, "cuda")
+    binding = {"sha256": digest, "step": args.step, "weights": "EMA"}
+    with torch.inference_mode(), ieee_fp32():
+        if args.panel == "primary":
+            start = time.monotonic()
+            report = primary(CanonicalAdapter(model), args.output)
+            report.update(
+                checkpoint=binding, precision="CUDA IEEE FP32", seconds=time.monotonic() - start
+            )
+            (args.output / "primary.json").write_text(json.dumps(report, indent=2) + "\n")
+            print(report["means"], flush=True)
+        else:
+            ca_panel(model, binding, args.output)
+
+
+if __name__ == "__main__":
+    main()

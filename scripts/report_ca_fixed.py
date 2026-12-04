@@ -13,6 +13,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for role in ("fast", "quality", "joint", "output"):
         parser.add_argument("--" + role, required=True, type=Path if role == "output" else str)
+    parser.add_argument(
+        "--direct", help="Native standalone CA run to compare with the previous joint fit"
+    )
     args = parser.parse_args()
     output = args.output
     output.mkdir(parents=True, exist_ok=True)
@@ -24,6 +27,8 @@ def main():
         name: CACHE / "runs" / key
         for name, key in (("Fast", args.fast), ("Quality", args.quality), ("Joint CFA", args.joint))
     }
+    if args.direct:
+        runs["Direct CA"] = CACHE / "runs" / args.direct
     receipts = {name: load_json(path / "receipt.json") for name, path in runs.items()}
     for receipt in receipts.values():
         assert receipt["registry_sha256"] == digest and receipt["references_sha256"] == sha(

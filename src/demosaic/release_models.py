@@ -1,4 +1,4 @@
-"""The two published restoration checkpoints and their on-disk cache."""
+"""Lookup for released restoration weights, cached downloads and the bundled CA model."""
 
 import hashlib
 import os
@@ -9,6 +9,8 @@ from pathlib import Path
 from urllib.request import urlopen
 
 from .safety import inference_path
+
+DIRECT_CA_SHA256 = "288d93c4792f3050c33792cde8278afae80e9efe2335e20fd1a33c17e2ab71f7"
 
 RELEASE = "https://github.com/dllu/demosaic/releases/download/models-1"
 
@@ -43,6 +45,8 @@ def cache_directory():
 
 
 def checkpoint_path(mode):
+    if mode == "direct-ca":
+        return Path(__file__).with_name("weights") / "ca-direct-v1.safetensors"
     directory = Path(os.environ.get("DEMOSAIC_MODEL_DIR") or cache_directory() / "models")
     path = directory.expanduser() / f"{mode}.safetensors"
     if path.is_file():

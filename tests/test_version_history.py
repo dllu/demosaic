@@ -130,3 +130,11 @@ def test_native_corpus_history_reproduces_the_source_bound_registry():
     assert points and all(point in registry["points"] for point in points)
     assert all(item in registry["sources"] for item in evidence)
     assert all(point["inference_policy"].startswith("EMA, CUDA IEEE FP32") for point in points)
+
+
+def test_direct_ca_history_binds_canonical_rows_and_the_distributed_model():
+    points, sources = history.collect_direct_ca()
+    path = history.REPO / f"docs/results/version-PSNR-history-corpus-v{history.CORPUS_REGISTRY_VERSION}.json"
+    registry = json.loads(path.read_text())
+    assert len(points) == 1 and points[0] in registry["points"]
+    assert all(source in registry["sources"] for source in sources)

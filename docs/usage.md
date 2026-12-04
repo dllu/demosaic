@@ -4,7 +4,7 @@ Give `demosaic infer` an ordinary 2×2 Bayer RAW and a destination ending in `.t
 
 ## Install
 
-The lockfile targets Python 3.12+ and CUDA 13 on Linux. Install ExifTool (the `libimage-exiftool-perl` package on Debian/Ubuntu) for RAW camera and ISO metadata. Request access to Meta's frozen feature encoder and authenticate with `hf auth login` after installation or set `HF_TOKEN`. [DINOv3 ConvNeXt-Small](https://huggingface.co/facebook/dinov3-convnext-small-pretrain-lvd1689m)
+The lockfile targets Python 3.12+ and CUDA 13 on Linux. Install ExifTool (the `libimage-exiftool-perl` package on Debian/Ubuntu) for RAW camera and ISO metadata. For Fast or Quality, request access to Meta's frozen feature encoder and authenticate with `hf auth login` after installation or set `HF_TOKEN`. [DINOv3 ConvNeXt-Small](https://huggingface.co/facebook/dinov3-convnext-small-pretrain-lvd1689m)
 
 ```sh
 git clone --filter=blob:none --sparse https://github.com/dllu/demosaic.git
@@ -15,9 +15,9 @@ uv sync --locked --extra fast
 .venv/bin/demosaic infer photo.raf photo-quality.tiff --mode quality
 ```
 
-For Quality alone, use `uv sync --locked`. The sparse checkout skips the large research galleries. Source version 0.2.2 includes the smooth-sky and clipped-light corrections. The original `models-1` wheel contains version 0.2.0. All versions use the same published checkpoints. [Clipped-light comparison](comparisons/clipped-lights/README.md)
+For Quality alone, use `uv sync --locked`. The sparse checkout skips the large research galleries. Source version 0.2.2 includes the smooth-sky and clipped-light corrections. The original `models-1` wheel contains version 0.2.0. These Fast and Quality versions use the same published checkpoints. [Clipped-light comparison](comparisons/clipped-lights/README.md)
 
-The first export downloads the chosen restoration checkpoint and the pinned DINOv3 weights. Fast also builds tile engines for the local GPU. The first engine build and priming export took about 109 s on the GB10. Subsequent launches reuse the plans. Disk caches must be writable. [Cold and warm timings](native-corpus-budget.md)
+The first Fast or Quality export downloads the chosen restoration checkpoint and the pinned DINOv3 weights. Fast also builds tile engines for the local GPU. The first engine build and priming export took about 109 s on the GB10. Subsequent launches reuse the plans. Disk caches must be writable. [Cold and warm timings](native-corpus-budget.md)
 
 | Cache | Default | Override |
 | --- | --- | --- |
@@ -46,13 +46,14 @@ Use `--roi X Y WIDTH HEIGHT` for a native crop on the original, unrotated visibl
 
 ## Calibrated lateral chromatic aberration
 
-On a nine-knot Fujifilm Bayer RAF, add `--joint-ca` to Quality to reconstruct red and blue samples at their calibrated positions on the green grid. Install SciPy with `uv sync --locked --extra ca`. The component weights ship with the package. The JSON receipt records the embedded profile, fitted radial residual and both checkpoint identities. Coordinates for `--roi` stay on the visible sensor grid.
+Direct CA predicts linear camera RGB directly from the Bayer mosaic. Each red and blue sample carries its own sensor-coordinate displacement. For camera RAWs it refines a smooth radial field from the full exposure, starting from the embedded nine-knot Fuji calibration when available. A bare mosaic array uses zero supplied displacement. Its weights are bundled. Install the CA extra and use the same sensor ROI and noise options as Quality.
 
 ```sh
-.venv/bin/demosaic infer photo.raf corrected.tiff --mode quality --joint-ca
+uv sync --locked --extra ca
+.venv/bin/demosaic infer photo.raf corrected.tiff --mode direct-ca
 ```
 
-This option suits high-contrast material edges such as painted lettering. It takes longer and can flatten shading. It improved 21 of 32 patches on the separate photographic CA panel compared with a geometric warp after Quality. [Train plaque, star profiles and held-out results](comparisons/celebration/README.md)
+The earlier `--mode quality --joint-ca` reproduces the material-fit experiment. That fit flattens some shaded surfaces, including the plaque stars. [Direct CA comparison and scope](comparisons/direct-ca/README.md) · [Historical material-fit report](comparisons/celebration/README.md)
 
 ## Repeating mesh crops
 

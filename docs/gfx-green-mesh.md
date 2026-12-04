@@ -9,6 +9,7 @@
 
 | Review | Relevant outcome |
 | --- | --- |
+| [Standalone Direct CA](comparisons/direct-ca/README.md#general-denoising-and-standing-scenes) | Most crossings disappear into colored patches under the nominal profile. The transferred profile restores faint traces. Quality retains more of the diagonals on both sides. [Both profiles, ISO 100 reference and both JPEGs](results/direct-ca-v1/cab.png) |
 | [Calibrated Quality with joint CA](comparisons/celebration/README.md#standing-scene-review) | Both cab sides and both profiles are shown with Fast, Quality, the ISO 100 render and both JPEGs. Diagonal traces remain stronger on the right. Many crossings visible at ISO 100 still disappear. [Native board](results/ca-corpus-v1/cab.png) |
 | [Native 100k, mixed 1472/16 deployment](native-corpus-budget.md#real-camera-review) | Both priors and both sides retain the rail. The nominal neural output smooths away most crossings. The separate wire fit and its gap error are reviewed with the ISO100 AHD and both camera JPEGs. |
 | [Completed native Corpus 100k EMA](native-corpus-100k.md#completed-100000-update-retrain) | The rail survives under both priors. Most nominal crossings disappear. The transferred right crop retains short diagonal streaks. Both camera JPEGs and the ISO100 AHD reference are included. |

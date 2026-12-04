@@ -6,14 +6,13 @@ Turn a noisy Bayer RAW photo into a full-resolution, 16-bit RGB image. Demosaic 
 | --- | --- |
 | **Fast** (default) | A 100–102 MP photo in about **8–9 seconds** on an NVIDIA GB10, including decoding and writing the TIFF, with cached TensorRT engines. Keeps the original sensor resolution. |
 | **Quality** | A larger network for fine texture. The 102 MP train photo below took **32 seconds** on the same GB10. It scored **37.25 vs 36.63 dB** for Fast across 427 held-out photos. Both can soften very faint wires. |
-
-For Fujifilm lenses with a supported embedded profile, Quality can also correct lateral color fringing during reconstruction. [Native train plaque and measured star edges](docs/comparisons/celebration/README.md)
+| **Direct CA** | Reduces lateral color fringing and preserves star shading. Quality retains more faint structure at high ISO. [Native plaque, shaded lettering and wreath](docs/comparisons/direct-ca/README.md) |
 
 [Timings on nine real RAWs](docs/native-corpus-budget.md) · [Model tradeoffs and benchmark conditions](docs/current-model.md) · [Night sky](docs/comparisons/ifc/README.md) · [Clipped ornament lights](docs/comparisons/clipped-lights/README.md)
 
 ## Setup and inference
 
-Use Linux, Python 3.12+, `uv` and a CUDA 13-compatible NVIDIA driver for Fast. Install ExifTool for camera and ISO metadata. Both modes use Meta's gated DINOv3 encoder. Request access and set `HF_TOKEN` or run `.venv/bin/hf auth login` after installation. [Encoder access](https://huggingface.co/facebook/dinov3-convnext-small-pretrain-lvd1689m)
+Use Linux, Python 3.12+, `uv` and a CUDA 13-compatible NVIDIA driver for Fast. Install ExifTool for camera and ISO metadata. For Fast or Quality, request access to Meta’s gated DINOv3 encoder and set `HF_TOKEN` or run `.venv/bin/hf auth login` after installation. Direct CA ships its own weights. [Encoder access](https://huggingface.co/facebook/dinov3-convnext-small-pretrain-lvd1689m)
 
 ```sh
 git clone --filter=blob:none --sparse https://github.com/dllu/demosaic.git
@@ -25,7 +24,13 @@ uv sync --locked --extra fast
 .venv/bin/demosaic infer photo.raf photo-quality.tiff --mode quality
 ```
 
-Weights download on first use. Fast also builds GPU-specific engines on the first run. Later runs reuse them. Quality works with the base install (`uv sync --locked`) and can run on CPU. The command estimates noise from the photo and records the coefficients, checkpoint and TIFF highlight scale in a JSON sidecar. [Weights](https://github.com/dllu/demosaic/releases/tag/models-1) · [Installation, noise profiles, crops and output formats](docs/usage.md)
+For Direct CA, install `uv sync --locked --extra ca` and use `--mode direct-ca`. Fast and Quality weights download on first use. Fast also builds GPU-specific engines on the first run. Later runs reuse them. Quality works with the base install (`uv sync --locked`) and can run on CPU. The command estimates noise from the photo and records the coefficients, checkpoint and TIFF highlight scale in a JSON sidecar. [Weights](https://github.com/dllu/demosaic/releases/tag/models-1) · [Installation, noise profiles, crops and output formats](docs/usage.md)
+
+## Calibrated CA on a train plaque
+
+![Native stars and date from geometric Quality, Direct CA, and the original camera JPEG](docs/comparisons/direct-ca/readme-plaque.png)
+
+DSCF3689, ISO 250. The RAW panels show 146×78 native pixels at (8944, 3567), at +2 EV. The same-exposure Provia JPEG retains its original rendering. [Whole plaque, wreath, measured green samples and checkpoint](docs/comparisons/direct-ca/README.md)
 
 ## Ochanomizu at ISO 6400
 
@@ -37,7 +42,7 @@ Each cell spans 160×160 sensor pixels. The platform crop is DSCF3879 at (2240, 
 
 ## Two crops with exact targets
 
-Here the clean RGB pixels are known. Both modes preserve bark fissures and individual hairs that RawNIND blurs. Some of the finest fur still merges together. The rows use the same frozen Bayer observations for every method, with simulated ISO 12800 noise, a 160×160 crop at (48, 48) and no display exposure lift.
+Here the clean RGB pixels are known. Fast and Quality preserve bark fissures and individual hairs that RawNIND blurs. Some of the finest fur still merges together. The rows use the same frozen Bayer observations for every method, with simulated ISO 12800 noise, a 160×160 crop at (48, 48) and no display exposure lift.
 
 ![Native bark and fur crops showing noisy input, RawNIND, Fast, Quality and the exact target](docs/comparisons/smooth-sky/bark-fur.png)
 

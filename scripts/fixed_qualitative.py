@@ -213,8 +213,13 @@ def observation(scene, path):
 
 
 def run(registry, paths, refs, args, output):
+    from demosaic.release_models import DIRECT_CA_SHA256
+
+    direct = args.mode == "direct-ca"
     path = args.checkpoint or checkpoint_path(args.mode)
-    digest = sha(path) if args.checkpoint else MODES[args.mode].sha256
+    digest = (
+        sha(path) if args.checkpoint else (DIRECT_CA_SHA256 if direct else MODES[args.mode].sha256)
+    )
     model, state, policy = load_mode(args.mode, path, digest)
     import demosaic
 
@@ -246,8 +251,13 @@ def run(registry, paths, refs, args, output):
 
         component, component_sha = load_component(args.ca_weights, policy["device"])
     restore = restore_joint_ca if args.joint_ca else restore_tiled
+    if direct:
+        from demosaic.ca_direct import capture_field, restore_direct
+
+        files = ("ca_direct.py", "ca_network.py", "lateral_ca.py", "ca_edges.py", "restore.py")
+        restore = restore_direct
     report = {
-        "joint_ca": args.joint_ca,
+        "joint_ca": args.joint_ca or direct,
         "component_sha256": component_sha,
         "mode": args.mode,
         "checkpoint_sha256": state["loaded_sha256"],
@@ -276,6 +286,13 @@ def run(registry, paths, refs, args, output):
                     pattern = "".join("RGB"[c] for c in colors.tolist())
                     field, metadata_fit = refine_profile(np.asarray(raw), pattern, calib, **noise)
                 optics = {"profile": field, "component": component, "calibrate_residual": False}
+            if direct:
+                sensor_path = paths[scene["input"]]
+                pattern = "".join("RGB"[c] for c in colors.tolist())
+                field, calibration = capture_field(
+                    sensor_path, raw, pattern, **noise, camera=sensor_path.suffix.lower() == ".raf"
+                )
+                optics = {"profile": field}
             for name, region in scene["regions"].items():
                 folder = output / scene_name / profile / name
                 folder.mkdir(parents=True)
@@ -303,11 +320,16 @@ def run(registry, paths, refs, args, output):
                 if args.joint_ca:
                     record["joint_ca"] = stats["joint_ca"]
                     record["joint_ca"]["residual_fit"] = metadata_fit
+                if direct:
+                    record["joint_ca"] = {**stats["joint_ca"], **calibration}
                 if offset := region.get("shift_sensor_columns"):
                     x, y, w, h = region["sensor_xywh"]
                     shifted_raw = raw if args.joint_ca else raw[:, offset:]
                     shifted_x = x if args.joint_ca else x - offset
                     shifted_optics = dict(optics, prior_grid_shift=offset) if args.joint_ca else {}
+                    if direct:
+                        shifted_raw, shifted_x = raw, x
+                        shifted_optics = dict(optics, grid_shift=offset)
                     shifted, _ = restore(
                         model,
                         shifted_raw,
@@ -337,7 +359,7 @@ def main():
     parser.add_argument(
         "--source-dir", type=Path, help="Optional flat directory of missing source files"
     )
-    parser.add_argument("--mode", choices=MODES, default="fast")
+    parser.add_argument("--mode", choices=(*MODES, "direct-ca"), default="fast")
     parser.add_argument("--joint-ca", action="store_true")
     parser.add_argument("--ca-weights", type=Path)
     parser.add_argument("--checkpoint", type=Path, help="Evaluate another compatible endpoint")

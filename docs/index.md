@@ -6,7 +6,7 @@
 | Choose between Fast and Quality | [Model guide](current-model.md) |
 | Compare both modes with darktable and RawNIND | [Platform fence, cab mesh, bark and fur](comparisons/fence-replay.md) |
 | Compare a faint rooftop helipad and open night sky | [Guangzhou IFC, camera JPEG, darktable, RawNIND, Fast and Quality](comparisons/ifc/README.md) |
-| Inspect color fringing and native star-edge profiles | [Union Pacific plaque, calibrated Quality, geometric controls and Provia](comparisons/celebration/README.md) |
+| Inspect color fringing and native star-edge profiles | [Direct CA, geometric Quality, shaded plaque and Provia](comparisons/direct-ca/README.md) · [Historical material fit](comparisons/celebration/README.md) |
 | Reproduce the README and night-sky crops | [Fixed inputs, references and replay commands](fixed-qualitative.md) |
 | Inspect known targets, other cameras or timings | [Fast benchmark](native-corpus-budget.md) · [Quality benchmark](full-corpus-long100k.md) · [PSNR history](performance-history.md) |
 | Inspect the full platform or cab-fence reviews | [Platform, foliage, sky and chain link](gfx-qualitative.md) · [Cab fence and camera JPEGs](gfx-green-mesh.md) |

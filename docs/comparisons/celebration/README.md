@@ -1,5 +1,7 @@
 # Calibrated joint reconstruction of the Union Pacific plaque
 
+**Historical material-fit result.** The narrow profiles shown below came at the cost of flattening real tonal variation. The standalone Direct CA study revisits the full plaque, including photographic detail away from the stars. [New native comparison and sensor samples](../direct-ca/README.md)
+
 On the three white stars in DSCF3689, calibrated Quality resolves six transitions with a median **1.32-pixel** 10–90% width. The same Quality weights followed by a cubic geometric correction using the identical per-pixel displacement field give **4.12 pixels**. Every channel at every crossing on the primary row and four adjacent rows meets the requested half-width criterion. The two tiny shields still have softer lettering than the camera JPEG.
 
 ![Native plaque with Quality plus the same refined radial field, joint CFA reconstruction, Quality plus a locally measured correction and camera JPEG](plaque.png)

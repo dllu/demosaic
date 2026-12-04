@@ -44,7 +44,7 @@ url = "https://download.pytorch.org/whl/cu130"
 explicit = true
 
 [tool.hatch.build.targets.wheel]
-# The installed command contains only the two restoration paths. Research modules
+# The installed command contains the restoration paths. Research modules
 # and their command-line drivers remain available from an editable source checkout.
 sources = ["src"]
 dev-mode-dirs = ["src"]
@@ -53,6 +53,8 @@ only-include = [
   "src/demosaic/__main__.py",
   "src/demosaic/calibration.py",
   "src/demosaic/ca_edges.py",
+  "src/demosaic/ca_direct.py",
+  "src/demosaic/weights/ca-direct-v1.safetensors",
   "src/demosaic/ca_network.py",
   "src/demosaic/ca_material.py",
   "src/demosaic/weights/ca-corpus-v1.safetensors",
