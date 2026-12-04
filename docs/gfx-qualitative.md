@@ -2,8 +2,10 @@
 
 [Current Fast and Quality native crops](comparisons/smooth-sky/platform.png) · [Fixed-set review and settings](comparisons/smooth-sky/README.md#detail-checks) · [0.2.2 replay](comparisons/clipped-lights/README.md#fixed-set-replay)
 
-**Review map updated November 30, 2026.** This page retains checkpoint-specific
+**Review map updated December 3, 2026.** This page retains checkpoint-specific
 historical boards. Use these reports for the current completed comparisons:
+
+- [Calibrated Quality on the platform](comparisons/celebration/README.md#standing-scene-review) preserves the coarse diamonds, smooth overcast sky and leaf shading. The fine bracket openings remain softer than in the ISO 100 reference. [Native board](results/ca-corpus-v1/platform.png)
 
 - [Platform and cab fences at the same station](comparisons/fence-replay.md) compares the released modes with darktable, RawNIND, V37 and V112 at the original platform coordinates.
 

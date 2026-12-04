@@ -16,7 +16,7 @@ def read(name):
 def test_standing_registration_and_published_reference_panels():
     suite = read("configs/fixed-qualitative.json")
     scenes = suite["scenes"]
-    assert set(scenes) == {"platform", "cab", "bark", "fur", "commons-sheet", "ifc"}
+    assert set(scenes) == {"platform", "cab", "bark", "fur", "commons-sheet", "ifc", "plaque"}
     for row in read("configs/gfx-qualitative-20231231.json")["regions"]:
         entry = scenes["platform"]["regions"][row["name"]]
         assert entry["sensor_xywh"] == row["noisy_xy"] + [row["size"]] * 2
@@ -62,3 +62,26 @@ def test_ifc_readme_baselines_match_fixed_inputs_and_native_panel_sizes():
                 assert image.size == tuple(region["display_crop_xywh"][2:])
     for name, digest in receipt["boards_sha256"].items():
         assert hashlib.sha256((folder / name).read_bytes()).hexdigest() == digest
+
+
+def test_registered_star_transitions_pass_the_same_field_geometric_control():
+    scene = read("configs/fixed-qualitative.json")["scenes"]["plaque"]
+    region = scene["regions"]["celebration"]
+    assert region["sensor_xywh"] == [8780, 3541, 475, 244]
+    assert region["camera_jpeg"]["xywh"] == [8772, 3536, 475, 244]
+    assert scene["display_ev"] == 2
+    report = read("docs/comparisons/celebration/metrics.json")
+    joint = report["metrics"]["Joint CFA"]
+    geometric = report["metrics"]["Quality + same radial field"]
+    spec = region["star_profile"]
+    rows = [spec["row_in_crop"], *spec["verification_rows"]]
+    assert len(rows) == 5
+    for row in map(str, rows):
+        assert len(joint[row]) == 6
+        for edge, base in zip(joint[row], geometric[row], strict=True):
+            assert edge["crossing_counts"] == [1] * 9
+            assert edge["undershoot_overshoot_reversal"] == [[0, 0, 0]] * 3
+            assert edge["extended_reversal"] == [0, 0, 0]
+            assert edge["midpoint_spread"] < 0.001
+            for width, control in zip(edge["width_rgb"], base["width_rgb"], strict=True):
+                assert 0 < width < 0.5 * control

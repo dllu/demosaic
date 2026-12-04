@@ -32,6 +32,12 @@ def parser():
         metavar=("X", "Y", "WIDTH", "HEIGHT"),
         help="Export a region in visible sensor coordinates",
     )
+    infer.add_argument(
+        "--joint-ca",
+        action="store_true",
+        help="Fit edges to calibrated Bayer positions (Quality, nine-knot Fuji RAF)",
+    )
+    infer.add_argument("--ca-weights", type=Path, help="Learned CFA component for --joint-ca")
     noise = infer.add_argument_group("noise (estimated from the photo by default)")
     noise.add_argument("--noise-profile", type=Path, help="JSON from demosaic noise-profile")
     noise.add_argument(
@@ -104,6 +110,8 @@ def destinations(args, checkpoint):
         if path and path.suffix.lower() not in (".tiff", ".tif"):
             raise ValueError("Choose .tif or .tiff for image outputs")
     inputs = {args.input.resolve(), checkpoint.resolve()}
+    if getattr(args, "ca_weights", None):
+        inputs.add(args.ca_weights.resolve())
     if args.noise_profile:
         inputs.add(args.noise_profile.resolve())
     if len(set(outputs)) != len(outputs) or inputs.intersection(outputs):
@@ -175,6 +183,10 @@ def load_mode(name, checkpoint, expected_sha256):
 
 def restore(args):
     start = time.perf_counter()
+    if args.ca_weights and not args.joint_ca:
+        raise ValueError("--ca-weights requires --joint-ca")
+    if args.joint_ca and args.mode != "quality":
+        raise ValueError("--joint-ca requires --mode quality")
     checkpoint = checkpoint_path(args.mode)
     linear, sidecar, *preview = destinations(args, checkpoint)
     with ThreadPoolExecutor(max_workers=1) as pool:
@@ -185,7 +197,21 @@ def restore(args):
     from .inference import restore_tiled
     from .io import write_preview16, write_rgb16
 
-    rgb, stats = restore_tiled(
+    restore_image = restore_tiled
+    if args.joint_ca:
+        from importlib.util import find_spec
+
+        if find_spec("scipy") is None:
+            raise ValueError("Install the ca extra with uv sync --locked --extra ca")
+        from .ca_edges import restore_joint_ca
+        from .lateral_ca import RadialCA
+
+        restore_image = restore_joint_ca
+        options["profile"] = RadialCA.from_raf(args.input)
+        from .ca_component import load_component
+
+        options["component"], component_sha = load_component(args.ca_weights, options["device"])
+    rgb, stats = restore_image(
         model,
         raw,
         color_indices(pattern),
@@ -196,6 +222,8 @@ def restore(args):
         roi=args.roi,
         **options,
     )
+    if args.joint_ca:
+        stats["joint_ca"]["component_sha256"] = component_sha
     headroom = max(1.0, float(rgb.max()))
     write_rgb16(
         linear, rgb.permute(1, 2, 0).numpy(), metadata=meta, flip=flip, linear_headroom=headroom

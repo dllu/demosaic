@@ -165,6 +165,16 @@ def report(args, output):
     def pair(sample):
         return [(m.title(), restored(m, sample)) for m in ("fast", "quality")]
 
+    plaque = registry["scenes"]["plaque"]
+    plaque_rows = []
+    for profile in plaque["profiles"]:
+        for name in plaque["regions"]:
+            panels = [("Noisy CFA", ref("plaque", name, "noisy"))]
+            panels.extend(pair(case("plaque", profile, name)))
+            panels.append(("Camera JPEG", ref("plaque", name, "camera-jpeg")))
+            plaque_rows.append((f"Union Pacific plaque   RAW {plaque['display_ev']:+d} EV", panels))
+    board(output / "plaque.png", plaque_rows)
+
     def fence(scene, profile, name):
         return (
             [

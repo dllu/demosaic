@@ -23,6 +23,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+ca = ["scipy>=1.14,<2"]
 fast = ["tensorrt-cu13==11.4.0.106"]
 nonlocal = ["einops==0.8.1"]
 dev = ["pytest>=8", "ruff>=0.12"]
@@ -51,6 +52,12 @@ only-include = [
   "src/demosaic/__init__.py",
   "src/demosaic/__main__.py",
   "src/demosaic/calibration.py",
+  "src/demosaic/ca_edges.py",
+  "src/demosaic/ca_network.py",
+  "src/demosaic/ca_material.py",
+  "src/demosaic/weights/ca-corpus-v1.safetensors",
+  "src/demosaic/ca_component.py",
+  "src/demosaic/lateral_ca.py",
   "src/demosaic/cfa.py",
   "src/demosaic/color.py",
   "src/demosaic/dino_pyramid.py",

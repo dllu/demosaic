@@ -39,9 +39,9 @@ def protected_identity(camera, metadata):
     if camera.endswith(("EOSM100", "DMCGH1")):
         return "camera-held-out-for-unseen-development"
     text = json.dumps(metadata)
-    if re.search(r"DSCF(?:3835|3842|3879|3880|3883|5964)", text, re.IGNORECASE):
+    if re.search(r"DSCF(?:3689|3835|3842|3879|3880|3883|5964)", text, re.IGNORECASE):
         return "standing-GFX-capture-identifier"
-    if "GFX100S" in camera and any(date in text for date in ("2023:12:31", "2026:02:06")):
+    if "GFX100S" in camera and any(date in text for date in ("2023:12:31", "2026:02:06", "2026:11:21")):
         return "standing-GFX-capture-date-family"
     return None
 

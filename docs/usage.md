@@ -44,6 +44,16 @@ The main TIFF is unsigned 16-bit **linear camera RGB**. It can appear dark or gr
 
 Use `--roi X Y WIDTH HEIGHT` for a native crop on the original, unrotated visible sensor grid. For a single-channel Bayer TIFF or NPY, supply the mosaic order and code range, for example `--pattern GRBG --black 64 --white 4095`. These arrays carry no camera metadata. The full research checkout also includes a DNG export helper. [DNG export and darktable editing](dng-export.md)
 
+## Calibrated lateral chromatic aberration
+
+On a nine-knot Fujifilm Bayer RAF, add `--joint-ca` to Quality to reconstruct red and blue samples at their calibrated positions on the green grid. Install SciPy with `uv sync --locked --extra ca`. The component weights ship with the package. The JSON receipt records the embedded profile, fitted radial residual and both checkpoint identities. Coordinates for `--roi` stay on the visible sensor grid.
+
+```sh
+.venv/bin/demosaic infer photo.raf corrected.tiff --mode quality --joint-ca
+```
+
+This option suits high-contrast material edges such as painted lettering. It takes longer and can flatten shading. It improved 21 of 32 patches on the separate photographic CA panel compared with a geometric warp after Quality. [Train plaque, star profiles and held-out results](comparisons/celebration/README.md)
+
 ## Repeating mesh crops
 
 [Ochanomizu comparison and settings](comparisons/README.md) · [Earlier experimental wire options and recipes](research-usage.md#repeating-mesh-crops)

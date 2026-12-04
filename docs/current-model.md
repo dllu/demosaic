@@ -2,6 +2,8 @@
 
 **Fast** is the default for full-size camera files. **Quality** is the slower mode for photographs where fine texture matters most. Both use the original Bayer samples and the same frozen DINOv3 encoder. Their restoration networks have different weights.
 
+The opt-in calibrated Quality path (`--joint-ca`) removes visible lateral color fringes and narrows the three plaque stars to 0.80–1.51 pixels on the registered row. A reblurring check limits where the two-material fit can flatten shading. On 32 held-out photos with simulated CA, it gains 0.48 dB on average over a geometric warp after Quality, with individual losses up to 3.06 dB. [Native comparisons and trained component](comparisons/celebration/README.md)
+
 | | Fast | Quality |
 | --- | --- | --- |
 | Restoration trunk | 9 DRUNet residual blocks | 28 DRUNet residual blocks |

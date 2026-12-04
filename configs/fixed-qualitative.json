@@ -37,6 +37,14 @@
       "path": ".cache/fixed-qualitative/sources/commons-sheet.npy",
       "sha256": "d825b0ac34a781df83e5e68f97fe2a466253d8650b7b3cc2ca2f026bc58d6706"
     },
+    "plaque-raf": {
+      "path": ".cache/fixed-qualitative/sources/2026-11-21-12-34-35_DSCF3689_18ff3820c5dbfb367dba60eb97a884e2dd65ef97.raf",
+      "sha256": "f1b8fcc0bd662bb887dff72f98577f19f102b74e56bfa6c90fb34cf77a3f90a5"
+    },
+    "plaque-jpg": {
+      "path": ".cache/fixed-qualitative/sources/2026-11-21-12-34-35_DSCF3689_18ff3820c5dbfb367dba60eb97a884e2dd65ef97.jpg",
+      "sha256": "e1d69c63866e90d1b42488426721d45312d75621bc0a4f4e18b9ea43bcda1b93"
+    },
     "ifc-raf": {
       "path": ".cache/guangzhou-ifc/2026-02-06-20-39-15_DSCF5964_7311ccfa7d2c591d042ccc978abc9eaf868c3123.raf",
       "sha256": "1834995afff24627c06a7cdf218213e11c033b5c71ace88d9260343e20d9340d"
@@ -97,6 +105,7 @@
     }
   },
   "profiles": {
+    "plaque-fit": {"shot": 0.00006067200692594576, "read": 0.0},
     "iso700": {
       "shot": 0.00014,
       "read": 7.839999999999999e-08
@@ -288,6 +297,24 @@
           "panels": {
             "noisy": ["handorf-facade", 8, 24],
             "exact-target": ["handorf-facade", 344, 24]
+          }
+        }
+      }
+    },
+    "plaque": {
+      "input": "plaque-raf",
+      "profiles": ["plaque-fit"],
+      "display_ev": 2,
+      "regions": {
+        "celebration": {
+          "sensor_xywh": [8780, 3541, 475, 244],
+          "panels": {},
+          "camera_jpeg": {"source": "plaque-jpg", "xywh": [8772, 3536, 475, 244]},
+          "star_profile": {
+            "row_in_crop": 60,
+            "verification_rows": [58, 59, 61, 62],
+            "centers_in_crop": [198, 240, 283],
+            "dark_window_distances": [[20, 19], [19, 19], [19, 15]]
           }
         }
       }

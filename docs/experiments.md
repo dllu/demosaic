@@ -1,6 +1,6 @@
 # Experiment status and workflow
 
-Reviewed December 1, 2026. This page tracks research outcomes and the next
+Reviewed December 3, 2026. This page tracks research outcomes and the next
 questions. The public modes are **Fast** (nine-block endpoint) and **Quality** (full-trunk endpoint). Use the [model guide](current-model.md) for inference and the [research checkout](../research/README.md) to replay earlier workflows;
 individual reports retain exact measurements, native comparisons and receipts.
 
@@ -8,6 +8,7 @@ individual reports retain exact measurements, native comparisons and receipts.
 
 | Work | Evidence available | Next unresolved question |
 | --- | --- | --- |
+| [Calibrated joint CFA reconstruction](comparisons/celebration/README.md) | Trained on 90,778 Commons sources. All 90 registered star-edge widths are below half the geometric baseline. Native train plaque, IFC, both fences and exact targets reviewed. | Calibrated Quality gains 0.48 dB over the geometric control on the separate 32-photo CA panel. Fine cab crossings remain incomplete. Full427 and known/unseen scores remain unmeasured for this component policy. |
 | [Clipped point lights](comparisons/clipped-lights/README.md) | Both public modes recover pale cores on DSCF3929. All 36 fixed crops per mode match 0.2.1. | Lights that saturate every Bayer phase have ambiguous hue. |
 | [Sky reconstruction on the native sensor grid](comparisons/smooth-sky/README.md) | Inference-only update to Fast and Quality. Reviewed IFC at three noise levels, both station scenes and four exact targets. The shifted-grid test measures the remaining tile sensitivity. | Faint real detail near the tower still depends on the restoration model and noise estimate. |
 | [Native Corpus 100k at 100–102 MP](native-corpus-budget.md) | Completed 100,000 updates × 16, including five complete passes over 90,778 ordinary photos. The mixed 1472/16 profile exported nine real RAWs twice in 8.06–8.81 s and gained 2.680 dB over the binned photo sheet. Fixed 427 photos and known/unseen measured CFA reach 36.633 and 54.126/53.920 dB. Both GFX families, the Q2/Sony/GFX50R panel and five additional public inputs were viewed at 100%. | Full Corpus retains a 0.615 dB fixed-photo lead. The native model softens faint nonperiodic detail and weak cab wires. [Training and source coverage](native-corpus-100k.md#completed-100000-update-retrain) |

@@ -5,10 +5,11 @@
 [Fast and Quality versus RawNIND and darktable AMaZE + wavelets](comparisons/README.md) shows both DSCF3842 cab crops at +4 EV using the nominal ISO 6400 profile. [Matched controls on both fences](comparisons/fence-replay.md#what-changes-the-cab-mesh) show the effects of the noise estimate, tile policy and grain filter.
 
 
-**Review map updated November 30, 2026.** Corpus 100k with `--scene-detail` restores more of both wire directions below the right cab rail. The left crop retains dark mottling and a cyan speck. Some crossings look regular or fade under either noise profile. [Current Corpus native comparisons and synthetic gap check](scene-detail.md#standing-gfx100s-review)
+**Review map updated December 3, 2026.** Corpus 100k with `--scene-detail` restores more of both wire directions below the right cab rail. The left crop retains dark mottling and a cyan speck. Some crossings look regular or fade under either noise profile. [Current Corpus native comparisons and synthetic gap check](scene-detail.md#standing-gfx100s-review)
 
 | Review | Relevant outcome |
 | --- | --- |
+| [Calibrated Quality with joint CA](comparisons/celebration/README.md#standing-scene-review) | Both cab sides and both profiles are shown with Fast, Quality, the ISO 100 render and both JPEGs. Diagonal traces remain stronger on the right. Many crossings visible at ISO 100 still disappear. [Native board](results/ca-corpus-v1/cab.png) |
 | [Native 100k, mixed 1472/16 deployment](native-corpus-budget.md#real-camera-review) | Both priors and both sides retain the rail. The nominal neural output smooths away most crossings. The separate wire fit and its gap error are reviewed with the ISO100 AHD and both camera JPEGs. |
 | [Completed native Corpus 100k EMA](native-corpus-100k.md#completed-100000-update-retrain) | The rail survives under both priors. Most nominal crossings disappear. The transferred right crop retains short diagonal streaks. Both camera JPEGs and the ISO100 AHD reference are included. |
 | [Native Corpus 50k EMA](native-corpus-100k.md#update-50000) | Both priors retain the rail. A few diagonal traces survive on the transferred right crop. Most crossings are missing on both sides. [Residual grain suppression](native-corpus-grain.md#update-50000) reduces broad patches. [Bounded wire fitting](native-corpus-mesh.md#real-captures-and-runtime) recovers both right-hand directions with some continuation over the rail. Both camera JPEGs and the ISO100 AHD reference are included. |
@@ -901,6 +902,7 @@ rendering still differs from the RAW display pipeline.
 
 | Capture | ISO | Aperture | Shutter | Local capture time |
 | --- | ---: | ---: | --- | --- |
+| [Calibrated Quality with joint CA](comparisons/celebration/README.md#standing-scene-review) | Both cab sides and both profiles are shown with Fast, Quality, the ISO 100 render and both JPEGs. Diagonal traces remain stronger on the right. Many crossings visible at ISO 100 still disappear. [Native board](results/ca-corpus-v1/cab.png) |
 | DSCF3842 | 6400 | f/1.7 | 1/300s | 2023-12-31 17:07:56 |
 | DSCF3835 | 100 | f/5.6 | 2.5s | 2023-12-31 17:07:10 |
 

@@ -140,7 +140,11 @@ def references(registry, paths, out):
             boards[key] = image.convert("RGB")
     saved = {}
     for scene_name, scene in registry["scenes"].items():
-        raw, meta = read_raw(paths[scene["input"]]) if scene_name == "ifc" else (None, None)
+        raw, meta = (
+            read_raw(paths[scene["input"]])
+            if any(not region["panels"] for region in scene["regions"].values())
+            else (None, None)
+        )
         for name, region in scene["regions"].items():
             folder = out / scene_name / name
             folder.mkdir(parents=True)
@@ -156,7 +160,7 @@ def references(registry, paths, out):
                     meta.white_balance,
                     meta.camera_to_srgb,
                     scene["display_ev"],
-                    scene["rotation_ccw"],
+                    scene.get("rotation_ccw", 0),
                 )
             if "camera_jpeg" in region:
                 ref = region["camera_jpeg"]
@@ -225,7 +229,26 @@ def run(registry, paths, refs, args, output):
         "drunet_cuda.py",
         "projection_cuda.py",
     )
+    component = None
+    component_sha = None
+    if args.joint_ca:
+        from demosaic.ca_edges import refine_profile, restore_joint_ca
+        from demosaic.lateral_ca import RadialCA
+
+        files += (
+            "ca_edges.py",
+            "ca_material.py",
+            "lateral_ca.py",
+            "ca_network.py",
+            "ca_component.py",
+        )
+        from demosaic.ca_component import load_component
+
+        component, component_sha = load_component(args.ca_weights, policy["device"])
+    restore = restore_joint_ca if args.joint_ca else restore_tiled
     report = {
+        "joint_ca": args.joint_ca,
+        "component_sha256": component_sha,
         "mode": args.mode,
         "checkpoint_sha256": state["loaded_sha256"],
         "policy": policy,
@@ -237,12 +260,26 @@ def run(registry, paths, refs, args, output):
     }
     for scene_name, scene in registry["scenes"].items():
         raw, colors, wb, matrix = observation(scene, paths[scene["input"]])
+        optics = {}
+        metadata_fit = None
+        if args.joint_ca:
+            sensor_path = paths[scene["input"]]
+            has_profile = sensor_path.suffix.lower() == ".raf"
+            calib = (
+                RadialCA.from_raf(sensor_path) if has_profile else RadialCA((0, 1), (0, 0), (0, 0))
+            )
         for profile in scene["profiles"]:
             noise = registry["profiles"][profile]
+            if args.joint_ca:
+                field = calib
+                if has_profile:
+                    pattern = "".join("RGB"[c] for c in colors.tolist())
+                    field, metadata_fit = refine_profile(np.asarray(raw), pattern, calib, **noise)
+                optics = {"profile": field, "component": component, "calibrate_residual": False}
             for name, region in scene["regions"].items():
                 folder = output / scene_name / profile / name
                 folder.mkdir(parents=True)
-                rgb, _ = restore_tiled(
+                rgb, stats = restore(
                     model,
                     raw,
                     colors,
@@ -250,6 +287,7 @@ def run(registry, paths, refs, args, output):
                     matrix=matrix,
                     roi=region["sensor_xywh"],
                     **noise,
+                    **optics,
                     **policy,
                 )
                 image = display(rgb, wb, matrix, scene["display_ev"], scene.get("rotation_ccw", 0))
@@ -262,15 +300,22 @@ def run(registry, paths, refs, args, output):
                     "png_sha256": sha(folder / "restored.png"),
                     "sensor_chw_sha256": sha(folder / "linear.npy"),
                 }
+                if args.joint_ca:
+                    record["joint_ca"] = stats["joint_ca"]
+                    record["joint_ca"]["residual_fit"] = metadata_fit
                 if offset := region.get("shift_sensor_columns"):
                     x, y, w, h = region["sensor_xywh"]
-                    shifted, _ = restore_tiled(
+                    shifted_raw = raw if args.joint_ca else raw[:, offset:]
+                    shifted_x = x if args.joint_ca else x - offset
+                    shifted_optics = dict(optics, prior_grid_shift=offset) if args.joint_ca else {}
+                    shifted, _ = restore(
                         model,
-                        raw[:, offset:],
+                        shifted_raw,
                         colors,
                         wb=wb,
                         matrix=matrix,
-                        roi=(x - offset, y, w, h),
+                        roi=(shifted_x, y, w, h),
+                        **shifted_optics,
                         **noise,
                         **policy,
                     )
@@ -293,9 +338,13 @@ def main():
         "--source-dir", type=Path, help="Optional flat directory of missing source files"
     )
     parser.add_argument("--mode", choices=MODES, default="fast")
+    parser.add_argument("--joint-ca", action="store_true")
+    parser.add_argument("--ca-weights", type=Path)
     parser.add_argument("--checkpoint", type=Path, help="Evaluate another compatible endpoint")
     parser.add_argument("--label", help="Unique run directory in the cache")
     args = parser.parse_args()
+    if (args.joint_ca and args.mode != "quality") or (args.ca_weights and not args.joint_ca):
+        parser.error("Use --mode quality --joint-ca with a CA component")
     torch.set_num_threads(4)
     registry = load_json(REGISTRY)
     paths = sources(registry, args.source_dir)

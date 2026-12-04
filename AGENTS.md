@@ -40,6 +40,12 @@ DSCF3879/3880 scene. The reference differs in aperture, exposure time and moving
 subjects; it is not exact GT. Keep both captures, their JPEGs and siblings out
 of training, and preserve original files read-only.
 
+Keep the DSCF3689 Union Pacific celebration plaque in the fixed qualitative
+set alongside the IFC helipad and Ochanomizu meshes. Replay the registered
+native crop, matched camera JPEG and star profiles in
+`configs/fixed-qualitative.json`. Keep the RAF, JPEG and capture siblings out
+of training. Review color alignment, transition widths and ringing.
+
 ## Keep the README concise
 
 Keep README a quickstart, aiming for roughly 100 lines: project purpose, the
