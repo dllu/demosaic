@@ -1,6 +1,7 @@
 """Restore a Bayer photograph to a 16-bit TIFF."""
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -25,6 +26,16 @@ def parser():
     infer.add_argument("output", type=Path, help="Linear camera RGB TIFF")
     infer.add_argument(
         "--mode", choices=(*MODES, "direct-ca", "spectral-ca"), default="fast", help="Default: fast"
+    )
+    infer.add_argument(
+        "--spectral-checkpoint",
+        type=Path,
+        help="Use a compatible trained Spectral CA checkpoint and record its SHA256",
+    )
+    infer.add_argument(
+        "--spectral-engine-dir",
+        type=Path,
+        help="Compile and cache the Spectral CA denoising backbone with TensorRT 11",
     )
     infer.add_argument("--preview", type=Path, help="Also write a viewable sRGB16 TIFF")
     infer.add_argument(
@@ -128,8 +139,6 @@ def load_mode(name, checkpoint, expected_sha256):
     from importlib.util import find_spec
 
     if name == "spectral-ca":
-        import hashlib
-
         from safetensors import safe_open
 
         from .spectral_ca import build_spectral
@@ -222,6 +231,27 @@ def load_mode(name, checkpoint, expected_sha256):
     return model, state, options
 
 
+def prepare_spectral_engine(model, state, options, directory):
+    from .trt_inference import prepare_tensorrt
+
+    prepare_tensorrt(
+        model.backbone,
+        state,
+        directory,
+        tile=options["tile"],
+        batch_size=options["batch_size"],
+        precision=options["precision"],
+    )
+
+
+def spectral_engine_receipt(model):
+    return {
+        **model.backbone.trt_receipt,
+        "trunk_tiles": model.backbone.pretrained_rgb.network.trt_engine.tiles,
+        "encoder_tiles": model.backbone.context.trt_engine.tiles,
+    }
+
+
 def restore(args):
     start = time.perf_counter()
     if args.ca_weights and not args.joint_ca:
@@ -235,11 +265,20 @@ def restore(args):
     expected = (
         SPECTRAL_CA_SHA256 if spectral else DIRECT_CA_SHA256 if direct else MODES[args.mode].sha256
     )
-    checkpoint = checkpoint_path(args.mode)
+    override = getattr(args, "spectral_checkpoint", None)
+    engine_dir = getattr(args, "spectral_engine_dir", None)
+    if (override or engine_dir) and not spectral:
+        raise ValueError("Spectral checkpoint and engine options require --mode spectral-ca")
+    checkpoint = override or checkpoint_path(args.mode)
+    if override:
+        with checkpoint.open("rb") as stream:
+            expected = hashlib.file_digest(stream, "sha256").hexdigest()
     linear, sidecar, *preview = destinations(args, checkpoint)
     with ThreadPoolExecutor(max_workers=1) as pool:
         observation = pool.submit(read_observation, args)
         model, state, options = load_mode(args.mode, checkpoint, expected)
+        if engine_dir:
+            prepare_spectral_engine(model, state, options, engine_dir)
         raw, meta, pattern, wb, matrix, flip, shot, read, method = observation.result()
     from .cfa import color_indices
     from .inference import restore_tiled
@@ -281,6 +320,8 @@ def restore(args):
         roi=args.roi,
         **options,
     )
+    if engine_dir:
+        stats["spectral_backbone_engine"] = spectral_engine_receipt(model)
     if spectral:
         stats["joint_ca"] = {
             "profile": vars(field),

@@ -13,7 +13,7 @@ def local_mean(image, width):
     return F.avg_pool2d(F.pad(horizontal, (0, 0, radius, radius), mode="replicate"), (width, 1), 1)
 
 
-def confirmed_amplitude(packed, component, colors, shot, read, difference, gids):
+def confirmed_amplitude(packed, component, colors, shot, read, difference, gids, support=None):
     """Validate the local modulation with the complementary CFA phase at its actual site."""
     proposal = mosaic(component, colors)
     opposite = torch.where(torch.arange(4, device=colors.device)[None] == gids[:, :1], -1.0, 1.0)
@@ -40,6 +40,8 @@ def confirmed_amplitude(packed, component, colors, shot, read, difference, gids)
     gain = torch.lerp(
         wide * ((zw - 1.6) * 1.5).sigmoid(), local * ((zl - 0.8) * 1.5).sigmoid(), trust
     )
+    if support is not None:
+        gain = gain * support(template, measured, variance, colors)
     return F.interpolate(gain, scale_factor=2, mode="bilinear", align_corners=False)
 
 
@@ -184,6 +186,10 @@ class SpectralMeasurements(nn.Module):
         super().__init__()
         self.confirm = confirm
         self.harmonics = harmonics
+        self.support = None
+        self.condition_optics = False
+        self.finite_aperture = False
+        self.directional_support = False
         self.parameters_raw = nn.Parameter(torch.zeros(3))
         self.optical = nn.Sequential(
             nn.Conv2d(16, 32, 3, padding=1),
@@ -218,7 +224,9 @@ class SpectralMeasurements(nn.Module):
         batch = torch.arange(b, device=packed.device)
         gids = colors.argsort(dim=1, stable=True)[:, 1:3]
         greens = details[batch[:, None], gids]
-        v = patches(F.pad(greens, pad, mode="replicate"))
+        # Outside the detector there are no independent observations. Replicating
+        # the last row or column can otherwise create an artificial Fourier ridge.
+        v = patches(F.pad(greens, pad, mode="constant" if self.finite_aperture else "replicate"))
         coeff = torch.fft.rfft2(v * win)
         fy = torch.fft.fftfreq(n, device=z.device)[:, None]
         fx = torch.fft.rfftfreq(n, device=z.device)[None, :]
@@ -274,11 +282,7 @@ class SpectralMeasurements(nn.Module):
 
         # Invert part of the optical attenuation on supported frequencies.
         gain = 1 + (0.12 + 2.5 * p[2]) * ((2 * torch.pi) ** 2 * radius2 / 8).clamp(max=1.3)
-        component = synthesize(spec)
-        # Finite-band Gaussian inverse. The synthetic optical distribution has
-        # RMS blur near 0.85 sensor pixel, including the achromatic blur floor.
         mtf_inverse = torch.exp((2 * torch.pi**2 * 0.85**2 / 4) * radius2).clamp(max=1.8)
-        sharpened = synthesize(spec * gain * mtf_inverse if self.confirm else spec * gain)
         local = local_mean(packed, 17)
         ordered = local.gather(
             1, colors.argsort(dim=1, stable=True)[:, :, None, None].expand_as(local)
@@ -287,17 +291,15 @@ class SpectralMeasurements(nn.Module):
         chroma = torch.cat((ordered[:, :1], g, ordered[:, 3:]), 1)
         ratios = ((chroma + 0.0008) / (g.clamp_min(0) + 0.0008)).clamp(0.1, 4)
         ratios = F.interpolate(ratios, size=(2 * h, 2 * w), mode="bilinear", align_corners=False)
-        direction = component * ratios
         if not self.confirm:
-            return direction, sharpened * ratios
-        difference = synthesize(
+            return synthesize(spec) * ratios, synthesize(spec * gain) * ratios
+        difference_spec = (
             0.5
             * (coeff[:, :, :, 0] - coeff[:, :, :, 1])
             * mask
             * band
             * noisy_weight[..., None, None]
         )
-        gain_map = confirmed_amplitude(packed, direction, colors, shot, read, difference, gids)
         # A narrow spectral peak elsewhere in the window is not evidence that
         # the oscillation continues across a rail, border or texture transition.
         # Test local low-frequency departures against the noise of 5x5 phase means.
@@ -310,8 +312,33 @@ class SpectralMeasurements(nn.Module):
         edge_energy = local_mean(departure / (floor + 1.0e-10), 9)
         safe_edge = (1 + ((edge_energy - 1.5).clamp_min(0) / 5).square()).reciprocal()
         safe_edge = F.interpolate(safe_edge, scale_factor=2, mode="bilinear", align_corners=False)
-        gain_map = gain_map * safe_edge
-        return direction * gain_map, sharpened * ratios * gain_map
+
+        def recover(carrier, discrepancy):
+            direction = synthesize(carrier) * ratios
+            sharp = synthesize(carrier * gain * mtf_inverse) * ratios
+            weight = (
+                confirmed_amplitude(
+                    packed,
+                    direction,
+                    colors,
+                    shot,
+                    read,
+                    synthesize(discrepancy),
+                    gids,
+                    self.support,
+                )
+                * safe_edge
+            )
+            return direction * weight, sharp * weight
+
+        if not self.directional_support:
+            return recover(spec, difference_spec)
+        # Confirm each orientation independently. A continuing set of wires
+        # supplies no evidence that a crossing set continues into an occluder.
+        angle = torch.atan2(fy, fx).remainder(torch.pi)
+        sectors = (angle * (3 / torch.pi) + 0.5).floor().long() % 3
+        terms = [recover(spec * (sectors == j), difference_spec * (sectors == j)) for j in range(3)]
+        return tuple(sum(parts) for parts in zip(*terms))
 
     def split_aligned(self, packed, aligned, colors, offsets, shot, read):
         plain, sharp = self.separate(aligned, colors, shot, read)
@@ -327,11 +354,18 @@ class SpectralMeasurements(nn.Module):
             1,
         )
         inverse = 0.45 * torch.tanh(self.optical(features).float()) * (aligned - mean)
+        if self.condition_optics:
+            inverse = inverse * displacement_weight(geometry)
         return residual + inverse, sharp
 
     def forward(self, packed, colors, offsets, shot, read):
         aligned = rectified_phases(packed, colors, offsets)
         return self.split_aligned(packed, aligned, colors, offsets, shot, read)
+
+
+def displacement_weight(offsets):
+    """Smoothly admit the calibrated inverse in proportion to lateral separation in pixels."""
+    return (offsets.square().sum(dim=1, keepdim=True) / 0.25).clamp(max=1)
 
 
 class SpectralCA(nn.Module):
@@ -343,6 +377,11 @@ class SpectralCA(nn.Module):
         self.project_adc = False
         self.has_adc = False
         self.color_estimator = reconcile_radiance
+        self.sensor_readout = None
+        self.paired_views = False
+        self.direct_inverse = None
+        self.detail_readout = None
+        self.calibrated_detail_only = False
         self.register_buffer("transfer_gain", torch.ones(()), persistent=False)
 
     def set_noise(self, shot, read):
@@ -367,11 +406,57 @@ class SpectralCA(nn.Module):
             residual, signal = self.measurements.split_aligned(
                 packed.float(), aligned, colors, lens_offsets, shot, read
             )
-        prediction = (
-            self.backbone(residual, variance, colors, wb, matrix) + self.transfer_gain * signal
-        )
+        prediction = self.backbone(residual, variance, colors, wb, matrix)
+        if self.paired_views:
+            # Rectification and frequency estimation stay on the physical sensor
+            # grid. Transpose only the residual Bayer lattice and its noise prior.
+            order = [0, 2, 1, 3]
+            transposed = self.backbone(
+                residual[:, order].transpose(-1, -2).contiguous(),
+                variance[:, order].transpose(-1, -2).contiguous(),
+                colors[:, order],
+                wb,
+                matrix,
+            ).transpose(-1, -2)
+            prediction = (prediction + transposed) * 0.5
+        prediction = prediction + self.transfer_gain * signal
         if self.measurements.harmonics:
-            prediction = self.color_estimator(prediction, aligned, packed, colors, shot, read)
+            fitted = self.color_estimator(prediction, aligned, packed, colors, shot, read)
+            if self.measurements.condition_optics:
+                weight = 0.0 if lens_offsets is None else displacement_weight(lens_offsets)
+                prediction = prediction + weight * (fitted - prediction)
+            else:
+                prediction = fitted
+        if self.sensor_readout is not None:
+            prediction = self.sensor_readout(
+                prediction, aligned, colors, lens_offsets, shot, read, wb
+            )
+        if self.detail_readout is not None and (
+            lens_offsets is not None or not self.calibrated_detail_only
+        ):
+            from .cfa import unpack
+
+            batch = len(packed)
+            geometry = lens_offsets
+            if geometry is None:
+                geometry = packed.new_zeros(batch, 4, *prediction.shape[-2:])
+            balance = wb if wb is not None else packed.new_ones(batch, 3)
+            optical = self.direct_inverse(
+                unpack(packed)[:, 0],
+                geometry,
+                colors,
+                balance,
+                shot.reshape(-1).expand(batch),
+                read.reshape(-1).expand(batch),
+            )
+            refined = self.detail_readout(
+                prediction, optical, packed, colors, lens_offsets, shot, read
+            )
+            prediction = (
+                torch.lerp(prediction, refined, displacement_weight(geometry))
+                if self.calibrated_detail_only
+                else refined
+            )
         if self.has_adc:
             from .cfa import adc_cfa_projection
 
@@ -422,6 +507,56 @@ def build_spectral(path=None, *, confirm=True):
             tensor_names = file.keys()  # safe_open exposes keys but has no iterator.
             data = {key: file.get_tensor(key) for key in tensor_names}
             estimator = (file.metadata() or {}).get("color_estimator", "replicated")
+            support_kind = (file.metadata() or {}).get("support_model")
+            model.paired_views = (file.metadata() or {}).get("backbone_views", "1") == "2"
+            inverse_digest = (file.metadata() or {}).get("direct_inverse_sha256")
+        if inverse_digest is not None:
+            from .ca_direct import load_direct
+            from .spectral_support import CalibratedDetailReadout
+
+            model.direct_inverse, actual = load_direct(
+                checkpoint_path("direct-ca"), policy["device"]
+            )
+            if actual != inverse_digest:
+                raise ValueError("Calibrated inverse checkpoint mismatch")
+            model.direct_inverse.requires_grad_(False)
+            model.detail_readout = CalibratedDetailReadout().to(policy["device"])
+            model.detail_readout.load_state_dict(
+                {
+                    k.removeprefix("detail_readout."): v
+                    for k, v in data.items()
+                    if k.startswith("detail_readout.")
+                }
+            )
+            model.measurements.directional_support = True
+        if support_kind:
+            from .spectral_support import (
+                ChromaticSpectralSupport,
+                LocalSpectralSupport,
+                SensorReadout,
+                SpatialSpectralSupport,
+            )
+
+            classes = {
+                "local-v2": LocalSpectralSupport,
+                "spatial-v3": SpatialSpectralSupport,
+                "chromatic-v5": ChromaticSpectralSupport,
+            }
+            if support_kind not in classes:
+                raise ValueError(f"Unknown spectral support model {support_kind!r}")
+            model.measurements.finite_aperture = support_kind != "local-v2"
+            model.calibrated_detail_only = support_kind == "chromatic-v5"
+
+            model.measurements.support = classes[support_kind]().to(policy["device"])
+            model.measurements.condition_optics = True
+            model.sensor_readout = SensorReadout().to(policy["device"])
+            model.sensor_readout.load_state_dict(
+                {
+                    k.removeprefix("sensor_readout."): v
+                    for k, v in data.items()
+                    if k.startswith("sensor_readout.")
+                }
+            )
         if estimator == "measured":
             model.color_estimator = reconcile_measured_color
         elif estimator != "replicated":

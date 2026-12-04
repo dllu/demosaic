@@ -18,7 +18,7 @@ from demosaic.color import render
 from demosaic.inference import restore_tiled
 from demosaic.io import read_raw
 from demosaic.release_models import MODES, checkpoint_path
-from demosaic.restore import load_mode
+from demosaic.restore import load_mode, prepare_spectral_engine, spectral_engine_receipt
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "configs/fixed-qualitative.json"
@@ -230,6 +230,9 @@ def run(registry, paths, refs, args, output):
         )
     )
     model, state, policy = load_mode(args.mode, path, digest)
+    engine_dir = getattr(args, "spectral_engine_dir", None)
+    if engine_dir:
+        prepare_spectral_engine(model, state, policy, engine_dir)
     import demosaic
 
     package = Path(demosaic.__file__).parent
@@ -269,6 +272,10 @@ def run(registry, paths, refs, args, output):
         from demosaic.ca_direct import capture_field
 
         files += ("spectral_ca.py", "ca_direct.py", "ca_edges.py", "lateral_ca.py")
+        if model.measurements.support is not None:
+            files += ("spectral_support.py",)
+        if model.direct_inverse is not None:
+            files += ("ca_network.py",)
     report = {
         "joint_ca": args.joint_ca or direct or spectral,
         "component_sha256": component_sha,
@@ -373,6 +380,8 @@ def run(registry, paths, refs, args, output):
                     record["srgb8_psnr_db"] = float(10 * np.log10(255**2 / mse)) if mse else None
                 report["cases"][str(folder.relative_to(output))] = record
         print(f"Rendered {scene_name}", flush=True)
+    if engine_dir:
+        report["spectral_backbone_engine"] = spectral_engine_receipt(model)
     write_json(output / "receipt.json", report)
 
 
@@ -386,8 +395,13 @@ def main():
     parser.add_argument("--joint-ca", action="store_true")
     parser.add_argument("--ca-weights", type=Path)
     parser.add_argument("--checkpoint", type=Path, help="Evaluate another compatible endpoint")
+    parser.add_argument(
+        "--spectral-engine-dir", type=Path, help="Cache for a Spectral CA TensorRT replay"
+    )
     parser.add_argument("--label", help="Unique run directory in the cache")
     args = parser.parse_args()
+    if args.spectral_engine_dir and args.mode != "spectral-ca":
+        parser.error("--spectral-engine-dir requires --mode spectral-ca")
     if (args.joint_ca and args.mode != "quality") or (args.ca_weights and not args.joint_ca):
         parser.error("Use --mode quality --joint-ca with a CA component")
     torch.set_num_threads(4)

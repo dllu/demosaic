@@ -220,3 +220,210 @@ def test_frequency_transfer_penalizes_reversed_phase_and_unrelated_noise():
         np.testing.assert_allclose(row["reversed"]["relative_error_rms"], 2)
         assert row["noisy"]["relative_error_rms"] > 0.7
     assert all(not band["methods"] for band in score_ca_transfer.frequency_bands(signal * 0, cases))
+
+
+def test_two_views_transpose_rectified_bayer_samples_and_variance_together():
+    from demosaic.cfa import unpack
+    from demosaic.spectral_ca import SpectralCA
+
+    class Backbone(torch.nn.Module):
+        config = None
+
+        def set_noise(self, shot, read):
+            pass
+
+        def forward(self, packed, variance, colors, wb, matrix):
+            self.seen.append((packed, variance, colors))
+            return unpack(packed + variance).expand(-1, 3, -1, -1)
+
+    class Measurements(torch.nn.Module):
+        harmonics = False
+
+        def split_aligned(self, packed, aligned, colors, offsets, shot, read):
+            return aligned, 0
+
+    trunk = Backbone()
+    trunk.seen = []
+    model = SpectralCA(trunk, Measurements())
+    model.paired_views = True
+    model.set_noise(0.001, 1e-6)
+    raw = torch.rand(2, 4, 12, 19)
+    variance = 0.001 * raw + 1e-6
+    colors = torch.stack([color_indices("RGGB"), color_indices("GBRG")])
+    field = torch.full((2, 4, 24, 38), 0.65)
+    aligned = rectified_phases(raw, colors, field)
+    result = model(raw, variance, colors, lens_offsets=field)
+    torch.testing.assert_close(result, unpack(aligned + variance).expand(-1, 3, -1, -1))
+    first, other = trunk.seen
+    for a, b in zip(first[:2], other[:2]):
+        torch.testing.assert_close(unpack(a).transpose(-1, -2), unpack(b))
+    torch.testing.assert_close(other[2].view(-1, 2, 2), first[2].view(-1, 2, 2).transpose(-1, -2))
+
+
+def test_zero_readout_and_finite_support_on_a_blank_non_square_detector():
+    from demosaic.spectral_support import (
+        LocalSpectralSupport,
+        SensorReadout,
+        SpatialSpectralSupport,
+    )
+
+    torch.manual_seed(781)
+    raw = torch.full((2, 4, 16, 25), 0.05)
+    colors = torch.stack([color_indices("GRBG"), color_indices("BGGR")])
+    variance = torch.full_like(raw, 1e-5)
+    for gate in (LocalSpectralSupport(), SpatialSpectralSupport()):
+        value = gate(torch.zeros_like(raw), raw - 0.05, variance, colors)
+        assert value.shape == (2, 1, 16, 25)
+        assert torch.isfinite(value).all() and (value >= 0).all() and (value <= 1).all()
+    rgb = torch.rand(2, 3, 32, 50)
+    prediction = SensorReadout()(rgb, raw, colors, None, 0.001, 1e-6, None)
+    torch.testing.assert_close(prediction, rgb, atol=0, rtol=0)
+
+
+def test_boundary_control_and_repeat_noise_decomposition(monkeypatch):
+    from pathlib import Path
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    from audit_spectral_leakage import observation, scores
+    from evaluate_spectral_repeat_snr import powers
+
+    obs = observation(20411, coupled=True, junction=True)
+    control, active, base, field, _, distance, *_ = obs
+    assert np.array_equal(active[distance >= 6], control[distance >= 6])
+    perfect = scores([base, base + field], obs)
+    for key, metrics in perfect.items():
+        if key.startswith("outside"):
+            assert metrics["signed_transfer"] == metrics["exterior_highpass_dn16"] == 0
+    truth = torch.full((1, 3, 3, 5), 2.0)
+    values = torch.cat([truth - 0.5, truth + 0.5])
+    result = powers(values, truth)
+    assert result["signal"] == 4 and result["error"] == 0.25
+    assert result["repeat_variance"] == 0.5
+    assert result["bias_squared_estimate"] == -0.25
+
+
+def test_crossing_intervention_reuses_photons_and_read_noise_outside_changed_wire(monkeypatch):
+    from pathlib import Path
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    from spectral_interventions import intervention
+
+    from demosaic.cfa import unpack
+    from demosaic.spectral_support import CalibratedDetailReadout
+
+    scenes = torch.full((4, 144, 144, 3), 18391, dtype=torch.int32)
+    raw, colors, _, _, truth, support = intervention(
+        scenes, 96, torch.Generator().manual_seed(613928), (0.0012, 3.2e-6)
+    )
+    unchanged = torch.nn.functional.max_pool2d(support, 17, 1, 8) == 0
+    assert unchanged.sum() > 100
+    left, right = unpack(raw).chunk(2)
+    torch.testing.assert_close(left[unchanged], right[unchanged], rtol=0, atol=0)
+    torch.testing.assert_close(
+        CalibratedDetailReadout()(truth, truth, raw, colors, None, 0.0012, 3.2e-6),
+        truth,
+        rtol=0,
+        atol=0,
+    )
+
+
+def test_monochromatic_controls_and_featureless_surface_measurements(monkeypatch):
+    from pathlib import Path
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    from audit_spectral_color import chromatic_observation
+    from audit_spectral_nulls import residual_metrics
+
+    for channel in range(3):
+        raw, colors, _, _, pattern = chromatic_observation(75100 + channel, channel, size=64)
+        active = np.tile(colors.numpy().reshape(2, 2), (32, 32)) == channel
+        np.testing.assert_array_equal(raw[0, ~active], raw[1, ~active])
+        assert np.any(raw[0, active] != raw[1, active])
+        assert pattern.std() > 0
+    truth = np.full((3, 96, 96), 0.02, dtype=np.float32)
+    assert all(value == 0 for value in residual_metrics(truth, truth).values())
+    wave = np.sin(np.arange(96) * 2 * np.pi / 8) * 0.002
+    colored = truth.copy()
+    colored[1] += wave
+    measured = residual_metrics(colored, truth)
+    assert measured["largest_green_sinusoid_dn16"] > 100
+    assert measured["chroma_highpass_rms_dn16"] > 50
+
+
+def test_chromatic_support_regresses_measured_colors_in_bayer_order():
+    from demosaic.spectral_support import ChromaticSpectralSupport
+
+    support = ChromaticSpectralSupport()
+    observed = torch.randn(2, 4, 18, 25)
+    template = torch.randn_like(observed)
+    variance = torch.ones_like(observed)
+    colors = torch.stack([color_indices("RGGB"), color_indices("GBRG")])
+    features = []
+    with support.net[0].register_forward_pre_hook(lambda _, inputs: features.append(inputs[0])):
+        prediction = support(template, observed, variance, colors)
+        permute = [3, 1, 2, 0]
+        support(template[:, permute], observed[:, permute], variance, colors[:, permute])
+    torch.testing.assert_close(features[0][0], features[1][0], atol=0, rtol=0)
+    torch.testing.assert_close(prediction, torch.full((2, 3, 18, 25), 0.7))
+    assert features[0].shape == (2, 72, 18, 25)
+
+
+def test_spectral_candidate_cli_requires_the_matching_mode(tmp_path):
+    import pytest
+
+    from demosaic.restore import parser, restore
+
+    args = parser().parse_args(
+        [
+            "infer",
+            "input.raf",
+            "out.tiff",
+            "--mode",
+            "quality",
+            "--spectral-checkpoint",
+            str(tmp_path / "endpoint.safetensors"),
+        ]
+    )
+    with pytest.raises(ValueError, match="require --mode spectral-ca"):
+        restore(args)
+
+
+def test_optical_readout_uses_each_pixels_displacement_and_skips_absent_geometry():
+    from demosaic.spectral_ca import SpectralCA
+
+    class Backbone(torch.nn.Module):
+        config = None
+
+        def set_noise(self, shot, read):
+            pass
+
+        def forward(self, raw, variance, colors, wb, matrix):
+            return raw.new_zeros(len(raw), 3, 16, 16)
+
+    class Measurements(torch.nn.Module):
+        harmonics = False
+
+        def split_aligned(self, raw, aligned, colors, offsets, shot, read):
+            return aligned, raw.new_zeros(len(raw), 3, 16, 16)
+
+    class Optical(torch.nn.Module):
+        def forward(self, raw, offsets, colors, wb, shot, read):
+            return raw.new_ones(len(raw), 3, 16, 16)
+
+    class Readout(torch.nn.Module):
+        def forward(self, prediction, optical, *args):
+            return optical
+
+    model = SpectralCA(Backbone(), Measurements())
+    model.calibrated_detail_only = True
+    model.set_noise(0.0012, 3.2e-6)
+    model.detail_readout = Readout()
+    raw = torch.zeros(1, 4, 8, 8)
+    c = color_indices("RGGB")[None]
+    assert torch.count_nonzero(model(raw, raw, c)) == 0
+    model.direct_inverse = Optical()
+    field = torch.zeros(1, 4, 16, 16)
+    field[:, 0, :, :8] = 0.25
+    result = model(raw, raw, c, lens_offsets=field)
+    torch.testing.assert_close(result[..., :8], torch.full_like(result[..., :8], 0.25))
+    assert torch.count_nonzero(result[..., 8:]) == 0

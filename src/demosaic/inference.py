@@ -850,7 +850,8 @@ def restore_tiled(
         **({"feather_overlap_pixels": min(16, overlap / 2)} if feather_overlap else {}),
         "batch_size": batch_size,
         "self_ensemble": self_ensemble,
-        "model_views_per_tile": 8 if self_ensemble == "dihedral8" else 1,
+        "model_views_per_tile": (8 if self_ensemble == "dihedral8" else 1)
+        * (2 if getattr(model, "paired_views", False) else 1),
         "clipped_context": {
             "threshold": HIGHLIGHT_THRESHOLD,
             "minimum_fraction": CLIPPED_CONTEXT_FRACTION,
