@@ -1,6 +1,6 @@
 # Guangzhou IFC at ISO 2500
 
-[Spectral CA on the helipad, open sky and tower](../spectral-ca/README.md#native-review-of-the-released-endpoint) · [Standalone Direct CA on the same helipad, sky and tower at three noise levels](../direct-ca/README.md#general-denoising-and-standing-scenes)
+[Spectral CA on the helipad, open sky and tower](../spectral-ca/README.md#native-review-of-the-released-endpoint) · [Two single-pass optical models at all three IFC priors](../ca-optical-inverse/README.md#texture-transfer-and-real-photographs) · [Standalone Direct CA on the same helipad, sky and tower at three noise levels](../direct-ca/README.md#general-denoising-and-standing-scenes)
 
 
 Daniel Lawrence Lu photographed the Guangzhou International Finance Center with a Fujifilm GFX100S and a 55 mm lens at f/2.5, 1/42 s. The dim outer rail of the rooftop helipad tests detail at the edge of visibility. Open sky east of the tower shows what each method does with a nearly uniform signal.

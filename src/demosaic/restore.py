@@ -37,6 +37,16 @@ def parser():
         type=Path,
         help="Compile and cache the Spectral CA denoising backbone with TensorRT 11",
     )
+    infer.add_argument(
+        "--calibrated-optics",
+        action="store_true",
+        help="Use spatially validated color offsets, a diffraction prior and calibrated highlight support with the optical checkpoint",
+    )
+    infer.add_argument(
+        "--anchor-dark-noise",
+        action="store_true",
+        help="Scale the nominal ISO noise prior to a well-supported dark-patch variance",
+    )
     infer.add_argument("--preview", type=Path, help="Also write a viewable sRGB16 TIFF")
     infer.add_argument(
         "--roi",
@@ -97,6 +107,13 @@ def read_observation(args):
 
             shot, read = Sensor(iso=meta.iso).coefficients()
             method = f"nominal ISO {meta.iso} ({estimate.reason})"
+            if getattr(args, "anchor_dark_noise", False):
+                from .optical_calibration import anchored_noise
+
+                anchored = anchored_noise(estimate, shot, read)
+                if anchored != (shot, read):
+                    shot, read = anchored
+                    method = f"one-point dark variance, nominal ISO {meta.iso} shot/read ratio"
         else:
             raise ValueError(
                 "Cannot estimate noise or read the ISO. Supply --shot and --read "
@@ -267,6 +284,8 @@ def restore(args):
     )
     override = getattr(args, "spectral_checkpoint", None)
     engine_dir = getattr(args, "spectral_engine_dir", None)
+    if getattr(args, "calibrated_optics", False) and not spectral:
+        raise ValueError("--calibrated-optics requires --mode spectral-ca")
     if (override or engine_dir) and not spectral:
         raise ValueError("Spectral checkpoint and engine options require --mode spectral-ca")
     checkpoint = override or checkpoint_path(args.mode)
@@ -291,6 +310,17 @@ def restore(args):
         field, calibration = capture_field(
             args.input, raw, pattern, shot, read, camera=meta is not None
         )
+        if getattr(args, "calibrated_optics", False):
+            from .optical_calibration import capture_calibration
+
+            if getattr(model, "optical_readout", None) is None or meta is None:
+                raise ValueError(
+                    "--calibrated-optics requires a camera RAW and the optical Spectral CA checkpoint"
+                )
+            field, extra = capture_calibration(args.input, raw, pattern, shot, read, field)
+            model.optical_sigma = extra["diffraction_sigma_rgb_pixels"]
+            model.calibrated_optics = True
+            calibration["optical_calibration"] = extra
         if direct:
             restore_image = restore_direct
             options["profile"] = field

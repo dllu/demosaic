@@ -36,7 +36,7 @@ class RadialCA:
                 raise ValueError("Invalid CA magnification")
 
     @classmethod
-    def from_raf(cls, path):
+    def from_raf(cls, path, *, extend_center=False):
         tags = json.loads(
             subprocess.check_output(
                 [
@@ -66,7 +66,9 @@ class RadialCA:
         # Fuji's knots describe input radii. Express CA on the green grid,
         # preserving the common geometric distortion of the observed scene.
         radii = tuple(np.r_[0.0, crop * ca[1:10]])
-        return cls(radii, tuple(np.r_[0.0, ca[10:19]]), tuple(np.r_[0.0, ca[19:28]]))
+        # Finite central magnification still yields zero displacement at the center.
+        center = ca[[10, 19]] if extend_center else (0.0, 0.0)
+        return cls(radii, tuple(np.r_[center[0], ca[10:19]]), tuple(np.r_[center[1], ca[19:28]]))
 
     def offset(self, x, y, shape, channel, *, inverse=False):
         """Lookup minus query, in x/y order. Inverse maps detector sites to green."""

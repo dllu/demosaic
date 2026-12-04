@@ -1,6 +1,6 @@
 # Ochanomizu station, Tokyo
 
-[Spectral CA measured against both wire directions and independent gaps](spectral-ca/README.md) · [Current Fast and Quality boards, including the IFC sky](smooth-sky/README.md) · [Replay the fixed crops](../fixed-qualitative.md) · [Standalone Direct CA fence review](direct-ca/README.md#general-denoising-and-standing-scenes)
+[Spectral CA measured against both wire directions and independent gaps](spectral-ca/README.md) · [Single-pass optical readout and joint decoder](ca-optical-inverse/README.md) · [Current Fast and Quality boards, including the IFC sky](smooth-sky/README.md) · [Replay the fixed crops](../fixed-qualitative.md) · [Standalone Direct CA fence review](direct-ca/README.md#general-denoising-and-standing-scenes)
 
 [Compare the platform fence and the fine cab mesh](fence-replay.md) with darktable, the stronger RawNIND release, Fast and Quality. The comparison also revisits V37 and V112 and includes bark and fur with exact targets. The original two cab crops and their processing details follow.
 

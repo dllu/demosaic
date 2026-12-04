@@ -17,6 +17,8 @@ The direct review includes the date, letters, white rim, wreath and measured gre
 
 The station ISO 100 photographs differ in aperture, exposure time and moving subjects. The IFC camera JPEG has its own tone curve and lens geometry. Only the simulated captures have exact targets. RawNIND and darktable crops in the README use matching native coordinates. The [IFC baselines](comparisons/ifc/README.md) use the fixed helipad and the central 256×256 pixels of the eastern sky region. [Station sources and processing](comparisons/fence-replay.md) · [Commons targets and credits](comparisons/README.md)
 
+The two new optical checkpoints have standard and calibrated replays of all 37 regions. The comparison includes the stars and wreath, both Ochanomizu captures and all three IFC priors. [Single-pass optical models and native evidence](comparisons/ca-optical-inverse/README.md)
+
 ## Cache and replay
 
 From a full research checkout, install the evaluation and inference dependencies with `uv sync --locked --extra fast --extra eval`. Configure the encoder as in the [inference guide](usage.md). The cache command verifies all source bytes, extracts each reference into an individual PNG and checks existing cached crops on repeat runs. It reads the existing local caches first. `--source-dir DIR` can point to a flat backup containing any missing inputs under their registered filenames. The personal full frames stay local. The synthetic sheet can also be rebuilt from the original 32 hash-bound prepared photos and recipes.

@@ -13,10 +13,10 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 MODEL_SELECTION = REPO / "configs/current-model.json"
-CORPUS_REGISTRY_VERSION = 26
+CORPUS_REGISTRY_VERSION = 27
 NATIVE_CORPUS_STEPS = (1000, 5000, 18_000, 50_000, 100_000)
 COVERAGE_NOTE = (
-    "**Coverage reviewed December 4, 2026.** Four trained [texture-support models](comparisons/spectral-support/README.md) and their [boundary-aware composition](comparisons/spectral-boundary/README.md) include fixed photo and camera scores, repeat-exposure SNR and texture-boundary controls. The four earlier trained [Spectral CA endpoints and their measured-color inference comparison](comparisons/spectral-ca/README.md) have all three standard panels and separate calibrated optics and wire measurements. The [standalone Direct CA model](comparisons/direct-ca/README.md) "
+    "**Coverage reviewed December 4, 2026.** Both [single-view optical inverse endpoints](comparisons/ca-optical-inverse/README.md) have all three primary panels. They compare a trained optical readout and a jointly tuned photographic decoder. Four trained [texture-support models](comparisons/spectral-support/README.md) and their [boundary-aware composition](comparisons/spectral-boundary/README.md) include fixed photo and camera scores, repeat-exposure SNR and texture-boundary controls. The four earlier trained [Spectral CA endpoints and their measured-color inference comparison](comparisons/spectral-ca/README.md) have all three standard panels and separate calibrated optics and wire measurements. The [standalone Direct CA model](comparisons/direct-ca/README.md) "
     "has all three standard panels at zero supplied CA, alongside separate calibrated optical tests. Corpus 20k and Corpus 100k have "
     "completed the fixed photo and both camera panels. The [packed-Bayer research models](packed-unfolded-review.md) also have all three panels. "
     "The [native nine-block Corpus checkpoints](native-corpus-100k.md) have fixed photo and camera measurements at 1,000, 5,000, 18,000, 50,000 and 100,000 updates. "
@@ -1047,12 +1047,14 @@ CA_ENDPOINTS = {
     ),
     "spectral-ca-chromatic-v5": ("Spectral chromatic support", "spectral-ca-chromatic.safetensors"),
     "spectral-ca-boundary-v1": ("Spectral boundary support", "spectral-ca-boundary.safetensors"),
+    "ca-optical-inverse-v1": ("Single-view optical inverse", "spectral-ca-optical.safetensors"),
+    "ca-optical-joint-v1": ("Joint optical decoder", "spectral-ca-optical-joint.safetensors"),
 }
 
 
 def collect_direct_ca(endpoint="direct-ca-v1"):
     label, filename = CA_ENDPOINTS[endpoint]
-    spectral = endpoint.startswith("spectral-ca")
+    spectral = endpoint != "direct-ca-v1"
     directory = REPO / "docs/results" / endpoint
     measured = endpoint == "spectral-ca-measured-v1"
     record_name = {"spectral-ca-measured-v1": "policy.json", "spectral-ca-boundary-v1": "composition.json"}
@@ -1080,6 +1082,8 @@ def collect_direct_ca(endpoint="direct-ca-v1"):
             "spectral-ca-context-v3": "spectral-ca-supported-v2",
             "spectral-ca-directional-v4": "spectral-ca-context-v3",
             "spectral-ca-chromatic-v5": "spectral-ca-directional-v4",
+            "ca-optical-inverse-v1": "spectral-ca-boundary-v1",
+            "ca-optical-joint-v1": "ca-optical-inverse-v1",
         }
         if endpoint in parents:
             parent_weights = weights.with_name(CA_ENDPOINTS[parents[endpoint]][1])
@@ -1103,6 +1107,9 @@ def collect_direct_ca(endpoint="direct-ca-v1"):
     if endpoint == "spectral-ca-boundary-v1":
         report = "comparisons/spectral-boundary/README.md"
         policy = "Composed EMA weights, finite boundary likelihood, two residual views, CUDA IEEE FP32, zero supplied CA"
+    if endpoint in ("ca-optical-inverse-v1", "ca-optical-joint-v1"):
+        report = "comparisons/ca-optical-inverse/README.md"
+        policy = "EMA, single residual view, detector forward/adjoint, CUDA IEEE FP32, no supplied blur or CA"
     if measured:
         policy = "Radiance EMA, measured-site color estimate, CUDA IEEE FP32, zero supplied CA"
     point = {
@@ -1129,7 +1136,13 @@ def collect_direct_ca(endpoint="direct-ca-v1"):
     evidence_paths = [training, path, rows, weights]
     if spectral:
         evidence_paths.append(directory / "optical.json")
-    if endpoint in ("spectral-ca-directional-v4", "spectral-ca-chromatic-v5", "spectral-ca-boundary-v1"):
+    if endpoint in (
+        "spectral-ca-directional-v4",
+        "spectral-ca-chromatic-v5",
+        "spectral-ca-boundary-v1",
+        "ca-optical-inverse-v1",
+        "ca-optical-joint-v1",
+    ):
         direct_weights = weights.with_name(CA_ENDPOINTS["direct-ca-v1"][1])
         assert digest(direct_weights) == receipt["direct_inverse_sha256"]
         evidence_paths.append(direct_weights)
@@ -1185,7 +1198,7 @@ def main():
         for version in range(CORPUS_REGISTRY_VERSION - 1, 0, -1):
             previous = registry_dir / f"version-PSNR-history-corpus-v{version}.json"
             if previous.exists():
-                if version in (22, 23, 24, 25):
+                if version in (22, 23, 24, 25, 26):
                     historical = json.loads(previous.read_text())
                     present = {
                         point["endpoint"] for point in historical["points"] if "endpoint" in point
@@ -1330,7 +1343,7 @@ def main():
                 p
                 for p in points
                 if p["version"] not in (72, 73)
-                and not p["endpoint"].startswith(("packed-unfolded-", "direct-ca-", "spectral-ca-"))
+                and not p["endpoint"].startswith(("packed-unfolded-", "direct-ca-", "spectral-ca-", "ca-optical-"))
             ]
         )
         photo, camera = axes[row]

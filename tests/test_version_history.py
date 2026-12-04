@@ -147,7 +147,7 @@ def test_direct_ca_history_binds_canonical_rows_and_the_distributed_model():
 
 
 @pytest.mark.parametrize(
-    "endpoint", [key for key in history.CA_ENDPOINTS if key.startswith("spectral-ca")]
+    "endpoint", [key for key in history.CA_ENDPOINTS if key != "direct-ca-v1"]
 )
 def test_spectral_endpoint_binds_parent_and_all_standard_panels(endpoint):
     points, sources = history.collect_direct_ca(endpoint)

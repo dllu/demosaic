@@ -43,6 +43,12 @@ def main():
     p.add_argument("--count", type=int, default=64)
     p.add_argument("--repeats", type=int, default=6)
     p.add_argument(
+        "--decoder-views",
+        type=int,
+        choices=(1, 2),
+        help="Override the checkpoint's photographic decoder view count for a controlled ablation",
+    )
+    p.add_argument(
         "--reuse-controls",
         type=Path,
         help="Verified Quality and Direct CA scores for identical repeated observations",
@@ -66,6 +72,9 @@ def main():
     rng = np.random.default_rng(seed)
     ids = rng.choice(sorted(candidates.keys() - used), args.count, replace=False)
     models = {f.stem: build_spectral(f)[0] for f in args.weights}
+    if args.decoder_views is not None:
+        for model in models.values():
+            model.paired_views = args.decoder_views == 2
     cached = {}
     direct = None
     if args.reuse_controls:
@@ -196,6 +205,9 @@ def main():
         "seed": seed,
         "sources": len(ids),
         "repeats": n,
+        **(
+            {"decoder_views_override": args.decoder_views} if args.decoder_views is not None else {}
+        ),
         "profiles": profiles,
         "manifest_sha256": sha(manifest),
         "code_sha256": sha(Path(__file__)),

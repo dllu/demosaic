@@ -72,7 +72,16 @@ def main():
                 ref[label] = np.load(checked(rdir / "linear.npy", row["sensor_chw_sha256"]))
                 options = run["policy"].copy()
                 if run["mode"] == "spectral-ca":
-                    options["lens_profile"] = RadialCA(**row["joint_ca"]["profile"])
+                    data = row["joint_ca"]["profile"]
+                    cls = RadialCA
+                    if "translations" in data:
+                        from demosaic.optical_calibration import DecenteredCA
+
+                        cls = DecenteredCA
+                    options["lens_profile"] = cls(**data)
+                    if calibration := row["joint_ca"].get("optical_calibration"):
+                        net.calibrated_optics = True
+                        net.optical_sigma = calibration["diffraction_sigma_rgb_pixels"]
                 opts = dict(**options, wb=wb, matrix=mat, roi=(x, y, w, h), **nois)
                 optics[label] = opts
                 replay = restore_tiled(net, clean, col, **opts)[0].cpu().numpy()

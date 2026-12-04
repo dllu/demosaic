@@ -1,0 +1,120 @@
+"""Render registered Q2, a7R II and GFX 50R native crops with the same measured noise priors."""
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+import torch
+from fixed_qualitative import checked, display, sha
+from report_fixed_qualitative import board
+
+from demosaic.ca_direct import capture_field
+from demosaic.cfa import color_indices
+from demosaic.inference import restore_tiled
+from demosaic.io import read_raw
+from demosaic.optical_calibration import capture_calibration, embedded_field
+from demosaic.restore import load_mode
+
+
+@torch.inference_mode()
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("output", type=Path)
+    p.add_argument("weight", type=Path)
+    args = p.parse_args()
+    selection = Path("configs/real-camera-qualitative.json")
+    data = json.loads(selection.read_text())
+    out = {
+        "selection_sha256": sha(selection),
+        "source_sha256": sha(Path(__file__)),
+        "candidate_sha256": sha(args.weight),
+        "cases": {},
+    }
+    model, _, policy = load_mode("spectral-ca", args.weight, sha(args.weight))
+    out["policy"] = policy
+    parent_path = args.weight.with_name("spectral-ca-boundary.safetensors")
+    parent, _, _ = load_mode("spectral-ca", parent_path, sha(parent_path))
+    out["parent_sha256"] = sha(parent_path)
+    boards = []
+    for case in data:
+        path = checked(Path(case["source"]), case["source_sha256"])
+        raw, meta = read_raw(path)
+        noise = {k: case[k] for k in ("shot", "read")}
+        field, _ = capture_field(path, raw, meta.pattern, **noise, camera=True)
+        refined, extra = capture_calibration(path, raw, meta.pattern, **noise, standard=field)
+        try:
+            declared, _ = embedded_field(path, raw.shape)
+            yy, xx = np.mgrid[0 : raw.shape[0] : 47, 0 : raw.shape[1] : 47]
+            extra["maximum_embedded_offset_px"] = [
+                float(np.max(np.hypot(*declared.offset(xx, yy, raw.shape, c)))) for c in (0, 2)
+            ]
+        except ValueError:
+            pass
+        desc = {
+            "source_sha256": sha(path),
+            "noise": noise,
+            "display_ev": case["display_exposure"],
+            "baseline_profile": vars(field),
+            "calibrated_profile": vars(refined),
+            "calibration": extra,
+            "crops": {},
+        }
+        # The normalized coordinates describe the top-left corner in the full sensor.
+        size = case["size"]
+        x0 = int(min(raw.shape[1] - size, raw.shape[1] * case["x"])) // 2 * 2
+        y0 = int(min(raw.shape[0] - size, raw.shape[0] * case["y"])) // 2 * 2
+        known = {
+            "private-camera-0": (250, 4054),
+            "private-camera-1": (3984, 2978),
+            "private-camera-2": (1656, 1552),
+        }
+        if (x0, y0) != known[case["id"]]:
+            raise ValueError("Different sensor rectangle than the frozen full-camera review")
+        col = color_indices(meta.pattern)
+        for reg in case["regions"]:
+            x, y, w, h = reg["xywh"]
+            roi = (x0 + x, y0 + y, w, h)
+            panels = []
+            center = {}
+            for label, net, f in [
+                ("Boundary", parent, field),
+                ("Optical", model, field),
+                ("Calibrated", model, refined),
+            ]:
+                net.calibrated_optics = label == "Calibrated"
+                net.optical_sigma = (
+                    extra["diffraction_sigma_rgb_pixels"] if net.calibrated_optics else None
+                )
+                image, _ = restore_tiled(
+                    net,
+                    raw,
+                    col,
+                    **noise,
+                    roi=roi,
+                    wb=meta.white_balance,
+                    matrix=meta.camera_to_srgb,
+                    lens_profile=f,
+                    **policy,
+                )
+                panels.append(
+                    (
+                        label,
+                        display(
+                            image, meta.white_balance, meta.camera_to_srgb, case["display_exposure"]
+                        ),
+                    )
+                )
+                import hashlib
+
+                center[label] = hashlib.sha256(image.numpy().tobytes()).hexdigest()
+            boards.append((case["purpose"] + " / " + reg["name"], panels))
+            desc["crops"][reg["name"]] = {"sensor_xywh": roi, "native_rgb_f32_sha256": center}
+        out["cases"][case["id"]] = desc
+    board(args.output.with_suffix(".png"), boards)
+    out["png_sha256"] = sha(args.output.with_suffix(".png"))
+    args.output.write_text(json.dumps(out, indent=2, allow_nan=False) + "\n")
+
+
+if __name__ == "__main__":
+    main()

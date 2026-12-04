@@ -6,7 +6,7 @@ Turn a noisy Bayer RAW photo into a full-resolution, 16-bit RGB image. Demosaic 
 | --- | --- |
 | **Fast** (default) | A 100–102 MP photo in about **8–9 seconds** on an NVIDIA GB10, including decoding and writing the TIFF, with cached TensorRT engines. Keeps the original sensor resolution. |
 | **Quality** | A larger network for fine texture. The 102 MP train photo below took **32 seconds** on the same GB10. It scored **37.25 vs 36.63 dB** for Fast across 427 held-out photos. Both can soften very faint wires. |
-| **Spectral CA** | Recovers both wire directions in the ISO 6400 cab mesh in **29 seconds** for 102 MP on the GB10. Some openings look rounded and wires can continue past a boundary. [Native crops](docs/comparisons/spectral-ca/README.md) · [Research model, 64–87% cab contrast, higher SNR and leakage tests](docs/comparisons/spectral-boundary/README.md) |
+| **Spectral CA** | Recovers both wire directions in the ISO 6400 cab mesh in **29 seconds** for 102 MP on the GB10. Some openings look rounded and wires can continue past a boundary. [Native crops](docs/comparisons/spectral-ca/README.md) · [Higher-SNR boundary model](docs/comparisons/spectral-boundary/README.md) · [Single-pass optics and texture leakage](docs/comparisons/ca-optical-inverse/README.md) |
 | **Direct CA** | Reduces lateral color fringing and preserves star shading. Quality retains more faint structure at high ISO. [Native plaque, shaded lettering and wreath](docs/comparisons/direct-ca/README.md) |
 
 [Timings on nine real RAWs](docs/native-corpus-budget.md) · [Model tradeoffs and benchmark conditions](docs/current-model.md) · [Night sky](docs/comparisons/ifc/README.md) · [Clipped ornament lights](docs/comparisons/clipped-lights/README.md)

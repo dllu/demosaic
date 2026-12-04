@@ -5,6 +5,8 @@
 **Review map updated December 4, 2026.** This page retains checkpoint-specific
 historical boards. Use these reports for the current completed comparisons:
 
+- **Single-pass optical readout and joint decoder.** Across the registered overcast sky both differ from Quality by less than 0.03 display code RMS at +2 EV. Both preserve coarse fence diagonals and leaf outlines. Fine bracket openings are softer than the independent ISO 100 frame. [Optical readout](results/ca-optical-inverse-v1/platform.png) · [Joint decoder](results/ca-optical-joint-v1/platform.png) · [Matched interventions and settings](comparisons/ca-optical-inverse/README.md)
+
 - **Boundary-aware Spectral CA** keeps the overcast sky within 0.0275 display code RMS of Quality. It reduces alternating dark holes in the coarse fence compared with the released spectral model. The smallest building braces remain soft. [Native platform comparison](results/spectral-ca-boundary-v1/platform.png) · [Full optical and artifact review](comparisons/spectral-boundary/README.md)
 
 - **Four Spectral CA support models.** The overcast sky stays even across the four retrains. Spatial support darkens some coarse fence cells. Directional support reduces these dark openings. Chromatic support produces colored variation in the mesh. Leaf shading and the bracket openings stay close to Quality. [Chromatic and directional platform comparison](results/spectral-ca-chromatic-v5/platform.png) · [Local and spatial comparison](results/spectral-ca-context-v3/platform.png) · [Matched artifact controls](comparisons/spectral-support/README.md)

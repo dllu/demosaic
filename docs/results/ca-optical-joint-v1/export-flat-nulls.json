@@ -1,0 +1,1120 @@
+{
+  "source_sha256": "14453581b52b881dab450c129a97fd1a93caf783157dd8a0f990ce8f0c214469",
+  "checkpoints": {
+    "Quality": "9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09",
+    "spectral-ca-optical": "2c24feaf6f0502358426844516d7198c2d9773d79381f68793328ffa813a66cc",
+    "spectral-ca-optical-joint": "9e4d1a551566b1cd1467dc25426bd9cfff99443c9173790727b88805aab3ef79"
+  },
+  "count": 36,
+  "draws_per_surface": 2,
+  "single_exposure_metric": "average of two independent scores per surface",
+  "precision": "Public tiled export",
+  "export_policies": {
+    "Quality": {
+      "tile": 512,
+      "overlap": 64,
+      "batch_size": 4,
+      "device": "cuda",
+      "precision": "float16",
+      "refinement_precision": "float32",
+      "fused_vst": true,
+      "smooth_regions": true,
+      "clipped_lights": true,
+      "feather_overlap": false,
+      "residual_grain": false,
+      "trt_preview_limit": null
+    },
+    "spectral-ca-optical": {
+      "tile": 768,
+      "overlap": 32,
+      "batch_size": 2,
+      "device": "cuda",
+      "precision": "float16",
+      "refinement_precision": "float32",
+      "fused_vst": true,
+      "smooth_regions": true,
+      "clipped_lights": true,
+      "feather_overlap": false,
+      "residual_grain": false,
+      "trt_preview_limit": null
+    },
+    "spectral-ca-optical-joint": {
+      "tile": 768,
+      "overlap": 32,
+      "batch_size": 2,
+      "device": "cuda",
+      "precision": "float16",
+      "refinement_precision": "float32",
+      "fused_vst": true,
+      "smooth_regions": true,
+      "clipped_lights": true,
+      "feather_overlap": false,
+      "residual_grain": false,
+      "trt_preview_limit": null
+    }
+  },
+  "residual_board": "native 112x112 green residual at (72,72); gray=128, 3 display codes per DN16",
+  "summary": {
+    "Quality": {
+      "all": {
+        "green_highpass_rms_dn16": {
+          "mean": 0.8689403715543449,
+          "p95": 2.5658701062202454,
+          "max": 4.0851030349731445
+        },
+        "chroma_highpass_rms_dn16": {
+          "mean": 1.3701237190721764,
+          "p95": 3.9319725036621094,
+          "max": 4.6859636306762695
+        },
+        "largest_green_sinusoid_dn16": {
+          "mean": 0.02148538697124565,
+          "p95": 0.02163978577435534,
+          "max": 0.5633651484789293
+        }
+      },
+      "uniform": {
+        "green_highpass_rms_dn16": {
+          "mean": 0.7937708430820041,
+          "p95": 2.2872510492801665,
+          "max": 2.337714672088623
+        },
+        "chroma_highpass_rms_dn16": {
+          "mean": 1.4253659136593342,
+          "p95": 3.918326425552368,
+          "max": 4.0343180894851685
+        },
+        "largest_green_sinusoid_dn16": {
+          "mean": 0.005842575229173714,
+          "p95": 0.015025869066704221,
+          "max": 0.021538020035078348
+        }
+      },
+      "slope": {
+        "green_highpass_rms_dn16": {
+          "mean": 0.9441099000266857,
+          "p95": 3.375551402568816,
+          "max": 4.0851030349731445
+        },
+        "chroma_highpass_rms_dn16": {
+          "mean": 1.3148815244850185,
+          "p95": 3.036853235960004,
+          "max": 4.6859636306762695
+        },
+        "largest_green_sinusoid_dn16": {
+          "mean": 0.037128198713317594,
+          "p95": 0.103158092815197,
+          "max": 0.5633651484789293
+        }
+      }
+    },
+    "spectral-ca-optical": {
+      "all": {
+        "green_highpass_rms_dn16": {
+          "mean": 0.8829478776185877,
+          "p95": 2.565982848405838,
+          "max": 4.5257017612457275
+        },
+        "chroma_highpass_rms_dn16": {
+          "mean": 1.375266989796526,
+          "p95": 3.9332010447978973,
+          "max": 4.681759357452393
+        },
+        "largest_green_sinusoid_dn16": {
+          "mean": 0.021536455063232703,
+          "p95": 0.021642893469805417,
+          "max": 0.5629545122063997
+        }
+      },
+      "uniform": {
+        "green_highpass_rms_dn16": {
+          "mean": 0.7942226251794232,
+          "p95": 2.287511873245239,
+          "max": 2.3415050506591797
+        },
+        "chroma_highpass_rms_dn16": {
+          "mean": 1.4255009132126968,
+          "p95": 3.9197353661060332,
+          "max": 4.034193634986877
+        },
+        "largest_green_sinusoid_dn16": {
+          "mean": 0.005962676338936858,
+          "p95": 0.015020183804918003,
+          "max": 0.021511252018376163
+        }
+      },
+      "slope": {
+        "green_highpass_rms_dn16": {
+          "mean": 0.9716731300577521,
+          "p95": 3.4323590695857984,
+          "max": 4.5257017612457275
+        },
+        "chroma_highpass_rms_dn16": {
+          "mean": 1.3250330663803551,
+          "p95": 3.1863695621490455,
+          "max": 4.681759357452393
+        },
+        "largest_green_sinusoid_dn16": {
+          "mean": 0.03711023378752854,
+          "p95": 0.10317532198143839,
+          "max": 0.5629545122063997
+        }
+      }
+    },
+    "spectral-ca-optical-joint": {
+      "all": {
+        "green_highpass_rms_dn16": {
+          "mean": 0.8925646103711592,
+          "p95": 2.5683999359607697,
+          "max": 4.76119589805603
+        },
+        "chroma_highpass_rms_dn16": {
+          "mean": 1.3853747844696045,
+          "p95": 3.9310575127601624,
+          "max": 4.68835973739624
+        },
+        "largest_green_sinusoid_dn16": {
+          "mean": 0.021645036680403417,
+          "p95": 0.021670849548988368,
+          "max": 0.5661397250933133
+        }
+      },
+      "uniform": {
+        "green_highpass_rms_dn16": {
+          "mean": 0.7942662946879864,
+          "p95": 2.286921799182892,
+          "max": 2.335400104522705
+        },
+        "chroma_highpass_rms_dn16": {
+          "mean": 1.4255675288538139,
+          "p95": 3.9172709345817562,
+          "max": 4.034456849098206
+        },
+        "largest_green_sinusoid_dn16": {
+          "mean": 0.005987888722118213,
+          "p95": 0.015042121502416378,
+          "max": 0.021585334463871217
+        }
+      },
+      "slope": {
+        "green_highpass_rms_dn16": {
+          "mean": 0.990862926054332,
+          "p95": 3.491468900442121,
+          "max": 4.76119589805603
+        },
+        "chroma_highpass_rms_dn16": {
+          "mean": 1.345182040085395,
+          "p95": 3.4506184101104718,
+          "max": 4.68835973739624
+        },
+        "largest_green_sinusoid_dn16": {
+          "mean": 0.037302184638688625,
+          "p95": 0.10355924434768507,
+          "max": 0.5661397250933133
+        }
+      }
+    }
+  },
+  "rows": [
+    {
+      "seed": 1490719,
+      "flat": true,
+      "level": 0.1935337001594294,
+      "shot": 0.00016,
+      "read": 8e-08,
+      "raw_sha256": "ceccfcfe6c2eb54716ef0af92ee6f4c44067cf19eef705a616bf4807d4fe1802",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 0.5315039157867432,
+          "chroma_highpass_rms_dn16": 0.96406289935112,
+          "largest_green_sinusoid_dn16": 0.004236027743343036
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 0.5315004289150238,
+          "chroma_highpass_rms_dn16": 0.9640622735023499,
+          "largest_green_sinusoid_dn16": 0.004236030466147929
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 0.5314983427524567,
+          "chroma_highpass_rms_dn16": 0.9640677571296692,
+          "largest_green_sinusoid_dn16": 0.004236075177175789
+        }
+      }
+    },
+    {
+      "seed": 1490720,
+      "flat": false,
+      "level": 0.0039282413799605655,
+      "shot": 0.0012,
+      "read": 3.2e-06,
+      "raw_sha256": "c4a6175b466c730c1b0ef6965bdca8ce563a4e944b2d88d11784b044889a80f7",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 0.2822866141796112,
+          "chroma_highpass_rms_dn16": 0.4888605326414108,
+          "largest_green_sinusoid_dn16": 0.002028627009015007
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 0.2822866141796112,
+          "chroma_highpass_rms_dn16": 0.4888605326414108,
+          "largest_green_sinusoid_dn16": 0.002028627009015007
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 0.2822866141796112,
+          "chroma_highpass_rms_dn16": 0.4888605326414108,
+          "largest_green_sinusoid_dn16": 0.002028627009015007
+        }
+      }
+    },
+    {
+      "seed": 1490721,
+      "flat": true,
+      "level": 0.09759404751636987,
+      "shot": 0.0035,
+      "read": 1.9e-05,
+      "raw_sha256": "55f9eaa1804c7c81a25675f94e06bf301a7ad1a902351034003e624596943cc8",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 1.3992075324058533,
+          "chroma_highpass_rms_dn16": 2.9092167615890503,
+          "largest_green_sinusoid_dn16": 0.01079351717948948
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 1.3992669582366943,
+          "chroma_highpass_rms_dn16": 2.9092297554016113,
+          "largest_green_sinusoid_dn16": 0.012314963734682714
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 1.3993619084358215,
+          "chroma_highpass_rms_dn16": 2.9092485904693604,
+          "largest_green_sinusoid_dn16": 0.01245622836605372
+        }
+      }
+    },
+    {
+      "seed": 1490722,
+      "flat": false,
+      "level": 0.0028520953778884374,
+      "shot": 0.00016,
+      "read": 8e-08,
+      "raw_sha256": "043214a8d2675db7b12c68afb0ed8325c14780fb760f0388e32866ba452b269c",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 0.07026809453964233,
+          "chroma_highpass_rms_dn16": 0.13589972257614136,
+          "largest_green_sinusoid_dn16": 0.0005783017262811481
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 0.07026972994208336,
+          "chroma_highpass_rms_dn16": 0.1359003707766533,
+          "largest_green_sinusoid_dn16": 0.0005791839651092611
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 0.07026926055550575,
+          "chroma_highpass_rms_dn16": 0.13589956611394882,
+          "largest_green_sinusoid_dn16": 0.0005725635273840978
+        }
+      }
+    },
+    {
+      "seed": 1490723,
+      "flat": true,
+      "level": 0.009296676564327701,
+      "shot": 0.0012,
+      "read": 3.2e-06,
+      "raw_sha256": "f4e8b923410e1411f45b24b1558d30b47f387f4e0b62894dc06a49b236f97b75",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 0.36294326186180115,
+          "chroma_highpass_rms_dn16": 0.6618641912937164,
+          "largest_green_sinusoid_dn16": 0.0029296496792660764
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 0.36294326186180115,
+          "chroma_highpass_rms_dn16": 0.6618641912937164,
+          "largest_green_sinusoid_dn16": 0.0029296496792660764
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 0.36294326186180115,
+          "chroma_highpass_rms_dn16": 0.6618641912937164,
+          "largest_green_sinusoid_dn16": 0.0029296496792660764
+        }
+      }
+    },
+    {
+      "seed": 1490724,
+      "flat": false,
+      "level": 0.0346481900555194,
+      "shot": 0.0035,
+      "read": 1.9e-05,
+      "raw_sha256": "8ba55523793c0f38e59fdf7f3d3e5d40fb2ad4732eda350b5f6a57e298391725",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 1.1858087182044983,
+          "chroma_highpass_rms_dn16": 1.9301980137825012,
+          "largest_green_sinusoid_dn16": 0.01005124239718584
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 1.1818976998329163,
+          "chroma_highpass_rms_dn16": 1.9292587637901306,
+          "largest_green_sinusoid_dn16": 0.010051637544321538
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 1.186261534690857,
+          "chroma_highpass_rms_dn16": 1.9305173754692078,
+          "largest_green_sinusoid_dn16": 0.010039567158871205
+        }
+      }
+    },
+    {
+      "seed": 1490725,
+      "flat": true,
+      "level": 0.012147070931406254,
+      "shot": 0.00016,
+      "read": 8e-08,
+      "raw_sha256": "a6b0928dc027cb1aa20f9e21af1697edefd03e27a2e338af32138c08230763e2",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 0.13631024211645126,
+          "chroma_highpass_rms_dn16": 0.21644443273544312,
+          "largest_green_sinusoid_dn16": 0.0012694982910310803
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 0.13627421855926514,
+          "chroma_highpass_rms_dn16": 0.21642209589481354,
+          "largest_green_sinusoid_dn16": 0.0012704100322207795
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 0.13630744814872742,
+          "chroma_highpass_rms_dn16": 0.216452956199646,
+          "largest_green_sinusoid_dn16": 0.0012703292059981774
+        }
+      }
+    },
+    {
+      "seed": 1490726,
+      "flat": false,
+      "level": 0.03345618304407566,
+      "shot": 0.0012,
+      "read": 3.2e-06,
+      "raw_sha256": "3f288fcd556a49015d7d3fc1b9ab8f199126ddc52bdd9adfdda81b75b570d0c5",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 0.6861160397529602,
+          "chroma_highpass_rms_dn16": 1.1121567487716675,
+          "largest_green_sinusoid_dn16": 0.005301444960587202
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 0.6860849261283875,
+          "chroma_highpass_rms_dn16": 1.111972987651825,
+          "largest_green_sinusoid_dn16": 0.005304969332026429
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 0.6912582814693451,
+          "chroma_highpass_rms_dn16": 1.1144421696662903,
+          "largest_green_sinusoid_dn16": 0.005286376932904043
+        }
+      }
+    },
+    {
+      "seed": 1490727,
+      "flat": true,
+      "level": 0.004937705252037284,
+      "shot": 0.0035,
+      "read": 1.9e-05,
+      "raw_sha256": "da0099d848247e00d718ad6fcf104729acec11a80247209093f84f46b65acc1a",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 0.5991164147853851,
+          "chroma_highpass_rms_dn16": 1.0281993746757507,
+          "largest_green_sinusoid_dn16": 0.004969910064203789
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 0.5993415415287018,
+          "chroma_highpass_rms_dn16": 1.028696894645691,
+          "largest_green_sinusoid_dn16": 0.00504563822306261
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 0.6020393073558807,
+          "chroma_highpass_rms_dn16": 1.0292457938194275,
+          "largest_green_sinusoid_dn16": 0.005520142517908647
+        }
+      }
+    },
+    {
+      "seed": 1490728,
+      "flat": false,
+      "level": 0.0023749349985912153,
+      "shot": 0.00016,
+      "read": 8e-08,
+      "raw_sha256": "fa4d104393277e6372eb91245ee56ff761c23ab9f98fe1a12ae8e86910df63e9",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 0.056795237585902214,
+          "chroma_highpass_rms_dn16": 0.09259824082255363,
+          "largest_green_sinusoid_dn16": 0.000425337991466489
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 0.056824008002877235,
+          "chroma_highpass_rms_dn16": 0.09260441735386848,
+          "largest_green_sinusoid_dn16": 0.00042536230385655844
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 0.056763507425785065,
+          "chroma_highpass_rms_dn16": 0.09255895018577576,
+          "largest_green_sinusoid_dn16": 0.00042525684450988037
+        }
+      }
+    },
+    {
+      "seed": 1490729,
+      "flat": true,
+      "level": 0.012363894599088255,
+      "shot": 0.0012,
+      "read": 3.2e-06,
+      "raw_sha256": "61571e31ac7fd03e241709fc413d09313e672224173c2591f1dbb44bdfa5e230",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 0.3717629909515381,
+          "chroma_highpass_rms_dn16": 0.6757166087627411,
+          "largest_green_sinusoid_dn16": 0.0025817388386133264
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 0.3717633783817291,
+          "chroma_highpass_rms_dn16": 0.6757161617279053,
+          "largest_green_sinusoid_dn16": 0.0025832285101061885
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 0.3717667907476425,
+          "chroma_highpass_rms_dn16": 0.6757182478904724,
+          "largest_green_sinusoid_dn16": 0.002543536532119209
+        }
+      }
+    },
+    {
+      "seed": 1490730,
+      "flat": false,
+      "level": 0.2027548252965148,
+      "shot": 0.0035,
+      "read": 1.9e-05,
+      "raw_sha256": "12cc4ca4ff1bb7fd82ec1bb773e29e35acf03c3ca23545eff9b389f13937cc65",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 3.2503364086151123,
+          "chroma_highpass_rms_dn16": 4.6859636306762695,
+          "largest_green_sinusoid_dn16": 0.021945082992186317
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 3.239416241645813,
+          "chroma_highpass_rms_dn16": 4.681759357452393,
+          "largest_green_sinusoid_dn16": 0.022037817824093177
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 3.2673994302749634,
+          "chroma_highpass_rms_dn16": 4.68835973739624,
+          "largest_green_sinusoid_dn16": 0.02192739480433982
+        }
+      }
+    },
+    {
+      "seed": 1490731,
+      "flat": true,
+      "level": 0.03859764729182458,
+      "shot": 0.00016,
+      "read": 8e-08,
+      "raw_sha256": "48ed69d92a02c4c9f6335d9c3a4ac1366f9da83578c8ccbbfc32144903ca84e9",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 0.18291331082582474,
+          "chroma_highpass_rms_dn16": 0.439007043838501,
+          "largest_green_sinusoid_dn16": 0.0016043275601646777
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 0.18317854404449463,
+          "chroma_highpass_rms_dn16": 0.43911267817020416,
+          "largest_green_sinusoid_dn16": 0.0021925776040063985
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 0.18328826129436493,
+          "chroma_highpass_rms_dn16": 0.43916769325733185,
+          "largest_green_sinusoid_dn16": 0.0021302076321542875
+        }
+      }
+    },
+    {
+      "seed": 1490732,
+      "flat": false,
+      "level": 0.09591957922586544,
+      "shot": 0.0012,
+      "read": 3.2e-06,
+      "raw_sha256": "8e61eaf665c774797f1766b5c592bd6f377a74ff96fa640cede20945c1f501f9",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 0.8525633811950684,
+          "chroma_highpass_rms_dn16": 1.83908611536026,
+          "largest_green_sinusoid_dn16": 0.0074068014832318115
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 0.8525789976119995,
+          "chroma_highpass_rms_dn16": 1.8391260504722595,
+          "largest_green_sinusoid_dn16": 0.007406764689307191
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 0.8525390326976776,
+          "chroma_highpass_rms_dn16": 1.8390528559684753,
+          "largest_green_sinusoid_dn16": 0.007406646742706895
+        }
+      }
+    },
+    {
+      "seed": 1490733,
+      "flat": true,
+      "level": 0.1166936968763932,
+      "shot": 0.0035,
+      "read": 1.9e-05,
+      "raw_sha256": "2be731a123e895b04065fd25c6ee7acdbece13e53459d1a014b01b7885d36c24",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 2.337714672088623,
+          "chroma_highpass_rms_dn16": 3.8978573083877563,
+          "largest_green_sinusoid_dn16": 0.021538020035078348
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 2.3415050506591797,
+          "chroma_highpass_rms_dn16": 3.8995368480682373,
+          "largest_green_sinusoid_dn16": 0.021511252018376163
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 2.335400104522705,
+          "chroma_highpass_rms_dn16": 3.896591067314148,
+          "largest_green_sinusoid_dn16": 0.021585334463871217
+        }
+      }
+    },
+    {
+      "seed": 1490734,
+      "flat": false,
+      "level": 0.1897674790886053,
+      "shot": 0.00016,
+      "read": 8e-08,
+      "raw_sha256": "8b5c1df96582fb782700e3bdc711f85a5bec458c7e6e16c23c3a850dfee304a5",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 4.0851030349731445,
+          "chroma_highpass_rms_dn16": 2.7458337545394897,
+          "largest_green_sinusoid_dn16": 0.5633651484789293
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 4.5257017612457275,
+          "chroma_highpass_rms_dn16": 2.9224772453308105,
+          "largest_green_sinusoid_dn16": 0.5629545122063997
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 4.76119589805603,
+          "chroma_highpass_rms_dn16": 3.2321934700012207,
+          "largest_green_sinusoid_dn16": 0.5661397250933133
+        }
+      }
+    },
+    {
+      "seed": 1490735,
+      "flat": true,
+      "level": 0.1462566856522378,
+      "shot": 0.0012,
+      "read": 3.2e-06,
+      "raw_sha256": "d1eb092565c537c02cf354fe5c629db743b80171b6faffb82cb7059269079367",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 1.1412885785102844,
+          "chroma_highpass_rms_dn16": 2.048981189727783,
+          "largest_green_sinusoid_dn16": 0.007126143730482948
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 1.1411992311477661,
+          "chroma_highpass_rms_dn16": 2.048964262008667,
+          "largest_green_sinusoid_dn16": 0.0071261459019076046
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 1.1415789127349854,
+          "chroma_highpass_rms_dn16": 2.0493587255477905,
+          "largest_green_sinusoid_dn16": 0.007126150591395319
+        }
+      }
+    },
+    {
+      "seed": 1490736,
+      "flat": false,
+      "level": 0.020873434983060685,
+      "shot": 0.0035,
+      "read": 1.9e-05,
+      "raw_sha256": "9462558457f2f1914779f6f589376cceb571affd10a1d121f72d76302ce1c2c9",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 0.9252784848213196,
+          "chroma_highpass_rms_dn16": 1.6325002908706665,
+          "largest_green_sinusoid_dn16": 0.00824144005010854
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 0.9573715925216675,
+          "chroma_highpass_rms_dn16": 1.6397570371627808,
+          "largest_green_sinusoid_dn16": 0.008241498549580777
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 0.9408780336380005,
+          "chroma_highpass_rms_dn16": 1.6339871287345886,
+          "largest_green_sinusoid_dn16": 0.008241649798573603
+        }
+      }
+    },
+    {
+      "seed": 1490737,
+      "flat": true,
+      "level": 0.009438191615330398,
+      "shot": 0.00016,
+      "read": 8e-08,
+      "raw_sha256": "2c75a81bb4b58536b291d020f6578a307b797032f6ef8812fdd4a35bbd148b34",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 0.08898478373885155,
+          "chroma_highpass_rms_dn16": 0.20331937074661255,
+          "largest_green_sinusoid_dn16": 0.0008542654845126376
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 0.08890970051288605,
+          "chroma_highpass_rms_dn16": 0.2033015638589859,
+          "largest_green_sinusoid_dn16": 0.0008486672578637354
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 0.0893167294561863,
+          "chroma_highpass_rms_dn16": 0.2033991739153862,
+          "largest_green_sinusoid_dn16": 0.0008433826608190103
+        }
+      }
+    },
+    {
+      "seed": 1490738,
+      "flat": false,
+      "level": 0.02166047817846716,
+      "shot": 0.0012,
+      "read": 3.2e-06,
+      "raw_sha256": "330a9215a3c2866ea22997e551945be28464650cdaef926131de0f079da37cb1",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 0.5738491714000702,
+          "chroma_highpass_rms_dn16": 0.8541696071624756,
+          "largest_green_sinusoid_dn16": 0.0037038787319290042
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 0.5736375749111176,
+          "chroma_highpass_rms_dn16": 0.8541032373905182,
+          "largest_green_sinusoid_dn16": 0.0037285464608915924
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 0.5738860368728638,
+          "chroma_highpass_rms_dn16": 0.8540566265583038,
+          "largest_green_sinusoid_dn16": 0.0038539559052240165
+        }
+      }
+    },
+    {
+      "seed": 1490739,
+      "flat": true,
+      "level": 0.03557325478920984,
+      "shot": 0.0035,
+      "read": 1.9e-05,
+      "raw_sha256": "025a4e987baf95f3f5fde6e37507c8c92bd27ad706378ad8417c69eb281df569",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 1.1055098176002502,
+          "chroma_highpass_rms_dn16": 1.7358564138412476,
+          "largest_green_sinusoid_dn16": 0.006971659071882649
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 1.1055098176002502,
+          "chroma_highpass_rms_dn16": 1.7358564138412476,
+          "largest_green_sinusoid_dn16": 0.006971659071882649
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 1.1055098176002502,
+          "chroma_highpass_rms_dn16": 1.7358564138412476,
+          "largest_green_sinusoid_dn16": 0.006971659071882649
+        }
+      }
+    },
+    {
+      "seed": 1490740,
+      "flat": false,
+      "level": 0.011230225562148751,
+      "shot": 0.00016,
+      "read": 8e-08,
+      "raw_sha256": "be49c2ec10c69d01e6be1df017974624e959831c2608f171c00016d4b02985a4",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 0.1511843353509903,
+          "chroma_highpass_rms_dn16": 0.24169562011957169,
+          "largest_green_sinusoid_dn16": 0.001400475678751446
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 0.1506558656692505,
+          "chroma_highpass_rms_dn16": 0.2414654865860939,
+          "largest_green_sinusoid_dn16": 0.001393418601773725
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 0.15543195605278015,
+          "chroma_highpass_rms_dn16": 0.24321502447128296,
+          "largest_green_sinusoid_dn16": 0.0014151548783195365
+        }
+      }
+    },
+    {
+      "seed": 1490741,
+      "flat": true,
+      "level": 0.1907119045478976,
+      "shot": 0.0012,
+      "read": 3.2e-06,
+      "raw_sha256": "57f6933a51d6c1e66ba84809eb626b0da6cb98885ec61426b460207706a7d644",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 1.5384225845336914,
+          "chroma_highpass_rms_dn16": 2.693130135536194,
+          "largest_green_sinusoid_dn16": 0.010964672511513639
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 1.543259084224701,
+          "chroma_highpass_rms_dn16": 2.693895101547241,
+          "largest_green_sinusoid_dn16": 0.010964479263035246
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 1.540840208530426,
+          "chroma_highpass_rms_dn16": 2.6934951543807983,
+          "largest_green_sinusoid_dn16": 0.01093897501536575
+        }
+      }
+    },
+    {
+      "seed": 1490742,
+      "flat": false,
+      "level": 0.026876512744217748,
+      "shot": 0.0035,
+      "read": 1.9e-05,
+      "raw_sha256": "06930313fbbe71ffecf9bd25e6e10900a5ab984bd83f4415d18f30539b05d10f",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 0.8130075633525848,
+          "chroma_highpass_rms_dn16": 1.5366357564926147,
+          "largest_green_sinusoid_dn16": 0.009071477591536637
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 0.8130394518375397,
+          "chroma_highpass_rms_dn16": 1.536647081375122,
+          "largest_green_sinusoid_dn16": 0.009071431389192265
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 0.8130307793617249,
+          "chroma_highpass_rms_dn16": 1.5366157293319702,
+          "largest_green_sinusoid_dn16": 0.009071491087165144
+        }
+      }
+    },
+    {
+      "seed": 1490743,
+      "flat": true,
+      "level": 0.054578996213247924,
+      "shot": 0.00016,
+      "read": 8e-08,
+      "raw_sha256": "0bb417a3acac9aa400e4ddac9f68b4522d97bcc34aba0e26c33b023342cf93f7",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 0.2193649858236313,
+          "chroma_highpass_rms_dn16": 0.4249405562877655,
+          "largest_green_sinusoid_dn16": 0.0014268067234526874
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 0.21975459158420563,
+          "chroma_highpass_rms_dn16": 0.42495813965797424,
+          "largest_green_sinusoid_dn16": 0.0014268643449934933
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 0.21984446048736572,
+          "chroma_highpass_rms_dn16": 0.425086572766304,
+          "largest_green_sinusoid_dn16": 0.001426775748775382
+        }
+      }
+    },
+    {
+      "seed": 1490744,
+      "flat": false,
+      "level": 0.11284563714028377,
+      "shot": 0.0012,
+      "read": 3.2e-06,
+      "raw_sha256": "a89d19bbd0db611c5b9a05b84bb6dfa9d2fcace3af82a0f8fcbb6225b647c0f5",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 1.5178816318511963,
+          "chroma_highpass_rms_dn16": 1.9499252438545227,
+          "largest_green_sinusoid_dn16": 0.010309839922646058
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 1.5559322834014893,
+          "chroma_highpass_rms_dn16": 1.953277826309204,
+          "largest_green_sinusoid_dn16": 0.01032675467971008
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 1.6296554207801819,
+          "chroma_highpass_rms_dn16": 1.9993457794189453,
+          "largest_green_sinusoid_dn16": 0.010373854016157667
+        }
+      }
+    },
+    {
+      "seed": 1490745,
+      "flat": true,
+      "level": 0.009046893248671695,
+      "shot": 0.0035,
+      "read": 1.9e-05,
+      "raw_sha256": "02775861b8d5935f82ff9e81035dd6a38b0d2ce6c0a49fc9f72c8447d7366e32",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 0.7481461465358734,
+          "chroma_highpass_rms_dn16": 1.2110872864723206,
+          "largest_green_sinusoid_dn16": 0.004610119854059248
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 0.7471332848072052,
+          "chroma_highpass_rms_dn16": 1.2108381390571594,
+          "largest_green_sinusoid_dn16": 0.004609800525862394
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 0.7488072216510773,
+          "chroma_highpass_rms_dn16": 1.212098479270935,
+          "largest_green_sinusoid_dn16": 0.004612504523851176
+        }
+      }
+    },
+    {
+      "seed": 1490746,
+      "flat": false,
+      "level": 0.09604717885824594,
+      "shot": 0.00016,
+      "read": 8e-08,
+      "raw_sha256": "6f9335eb4bacadd433edc1e2be8417f7291315d662d6c7d55f936ae5448754db",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 0.3028286471962929,
+          "chroma_highpass_rms_dn16": 0.5895231664180756,
+          "largest_green_sinusoid_dn16": 0.0029665088955495096
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 0.30306491255760193,
+          "chroma_highpass_rms_dn16": 0.589584231376648,
+          "largest_green_sinusoid_dn16": 0.002951394974852157
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 0.30422699451446533,
+          "chroma_highpass_rms_dn16": 0.589725136756897,
+          "largest_green_sinusoid_dn16": 0.002956387593339883
+        }
+      }
+    },
+    {
+      "seed": 1490747,
+      "flat": true,
+      "level": 0.07498348776904991,
+      "shot": 0.0012,
+      "read": 3.2e-06,
+      "raw_sha256": "548d6b2c96e17efd1e90b65229e2a89f79370416c50fc6ac70a2145cf3795c82",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 0.8508029282093048,
+          "chroma_highpass_rms_dn16": 1.7937110662460327,
+          "largest_green_sinusoid_dn16": 0.006220046246505795
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 0.8507013916969299,
+          "chroma_highpass_rms_dn16": 1.793660819530487,
+          "largest_green_sinusoid_dn16": 0.006217703857087677
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 0.8512720167636871,
+          "chroma_highpass_rms_dn16": 1.7942261695861816,
+          "largest_green_sinusoid_dn16": 0.006216688462487419
+        }
+      }
+    },
+    {
+      "seed": 1490748,
+      "flat": false,
+      "level": 0.033369009931182705,
+      "shot": 0.0035,
+      "read": 1.9e-05,
+      "raw_sha256": "6a75ba52530c9c62b985629d3cc9eaf56aa7f8920b335251c85369978514e6b2",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 1.1587617993354797,
+          "chroma_highpass_rms_dn16": 2.073826313018799,
+          "largest_green_sinusoid_dn16": 0.01056615372372983
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 1.1589863896369934,
+          "chroma_highpass_rms_dn16": 2.074000835418701,
+          "largest_green_sinusoid_dn16": 0.010568849872110016
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 1.1585633754730225,
+          "chroma_highpass_rms_dn16": 2.073881506919861,
+          "largest_green_sinusoid_dn16": 0.010561085565757865
+        }
+      }
+    },
+    {
+      "seed": 1490749,
+      "flat": true,
+      "level": 0.009637789705175358,
+      "shot": 0.00016,
+      "read": 8e-08,
+      "raw_sha256": "b3398d447d6d15c459a44b371cb95dfca3977743988244cb8aa9e7ae211e9774",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 0.10703674331307411,
+          "chroma_highpass_rms_dn16": 0.20291974395513535,
+          "largest_green_sinusoid_dn16": 0.0008686926812963467
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 0.10718957334756851,
+          "chroma_highpass_rms_dn16": 0.20271871238946915,
+          "largest_green_sinusoid_dn16": 0.0008686888741733262
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 0.10859308019280434,
+          "chroma_highpass_rms_dn16": 0.2036498636007309,
+          "largest_green_sinusoid_dn16": 0.0008687003242927435
+        }
+      }
+    },
+    {
+      "seed": 1490750,
+      "flat": false,
+      "level": 0.003934176558911262,
+      "shot": 0.0012,
+      "read": 3.2e-06,
+      "raw_sha256": "75a8390f1b14a9969f14d3730b7bb5e246ceb9feefe19c04a497a04ab7c36aa8",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 0.32126492261886597,
+          "chroma_highpass_rms_dn16": 0.5356890261173248,
+          "largest_green_sinusoid_dn16": 0.0030126910808432935
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 0.32192836701869965,
+          "chroma_highpass_rms_dn16": 0.5363190174102783,
+          "largest_green_sinusoid_dn16": 0.002995589355844012
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 0.32865265011787415,
+          "chroma_highpass_rms_dn16": 0.5370914041996002,
+          "largest_green_sinusoid_dn16": 0.0031216149525787763
+        }
+      }
+    },
+    {
+      "seed": 1490751,
+      "flat": true,
+      "level": 0.12765998643454116,
+      "shot": 0.0035,
+      "read": 1.9e-05,
+      "raw_sha256": "b7132ac1b359d95f4e7e910678cc8654eb3d59609013ae9804c64c99b2398552",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 2.2783457040786743,
+          "chroma_highpass_rms_dn16": 4.0343180894851685,
+          "largest_green_sinusoid_dn16": 0.013876665954638212
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 2.2779836654663086,
+          "chroma_highpass_rms_dn16": 4.034193634986877,
+          "largest_green_sinusoid_dn16": 0.013874701179013635
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 2.278366804122925,
+          "chroma_highpass_rms_dn16": 4.034456849098206,
+          "largest_green_sinusoid_dn16": 0.013887436862159654
+        }
+      }
+    },
+    {
+      "seed": 1490752,
+      "flat": false,
+      "level": 0.01701358007211235,
+      "shot": 0.00016,
+      "read": 8e-08,
+      "raw_sha256": "aeaf125974b5c98a0e12ffe650fba8353741c3f2b16fa92b54127de1038ddba8",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 0.18810368329286575,
+          "chroma_highpass_rms_dn16": 0.2756638079881668,
+          "largest_green_sinusoid_dn16": 0.002088644077096238
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 0.18802901357412338,
+          "chroma_highpass_rms_dn16": 0.27567414939403534,
+          "largest_green_sinusoid_dn16": 0.0020910735552672425
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 0.18910899013280869,
+          "chroma_highpass_rms_dn16": 0.2761726975440979,
+          "largest_green_sinusoid_dn16": 0.0019881777826046615
+        }
+      }
+    },
+    {
+      "seed": 1490753,
+      "flat": true,
+      "level": 0.006904058423806463,
+      "shot": 0.0012,
+      "read": 3.2e-06,
+      "raw_sha256": "cccccf9eac04214ef9a5873bd6f24a5a917384532ebeb9b76c29bca5ffdd9c9f",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 0.2885005623102188,
+          "chroma_highpass_rms_dn16": 0.5159539729356766,
+          "largest_green_sinusoid_dn16": 0.0023245924755928614
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 0.2885935306549072,
+          "chroma_highpass_rms_dn16": 0.515988752245903,
+          "largest_green_sinusoid_dn16": 0.00233571355717483
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 0.2900586277246475,
+          "chroma_highpass_rms_dn16": 0.5162318199872971,
+          "largest_green_sinusoid_dn16": 0.0022182201625516097
+        }
+      }
+    },
+    {
+      "seed": 1490754,
+      "flat": false,
+      "level": 0.0037107515930100573,
+      "shot": 0.0035,
+      "read": 1.9e-05,
+      "raw_sha256": "fd937cd499528026dc49fe199b023287811e1cc42fc0fcd180135798a6b41101",
+      "models": {
+        "Quality": {
+          "green_highpass_rms_dn16": 0.5725404322147369,
+          "chroma_highpass_rms_dn16": 0.9476418495178223,
+          "largest_green_sinusoid_dn16": 0.00584448004864299
+        },
+        "spectral-ca-optical": {
+          "green_highpass_rms_dn16": 0.57241091132164,
+          "chroma_highpass_rms_dn16": 0.9478065669536591,
+          "largest_green_sinusoid_dn16": 0.0058267758621630625
+        },
+        "spectral-ca-optical-joint": {
+          "green_highpass_rms_dn16": 0.5741248726844788,
+          "chroma_highpass_rms_dn16": 0.9473010301589966,
+          "largest_green_sinusoid_dn16": 0.006029793803629752
+        }
+      }
+    }
+  ]
+}

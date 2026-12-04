@@ -319,6 +319,8 @@ def main():
                     sources.append(package / "spectral_support.py")
                 if args.spectral and model.direct_inverse is not None:
                     sources.append(package / "ca_network.py")
+                if args.spectral and getattr(model, "optical_readout", None) is not None:
+                    sources.append(package / "sensor_optics.py")
                 identity = [
                     digest,
                     INDEX_SHA,

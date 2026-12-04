@@ -11,11 +11,11 @@ from fixed_qualitative import sha
 from PIL import Image, ImageDraw
 from scipy.ndimage import gaussian_filter
 
-from demosaic.cfa import PATTERNS, color_indices, mosaic
+from demosaic.cfa import PATTERNS, color_indices, mosaic, unpack
+from demosaic.inference import restore_tiled
 from demosaic.precision import ieee_fp32
 from demosaic.release_models import MODES, checkpoint_path
 from demosaic.restore import load_mode
-from demosaic.spectral_ca import build_spectral
 
 
 def residual_metrics(prediction, truth):
@@ -39,9 +39,14 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("weights", nargs="+", type=Path)
     parser.add_argument("--count", type=int, default=96)
+    parser.add_argument(
+        "--export-policy",
+        action="store_true",
+        help="Use normal tiled restoration including RAW smooth-region reconciliation",
+    )
     args = parser.parse_args()
-    quality, _, _ = load_mode("quality", checkpoint_path("quality"), MODES["quality"].sha256)
-    models = {"Quality": quality, **{p.stem: build_spectral(p)[0] for p in args.weights}}
+    models = {"Quality": load_mode("quality", checkpoint_path("quality"), MODES["quality"].sha256)}
+    models.update({p.stem: load_mode("spectral-ca", p, sha(p)) for p in args.weights})
     size = 256
     y, x = np.indices((size, size), dtype="f") / size - 0.5
     rows = []
@@ -80,19 +85,34 @@ def main():
                 "models": {},
             }
             panels = []
-            for k, model in models.items():
+            for k, (model, _, policy) in models.items():
                 model.set_noise(shot, read)
-                out = (
-                    model(raw, raw.clamp_min(0) * shot + read, c.expand(2, -1), wb, matrix)
-                    .cpu()
-                    .numpy()
-                )
+                if args.export_policy:
+                    out = []
+                    for exposure in unpack(raw)[:, 0].cpu():
+                        restored, _ = restore_tiled(
+                            model,
+                            exposure,
+                            c[0].cpu(),
+                            shot=shot,
+                            read=read,
+                            wb=wb[0].cpu(),
+                            matrix=matrix[0].cpu(),
+                            **policy,
+                        )
+                        out.append(restored.numpy())
+                else:
+                    out = (
+                        model(raw, raw.clamp_min(0) * shot + read, c.expand(2, -1), wb, matrix)
+                        .cpu()
+                        .numpy()
+                    )
                 repeat = [residual_metrics(im, truth) for im in out]
                 row["models"][k] = {
                     field: float(np.mean([u[field] for u in repeat])) for field in repeat[0]
                 }
                 if i < 3:
-                    err = out[0, 1] - truth[1]
+                    err = out[0][1] - truth[1]
                     hp = (err - gaussian_filter(err, 4)) * 65535
                     panels.append((k, np.uint8(np.clip(128 + hp[72:184, 72:184] * 3, 0, 255))))
             if panels:
@@ -125,7 +145,12 @@ def main():
                 "count": len(rows),
                 "draws_per_surface": 2,
                 "single_exposure_metric": "average of two independent scores per surface",
-                "precision": "CUDA IEEE FP32",
+                "precision": "Public tiled export" if args.export_policy else "CUDA IEEE FP32",
+                **(
+                    {"export_policies": {k: v[2] for k, v in models.items()}}
+                    if args.export_policy
+                    else {}
+                ),
                 "residual_board": "native 112x112 green residual at (72,72); gray=128, 3 display codes per DN16",
                 "summary": summary,
                 "rows": rows,

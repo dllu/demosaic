@@ -272,6 +272,12 @@ def run(registry, paths, refs, args, output):
         from demosaic.ca_direct import capture_field
 
         files += ("spectral_ca.py", "ca_direct.py", "ca_edges.py", "lateral_ca.py")
+        if getattr(model, "optical_readout", None) is not None:
+            files += ("sensor_optics.py",)
+        if getattr(args, "calibrated_optics", False):
+            if model.optical_readout is None:
+                raise ValueError("Calibrated optics requires the optical checkpoint")
+            files += ("optical_calibration.py",)
         if model.measurements.support is not None:
             files += ("spectral_support.py",)
         if model.direct_inverse is not None:
@@ -312,6 +318,17 @@ def run(registry, paths, refs, args, output):
                 field, calibration = capture_field(
                     sensor_path, raw, pattern, **noise, camera=sensor_path.suffix.lower() == ".raf"
                 )
+                if getattr(args, "calibrated_optics", False):
+                    from demosaic.optical_calibration import capture_calibration
+
+                    model.calibrated_optics = sensor_path.suffix.lower() == ".raf"
+                    model.optical_sigma = None
+                    if model.calibrated_optics:
+                        field, extra = capture_calibration(
+                            sensor_path, np.asarray(raw), pattern, **noise, standard=field
+                        )
+                        model.optical_sigma = extra["diffraction_sigma_rgb_pixels"]
+                        calibration["optical_calibration"] = extra
                 optics = {"lens_profile" if spectral else "profile": field}
             for name, region in scene["regions"].items():
                 folder = output / scene_name / profile / name
@@ -393,6 +410,7 @@ def main():
     )
     parser.add_argument("--mode", choices=(*MODES, "direct-ca", "spectral-ca"), default="fast")
     parser.add_argument("--joint-ca", action="store_true")
+    parser.add_argument("--calibrated-optics", action="store_true")
     parser.add_argument("--ca-weights", type=Path)
     parser.add_argument("--checkpoint", type=Path, help="Evaluate another compatible endpoint")
     parser.add_argument(
@@ -400,6 +418,8 @@ def main():
     )
     parser.add_argument("--label", help="Unique run directory in the cache")
     args = parser.parse_args()
+    if args.calibrated_optics and args.mode != "spectral-ca":
+        parser.error("--calibrated-optics requires --mode spectral-ca")
     if args.spectral_engine_dir and args.mode != "spectral-ca":
         parser.error("--spectral-engine-dir requires --mode spectral-ca")
     if (args.joint_ca and args.mode != "quality") or (args.ca_weights and not args.joint_ca):

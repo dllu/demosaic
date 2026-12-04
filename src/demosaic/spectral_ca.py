@@ -152,7 +152,7 @@ def reconcile_radiance(prediction, aligned, packed, colors, shot, read):
     )
 
 
-def reconcile_measured_color(prediction, aligned, packed, colors, shot, read):
+def reconcile_measured_color(prediction, aligned, packed, colors, shot, read, *, valid_sites=None):
     """Fit low-frequency color bias using the actual count of unsaturated detector samples."""
     modeled = mosaic(prediction.float(), colors)
     width = max(1, min(65, *(side // 2 * 2 - 1 for side in packed.shape[-2:])))
@@ -167,7 +167,8 @@ def reconcile_measured_color(prediction, aligned, packed, colors, shot, read):
     sample_variance = shot * modeled.clamp_min(0) + read + 1.0e-10
     # Near saturation, selecting a site by its noisy ADC value alone favors
     # negative fluctuations. Predict a three-sigma margin from the reconstruction.
-    valid = ((packed < 0.985) & (modeled + 3 * sample_variance.sqrt() < 0.985)).float()
+    valid_sites = packed < 0.985 if valid_sites is None else valid_sites
+    valid = (valid_sites & (modeled + 3 * sample_variance.sqrt() < 0.985)).float()
     support = box(valid)
     discrepancy = box((aligned - modeled) * valid) / support.clamp_min(1.0e-6)
     variance = box(sample_variance * valid) / (width**2 * support.square()).clamp_min(1.0e-7)
@@ -382,6 +383,9 @@ class SpectralCA(nn.Module):
         self.direct_inverse = None
         self.detail_readout = None
         self.calibrated_detail_only = False
+        self.optical_readout = None
+        self.optical_sigma = None
+        self.calibrated_optics = False
         self.register_buffer("transfer_gain", torch.ones(()), persistent=False)
 
     def set_noise(self, shot, read):
@@ -403,6 +407,23 @@ class SpectralCA(nn.Module):
         read = torch.as_tensor(self.read, device=packed.device, dtype=packed.dtype).reshape(shape)
         with torch.autocast(packed.device.type, enabled=False):
             aligned = rectified_phases(packed.float(), colors, lens_offsets)
+            detector_grid = None
+            if self.optical_readout is not None and lens_offsets is not None:
+                from .sensor_optics import DetectorGrid, stable_rectification
+
+                detector_grid = DetectorGrid(packed, colors, lens_offsets)
+
+                white = packed.new_ones(len(packed), 3) if wb is None else wb
+                aligned = stable_rectification(
+                    packed.float(),
+                    aligned,
+                    colors,
+                    lens_offsets,
+                    white,
+                    shot,
+                    read,
+                    grid=detector_grid,
+                )
             residual, signal = self.measurements.split_aligned(
                 packed.float(), aligned, colors, lens_offsets, shot, read
             )
@@ -421,7 +442,20 @@ class SpectralCA(nn.Module):
             prediction = (prediction + transposed) * 0.5
         prediction = prediction + self.transfer_gain * signal
         if self.measurements.harmonics:
-            fitted = self.color_estimator(prediction, aligned, packed, colors, shot, read)
+            if self.calibrated_optics and self.color_estimator is reconcile_measured_color:
+                from .sensor_optics import rectified_validity
+
+                fitted = self.color_estimator(
+                    prediction,
+                    aligned,
+                    packed,
+                    colors,
+                    shot,
+                    read,
+                    valid_sites=rectified_validity(packed, colors, lens_offsets),
+                )
+            else:
+                fitted = self.color_estimator(prediction, aligned, packed, colors, shot, read)
             if self.measurements.condition_optics:
                 weight = 0.0 if lens_offsets is None else displacement_weight(lens_offsets)
                 prediction = prediction + weight * (fitted - prediction)
@@ -457,6 +491,23 @@ class SpectralCA(nn.Module):
                 if self.calibrated_detail_only
                 else refined
             )
+        if self.optical_readout is not None:
+            sigma = torch.as_tensor(
+                self.optical_sigma if self.optical_sigma is not None else (0.0, 0.0, 0.0),
+                device=packed.device,
+                dtype=torch.float32,
+            ).reshape(-1, 3, 1, 1)
+            prediction = self.optical_readout(
+                prediction,
+                packed.float(),
+                colors,
+                lens_offsets,
+                wb,
+                shot,
+                read,
+                sigma,
+                grid=detector_grid,
+            )
         if self.has_adc:
             from .cfa import adc_cfa_projection
 
@@ -489,6 +540,16 @@ def tile_offsets(tiles, positions, shape, profile):
         k = tiles.new_tensor(values)
         scale = torch.lerp(k[i - 1], k[i], t)
         maps.extend((scale * x, scale * y))
+    if hasattr(profile, "residuals"):
+        distances = torch.sqrt(x.square() + y.square()).clamp_min(1e-12)
+        r = tiles.new_tensor(profile.knots)
+        j = torch.searchsorted(r, radius).clamp(1, len(r) - 1)
+        a = ((radius - r[j - 1]) / (r[j] - r[j - 1])).clamp(0, 1)
+        for c, values in enumerate(profile.residuals):
+            v = tiles.new_tensor(values)
+            shift = torch.lerp(v[j - 1], v[j], a) / distances
+            maps[2 * c] = maps[2 * c] + shift * x + profile.translations[c][0]
+            maps[2 * c + 1] = maps[2 * c + 1] + shift * y + profile.translations[c][1]
     return torch.stack(maps, 1)
 
 
@@ -557,6 +618,17 @@ def build_spectral(path=None, *, confirm=True):
                     k.removeprefix("sensor_readout."): v
                     for k, v in data.items()
                     if k.startswith("sensor_readout.")
+                }
+            )
+        if any(k.startswith("optical_readout.") for k in data):
+            from .sensor_optics import OpticalReadout
+
+            model.optical_readout = OpticalReadout().to(policy["device"])
+            model.optical_readout.load_state_dict(
+                {
+                    k.removeprefix("optical_readout."): v
+                    for k, v in data.items()
+                    if k.startswith("optical_readout.")
                 }
             )
         if estimator == "measured":
