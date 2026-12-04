@@ -4,6 +4,8 @@ At nominal ISO 6400, **Spectral CA recovers 71% and 66% of the independent ISO 1
 
 ![Native 160×160 left and right crops from Quality, standalone Direct CA, Spectral CA and the independent ISO 100 reference](../../results/spectral-ca-measured-v1/cab-native.png)
 
+Controlled occlusions subsequently showed that this released model can continue a pattern beyond its physical boundary. The follow-up measures the false signal against matched detector observations. [Boundary tests and later research endpoints](../spectral-support/README.md)
+
 ## How much of each wire is present?
 
 Each row below gives signed green-channel modulation at the two observed wire frequencies. Normalizing each exposure by its local mean gives photographic contrast. A common translation estimated once from the noisy RAW and ISO 100 reference is used for every reconstruction. The signed projection rewards both the correct phase and amplitude. DSCF3842 was exposed for 1/300 s at ISO 6400 and f/1.7. DSCF3835 was a separate 2.5 s exposure at ISO 100 and f/5.6, taken 46 s earlier. It was independently demosaiced with AHD. The RAW panels use +4 EV and both camera JPEGs retain their original rendering. [Exact crops, both noise profiles and both JPEGs](../../results/spectral-ca-measured-v1/cab.png) · [Source coordinates and camera settings](../../../configs/gfx-green-mesh-20231231.json)

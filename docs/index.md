@@ -6,7 +6,7 @@
 | Choose between Fast and Quality | [Model guide](current-model.md) |
 | Compare both modes with darktable and RawNIND | [Platform fence, cab mesh, bark and fur](comparisons/fence-replay.md) |
 | Compare a faint rooftop helipad and open night sky | [Guangzhou IFC, camera JPEG, darktable, RawNIND, Fast and Quality](comparisons/ifc/README.md) |
-| Measure dark cab wire contrast against the ISO 100 exposure | [Spectral CA and the two wire directions](comparisons/spectral-ca/README.md) |
+| Measure dark cab wire contrast against the ISO 100 exposure | [Released Spectral CA](comparisons/spectral-ca/README.md) · [Boundary model, SNR and artifact tests](comparisons/spectral-boundary/README.md) · [Training studies](comparisons/spectral-support/README.md) |
 | Inspect color fringing and native star-edge profiles | [Direct CA, geometric Quality, shaded plaque and Provia](comparisons/direct-ca/README.md) · [Historical material fit](comparisons/celebration/README.md) |
 | Reproduce the README and night-sky crops | [Fixed inputs, references and replay commands](fixed-qualitative.md) |
 | Inspect known targets, other cameras or timings | [Fast benchmark](native-corpus-budget.md) · [Quality benchmark](full-corpus-long100k.md) · [PSNR history](performance-history.md) |

@@ -55,6 +55,8 @@ uv sync --locked --extra ca
 
 For repeating detail in a dark capture, run `.venv/bin/demosaic infer photo.raf restored.tiff --mode spectral-ca` with the same CA extra. It uses the Quality checkpoint and pinned DINOv3 encoder together with bundled optical and decoder weights. It estimates the red/blue displacement on the full frame, including when exporting a crop. [Cab mesh, independent gap and sky checks](comparisons/spectral-ca/README.md)
 
+In a research checkout, pass `--spectral-checkpoint PATH` with `--mode spectral-ca` to run a compatible endpoint. Use `src/demosaic/weights/spectral-ca-boundary.safetensors` for the [boundary-aware model](comparisons/spectral-boundary/README.md). The TIFF sidecar records the checkpoint path and SHA256. With TensorRT 11 installed, `--spectral-engine-dir .cache/spectral-engines` compiles the photographic backbone for the current GPU and tile size on first use. Subsequent exports reuse its cache and report the number of tiles processed by each engine. [SNR, artifact controls and native comparisons](comparisons/spectral-support/README.md)
+
 The earlier `--mode quality --joint-ca` reproduces the material-fit experiment. That fit flattens some shaded surfaces, including the plaque stars. [Direct CA comparison and scope](comparisons/direct-ca/README.md) · [Historical material-fit report](comparisons/celebration/README.md)
 
 ## Repeating mesh crops

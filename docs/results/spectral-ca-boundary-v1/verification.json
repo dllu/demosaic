@@ -1,0 +1,57 @@
+{
+  "full": {
+    "tests": 6063,
+    "passed": 6042,
+    "failed": 21,
+    "warnings": 2,
+    "seconds": 500.25,
+    "log_sha256": "979c507a72bc7ebfff87c608bc2edb6d204eca1922259428cb725dae60140684",
+    "failing_nodeids": [
+      "tests/test_coherent_pair_evidence_trial_audit.py::test_cpu_checkpoint_audit_never_calls_cuda_rng[False]",
+      "tests/test_coherent_pair_evidence_trial_audit.py::test_cpu_checkpoint_audit_never_calls_cuda_rng[True]",
+      "tests/test_ema_measurement.py::test_failed_equivalence_never_enters_timing_or_profiling",
+      "tests/test_flat_spatial_evidence_trial_audit.py::test_cpu_checkpoint_audit_never_calls_cuda_rng[False]",
+      "tests/test_flat_spatial_evidence_trial_audit.py::test_cpu_checkpoint_audit_never_calls_cuda_rng[True]",
+      "tests/test_local_phase_evidence_trial_audit.py::test_cpu_checkpoint_audit_never_calls_cuda_rng[False]",
+      "tests/test_local_phase_evidence_trial_audit.py::test_cpu_checkpoint_audit_never_calls_cuda_rng[True]",
+      "tests/test_packed_isotropic_review.py::test_pending_or_live_training_cannot_release_a_quality_review",
+      "tests/test_packed_quarter_review.py::test_training_must_be_complete_and_owner_gone_before_any_review",
+      "tests/test_phase_evidence_trial_audit.py::test_cpu_checkpoint_audit_never_calls_cuda_rng[False]",
+      "tests/test_phase_evidence_trial_audit.py::test_cpu_checkpoint_audit_never_calls_cuda_rng[True]",
+      "tests/test_raw_pair_noise_profile.py::test_report_archives_profile_and_keeps_provenance_outside_conditioning[False]",
+      "tests/test_raw_pair_noise_profile.py::test_report_archives_profile_and_keeps_provenance_outside_conditioning[True]",
+      "tests/test_tf32x3_convolution.py::test_cpu_is_rejected_without_explicit_interpreter_and_gradients_are_rejected",
+      "tests/test_tf32x3_cuda_gate.py::test_current_exact_owner_prevents_any_future_state_reads_or_cuda",
+      "tests/test_tf32x3_cuda_gate.py::test_exact_successful_closed_dependency_is_accepted_without_cuda",
+      "tests/test_tf32x3_cuda_gate.py::test_failed_changed_or_unfinished_dependencies_are_rejected[live_child]",
+      "tests/test_tf32x3_cuda_gate.py::test_failed_changed_or_unfinished_dependencies_are_rejected[owner]",
+      "tests/test_tf32x3_cuda_gate.py::test_failed_changed_or_unfinished_dependencies_are_rejected[plan]",
+      "tests/test_tf32x3_cuda_gate.py::test_failed_changed_or_unfinished_dependencies_are_rejected[status]",
+      "tests/test_tf32x3_cuda_gate.py::test_reference_board_failure_also_prevents_gpu_launch"
+    ]
+  },
+  "baseline": {
+    "revision": "4e845252",
+    "selected_failures": 21,
+    "reproduced": 21,
+    "log_sha256": "95d460a7283f9abc899190373b9a29fcb21aa043eb7a0ddbe278600ec3ed8657"
+  },
+  "cpu_repeat": {
+    "environment": "CUDA_VISIBLE_DEVICES empty, fresh Python interpreter",
+    "passed": 21,
+    "log_sha256": "45137737813aeed5da7c3272a027e3ea1447ce42212f8af40849a54259bbaef1"
+  },
+  "focused": {
+    "passed": 61,
+    "log_sha256": "51162ec5cfe057cc1f09435699448f76f9dc56ed1d7948eaf1a4b06447a71cbd",
+    "areas": [
+      "spectral-ca",
+      "lateral-ca",
+      "release inference",
+      "direct-ca",
+      "fixed native replay",
+      "version history"
+    ]
+  },
+  "note": "In the full run these archival CPU audit tests found CUDA initialized. They reproduce on the pre-study sources and pass in a fresh CPU-only process. The 24 version-history tests also pass after regenerating registry v26. The newly built wheel imports and executes boundary support on a non-square tensor."
+}

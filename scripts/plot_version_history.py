@@ -13,10 +13,10 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 MODEL_SELECTION = REPO / "configs/current-model.json"
-CORPUS_REGISTRY_VERSION = 24
+CORPUS_REGISTRY_VERSION = 26
 NATIVE_CORPUS_STEPS = (1000, 5000, 18_000, 50_000, 100_000)
 COVERAGE_NOTE = (
-    "**Coverage reviewed December 4, 2026.** The four trained [Spectral CA endpoints and their measured-color inference comparison](comparisons/spectral-ca/README.md) have all three standard panels and separate calibrated optics and wire measurements. The [standalone Direct CA model](comparisons/direct-ca/README.md) "
+    "**Coverage reviewed December 4, 2026.** Four trained [texture-support models](comparisons/spectral-support/README.md) and their [boundary-aware composition](comparisons/spectral-boundary/README.md) include fixed photo and camera scores, repeat-exposure SNR and texture-boundary controls. The four earlier trained [Spectral CA endpoints and their measured-color inference comparison](comparisons/spectral-ca/README.md) have all three standard panels and separate calibrated optics and wire measurements. The [standalone Direct CA model](comparisons/direct-ca/README.md) "
     "has all three standard panels at zero supplied CA, alongside separate calibrated optical tests. Corpus 20k and Corpus 100k have "
     "completed the fixed photo and both camera panels. The [packed-Bayer research models](packed-unfolded-review.md) also have all three panels. "
     "The [native nine-block Corpus checkpoints](native-corpus-100k.md) have fixed photo and camera measurements at 1,000, 5,000, 18,000, 50,000 and 100,000 updates. "
@@ -1039,6 +1039,14 @@ CA_ENDPOINTS = {
     "spectral-ca-balanced-v1": ("Spectral balanced", "spectral-ca-balanced.safetensors"),
     "spectral-ca-radiance-v1": ("Spectral radiance", "spectral-ca-radiance.safetensors"),
     "spectral-ca-measured-v1": ("Spectral measured color", "spectral-ca-measured.safetensors"),
+    "spectral-ca-supported-v2": ("Spectral local support", "spectral-ca-supported.safetensors"),
+    "spectral-ca-context-v3": ("Spectral spatial support", "spectral-ca-context.safetensors"),
+    "spectral-ca-directional-v4": (
+        "Spectral directional risk",
+        "spectral-ca-directional.safetensors",
+    ),
+    "spectral-ca-chromatic-v5": ("Spectral chromatic support", "spectral-ca-chromatic.safetensors"),
+    "spectral-ca-boundary-v1": ("Spectral boundary support", "spectral-ca-boundary.safetensors"),
 }
 
 
@@ -1047,7 +1055,8 @@ def collect_direct_ca(endpoint="direct-ca-v1"):
     spectral = endpoint.startswith("spectral-ca")
     directory = REPO / "docs/results" / endpoint
     measured = endpoint == "spectral-ca-measured-v1"
-    training = directory / ("policy.json" if measured else "training.json")
+    record_name = {"spectral-ca-measured-v1": "policy.json", "spectral-ca-boundary-v1": "composition.json"}
+    training = directory / record_name.get(endpoint, "training.json")
     receipt = json.loads(training.read_text())
     path = directory / "primary.json"
     result, rows = read_canonical_primary(path)
@@ -1067,6 +1076,10 @@ def collect_direct_ca(endpoint="direct-ca-v1"):
             "spectral-ca-balanced-v1": "spectral-ca-detail-v1",
             "spectral-ca-radiance-v1": "spectral-ca-balanced-v1",
             "spectral-ca-measured-v1": "spectral-ca-radiance-v1",
+            "spectral-ca-supported-v2": "spectral-ca-measured-v1",
+            "spectral-ca-context-v3": "spectral-ca-supported-v2",
+            "spectral-ca-directional-v4": "spectral-ca-context-v3",
+            "spectral-ca-chromatic-v5": "spectral-ca-directional-v4",
         }
         if endpoint in parents:
             parent_weights = weights.with_name(CA_ENDPOINTS[parents[endpoint]][1])
@@ -1078,6 +1091,18 @@ def collect_direct_ca(endpoint="direct-ca-v1"):
     policy = "EMA, CUDA IEEE FP32, zero supplied CA on canonical inputs"
     if endpoint == "spectral-ca-detail-v1":
         policy = "EMA with calibrated modulation, CUDA IEEE FP32, zero supplied CA on canonical inputs"
+    if endpoint in (
+        "spectral-ca-supported-v2",
+        "spectral-ca-context-v3",
+        "spectral-ca-directional-v4",
+        "spectral-ca-chromatic-v5",
+    ):
+        report = "comparisons/spectral-support/README.md"
+        views = 2 if endpoint in ("spectral-ca-context-v3", "spectral-ca-chromatic-v5") else 1
+        policy = f"EMA, CUDA IEEE FP32, {views} residual view(s), zero supplied CA"
+    if endpoint == "spectral-ca-boundary-v1":
+        report = "comparisons/spectral-boundary/README.md"
+        policy = "Composed EMA weights, finite boundary likelihood, two residual views, CUDA IEEE FP32, zero supplied CA"
     if measured:
         policy = "Radiance EMA, measured-site color estimate, CUDA IEEE FP32, zero supplied CA"
     point = {
@@ -1104,6 +1129,19 @@ def collect_direct_ca(endpoint="direct-ca-v1"):
     evidence_paths = [training, path, rows, weights]
     if spectral:
         evidence_paths.append(directory / "optical.json")
+    if endpoint in ("spectral-ca-directional-v4", "spectral-ca-chromatic-v5", "spectral-ca-boundary-v1"):
+        direct_weights = weights.with_name(CA_ENDPOINTS["direct-ca-v1"][1])
+        assert digest(direct_weights) == receipt["direct_inverse_sha256"]
+        evidence_paths.append(direct_weights)
+    if endpoint == "spectral-ca-chromatic-v5":
+        photographic_weights = weights.with_name(CA_ENDPOINTS["spectral-ca-context-v3"][1])
+        assert digest(photographic_weights) == receipt["photographic_component_sha256"]
+        evidence_paths.append(photographic_weights)
+    if endpoint == "spectral-ca-boundary-v1":
+        for source_name in ("context", "directional", "chromatic"):
+            component = weights.with_name(f"spectral-ca-{source_name}.safetensors")
+            assert digest(component) == receipt["sources"][source_name + "_source_sha256"]
+            evidence_paths.append(component)
     evidence = [
         {
             "path": str(file.relative_to(REPO)),
@@ -1147,7 +1185,7 @@ def main():
         for version in range(CORPUS_REGISTRY_VERSION - 1, 0, -1):
             previous = registry_dir / f"version-PSNR-history-corpus-v{version}.json"
             if previous.exists():
-                if version in (22, 23):
+                if version in (22, 23, 24, 25):
                     historical = json.loads(previous.read_text())
                     present = {
                         point["endpoint"] for point in historical["points"] if "endpoint" in point

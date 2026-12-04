@@ -1,0 +1,37 @@
+{
+  "retained_training_seconds": 1009.2703623920679,
+  "local_prefix_seconds": 476.22106421901844,
+  "a100_retained_training_seconds": 48.38423106999994,
+  "local_continuation_seconds": 484.6650671030495,
+  "remote_discarded_updates": 600,
+  "first_allocation": {
+    "device": "NVIDIA A100-SXM4-40GB",
+    "canonical_studies": [
+      "spectral-ca-supported-v2",
+      "spectral-ca-context-v3",
+      "spectral-ca-directional-v4"
+    ],
+    "additional_work": "400 retained chromatic support training updates; 600 subsequent updates discarded after first optical crop exceeded its guarded source.",
+    "balance_before": 298.67,
+    "balance_after": 293.94
+  },
+  "second_allocation": {
+    "device": "NVIDIA A100-SXM4-40GB",
+    "canonical_studies": [
+      "spectral-ca-chromatic-v5",
+      "spectral-ca-boundary-v1"
+    ],
+    "additional_work": "512-source camera-linear repeat-exposure confirmation, 9216 observations",
+    "balance_before": 293.94,
+    "balance_after": 289.16,
+    "usage_after": [
+      "Current balance: 289.16 compute units",
+      "Usage rate: 0.00/hr",
+      "Active assignments: 0"
+    ]
+  },
+  "total_colab_units_used": 9.51,
+  "units_purchased": 0,
+  "cloud_data": "Canonical evaluation arrays, source-disjoint QI validation crops, a training-only QI/procedural subset and model inputs. The protected qualitative RAFs and JPEGs were processed on the GB10.",
+  "training_timing_scope": "Retained optimizer elapsed time; excludes transfers, setup, evaluation, discarded updates and TIFF inference."
+}

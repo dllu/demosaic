@@ -1,0 +1,47 @@
+{
+  "device": {
+    "device": "NVIDIA GB10",
+    "cuda": "13.0",
+    "tensorrt": "11.4.0.106",
+    "torch": "2.14.1+cu130"
+  },
+  "scope": "Fresh command-line processes through 16-bit TIFF and JSON write. Full 101,995,852 sensor pixels and fixed 475 x 244 plaque crop. Three repetitions per method per scene, rotating start method; OS file cache and TensorRT engine plans warm. No concurrent model training or evaluation. CUDA display session active.",
+  "timing_source_sha256": "fe341f29e183cfac38ac085768ed836664eea66f6361a21d843645cefbf72855",
+  "raw_receipts_sha256": "6c03bab0faf4da79d9e6963882f69ae985cb8343e93d2a7d54b7b3f7e46eb89f",
+  "code_revision": "edbc1c0b",
+  "package_source_sha256": {
+    "drunet_cuda.py": "c9dd2785acdff3e82088536883b5a88e83a218c52c03b7eb6a28e331b52c8846",
+    "projection_cuda.py": "fdf9461e84cc69fb6bd145176e45ff8ec6a3cddb7cb92546931249a38809f451",
+    "trt_inference.py": "fb17a844618466d234cd73337142c6d9cccc46c60502ca3f29c624f384eba98a",
+    "restore.py": "b9ee3da5d1f6b7956e6e4d0fd3eb44347d18b7c0e4bda517f7f71e100fc23b5e",
+    "inference.py": "6edc95943838f39d32a89365f49d812c6aefaf43d0a3d93673da2731631ab9c0",
+    "spectral_ca.py": "c62e6b84d71222d1f2e7a9c205067f9d68005bd2377dac3e53c07027edd7e01c",
+    "spectral_support.py": "8624deabad32f340b9e3ac02b34796a355ca61efc7c4ed8cd9b5dcf1f82525dc"
+  },
+  "checkpoint_sha256": {
+    "quality": "9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09",
+    "spectral-release": "bb8498ee6278e68a84a0e87d9c9ac5f1b65b07aa10dcf94c4b87f10b9d582a8b",
+    "chromatic-eager": "f30f67f7f2e86e7600b5959a3441d747b644cb9c19afdb8779c111602b656d8c",
+    "chromatic-trt": "f30f67f7f2e86e7600b5959a3441d747b644cb9c19afdb8779c111602b656d8c",
+    "boundary-eager": "5e1a79a34b1b314bd4ceae9d63f4a6c785f349986b90c75edc56c3e4151fe5ff",
+    "boundary-trt": "5e1a79a34b1b314bd4ceae9d63f4a6c785f349986b90c75edc56c3e4151fe5ff"
+  },
+  "median_wall_seconds": {
+    "cab": {
+      "quality": 31.075053766020574,
+      "spectral-release": 29.162651785067283,
+      "chromatic-eager": 57.39584828191437,
+      "chromatic-trt": 42.20255506504327,
+      "boundary-eager": 62.60617128899321,
+      "boundary-trt": 45.806229425012134
+    },
+    "plaque": {
+      "quality": 4.549924227991141,
+      "spectral-release": 5.726517564966343,
+      "chromatic-eager": 7.0230595220346,
+      "chromatic-trt": 6.638251619995572,
+      "boundary-eager": 7.393119212938473,
+      "boundary-trt": 6.786049842950888
+    }
+  }
+}
