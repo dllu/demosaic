@@ -11,19 +11,71 @@ import torch
 from fixed_qualitative import CACHE, REGISTRY, checked, display, sha
 from PIL import Image
 from report_fixed_qualitative import board
+from report_spectral_plaque import sample
 from review_ca_plaque import edge_metrics
+from review_direct_plaque import REGIONS, band
+from scipy.ndimage import map_coordinates
 
 from demosaic.ca_edges import geometric
+from demosaic.color import srgb_to_linear
 from demosaic.lateral_ca import RadialCA
+
+
+def registered_detail(output, curves, jpeg, bindings, wb, matrix, case):
+    """Measure regional luminance detail using one calibration and a frozen JPEG alignment."""
+    source = Path("docs/comparisons/direct-ca/plaque.json")
+    registration = json.loads(source.read_text())["jpeg_registration"]
+    ref = np.asarray(Image.open(jpeg).convert("RGB"), dtype=np.float64) / 255
+    h, w = ref.shape[:2]
+    yy, xx = np.indices((h, w))
+    dx, dy, ax, ay, bx, by = registration["parameters"]
+    coordinates = (
+        yy + dy + ay * (xx - w / 2) + by * (yy - h / 2),
+        xx + dx + ax * (xx - w / 2) + bx * (yy - h / 2),
+    )
+    luma = np.array([0.2126, 0.7152, 0.0722])
+    target = band(map_coordinates(srgb_to_linear(ref) @ luma, coordinates, order=3, mode="nearest"))
+    detail = {}
+    for label, rgb in curves.items():
+        hp = band(((rgb.transpose(1, 2, 0) * wb) @ matrix.T) @ luma)
+        detail[label] = {}
+        for region, boxes in REGIONS.items():
+            values, ref_values = sample(hp, boxes), sample(target, boxes)
+            detail[label][region] = {
+                "rms_dn16": float(np.sqrt(np.mean(values**2)) * 65535),
+                "jpeg_correlation": float(np.corrcoef(values, ref_values)[0, 1]),
+                "projection_onto_jpeg": float(values @ ref_values / (ref_values @ ref_values)),
+            }
+    record = dict(
+        sensor_xywh=case["sensor_xywh"],
+        noise=case["noise"],
+        regions=REGIONS,
+        white_balance=wb.tolist(),
+        camera_to_srgb=matrix.tolist(),
+        jpeg_sha256=sha(jpeg),
+        bindings=bindings,
+        registry_sha256=sha(REGISTRY),
+        jpeg_registration_source_sha256=sha(source),
+        program_sha256=sha(Path(__file__)),
+        band_source_sha256=sha(Path(__file__).with_name("review_direct_plaque.py")),
+        detail=detail,
+    )
+    output.write_text(json.dumps(record, indent=2, allow_nan=False) + "\n")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("label")
     parser.add_argument("output", type=Path)
+    parser.add_argument(
+        "--detail-only",
+        action="store_true",
+        help="Measure the six registered sign regions against the matched geometric control",
+    )
     parser.add_argument("--readme", action="store_true", help="Also render the native README crop")
     parser.add_argument(
-        "--display-profiles", action="store_true",
+        "--display-profiles",
+        action="store_true",
         help="Also compare the native display-referred RGB codes with the camera JPEG",
     )
     args = parser.parse_args()
@@ -82,6 +134,9 @@ def main():
     ref = CACHE / "references" / sha(REGISTRY)
     filename = "plaque/celebration/camera-jpeg.png"
     jp = checked(ref / filename, json.loads((ref / "hashes.json").read_text())[filename])
+    if args.detail_only:
+        registered_detail(args.output / "plaque-detail.json", curves, jp, bindings, wb, matrix, case)
+        return
     panels["Camera JPEG"] = Image.open(jp)
     board(
         args.output / "plaque.png",
