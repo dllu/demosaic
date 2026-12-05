@@ -22,6 +22,10 @@ def main():
     parser.add_argument("label")
     parser.add_argument("output", type=Path)
     parser.add_argument("--readme", action="store_true", help="Also render the native README crop")
+    parser.add_argument(
+        "--display-profiles", action="store_true",
+        help="Also compare the native display-referred RGB codes with the camera JPEG",
+    )
     args = parser.parse_args()
     args.output.mkdir(exist_ok=True, parents=True)
     source = Path("docs/comparisons/celebration/metrics.json")
@@ -135,6 +139,34 @@ def main():
         "edges": edges,
         "png_sha256": sha(args.output / "plaque.png"),
     }
+    if args.display_profiles:
+        display_names = ["Quality + EXIF CA", "Unified GAT", "Camera JPEG"]
+        display_curves = {}
+        fig, axes = plt.subplots(
+            len(display_names), 1, figsize=(9, 5.6), sharex=True, sharey=True, layout="constrained"
+        )
+        for ax, name in zip(axes, display_names, strict=True):
+            codes = np.asarray(panels[name].convert("RGB"))[row, columns].T
+            display_curves[name] = codes.tolist()
+            for channel, color, signal in zip("RGB", ("#a53529", "#28754e", "#2e5ba0"), codes):
+                ax.plot(x + columns, signal, color=color, label=channel, lw=1.3)
+            ax.set_title(name + (" as shot" if name == "Camera JPEG" else " at +2 EV"), loc="left", fontsize=10)
+            ax.set_ylabel("RGB code")
+            ax.set_ylim(0, 255)
+            ax.grid(alpha=0.18)
+        axes[0].legend(ncol=3, fontsize=8)
+        axes[-1].set_xlabel(f"Registered column on the RAW sensor, row {y + row}")
+        file = args.output / "star-profiles-display.png"
+        fig.savefig(file, dpi=145)
+        plt.close(fig)
+        jx, jy, _, _ = spec["camera_jpeg"]["xywh"]
+        record["display_profiles"] = {
+            "profiles_rgb8": display_curves,
+            "jpeg_columns": (jx + columns).tolist(),
+            "jpeg_row": jy + row,
+            "png_sha256": sha(file),
+            "units": "Rendered 8-bit RGB codes. RAW at +2 EV, original camera JPEG as shot.",
+        }
     if args.readme:
         direct = CACHE / "runs/direct-ca-v1-release"
         direct_receipt = json.loads((direct / "receipt.json").read_text())
