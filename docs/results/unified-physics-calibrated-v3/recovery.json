@@ -1,0 +1,48 @@
+{
+  "stages": [
+    {
+      "accelerator": "Colab L4",
+      "last_logged": {
+        "step": 9000,
+        "domain": "flat",
+        "loss": 3.4692976474761963,
+        "seconds": 997.9229015089995,
+        "examples": 69000
+      },
+      "accepted_through": {
+        "step": 2500,
+        "domain": "flat",
+        "loss": 1.498806118965149,
+        "seconds": 288.04955770200013,
+        "examples": 19168
+      },
+      "log_sha256": "e85449f89582daae2763020c3329b1dfb7bdd5599915b7277112de25f04bef7e"
+    },
+    {
+      "accelerator": "local GB10",
+      "resume": {
+        "step": 2500,
+        "sha256": "a9e1238602f3b785915fc22f3435bb488d9d290d76b5857938925b49f3a3a5d4"
+      },
+      "first_logged": {
+        "step": 2600,
+        "domain": "materials",
+        "loss": 6.510734558105469,
+        "seconds": 335.97775715996977,
+        "examples": 19936
+      },
+      "last_logged": {
+        "step": 12000,
+        "domain": "flat",
+        "loss": 0.9147664308547974,
+        "seconds": 1404.488570160931,
+        "examples": 92000
+      },
+      "log_sha256": "f907ec5bae38364249a893f3a35d892678c6b87dccd934216c3274758dadc8aa"
+    }
+  ],
+  "export_sha256": "b0416bf470933d7c62bebb5c55f4ac93cf5c462c5d092336ccc963df2d9bb56c",
+  "optimizer_sha256": "a7b78039be2b95eea6d510410a07d081d6307c7f9f538688a05d424fa7b54417",
+  "fp32_ema_sha256": "98f1b978340e6bccef832c83384f1067390c5baec1ec7e2d652ef392628c2654",
+  "note": "L4 disappeared after its 9000-update log. The accepted branch resumes all parameters, EMA and Adam from the saved 2500-update state. Local updates after that state form a new hardware trajectory. Training seconds in the endpoint sum the accepted segments."
+}
