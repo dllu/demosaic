@@ -8,7 +8,7 @@ Turn a noisy Bayer RAW photo into a full-resolution, 16-bit RGB image. Demosaic 
 | **Quality** | A larger network for fine texture. The 102 MP train photo below took **32 seconds** on the same GB10. It scored **37.25 vs 36.63 dB** for Fast across 427 held-out photos. Both can soften very faint wires. |
 | **Spectral CA** | Recovers both wire directions in the ISO 6400 cab mesh in **29 seconds** for 102 MP on the GB10. Some openings look rounded and wires can continue past a boundary. [Native crops](docs/comparisons/spectral-ca/README.md) · [Higher-SNR boundary model](docs/comparisons/spectral-boundary/README.md) · [Single-pass optics and texture leakage](docs/comparisons/ca-optical-inverse/README.md) |
 | **Direct CA** | Reduces lateral color fringing and preserves star shading. Quality retains more faint structure at high ISO. [Native plaque, shaded lettering and wreath](docs/comparisons/direct-ca/README.md) |
-| **Unified** (research) | A standalone 32.95M network jointly restores Bayer data and estimates lens aberration and blur. It sharpens the plaque, with weaker denoising on ordinary photos. [Native results and limitations](docs/comparisons/unified-physics/README.md) |
+| **Unified** (research) | One 33.03M sensor-frame DRUNet sharpens the plaque and reduces distant highlight interference. Quality has higher general SNR. The left cab mesh stays weak. [Native review](docs/comparisons/unified-frame/README.md#completed-a100-run) |
 
 [Timings on nine real RAWs](docs/native-corpus-budget.md) · [Model tradeoffs and benchmark conditions](docs/current-model.md) · [Night sky](docs/comparisons/ifc/README.md) · [Clipped ornament lights](docs/comparisons/clipped-lights/README.md)
 
@@ -30,9 +30,9 @@ For Spectral CA and Direct CA, install `uv sync --locked --extra ca`. Use `--mod
 
 ## Calibrated CA on a train plaque
 
-![Native stars and date from geometric Quality, Direct CA, and the original camera JPEG](docs/comparisons/direct-ca/readme-plaque.png)
+![Native stars and date from geometric Quality, Direct CA, Unified, and the camera JPEG](docs/results/unified-frame-v7/readme-plaque.png)
 
-DSCF3689, ISO 250. The RAW panels show 146×78 native pixels at (8944, 3567), at +2 EV. The same-exposure Provia JPEG retains its original rendering. [Whole plaque, wreath, measured green samples and checkpoint](docs/comparisons/direct-ca/README.md)
+DSCF3689, ISO 250. The RAW panels show 146×78 native pixels at (8944, 3567), at +2 EV. The same-exposure Provia JPEG retains its original rendering. [Whole plaque and star profiles](docs/comparisons/unified-frame/README.md#completed-a100-run) · [Exact noisy, denoised and target crops](docs/results/unified-frame-v7/triplets.json)
 
 ## Ochanomizu at ISO 6400
 

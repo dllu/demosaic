@@ -58,7 +58,7 @@ only-include = [
   "src/demosaic/frame_geometry.py",
   "src/demosaic/green_spectrum.py",
   "src/demosaic/unified_inference.py",
-  "src/demosaic/weights/unified-gat.safetensors",
+  "src/demosaic/weights/unified-gat-frame.safetensors",
   "src/demosaic/bayer_geometry.py",
   "src/demosaic/ca_direct.py",
   "src/demosaic/spectral_ca.py",
@@ -108,6 +108,16 @@ only-include = [
 "third_party/dinov3/LICENSE.md" = "demosaic/licenses/dinov3-LICENSE.md"
 
 [tool.hatch.build.targets.sdist]
+exclude = [
+  "/src/demosaic/weights/unified-gat-calibrated.safetensors",
+  "/src/demosaic/weights/unified-gat-factorial.safetensors",
+  "/src/demosaic/weights/unified-gat-geometry.safetensors",
+  "/src/demosaic/weights/unified-gat-materials.safetensors",
+  "/src/demosaic/weights/unified-gat-repeats.safetensors",
+  "/src/demosaic/weights/unified-gat-spectrum.safetensors",
+  "/src/demosaic/weights/unified-gat-wide.safetensors",
+  "/src/demosaic/weights/unified-gat.safetensors",
+]
 include = ["/src", "/third_party", "/README.md", "/LICENSE", "/uv.lock"]
 
 [tool.pytest.ini_options]

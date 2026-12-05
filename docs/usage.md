@@ -65,11 +65,11 @@ The earlier `--mode quality --joint-ca` reproduces the material-fit experiment. 
 
 ## Standalone joint restoration
 
-The research mode `unified` uses the 32.95M-parameter signed-GAT network. It reads a supported embedded lateral CA profile when available and estimates a spatial field internally when the profile is missing. It also accepts an optional RGB blur sigma in sensor pixels. Noise fitting and output exposure follow the ordinary RAW export commands.
+The research mode `unified` uses the 33.03M-parameter sensor-frame attention DRUNet trained for 64,000 updates. It uses the camera white balance, color matrix, calibrated CFA clipping thresholds and a noise-anchored signed GAT. A supported embedded lateral CA profile takes priority. For a RAW without one, the model fits one radial field across the visible sensor, including when you request a native crop. It also accepts an optional RGB blur sigma in sensor pixels.
 
 ```sh
 .venv/bin/demosaic infer photo.raf restored.tiff --mode unified
 .venv/bin/demosaic infer photo.raf blind-ca.tiff --mode unified --ca-prior blind
 ```
 
-Use `--ca-prior embedded` to require source calibration, `--blur-sigma R G B` to supply known optical blur, or `--checkpoint PATH` to replay a compatible independent EMA endpoint. The export receipt records the model hash, noise conditioning and selected optical priors. [Training, image quality and limitations](comparisons/unified-physics/README.md)
+Use `--ca-prior embedded` to require source calibration, `--blur-sigma R G B` to supply known optical blur, or `--checkpoint PATH` to replay a compatible independent EMA endpoint. The export receipt records the model hash, noise conditioning and selected optical priors. [Training, native comparisons and limitations](comparisons/unified-frame/README.md) · [Matched spectrum checkpoint for explicit replay](comparisons/unified-frame/spectrum.md)
