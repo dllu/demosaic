@@ -272,6 +272,10 @@ def run(registry, paths, refs, args, output):
         )
         if getattr(model, "sensor_frame_geometry", False):
             files += ("unified_frame.py", "frame_geometry.py", "pretrained_rgb.py", "cfa.py")
+        if type(model).__name__ in ("SensorNAF", "PackedSensorNAF"):
+            files += ("unified_naf.py", "native_spectrum.py", "sensor_optics.py")
+        if type(model).__name__ == "PackedSensorNAF":
+            files += ("unified_packed_naf.py",)
     if spectral:
         from demosaic.ca_direct import capture_field
 

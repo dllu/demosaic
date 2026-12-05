@@ -143,7 +143,20 @@ class SensorNAF(FrameUnifiedGAT):
         footprint = grid.adjoint(torch.ones_like(packed))
         splat = grid.adjoint(z) / footprint.clamp_min(1e-5)
         cues = padded(torch.cat((sites, anchor / span, bands, splat / span, footprint), 1))
-        pred, latent = self.neural(cues, padded(bands), metadata)
+        native_bands = padded(bands)
+        engine = getattr(self, "neural_engine", None)
+        half_cues = None
+        if (
+            engine is not None
+            and not self.training
+            and cues.shape[-2:] == (engine.tile, engine.tile)
+        ):
+            half_cues = cues.half()
+        if half_cues is not None and engine.accepts(half_cues):
+            pred = engine(half_cues, native_bands.half(), metadata.half())[0]
+            latent = None
+        else:
+            pred, latent = self.neural(cues, native_bands, metadata)
         delta, confidence = pred[..., :h, :w].float().chunk(2, 1)
         with torch.autocast(z.device.type, enabled=False):
             proposal = signed_gat(anchor + span * delta, shot, read, inverse=True)

@@ -49,6 +49,7 @@ def parser():
         type=Path,
         help="Use a compatible trained Spectral CA checkpoint and record its SHA256",
     )
+    infer.add_argument("--unified-engine-dir", type=Path, help="Use a local checkpoint-bound sensor NAF TensorRT export")
     infer.add_argument(
         "--spectral-engine-dir",
         type=Path,
@@ -308,6 +309,9 @@ def restore(args):
         raise ValueError("--checkpoint and --ca-prior require --mode unified")
     override = getattr(args, "spectral_checkpoint", None)
     engine_dir = getattr(args, "spectral_engine_dir", None)
+    naf_dir = getattr(args, "unified_engine_dir", None)
+    if naf_dir and not unified:
+        raise ValueError("--unified-engine-dir requires --mode unified")
     if getattr(args, "calibrated_optics", False) and not spectral:
         raise ValueError("--calibrated-optics requires --mode spectral-ca")
     if (override or engine_dir) and not spectral:
@@ -321,6 +325,10 @@ def restore(args):
     with ThreadPoolExecutor(max_workers=1) as pool:
         observation = pool.submit(read_observation, args)
         model, state, options = load_mode(args.mode, checkpoint, expected)
+        if naf_dir:
+            from .naf_engine import load_naf_engine
+
+            naf_digest = load_naf_engine(naf_dir, model, state, options)
         if engine_dir:
             prepare_spectral_engine(model, state, options, engine_dir)
         raw, meta, pattern, wb, matrix, flip, shot, read, method = observation.result()
@@ -397,6 +405,8 @@ def restore(args):
     )
     if unified:
         stats["joint_ca"] = {"method": "unified-gat", **metadata}
+    if naf_dir:
+        stats["unified_neural_engine"] = dict(sha256=naf_digest, tiles=model.neural_engine.tiles)
     if engine_dir:
         stats["spectral_backbone_engine"] = spectral_engine_receipt(model)
     if spectral:

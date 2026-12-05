@@ -93,9 +93,21 @@ def main():
         model = load_unified(a.checkpoint, sha(a.checkpoint), device="cpu")[0]
     else:
         model = (PackedSensorNAF() if a.packed else SensorNAF()).eval()
+    identifier = dict(
+        checkpoint=sha(a.checkpoint) if a.checkpoint else None,
+        architecture=type(model).__name__,
+        tile=a.tile,
+    )
+    identity = out / "graph.json"
+    if identity.exists() and json.loads(identity.read_text()) != identifier:
+        raise ValueError("The export directory belongs to another checkpoint or tile")
+    if not identity.exists():
+        if a.checkpoint and any((out / n).exists() for n in ("neural.onnx", "neural.plan")):
+            raise ValueError("A preexisting unbound graph cannot be reused for trained weights")
+        identity.write_text(json.dumps(identifier, indent=2) + "\n")
     t = a.tile
-    if t % 64:
-        p.error("Use a tile divisible by 64")
+    if t < 128 or t % (128 if isinstance(model, PackedSensorNAF) else 64):
+        p.error("Use an aligned window tile at least 128 pixels wide")
     stride = 16 if isinstance(model, PackedSensorNAF) else 8
     late = StaticAttention(model.attention, t // stride)
     with torch.no_grad():
@@ -171,6 +183,8 @@ def main():
             times.append(time.monotonic() - start)
         rec = dict(
             checkpoint=sha(a.checkpoint) if a.checkpoint else None,
+            architecture=type(model).__name__,
+            trt_version=trt.__version__,
             scope="static neural trunk only",
             tile=t,
             device=torch.cuda.get_device_name(),

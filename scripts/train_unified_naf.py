@@ -16,6 +16,7 @@ from torch.nn import functional as F
 from demosaic.color import render
 from demosaic.unified_gat import signed_gat
 from demosaic.unified_naf import SensorNAF
+from demosaic.unified_packed_naf import PackedSensorNAF
 from fixed_qualitative import sha
 from naf_sensor_training import SCHEDULE, TrainingBank, draw, flat_chroma, measured_loss
 from train_unified_frame import DONOR
@@ -118,6 +119,11 @@ def main():
     ap.add_argument("--data", type=Path, default=Path(".cache/unified-v10/data"))
     ap.add_argument("--photos", type=Path, default=Path(".cache/unified-gat-v1/compact-bank2"))
     ap.add_argument("--tile", type=int, default=256)
+    ap.add_argument(
+        "--packed",
+        action="store_true",
+        help="Rearrange the shared native features into four phases before the NAF encoder",
+    )
     a = ap.parse_args()
     if (
         a.batch % a.microbatch
@@ -130,7 +136,12 @@ def main():
     torch.set_float32_matmul_precision("high")
     banks = {k: TrainingBank(a.data / k) for k in ("paired", "native")}
     banks["photo"] = TrainingBank(a.photos, "bank.json")
-    net = SensorNAF().cuda().to(memory_format=torch.channels_last)
+    net = (
+        (PackedSensorNAF() if a.packed else SensorNAF())
+        .cuda()
+        .to(memory_format=torch.channels_last)
+    )
+    architecture = type(net).__name__
     parent = Path("src/demosaic/weights/unified-gat-frame.safetensors")
     if sha(parent) != "e5919cb653d15a893094201e0de126487fd7f6028a2a9fb12f5eca64d75c6c53":
         raise ValueError("Unexpected geometry donor")
@@ -150,6 +161,7 @@ def main():
     source = Path(__file__).resolve().parent
     model_source = source.parent / "src/demosaic"
     binding = dict(
+        architecture=architecture,
         steps=a.steps,
         batch=a.batch,
         microbatch=a.microbatch,
@@ -165,6 +177,8 @@ def main():
                 Path(__file__),
                 source / "naf_sensor_training.py",
                 model_source / "unified_naf.py",
+                model_source / "unified_packed_naf.py",
+                model_source / "frame_geometry.py",
                 model_source / "unified_frame.py",
                 model_source / "native_spectrum.py",
                 source / "train_unified_gat.py",
@@ -292,7 +306,7 @@ def main():
                         },
                         str(path),
                         metadata=dict(
-                            architecture="SensorNAF", weights="EMA", step=str(step), donor=DONOR
+                            architecture=architecture, weights="EMA", step=str(step), donor=DONOR
                         ),
                     ),
                 )
