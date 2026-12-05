@@ -2,6 +2,8 @@
 
 **Reviewed November 30, 2026.** V120 Small and Corpus 100k keep the narrow concrete joint and finer surface variation on the GFX50R. Both released RawNIND outputs show a wider, softer joint and coarser shading on that wall. The Leica’s dark rock contours and the Sony’s window edges remain soft across methods. The six fixed regions have no clean reference. Differences in visible texture cannot establish how much of it is true detail.
 
+The 64,000-update attention model reduces blue/yellow separation on the Q2 rock edge. Sony window contours and GFX 50R concrete grain remain close to Quality. [Six native cross-camera crops](results/unified-frame-v7/three-cameras.png)
+
 The 13,000-update sensor-frame material branch retains the Sony window boundaries and has less color separation along the Q2 ridges. [Native Q2, Sony and GFX 50R comparisons](results/unified-frame-factorial-v8/three-cameras.png) · [Material training review](comparisons/unified-frame/factorial.md#registered-native-crops)
 
 The [standalone joint-restoration study](comparisons/unified-physics/README.md#checkpoints-and-native-evidence) replays both crops per camera and compares each checkpoint to Quality and Optical Joint. Its boards keep the Q2 rock, Sony window edges and GFX50R concrete at native resolution.

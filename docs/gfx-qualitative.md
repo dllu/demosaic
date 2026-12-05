@@ -5,6 +5,8 @@
 **Review map updated December 4, 2026.** This page retains checkpoint-specific
 historical boards. Use these reports for the current completed comparisons:
 
+- The 64,000-update attention model retains the platform fence and support outlines. The cab has stronger right-hand diagonals, with few crossings on the darker left surface. [Native platform](results/unified-frame-v7/platform.png) · [Sensor-frame report](comparisons/unified-frame/README.md#completed-a100-run)
+
 - The 13,000-update material branch retains the larger fence diamonds against a smooth overcast sky. Its foliage is softer than the separate f/5.6 ISO 100 exposure. [Matched training experiment](comparisons/unified-frame/factorial.md#registered-native-crops) · [Native platform crops](results/unified-frame-factorial-v8/platform.png)
 
 - **Standalone signed-GAT restoration.** The ordinary training and physical-material control differ visibly on smooth sky and the surface behind the platform fence. [DRUNet-scale review](comparisons/unified-physics/README.md#registered-comparisons)

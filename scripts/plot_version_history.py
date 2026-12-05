@@ -13,10 +13,10 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 MODEL_SELECTION = REPO / "configs/current-model.json"
-CORPUS_REGISTRY_VERSION = 29
+CORPUS_REGISTRY_VERSION = 30
 NATIVE_CORPUS_STEPS = (1000, 5000, 18_000, 50_000, 100_000)
 COVERAGE_NOTE = (
-    "**Coverage reviewed December 4, 2026.** The [finite-material training comparison](comparisons/unified-frame/factorial.md) includes the fixed photo and camera panels for the trained endpoint and both matched trajectory controls. Six preceding [DRUNet-scale signed-GAT endpoints](comparisons/unified-physics/README.md) have fixed photo and measured camera panels with internally estimated CA and blur. The separate [paired lens fit](results/unified-lens-pairs-v1/README.md) has optical and native evaluations only. Both [single-view optical inverse endpoints](comparisons/ca-optical-inverse/README.md) have all three primary panels. They compare a trained optical readout and a jointly tuned photographic decoder. Four trained [texture-support models](comparisons/spectral-support/README.md) and their [boundary-aware composition](comparisons/spectral-boundary/README.md) include fixed photo and camera scores, repeat-exposure SNR and texture-boundary controls. The four earlier trained [Spectral CA endpoints and their measured-color inference comparison](comparisons/spectral-ca/README.md) have all three standard panels and separate calibrated optics and wire measurements. The [standalone Direct CA model](comparisons/direct-ca/README.md) "
+    "**Coverage reviewed December 4, 2026.** The [64,000-update sensor-frame network](comparisons/unified-frame/README.md) has fixed photo and camera scores and independent native, lens and clipped-light controls. The [finite-material training comparison](comparisons/unified-frame/factorial.md) includes the fixed photo and camera panels for the trained endpoint and both matched trajectory controls. Six preceding [DRUNet-scale signed-GAT endpoints](comparisons/unified-physics/README.md) have fixed photo and measured camera panels with internally estimated CA and blur. The separate [paired lens fit](results/unified-lens-pairs-v1/README.md) has optical and native evaluations only. Both [single-view optical inverse endpoints](comparisons/ca-optical-inverse/README.md) have all three primary panels. They compare a trained optical readout and a jointly tuned photographic decoder. Four trained [texture-support models](comparisons/spectral-support/README.md) and their [boundary-aware composition](comparisons/spectral-boundary/README.md) include fixed photo and camera scores, repeat-exposure SNR and texture-boundary controls. The four earlier trained [Spectral CA endpoints and their measured-color inference comparison](comparisons/spectral-ca/README.md) have all three standard panels and separate calibrated optics and wire measurements. The [standalone Direct CA model](comparisons/direct-ca/README.md) "
     "has all three standard panels at zero supplied CA, alongside separate calibrated optical tests. Corpus 20k and Corpus 100k have "
     "completed the fixed photo and both camera panels. The [packed-Bayer research models](packed-unfolded-review.md) also have all three panels. "
     "The [native nine-block Corpus checkpoints](native-corpus-100k.md) have fixed photo and camera measurements at 1,000, 5,000, 18,000, 50,000 and 100,000 updates. "
@@ -1049,6 +1049,7 @@ CA_ENDPOINTS = {
     "spectral-ca-boundary-v1": ("Spectral boundary support", "spectral-ca-boundary.safetensors"),
     "ca-optical-inverse-v1": ("Single-view optical inverse", "spectral-ca-optical.safetensors"),
     "ca-optical-joint-v1": ("Joint optical decoder", "spectral-ca-optical-joint.safetensors"),
+    "unified-frame-v7": ("Sensor-frame unified DRUNet", "unified-gat-frame.safetensors"),
     "unified-frame-factorial-v8": ("Unified finite material states", "unified-gat-factorial.safetensors"),
     "unified-physics-v2": ("Unified physics DRUNet", "unified-gat.safetensors"),
     "unified-physics-materials-v2": ("Unified physical materials", "unified-gat-materials.safetensors"),
@@ -1290,7 +1291,7 @@ def main():
         for version in range(CORPUS_REGISTRY_VERSION - 1, 0, -1):
             previous = registry_dir / f"version-PSNR-history-corpus-v{version}.json"
             if previous.exists():
-                if version in (22, 23, 24, 25, 26, 27, 28):
+                if version in (22, 23, 24, 25, 26, 27, 28, 29):
                     historical = json.loads(previous.read_text())
                     present = {
                         point["endpoint"] for point in historical["points"] if "endpoint" in point
