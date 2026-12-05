@@ -80,6 +80,8 @@ def main():
                         and json.loads(json.dumps(binding["profile"])) != row["joint_ca"]["profile"]
                     ):
                         raise ValueError(f"Embedded lens metadata changed for {key}")
+                    if "saturation_cutoffs_per_phase" in row["joint_ca"]:
+                        net.saturation_cutoff = row["joint_ca"]["saturation_cutoffs_per_phase"]
                     options["lens_profile"] = field
                     net.optical_sigma = row["joint_ca"]["blur"]["sigma_rgb_px"]
                 if run["mode"] == "spectral-ca":

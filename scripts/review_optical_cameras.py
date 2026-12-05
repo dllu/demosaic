@@ -58,6 +58,10 @@ def main():
         if unified:
             candidate_field, metadata = camera_prior(path, raw.shape)
             model.optical_sigma, metadata["blur"] = camera_blur(path)
+            if getattr(model, "sensor_frame_geometry", False):
+                from demosaic.unified_inference import detector_cutoffs
+                model.saturation_cutoff = detector_cutoffs(meta)
+                metadata["saturation_cutoffs_per_phase"] = model.saturation_cutoff
             methods = [
                 ("Quality", quality, None, quality_policy),
                 ("Optical Joint", parent, field, parent_policy),

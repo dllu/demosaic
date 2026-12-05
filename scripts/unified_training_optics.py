@@ -6,7 +6,9 @@ from torch.nn import functional as F
 from demosaic.ca_optics import displacement
 
 
-def training_lens(batch, size, generator, *, device, pairs=False, return_truth=False):
+def training_lens(
+    batch, size, generator, *, device, pairs=False, return_truth=False, share_optics=False
+):
     """Return a pre-sampling optical warp and its independently perturbed correction field."""
 
     def draw(*shape):
@@ -17,6 +19,8 @@ def training_lens(batch, size, generator, *, device, pairs=False, return_truth=F
     half_diagonal = extent.norm(dim=1, keepdim=True) / 2
     coeff = (2 * draw(2, 2) - 1) * torch.tensor([3.6, 1.8], device=device)
     coeff *= draw(1, 1) > 0.12
+    if share_optics:
+        coeff = coeff[:1].expand_as(coeff)
     prior = coeff * (0.85 + 0.30 * draw(2, 1))
     available = (draw(1, 1, 1) >= 0.30).float()
 
@@ -46,6 +50,14 @@ def training_lens(batch, size, generator, *, device, pairs=False, return_truth=F
             align_corners=False,
         ).reshape_as(image)
 
+    frame = torch.cat(
+        (
+            origin.flatten(1) / half_diagonal.reshape(1, 1),
+            half_diagonal.reciprocal().expand(batch, 1, 1, 1).flatten(1),
+        ),
+        1,
+    )
+    warp.sensor_frame = torch.cat((frame, frame)) if pairs else frame
     _, _, dx, dy = field(1, prior, False)
     correction = torch.stack((dx[:, 0], dy[:, 0], dx[:, 1], dy[:, 1]), 1) * available
     if pairs:

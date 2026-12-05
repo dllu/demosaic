@@ -1,0 +1,28 @@
+# Joint Bayer restoration in sensor-frame coordinates
+
+This experiment trains one 33,029,163-parameter DRUNet to recover camera-linear RGB from signed generalized Anscombe (GAT) measurements. It targets the previous model’s loss of faint wire crossings, colored noise on dark structures, and errors on partly saturated colors. [Network](../../../src/demosaic/unified_frame.py) · [Predecessor measurements](../unified-physics/README.md)
+
+## Changes to the sensor path
+
+- **One spatially shared conditioning stem.** At each native sensor site, a shared convolution receives the original and optically aligned observations in their actual red, green or blue channels, the CFA color, calibrated clipping bits, red/blue displacement, estimated or supplied channel blur, and sensor coordinates. White balance, the full camera color matrix, shot/read noise and availability of the optical priors enter a per-camera projection. The native Malvar skip and the single RGB residual stay in exact signed GAT through the decoder. [Implementation](../../../src/demosaic/unified_frame.py)
+- **A scale that depends only on measured noise.** The signed-GAT anchor has zero offset and is divided by `0.32 + 8 × noise` before the backbone. The RGB residual uses the same factor in the reverse direction. A distant lamp cannot alter the coordinate system of a shadow pixel. The reported intervention measures the remaining signal dependence of the trained network. [Regression tests](../../../tests/test_unified_frame.py)
+- **One non-local block inside the bottleneck.** Each query sees an 8×8 window with a two-cell halo for its keys and values at one-eighth sensor resolution. Four heads use normalized query/key features. Subtracting the local mean of the values makes the block preserve constant features. Its projection starts at zero and learns with the rest of the backbone. The feature map returns to the ordinary DRUNet decoder. [Attention operator](../../../src/demosaic/unified_frame.py)
+- **One blind field for the exposure.** The estimator samples up to 49 native Bayer patches on a grid anchored to the full visible sensor. It estimates displacement relative to neighboring green sites. A robust weighted fit gives each color first- and third-order radial terms and a regularized translation. Noise, weak edges, inconsistent estimates and saturation reduce the weight of a patch. Overlapping restoration tiles evaluate the same coefficients at their absolute positions. With embedded calibration the lens encoder can adjust the supplied field. With a standalone crop of unknown origin, the model uses a local translation estimate. [Geometry and weights](../../../src/demosaic/frame_geometry.py) · [Tiled inference](../../../src/demosaic/inference.py)
+
+The clipping input uses the half-code boundary for each phase after black subtraction and white normalization. The sensor likelihood reblurs and remosaics predicted radiance. At clipped sites it evaluates the one-sided tail probability. Training includes unequal phase clipping codes and HDR photographs with finite light sources near dark curved detail. Hue and radiance in completely clipped regions remain uncertain. [RAW calibration](../../../src/demosaic/unified_inference.py) · [Exposure simulation](../../../scripts/unified_frame_training.py)
+
+## Initialization and training
+
+The wide-context model supplies the 32,640,960 DRUNet weights. The measured-geometry model supplies the 248,455 lens weights. The new shared stem, camera projection and attention block start with fresh parameters. All 33.03M parameters train together with a fresh AdamW optimizer. Quality and Optical Joint provide additional targets on training exposures, weighted by agreement with the known latent signal. [Trainer](../../../scripts/train_unified_frame.py) · [Starting weights, source archive and data bindings](../../results/unified-frame-v7/launch.json)
+
+The scheduled run has 64,000 updates at batch eight. It cycles through the entire native bank of 90,778 QI photographs and 18,156 procedural sources in shuffled order, including the final short shard. Six of sixteen updates draw from this traversal. Additional updates use higher-resolution photographs, measured camera pairs, common-lens observations at different sensor positions, clipped lights, and independent sensor repeats of photographs, flat fields and finite wires. The Ochanomizu, Guangzhou IFC and Union Pacific capture families are reserved for evaluation. The two previous large-input banks contain 6,830 and 2,559 photographs respectively. [Data schedule](../../../scripts/unified_frame_training.py) · [Frozen training source](../../results/unified-frame-v7/training-source.tar.gz)
+
+```bash
+.venv/bin/python scripts/train_unified_frame.py RUN \
+  --trunk WIDE_FP32_EMA.safetensors --lens GEOMETRY_FP32_EMA.safetensors \
+  --bank-root .cache/unified-gat-v1 --steps 64000 --batch 8
+```
+
+## Optical controls
+
+A source-disjoint plan fixes 32 simulated lenses with eight photographic patches at known sensor locations for each lens. It compares estimating each patch separately with fitting one field over all eight patches, including genuinely zero-displacement acquisitions. A separate 96-photo test adds a finite light to the same noisy shadow exposure. The Bayer measurements beyond the light are identical. It measures the change in shadow pixels and their error against the known radiance as a function of distance. Checks with the bottleneck attention, camera conditioning or saturation inputs disabled measure reliance on those trained components. The ablations reuse the trained weights. [Source IDs, seeds and exclusions](../../results/unified-frame-v7/physical-controls-plan.json) · [Evaluator](../../../scripts/evaluate_frame_controls.py)

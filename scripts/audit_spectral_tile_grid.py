@@ -76,6 +76,8 @@ def main():
                 if receipt["mode"] in ("spectral-ca", "unified"):
                     if receipt["mode"] == "unified":
                         model.optical_sigma = data["joint_ca"]["blur"]["sigma_rgb_px"]
+                        if "saturation_cutoffs_per_phase" in data["joint_ca"]:
+                            model.saturation_cutoff = data["joint_ca"]["saturation_cutoffs_per_phase"]
                     field = data["joint_ca"]["profile"]
                     policy["lens_profile"] = RadialCA(**field) if field is not None else None
                 original = policy["overlap"]

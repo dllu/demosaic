@@ -123,6 +123,7 @@ def materials(scene, size, g, noise, *, natural_reflectance=False, return_expect
     ).clamp(-0.03, 1)
     raw = (raw * 65535).round() / 65535
     return dict(
+        sensor_frame=warp.sensor_frame,
         **({"detector_mean": torch.cat((low, high)).clamp_min(0)} if return_expectation else {}),
         raw=raw,
         colors=colors,

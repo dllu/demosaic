@@ -47,6 +47,7 @@ def draw_repeats(pool, i, count, rng, g, kind):
         warp, field, known, truth = training_lens(
             n, size, g, device=scene.device, return_truth=True
         )
+        frame = warp.sensor_frame.repeat_interleave(2, 0)
         if rng.random() < 0.70:
             warp = None
             field.zero_()
@@ -68,6 +69,7 @@ def draw_repeats(pool, i, count, rng, g, kind):
         sigma_prior = torch.rand(n, 1, device=raw.device, generator=g) < 0.4
         b = dict(
             raw=raw,
+            sensor_frame=frame,
             colors=c,
             wb=wb,
             target=gt,

@@ -1,0 +1,230 @@
+"""Single-pass signed-GAT restoration with a phase-shared stem and sensor-frame optics."""
+
+import math
+
+import torch
+from torch import nn
+from torch.nn import functional as F
+
+from .bayer_geometry import rectified_phases
+from .cfa import malvar, unpack
+from .frame_geometry import coordinates, fit_radial, radial_field
+from .pretrained_rgb import RgbRestorationTrunk
+from .unified_gat import LensEncoder, signed_gat
+
+
+class WindowAttention(nn.Module):
+    """Content-dependent non-local averaging with overlapping keys at 1/8 resolution."""
+
+    def __init__(self, channels=512, width=64, heads=4):
+        super().__init__()
+        self.heads = heads
+        self.qkv = nn.Conv2d(channels, 3 * width, 1, bias=False)
+        self.project = nn.Conv2d(width, channels, 1, bias=False)
+        self.log_temperature = nn.Parameter(torch.full((heads, 1, 1), math.log(8)))
+        nn.init.zeros_(self.project.weight)
+
+    def forward(self, features):
+        b, _, h, w = features.shape
+        window, halo = 8, 2
+        padded = F.pad(features, (0, -w % window, 0, -h % window), mode="replicate")
+        q, k, v = self.qkv(padded).chunk(3, 1)
+        hp, wp = q.shape[-2:]
+        d = q.shape[1] // self.heads
+
+        def partition(t, border):
+            size = window + 2 * border
+            if border:
+                t = F.pad(t, (border,) * 4, mode="replicate")
+            patches = F.unfold(t, kernel_size=size, stride=window)
+            return patches.reshape(b, self.heads, d, size * size, -1).permute(0, 4, 1, 3, 2)
+
+        query, key, value = partition(q, 0), partition(k, halo), partition(v, halo)
+        query = F.normalize(query.float(), dim=-1, eps=1e-5).to(q.dtype)
+        key = F.normalize(key.float(), dim=-1, eps=1e-5).to(k.dtype)
+        logits = (query @ key.transpose(-1, -2)) * self.log_temperature.exp().clamp(max=32)
+        # A uniform neighborhood contributes no contrast. The ordinary DRUNet skip carries its DC.
+        mix = logits.softmax(-1).to(v.dtype) @ (value - value.mean(-2, keepdim=True))
+        mixed = mix.permute(0, 2, 4, 3, 1).reshape(b, -1, (hp // window) * (wp // window))
+        mixed = F.fold(mixed, (hp, wp), kernel_size=window, stride=window)
+        return features + self.project(mixed[..., :h, :w]).to(features.dtype)
+
+
+class FrameUnifiedGAT(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.backbone = RgbRestorationTrunk(hidden_autocast=True, middle_skip_fp32=True)
+        self.backbone.m_body.add_module("nonlocal", WindowAttention())
+        self.lens = LensEncoder(measured_flow=True)
+        self.stem = nn.Conv2d(21, 32, 3, padding=1)
+        self.metadata = nn.Linear(16, 32)
+        self.condition = nn.Conv2d(32, 64, 1, bias=False)
+        nn.init.zeros_(self.condition.weight)
+        self.shot, self.read = 0.0, 0.0
+        self.optical_sigma = None
+        self.saturation_cutoff = 1 - 0.5 / 65535
+        self.sensor_frame_geometry = True
+
+    def set_noise(self, shot, read):
+        self.shot, self.read = shot, read
+
+    @staticmethod
+    def noise_scale(shot, read):
+        base = read + 0.375 * shot.square()
+        return torch.where(shot > 0, ((shot + base).sqrt() + base.sqrt()) / 2, read.sqrt())
+
+    @staticmethod
+    def evidence(z, noise, colors):
+        green = (z * (colors == 1)[:, :, None, None]).sum(1, keepdim=True) / 2
+        variation = F.avg_pool2d(
+            (green - F.avg_pool2d(green, 5, 1, 2, count_include_pad=False)).square(),
+            7,
+            1,
+            3,
+            count_include_pad=False,
+        )
+        return variation / (variation + 2 * noise.square() + 0.00002)
+
+    def calibration_weight(self, packed, z, noise, colors, cutoff):
+        clipped = (packed >= cutoff).float().mean(1, keepdim=True)
+        visible = (1 - F.avg_pool2d(clipped, 7, 1, 3, count_include_pad=False)).square()
+        return visible * self.evidence(z, noise, colors)
+
+    def calibration_samples(self, packed, colors):
+        z = signed_gat(packed, self.shot, self.read)
+        shot, read = [
+            torch.as_tensor(v, device=z.device).reshape(-1, 1, 1, 1) for v in (self.shot, self.read)
+        ]
+        noise = self.noise_scale(shot, read)
+        b, _, h, w = z.shape
+        empty = z.new_zeros(b, 4, 2 * h, 2 * w)
+        field, _ = self.lens(z, colors, empty, z.new_zeros(b, 1, 1, 1), noise)
+        cutoff = torch.as_tensor(self.saturation_cutoff, device=z.device).reshape(1, -1, 1, 1)
+        return field, self.calibration_weight(packed, z, noise, colors, cutoff)
+
+    def forward(
+        self,
+        packed,
+        variance,
+        colors,
+        wb=None,
+        matrix=None,
+        *,
+        lens_offsets=None,
+        prior_present=None,
+        blur_sigma=None,
+        sensor_frame=None,
+        shared_frame=False,
+        frame_coefficients=None,
+        saturation_cutoff=None,
+        return_aux=False,
+        return_gat=False,
+    ):
+        b, _, h, w = packed.shape
+        H, W = 2 * h, 2 * w
+        colors = colors.reshape(-1, 4).expand(b, -1)
+
+        def scalar(x):
+            return (
+                torch.as_tensor(x, dtype=torch.float32, device=packed.device)
+                .reshape(-1, 1, 1, 1)
+                .expand(b, -1, -1, -1)
+            )
+
+        shot, read = scalar(self.shot), scalar(self.read)
+        z = signed_gat(packed, shot, read)
+        noise = self.noise_scale(shot, read)
+        available = scalar(
+            float(lens_offsets is not None) if prior_present is None else prior_present
+        )
+        supplied = z.new_zeros(b, 4, H, W) if lens_offsets is None else lens_offsets.float()
+        xy = (
+            coordinates(sensor_frame, H, W) if sensor_frame is not None else z.new_zeros(b, 2, H, W)
+        )
+        cutoff = self.saturation_cutoff if saturation_cutoff is None else saturation_cutoff
+        cutoff = torch.as_tensor(cutoff, device=z.device, dtype=z.dtype)
+        if cutoff.ndim == 1:
+            cutoff = cutoff.reshape(1, 4, 1, 1)
+        if frame_coefficients is not None:
+            flow = radial_field(frame_coefficients, xy)
+            _, inferred = self.lens(z, colors, flow, torch.ones_like(available), noise)
+        elif prior_present is None and lens_offsets is not None:
+            flow, inferred = self.lens(z, colors, supplied, available, noise)
+        else:
+            local, inferred = self.lens(z, colors, supplied, available, noise)
+            evidence = self.calibration_weight(packed, z, noise, colors, cutoff)
+            if sensor_frame is None:
+                ev = F.interpolate(evidence, size=(H, W), mode="nearest")
+                blind = (local * ev).sum((-1, -2), keepdim=True) / ev.sum(
+                    (-1, -2), keepdim=True
+                ).clamp_min(1)
+            else:
+                blind = radial_field(fit_radial(local, xy, evidence, whole_frame=shared_frame), xy)
+            flow = torch.lerp(blind, local, available)
+        sigma = self.optical_sigma if blur_sigma is None else blur_sigma
+        if sigma is None:
+            blur, known = inferred, torch.zeros_like(available)
+        else:
+            sigma = torch.as_tensor(sigma, dtype=torch.float32, device=z.device).reshape(
+                -1, 3, 1, 1
+            )
+            known = (sigma >= 0).all(1, keepdim=True).float().expand_as(available)
+            blur = torch.where(known.bool(), sigma, inferred)
+        wbs = z.new_ones(b, 3) if wb is None else wb.reshape(-1, 3).expand(b, -1)
+        identity = torch.eye(3, device=z.device).reshape(1, 9)
+        matrix_delta = (
+            z.new_zeros(b, 9)
+            if matrix is None
+            else (matrix.reshape(-1, 9) - identity).expand(b, -1)
+        )
+        with torch.autocast(z.device.type, enabled=False):
+            aligned = rectified_phases(z, colors, flow)
+            balance = torch.where((shot == 0).reshape(b, 1), wbs, torch.ones_like(wbs))
+            anchor = malvar(aligned, colors, balance)
+            # A change elsewhere in the exposure cannot change the GAT coordinate system.
+            span = 0.32 + 8 * noise
+            masks = (
+                F.one_hot(colors, 3).permute(0, 2, 1)[:, :, :, None, None].expand(-1, -1, -1, h, w)
+            )
+            masks = unpack(masks.reshape(b * 3, 4, h, w).float()).reshape(b, 3, H, W)
+            sites = torch.cat(
+                (
+                    unpack(z) / span * masks,
+                    unpack(aligned) / span * masks,
+                    masks,
+                    unpack((packed >= cutoff).float()) * masks,
+                    flow / 4,
+                    blur.expand(-1, -1, H, W) / 2,
+                    xy,
+                ),
+                1,
+            )
+            metadata = torch.cat(
+                (
+                    wbs.clamp_min(1e-6).log2(),
+                    matrix_delta,
+                    (shot.sqrt() * 15).flatten(1),
+                    (read.sqrt() * 140).flatten(1),
+                    available.flatten(1),
+                    known.flatten(1),
+                ),
+                1,
+            )
+        feature = self.condition(
+            F.silu(self.stem(sites) + self.metadata(metadata)[:, :, None, None])
+        )
+        pad = (0, -W % 8, 0, -H % 8)
+
+        def padded(x):
+            return F.pad(x, pad, mode="replicate")
+
+        residual = self.backbone(
+            padded(anchor / span),
+            padded((noise / span).expand(b, 1, H, W)),
+            head_offset=padded(feature),
+        )
+        restored = anchor + span * residual[..., :H, :W]
+        result = restored if return_gat else signed_gat(restored, shot, read, inverse=True)
+        if return_aux:
+            return result, dict(field=flow, blur=inferred, anchor=anchor, span=span)
+        return result

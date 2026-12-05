@@ -45,8 +45,8 @@ def reblur(rgb, sigma):
 
 
 def censored_loss(predicted, b):
-    cutoff = b.get("white_cutoff", 1 - 0.5 / 65535)
-    mask = (b["raw"] >= 1 - 1e-6)[..., 4:-4, 4:-4]
+    cutoff = b.get("saturation_cutoff", b.get("white_cutoff", 1 - 0.5 / 65535))
+    mask = (b["raw"] >= b.get("saturation_cutoff", 1 - 1e-6))[..., 4:-4, 4:-4]
     if not mask.any():
         return predicted.sum() * 0
     mean = DetectorGrid(b["raw"], b["colors"], b["truth_field"]).project(

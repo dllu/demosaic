@@ -72,6 +72,17 @@ def main():
             complex_lens=bool(i % 2),
         )
         model.set_noise(shot, read)
+        physical = {}
+        if getattr(model, "sensor_frame_geometry", False):
+            from demosaic.frame_geometry import sensor_frame
+
+            physical["sensor_frame"] = sensor_frame(
+                meta["origin_xy"], meta["sensor_hw"], device=raw.device
+            )
+            physical["matrix"] = meta["camera_inverse"].inverse()
+            physical["saturation_cutoff"] = (
+                1 - 0.5 / (meta["adc_levels"] * (1 - meta["black"]))
+            ).reshape(-1, 1, 1, 1)
         truth = true_field(meta, size)
         sigma = meta["sensor_sigma"]
         clip = raw[:, 12:-12, 12:-12] >= 1 - 1e-6
@@ -104,6 +115,7 @@ def main():
                     lens_offsets=ca,
                     blur_sigma=blur,
                     return_aux=True,
+                    **physical,
                 )
             err = (pred - gt)[..., 12:-12, 12:-12]
             clipped_err = err.gather(1, sites[:, None]).squeeze(1)[clip]

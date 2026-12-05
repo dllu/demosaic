@@ -343,6 +343,11 @@ def restore(args):
             metadata["blur"] = {"source": "explicit", "sigma_rgb_px": explicit}
         else:
             model.optical_sigma, metadata["blur"] = camera_blur(args.input, camera=meta is not None)
+        if getattr(model, "sensor_frame_geometry", False):
+            from .unified_inference import detector_cutoffs
+            cutoffs = detector_cutoffs(meta, black=args.black, white=args.white)
+            model.saturation_cutoff = cutoffs
+            metadata["saturation_cutoffs_per_phase"] = cutoffs
         options["lens_profile"] = field
     if direct or spectral:
         from .ca_direct import capture_field, restore_direct

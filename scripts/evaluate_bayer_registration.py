@@ -41,19 +41,32 @@ def main():
         y, x = [int(rng.integers(length - side + 1)) for length in image.shape[:2]]
         canvas = torch.from_numpy(image[y : y + side, x : x + side].copy()).cuda()[None]
         seed = 524209 + i
+        metadata = {}
         raw, zero, colors, wb, shot, read, target = observe(
             canvas,
             torch.Generator(device="cuda").manual_seed(seed),
             size,
             ideal_lens=True,
+            metadata=metadata,
             target_headroom=True,
             exposure_stops=(-2, 1),
         )
         assert zero.count_nonzero() == 0
         model.set_noise(shot, read)
+        physical = {}
+        if getattr(model, "sensor_frame_geometry", False):
+            from demosaic.frame_geometry import sensor_frame
+
+            physical["sensor_frame"] = sensor_frame(
+                metadata["origin_xy"], metadata["sensor_hw"], device=raw.device
+            )
+            physical["matrix"] = metadata["camera_inverse"].inverse()
+            physical["saturation_cutoff"] = (
+                1 - 0.5 / (metadata["adc_levels"] * (1 - metadata["black"]))
+            ).reshape(-1, 1, 1, 1)
         with torch.autocast("cuda", dtype=torch.float16):
-            blind, aux = model(pack(raw[:, None]), None, colors, wb, return_aux=True)
-            informed = model(pack(raw[:, None]), None, colors, wb, lens_offsets=zero)
+            blind, aux = model(pack(raw[:, None]), None, colors, wb, return_aux=True, **physical)
+            informed = model(pack(raw[:, None]), None, colors, wb, lens_offsets=zero, **physical)
         gain = wb[:, :, None, None]
         rgb = target * gain
         opponent = rgb[:, (0, 2)] - rgb[:, 1:2]

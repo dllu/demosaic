@@ -55,6 +55,7 @@ def draw_wide(pool, step, count, rng, g, kind):
     warp, field, available, truth = training_lens(
         n, size, g, device=scene.device, return_truth=True
     )
+    frame = warp.sensor_frame
     if rng.random() < 0.72:
         warp = None
         field.zero_()

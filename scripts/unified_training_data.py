@@ -307,6 +307,7 @@ class PhysicsBatches:
         shot *= 2 ** rng.uniform(-0.35, 0.35)
         read *= 2 ** rng.uniform(-0.35, 0.35)
         meta = {}
+        frame = None
         mask = None
         if domain == "paired":
             p = self.sources.camera(n, rng)
@@ -346,6 +347,8 @@ class PhysicsBatches:
                 raw = pack(obs[:, None])
                 matrix = meta["camera_inverse"].inverse()
                 center = meta["sensor_hw"].flip(1).float() / 2
+                from demosaic.frame_geometry import sensor_frame
+                frame = sensor_frame(meta["origin_xy"], meta["sensor_hw"], device=raw.device)
                 delta = (meta["origin_xy"] - center)[:, :, None, None]
                 axis = torch.arange(size, device=raw.device)
                 y, x = torch.meshgrid(axis, axis, indexing="ij")
@@ -370,6 +373,7 @@ class PhysicsBatches:
                 warp, field, available, truth = training_lens(
                     m, size, g, device=scene.device, pairs=pairs, return_truth=True
                 )
+                frame = warp.sensor_frame
                 if pairs:
                     shot, read = PROFILES[int(rng.integers(3, 8))]
                     raw, c, wb, matrix, gt, _ = intervention(
@@ -397,6 +401,7 @@ class PhysicsBatches:
                 warp, field, available, truth = training_lens(
                     n, size, g, device=scene.device, return_truth=True
                 )
+                frame = warp.sensor_frame
                 if domain == "native" and step % 3 != 0:
                     warp = None
                     field.zero_()
@@ -449,5 +454,6 @@ class PhysicsBatches:
             sigma=sigma,
             blur_prior=supplied_sigma,
             domain=domain,
+            **({"sensor_frame": frame} if frame is not None else {}),
             **adc,
         )

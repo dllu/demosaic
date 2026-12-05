@@ -191,7 +191,7 @@ def fixed_references(registry, paths):
     return directory
 
 
-def observation(scene, path):
+def observation(scene, path, *, with_metadata=False):
     if path.suffix == ".npz":
         with np.load(path) as data:
             return (
@@ -199,7 +199,7 @@ def observation(scene, path):
                 torch.from_numpy(data["colors"]).flatten(),
                 data["wb"].reshape(3),
                 data["matrix"].reshape(3, 3),
-            )
+            ) + ((None,) if with_metadata else ())
     if path.suffix == ".npy":
         recipe = scene["camera_recipe"]
         return (
@@ -207,9 +207,11 @@ def observation(scene, path):
             color_indices(recipe["pattern"]),
             recipe["wb"],
             torch.linalg.inv(torch.tensor(recipe["camera_inverse"])),
-        )
+        ) + ((None,) if with_metadata else ())
     raw, meta = read_raw(path)
-    return raw, color_indices(meta.pattern), meta.white_balance, meta.camera_to_srgb
+    return (raw, color_indices(meta.pattern), meta.white_balance, meta.camera_to_srgb) + (
+        (meta,) if with_metadata else ()
+    )
 
 
 def run(registry, paths, refs, args, output):
@@ -268,6 +270,8 @@ def run(registry, paths, refs, args, output):
             "optical_calibration.py",
             "lateral_ca.py",
         )
+        if getattr(model, "sensor_frame_geometry", False):
+            files += ("unified_frame.py", "frame_geometry.py", "pretrained_rgb.py", "cfa.py")
     if spectral:
         from demosaic.ca_direct import capture_field
 
@@ -301,7 +305,14 @@ def run(registry, paths, refs, args, output):
         "cases": {},
     }
     for scene_name, scene in registry["scenes"].items():
-        raw, colors, wb, matrix = observation(scene, paths[scene["input"]])
+        raw, colors, wb, matrix, detector = observation(
+            scene, paths[scene["input"]], with_metadata=True
+        )
+        if getattr(model, "sensor_frame_geometry", False):
+            from demosaic.unified_inference import detector_cutoffs
+
+            cutoffs = detector_cutoffs(detector)
+            model.saturation_cutoff = cutoffs
         optics = {}
         metadata_fit = None
         if args.joint_ca:
@@ -329,6 +340,8 @@ def run(registry, paths, refs, args, output):
                 model.optical_sigma, calibration["blur"] = camera_blur(
                     sensor_path, camera=sensor_path.suffix.lower() in (".raf", ".dng", ".arw")
                 )
+                if getattr(model, "sensor_frame_geometry", False):
+                    calibration["saturation_cutoffs_per_phase"] = model.saturation_cutoff
                 optics = {"lens_profile": field}
             if direct or spectral:
                 sensor_path = paths[scene["input"]]
@@ -379,6 +392,10 @@ def run(registry, paths, refs, args, output):
                     record["joint_ca"] = {**stats["joint_ca"], **calibration}
                 if unified:
                     record["joint_ca"] = {"method": "unified-gat", **calibration}
+                    if "blind_radial_coefficients" in stats:
+                        record["joint_ca"]["blind_radial_coefficients"] = stats[
+                            "blind_radial_coefficients"
+                        ]
                 if spectral:
                     record["joint_ca"] = {
                         "profile": vars(field),

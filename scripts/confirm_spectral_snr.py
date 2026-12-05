@@ -10,6 +10,7 @@ import torch
 from evaluate_spectral_repeat_snr import powers
 from fixed_qualitative import sha
 from research_restore import load_candidate
+from safetensors import safe_open
 
 from demosaic.cfa import PATTERNS, color_indices, mosaic
 from demosaic.data import camera_pair
@@ -116,7 +117,15 @@ def evaluate(plan_path, archive, weight, output):
     if len(images) != COUNT or len({r["id"] for r in plan["rows"]}) != COUNT:
         raise ValueError("Missing or repeated sources")
     quality, _, _ = load_mode("quality", checkpoint_path("quality"), MODES["quality"].sha256)
-    candidate, _ = load_candidate(weight)
+    with safe_open(weight, framework="np") as checkpoint:
+        architecture = (checkpoint.metadata() or {}).get("architecture")
+    if architecture == "DirectCA":
+        from evaluate_direct_ca import CanonicalAdapter
+
+        model, _, _ = load_mode("direct-ca", weight, sha(weight))
+        candidate = CanonicalAdapter(model)
+    else:
+        candidate, _ = load_candidate(weight)
     rows = []
     with torch.inference_mode(), ieee_fp32():
         for i, (src, crop) in enumerate(zip(plan["rows"], images, strict=True)):

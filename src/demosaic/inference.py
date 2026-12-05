@@ -379,7 +379,8 @@ def restore_tiled(
         raise ValueError(f"Unknown compute precision {precision!r}")
     if self_ensemble not in ("none", "dihedral8"):
         raise ValueError(f"Unknown self-ensemble policy {self_ensemble!r}")
-    if lens_profile is not None and (cuda_graph or self_ensemble != "none"):
+    frame_geometry = getattr(model, "sensor_frame_geometry", False)
+    if (lens_profile is not None or frame_geometry) and (cuda_graph or self_ensemble != "none"):
         raise ValueError("Per-tile lens offsets require single-view eager inference")
     if refinement_precision is not None:
         model.set_refinement_precision(refinement_precision)
@@ -493,6 +494,15 @@ def restore_tiled(
     model.eval()
     if hasattr(model, "set_noise"):
         model.set_noise(shot, read)
+    frame_coefficients = None
+    sensor_hw = lens_sensor_shape or (original_h, original_w)
+    if frame_geometry and lens_profile is None:
+        from .frame_geometry import measure_frame
+
+        frame_coefficients = measure_frame(
+            model, raw[:original_h, :original_w], colors, sensor_hw, lens_grid_origin, device
+        )
+        optional_stats["blind_radial_coefficients"] = frame_coefficients[0].cpu().tolist()
     if device.type == "cuda":
         model.to(memory_format=torch.channels_last)
         torch.cuda.synchronize(device)
@@ -716,20 +726,22 @@ def restore_tiled(
                     outputs = graphs[key](*inputs)
                     for name in graph_tiles[key]:
                         trt_engines[name].counts.tiles = trt_engines[name].tiles + len(current)
-                elif lens_profile is not None:
+                elif lens_profile is not None or frame_geometry:
                     from .bayer_geometry import tile_offsets
 
                     ox, oy = lens_grid_origin
                     tile_origins = [(y + oy, x + ox) for y, x in current]
-                    maps = tile_offsets(
-                        tiles,
-                        tile_origins,
-                        lens_sensor_shape or (original_h, original_w),
-                        lens_profile,
-                    )
-                    outputs = predictor(
-                        tiles, variance, batch_colors, batch_wb, batch_matrix, lens_offsets=maps
-                    )
+                    optics = {}
+                    if lens_profile is not None:
+                        optics["lens_offsets"] = tile_offsets(tiles, tile_origins, sensor_hw, lens_profile)
+                    if frame_geometry:
+                        from .frame_geometry import sensor_frame
+
+                        optics["sensor_frame"] = sensor_frame(
+                            [(x, y) for y, x in tile_origins], sensor_hw, device=device
+                        )
+                        optics["frame_coefficients"] = frame_coefficients
+                    outputs = predictor(tiles, variance, batch_colors, batch_wb, batch_matrix, **optics)
                 else:
                     outputs = predictor(tiles, variance, batch_colors, batch_wb, batch_matrix)
             outputs = outputs.float()
