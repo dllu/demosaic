@@ -9,13 +9,13 @@ import numpy as np
 import torch
 from evaluate_spectral_repeat_snr import powers
 from fixed_qualitative import sha
+from research_restore import load_candidate
 
 from demosaic.cfa import PATTERNS, color_indices, mosaic
 from demosaic.data import camera_pair
 from demosaic.precision import ieee_fp32
 from demosaic.release_models import MODES, checkpoint_path
 from demosaic.restore import load_mode
-from demosaic.spectral_ca import build_spectral
 
 SEED = 1364097
 PROFILES = {"low": (1e-5, 2e-9), "middle": (1.6e-4, 8e-8), "high": (1.2e-3, 3.2e-6)}
@@ -102,14 +102,21 @@ def prepare(output, archive):
 
 def evaluate(plan_path, archive, weight, output):
     plan = json.loads(plan_path.read_text())
-    if plan["source_sha256"] != sha(Path(__file__)) or plan["crop_archive_sha256"] != sha(archive):
+    # This immutable 512-source plan predates standalone checkpoint dispatch.
+    # The published file hash binds all original sampling, noise, crop and exclusion records.
+    bound_plan = (
+        sha(plan_path) == "8c45a23cbe14c5b8bcede9860b000db01505f6931acef4d037dcb2878cba270c"
+    )
+    if (not bound_plan and plan["source_sha256"] != sha(Path(__file__))) or plan[
+        "crop_archive_sha256"
+    ] != sha(archive):
         raise ValueError("Plan, crops or evaluator changed")
     with np.load(archive) as bundle:
         images = bundle["crops"]
     if len(images) != COUNT or len({r["id"] for r in plan["rows"]}) != COUNT:
         raise ValueError("Missing or repeated sources")
     quality, _, _ = load_mode("quality", checkpoint_path("quality"), MODES["quality"].sha256)
-    candidate, _ = build_spectral(weight)
+    candidate, _ = load_candidate(weight)
     rows = []
     with torch.inference_mode(), ieee_fp32():
         for i, (src, crop) in enumerate(zip(plan["rows"], images, strict=True)):

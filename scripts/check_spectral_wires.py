@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 import torch
 from fixed_qualitative import sha
+from research_restore import candidate_mode, load_candidate
 from scipy.ndimage import gaussian_filter
 
 from demosaic.ca_direct import load_direct
@@ -14,7 +15,6 @@ from demosaic.cfa import color_indices, pack
 from demosaic.precision import ieee_fp32
 from demosaic.release_models import MODES, checkpoint_path
 from demosaic.restore import load_mode
-from demosaic.spectral_ca import build_spectral
 
 
 def fixture(seed, size=256, *, matched_control=False):
@@ -74,7 +74,7 @@ def predict(which, raw, model, direct, base, colors, wb, matrix, shot, read):
             raw.new_tensor([shot]),
             raw.new_tensor([read]),
         )
-    net = model if which == "Spectral CA" else base
+    net = base if which == "Quality" else model
     net.set_noise(shot, read)
     return net(packed, shot * packed.clamp_min(0) + read, colors, wb, matrix)
 
@@ -93,7 +93,8 @@ def main():
     p.add_argument("--first-seed", type=int, default=518235)
     p.add_argument("--count", type=int, default=48)
     args = p.parse_args()
-    model, _ = build_spectral(args.weights)
+    model, _ = load_candidate(args.weights)
+    label = "Unified GAT" if candidate_mode(args.weights) == "unified" else "Spectral CA"
     base, _, _ = load_mode("quality", checkpoint_path("quality"), MODES["quality"].sha256)
     direct, _ = load_direct(checkpoint_path("direct-ca"), "cuda")
     rows = []
@@ -109,7 +110,7 @@ def main():
             hole = (abs(x) < 20) & (abs(y) < 18)
 
             row = {"seed": seed, "metrics": {}}
-            for key in ("Quality", "Direct CA", "Spectral CA"):
+            for key in ("Quality", "Direct CA", label):
                 a = (
                     predict(key, raw, model, direct, base, colors, wb, matrix, shot, read)[0]
                     .cpu()

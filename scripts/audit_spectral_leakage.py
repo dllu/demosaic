@@ -8,13 +8,13 @@ import numpy as np
 import torch
 from fixed_qualitative import sha
 from PIL import Image, ImageDraw
+from research_restore import load_candidate
 from scipy.ndimage import gaussian_filter
 
 from demosaic.cfa import PATTERNS, color_indices, pack
 from demosaic.precision import ieee_fp32
 from demosaic.release_models import MODES, checkpoint_path
 from demosaic.restore import load_mode
-from demosaic.spectral_ca import build_spectral
 
 
 def observation(seed, size=256, *, coupled=False, junction=False):
@@ -160,7 +160,7 @@ def main():
     )
     args = p.parse_args()
     base, _, _ = load_mode("quality", checkpoint_path("quality"), MODES["quality"].sha256)
-    models = {"Quality": base, **{f.stem: build_spectral(f)[0] for f in args.models}}
+    models = {"Quality": base, **{f.stem: load_candidate(f)[0] for f in args.models}}
     rows = []
     tiles = []
     with torch.inference_mode(), ieee_fp32():

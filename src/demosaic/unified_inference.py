@@ -25,7 +25,10 @@ def load_unified(path, expected_sha256, device=None):
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
     if metadata.get("donor") != "9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09":
         raise ValueError("Unexpected unified teacher binding")
-    model = UnifiedGAT(normalize=metadata.get("coordinates") == "noise-scaled")
+    model = UnifiedGAT(
+        normalize=metadata.get("coordinates") == "noise-scaled",
+        measured_flow=metadata.get("blind_geometry") == "bayer-gradients",
+    )
     model.load_state_dict(load_file(path))
     model.to(device=device, memory_format=torch.channels_last).eval()
     policy = {

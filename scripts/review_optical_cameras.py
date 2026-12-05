@@ -8,6 +8,9 @@ import numpy as np
 import torch
 from fixed_qualitative import checked, display, sha
 from report_fixed_qualitative import board
+from research_restore import candidate_mode
+from demosaic.release_models import checkpoint_path, mode_digest
+from demosaic.unified_inference import camera_blur, camera_prior
 
 from demosaic.ca_direct import capture_field
 from demosaic.cfa import color_indices
@@ -31,10 +34,20 @@ def main():
         "candidate_sha256": sha(args.weight),
         "cases": {},
     }
-    model, _, policy = load_mode("spectral-ca", args.weight, sha(args.weight))
+    mode = candidate_mode(args.weight)
+    unified = mode == "unified"
+    model, _, policy = load_mode(mode, args.weight, sha(args.weight))
     out["policy"] = policy
-    parent_path = args.weight.with_name("spectral-ca-boundary.safetensors")
-    parent, _, _ = load_mode("spectral-ca", parent_path, sha(parent_path))
+    parent_name = (
+        "spectral-ca-optical-joint.safetensors" if unified else "spectral-ca-boundary.safetensors"
+    )
+    parent_path = Path("src/demosaic/weights") / parent_name
+    parent, _, parent_policy = load_mode("spectral-ca", parent_path, sha(parent_path))
+    if unified:
+        quality, _, quality_policy = load_mode(
+            "quality", checkpoint_path("quality"), mode_digest("quality")
+        )
+        out["quality_sha256"] = mode_digest("quality")
     out["parent_sha256"] = sha(parent_path)
     boards = []
     for case in data:
@@ -42,7 +55,23 @@ def main():
         raw, meta = read_raw(path)
         noise = {k: case[k] for k in ("shot", "read")}
         field, _ = capture_field(path, raw, meta.pattern, **noise, camera=True)
-        refined, extra = capture_calibration(path, raw, meta.pattern, **noise, standard=field)
+        if unified:
+            candidate_field, metadata = camera_prior(path, raw.shape)
+            model.optical_sigma, metadata["blur"] = camera_blur(path)
+            methods = [
+                ("Quality", quality, None, quality_policy),
+                ("Optical Joint", parent, field, parent_policy),
+                ("Unified GAT", model, candidate_field, policy),
+            ]
+            extra = {"unified_prior": metadata}
+            refined = None
+        else:
+            refined, extra = capture_calibration(path, raw, meta.pattern, **noise, standard=field)
+            methods = [
+                ("Boundary", parent, field, policy),
+                ("Optical", model, field, policy),
+                ("Calibrated", model, refined, policy),
+            ]
         try:
             declared, _ = embedded_field(path, raw.shape)
             yy, xx = np.mgrid[0 : raw.shape[0] : 47, 0 : raw.shape[1] : 47]
@@ -56,7 +85,7 @@ def main():
             "noise": noise,
             "display_ev": case["display_exposure"],
             "baseline_profile": vars(field),
-            "calibrated_profile": vars(refined),
+            "calibrated_profile": vars(refined) if refined is not None else None,
             "calibration": extra,
             "crops": {},
         }
@@ -77,15 +106,12 @@ def main():
             roi = (x0 + x, y0 + y, w, h)
             panels = []
             center = {}
-            for label, net, f in [
-                ("Boundary", parent, field),
-                ("Optical", model, field),
-                ("Calibrated", model, refined),
-            ]:
-                net.calibrated_optics = label == "Calibrated"
-                net.optical_sigma = (
-                    extra["diffraction_sigma_rgb_pixels"] if net.calibrated_optics else None
-                )
+            for label, net, f, options in methods:
+                if not unified:
+                    net.calibrated_optics = label == "Calibrated"
+                    net.optical_sigma = (
+                        extra["diffraction_sigma_rgb_pixels"] if net.calibrated_optics else None
+                    )
                 image, _ = restore_tiled(
                     net,
                     raw,
@@ -95,7 +121,7 @@ def main():
                     wb=meta.white_balance,
                     matrix=meta.camera_to_srgb,
                     lens_profile=f,
-                    **policy,
+                    **options,
                 )
                 panels.append(
                     (

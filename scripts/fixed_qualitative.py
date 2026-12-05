@@ -17,7 +17,7 @@ from demosaic.cfa import color_indices, malvar, pack, unpack
 from demosaic.color import render
 from demosaic.inference import restore_tiled
 from demosaic.io import read_raw
-from demosaic.release_models import MODES, checkpoint_path
+from demosaic.release_models import MODES, checkpoint_path, mode_digest
 from demosaic.restore import load_mode, prepare_spectral_engine, spectral_engine_receipt
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -213,22 +213,11 @@ def observation(scene, path):
 
 
 def run(registry, paths, refs, args, output):
-    from demosaic.release_models import DIRECT_CA_SHA256, SPECTRAL_CA_SHA256
-
     direct = args.mode == "direct-ca"
     spectral = args.mode == "spectral-ca"
     path = args.checkpoint or checkpoint_path(args.mode)
-    digest = (
-        sha(path)
-        if args.checkpoint
-        else (
-            SPECTRAL_CA_SHA256
-            if spectral
-            else DIRECT_CA_SHA256
-            if direct
-            else MODES[args.mode].sha256
-        )
-    )
+    unified = args.mode == "unified"
+    digest = sha(path) if args.checkpoint else mode_digest(args.mode)
     model, state, policy = load_mode(args.mode, path, digest)
     engine_dir = getattr(args, "spectral_engine_dir", None)
     if engine_dir:
@@ -268,10 +257,27 @@ def run(registry, paths, refs, args, output):
 
         files = ("ca_direct.py", "ca_network.py", "lateral_ca.py", "ca_edges.py", "restore.py")
         restore = restore_direct
+    if unified:
+        from demosaic.unified_inference import camera_blur, camera_prior
+
+        files = (
+            "unified_gat.py",
+            "unified_inference.py",
+            "bayer_geometry.py",
+            "inference.py",
+            "optical_calibration.py",
+            "lateral_ca.py",
+        )
     if spectral:
         from demosaic.ca_direct import capture_field
 
-        files += ("spectral_ca.py", "ca_direct.py", "ca_edges.py", "lateral_ca.py")
+        files += (
+            "spectral_ca.py",
+            "ca_direct.py",
+            "ca_edges.py",
+            "lateral_ca.py",
+            "bayer_geometry.py",
+        )
         if getattr(model, "optical_readout", None) is not None:
             files += ("sensor_optics.py",)
         if getattr(args, "calibrated_optics", False):
@@ -283,7 +289,7 @@ def run(registry, paths, refs, args, output):
         if model.direct_inverse is not None:
             files += ("ca_network.py",)
     report = {
-        "joint_ca": args.joint_ca or direct or spectral,
+        "joint_ca": args.joint_ca or direct or spectral or unified,
         "component_sha256": component_sha,
         "mode": args.mode,
         "checkpoint_sha256": state["loaded_sha256"],
@@ -312,6 +318,18 @@ def run(registry, paths, refs, args, output):
                     pattern = "".join("RGB"[c] for c in colors.tolist())
                     field, metadata_fit = refine_profile(np.asarray(raw), pattern, calib, **noise)
                 optics = {"profile": field, "component": component, "calibrate_residual": False}
+            if unified:
+                sensor_path = paths[scene["input"]]
+                field, calibration = camera_prior(
+                    sensor_path,
+                    raw.shape,
+                    getattr(args, "ca_prior", "auto"),
+                    camera=sensor_path.suffix.lower() in (".raf", ".dng", ".arw"),
+                )
+                model.optical_sigma, calibration["blur"] = camera_blur(
+                    sensor_path, camera=sensor_path.suffix.lower() in (".raf", ".dng", ".arw")
+                )
+                optics = {"lens_profile": field}
             if direct or spectral:
                 sensor_path = paths[scene["input"]]
                 pattern = "".join("RGB"[c] for c in colors.tolist())
@@ -359,6 +377,8 @@ def run(registry, paths, refs, args, output):
                     record["joint_ca"]["residual_fit"] = metadata_fit
                 if direct:
                     record["joint_ca"] = {**stats["joint_ca"], **calibration}
+                if unified:
+                    record["joint_ca"] = {"method": "unified-gat", **calibration}
                 if spectral:
                     record["joint_ca"] = {
                         "profile": vars(field),
@@ -370,7 +390,7 @@ def run(registry, paths, refs, args, output):
                     shifted_raw = raw if args.joint_ca else raw[:, offset:]
                     shifted_x = x if args.joint_ca else x - offset
                     shifted_optics = dict(optics, prior_grid_shift=offset) if args.joint_ca else {}
-                    if spectral:
+                    if spectral or unified:
                         shifted_optics = dict(
                             optics, lens_sensor_shape=raw.shape, lens_grid_origin=(offset, 0)
                         )
@@ -408,7 +428,10 @@ def main():
     parser.add_argument(
         "--source-dir", type=Path, help="Optional flat directory of missing source files"
     )
-    parser.add_argument("--mode", choices=(*MODES, "direct-ca", "spectral-ca"), default="fast")
+    parser.add_argument(
+        "--mode", choices=(*MODES, "direct-ca", "spectral-ca", "unified"), default="fast"
+    )
+    parser.add_argument("--ca-prior", choices=("auto", "blind", "embedded"), default="auto")
     parser.add_argument("--joint-ca", action="store_true")
     parser.add_argument("--calibrated-optics", action="store_true")
     parser.add_argument("--ca-weights", type=Path)

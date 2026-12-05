@@ -90,8 +90,18 @@ def main():
     p.add_argument(
         "--long-context", action="store_true", help="Distill fresh larger sensor fields online"
     )
+    p.add_argument(
+        "--measured-geometry",
+        action="store_true",
+        help="Train with differential Bayer registration and paired optical acquisitions",
+    )
     p.add_argument("--benchmark-steps", type=int, default=0)
+    p.add_argument("--until", type=int, help="Stop after saving this optimizer step for a handoff")
     a = p.parse_args()
+    if a.measured_geometry and not a.long_context:
+        p.error("--measured-geometry requires --long-context")
+    if a.until is not None and not (1 <= a.until <= a.steps):
+        p.error("--until must be within the scheduled training budget")
     out = a.out
     out.mkdir(parents=True, exist_ok=True)
     teachers = Path(".cache/unified-physics-v2/teachers")
@@ -102,7 +112,9 @@ def main():
     torch.manual_seed(901725)
     torch.set_float32_matmul_precision("high")
     pool = PhysicsBatches(a.banks, Path(".cache/unified-gat-v1/pairs"), a.compact, a.native_bank)
-    model = UnifiedGAT().cuda().to(memory_format=torch.channels_last)
+    model = (
+        UnifiedGAT(measured_flow=a.measured_geometry).cuda().to(memory_format=torch.channels_last)
+    )
     ema = copy.deepcopy(model).eval().requires_grad_(False)
     special = (
         list(model.lens.parameters())
@@ -139,9 +151,12 @@ def main():
         from unified_wide_training import draw_wide, load_teachers, opponent_loss, teach
 
         mentors = load_teachers()
+    if a.measured_geometry:
+        from fit_unified_lens import pair_loss
+        from unified_wide_training import teacher_residual_loss
     tick = time.monotonic()
     for i in range(start, a.steps):
-        seed = i + 109223
+        seed = i + (6718421 if a.measured_geometry else 109223)
         g = torch.Generator(device="cuda").manual_seed(seed)
         rng = np.random.default_rng(seed)
         kind = (
@@ -158,7 +173,25 @@ def main():
             "optical",
             "flat",
         )[i % 12]
-        if a.long_context and kind in ("materials", "flat", "teacher"):
+        cycle = i % 12
+        if a.measured_geometry:
+            # Draw physical optics and native sensor images at both training crop sizes.
+            kind = (
+                "native",
+                "optical",
+                "materials",
+                "native",
+                "paired",
+                "native",
+                "field",
+                "materials",
+                "flat",
+                "native",
+                "optical",
+                "flat",
+            )[cycle]
+        wide_photo = a.measured_geometry and cycle in (3, 9)
+        if a.long_context and (kind in ("materials", "flat", "teacher") or wide_photo):
             kind = "native" if kind == "teacher" else kind
             b = draw_wide(pool, i, a.batch, rng, g, kind)
         elif kind == "materials":
@@ -170,16 +203,26 @@ def main():
         elif kind == "teacher":
             b = teacher_batch(teachers, index["files"][int(rng.integers(len(index["files"])))])
         else:
-            b = pool.batch(i, a.batch, seed=218721, material=kind)
+            b = pool.batch(
+                i + (24487 if a.measured_geometry else 0), a.batch, seed=218721, material=kind
+            )
         if kind not in ("paired", "teacher"):
             defective_sites(b, g, kind == "materials")
-        if a.long_context and (i % 12 in (2, 5, 8, 11)):
+        teacher_cycle = (0, 2, 3, 5, 7, 8, 9) if a.measured_geometry else (2, 5, 8, 11)
+        if a.long_context and cycle in teacher_cycle:
             optical = kind == "materials" or (
                 kind == "native" and bool((b["truth_field"].abs().amax() > 0.05).item())
             )
             b["teacher"] = teach(mentors["optical" if optical else "quality"], b, optical=optical)
         z, aux = predict(model, b)
         loss = objective(z, aux, b, i, a.steps)
+        if a.measured_geometry and "teacher" in b:
+            loss = loss + 1.5 * teacher_residual_loss(z, b)
+        if a.measured_geometry and cycle == 6:
+            scene = pool.sources.batch(i + 79159, a.batch // 2, rng)
+            loss = loss + 0.8 * pair_loss(
+                model.lens, scene, 144, g, PROFILES[int(rng.integers(len(PROFILES)))]
+            )
         if a.long_context and b["mask"] is None:
             loss = loss + (0.75 if kind in ("flat", "materials") else 0.23) * opponent_loss(z, b)
         if b["mask"] is None:
@@ -260,11 +303,17 @@ def main():
                 flush=True,
             )
             return
-        if step % 500 == 0 or step == a.steps:
+        if step % 500 == 0 or step in (a.steps, a.until):
+            experiment = (
+                "unified-physics-wide-v4" if a.long_context else "unified-physics-calibrated-v3"
+            )
+            geometry = {}
+            if a.measured_geometry:
+                experiment = "unified-physics-geometry-v5"
+                geometry = {"blind_geometry": "bayer-gradients"}
             rec = dict(
-                experiment="unified-physics-wide-v4"
-                if a.long_context
-                else "unified-physics-calibrated-v3",
+                experiment=experiment,
+                **geometry,
                 parent=parent,
                 parent_state_sha256=state_hash,
                 trainer=sha(Path(__file__)),
@@ -299,12 +348,15 @@ def main():
                         step=str(step),
                         donor=index["quality_sha256"],
                         parent=parent,
+                        **geometry,
                     ),
                 )
             if step == a.steps:
                 (out / "training.json").write_text(
                     json.dumps({**rec, "checkpoint_sha256": sha(path)}, indent=2) + "\n"
                 )
+            if step == a.until:
+                return
 
 
 if __name__ == "__main__":

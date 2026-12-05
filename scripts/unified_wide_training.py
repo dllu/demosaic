@@ -106,3 +106,18 @@ def opponent_loss(z, b):
     # of a low-light patch. GT retains all real chromatic wire transitions.
     unit = 0.00012 + 0.003 * signal + 0.065 * (shot * signal + read).sqrt()
     return torch.log1p(high.square().mean((1, 2, 3), keepdim=True) / unit.square()).mean()
+
+
+def teacher_residual_loss(z, b):
+    """Match a photographed or simulated exposure where its teacher predicts the known target."""
+    teacher = signed_gat(b["teacher"], b["shot"], b["read"])
+    target = signed_gat(b["target"], b["shot"], b["read"])
+    interior = (..., slice(8, -8), slice(8, -8))
+    pred, teach, truth = (x[interior] for x in (z, teacher, target))
+    # The target remains available at every site. Suppress distillation when the teacher
+    # misses real structure, including the finite wires and legitimate chromatic edges.
+    local = F.avg_pool2d((teach - truth).square(), 7, 1, 3, count_include_pad=False)
+    gain = 0.0001 / (0.0001 + local)
+    error = ((pred - teach).square() * gain).mean((1, 2, 3))
+    scale = local.mean((1, 2, 3)).detach() + 0.002**2
+    return torch.log1p(error / scale).mean()

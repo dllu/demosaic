@@ -8,13 +8,13 @@ from pathlib import Path
 import numpy as np
 import torch
 from fixed_qualitative import sha
+from research_restore import load_candidate
 from scipy.ndimage import gaussian_filter
 
 from demosaic.cfa import PATTERNS, color_indices, pack
 from demosaic.precision import ieee_fp32
 from demosaic.release_models import MODES, checkpoint_path
 from demosaic.restore import load_mode
-from demosaic.spectral_ca import build_spectral
 
 
 def chromatic_observation(seed, channel, size=256):
@@ -55,7 +55,7 @@ def main():
     parser.add_argument("--count", type=int, default=96)
     args = parser.parse_args()
     q, _, _ = load_mode("quality", checkpoint_path("quality"), MODES["quality"].sha256)
-    models = {"Quality": q, **{p.stem: build_spectral(p)[0] for p in args.weights}}
+    models = {"Quality": q, **{p.stem: load_candidate(p)[0] for p in args.weights}}
     rows = []
     wb = torch.tensor([[1.6, 1, 1.7]], device="cuda").expand(2, -1)
     mat = torch.eye(3, device="cuda")[None].expand(2, -1, -1)

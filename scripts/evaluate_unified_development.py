@@ -9,7 +9,7 @@ import numpy as np
 import torch
 from fixed_qualitative import sha
 from train_supported_ca import wire_batch
-from train_unified_gat import native
+from unified_training_data import native
 
 from demosaic.ca_optics import observe
 from demosaic.cfa import pack

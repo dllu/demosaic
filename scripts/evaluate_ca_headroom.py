@@ -14,7 +14,7 @@ from demosaic.data import camera_pair
 from demosaic.precision import ieee_fp32
 from demosaic.release_models import MODES, checkpoint_path
 from demosaic.restore import load_mode
-from demosaic.spectral_ca import build_spectral
+from research_restore import load_candidate
 
 
 def main():
@@ -40,7 +40,7 @@ def main():
     models = {"Quality": quality}
     identities = {"Quality": MODES["quality"].sha256}
     for path in args.checkpoints:
-        models[path.stem] = build_spectral(path)[0]
+        models[path.stem] = load_candidate(path)[0]
         identities[path.stem] = sha(path)
     rows = []
     size = 128

@@ -9,6 +9,7 @@ import numpy as np
 import torch
 from fixed_qualitative import sha
 from PIL import Image, ImageDraw
+from research_restore import candidate_mode
 from scipy.ndimage import gaussian_filter
 
 from demosaic.cfa import PATTERNS, color_indices, mosaic, unpack
@@ -46,7 +47,7 @@ def main():
     )
     args = parser.parse_args()
     models = {"Quality": load_mode("quality", checkpoint_path("quality"), MODES["quality"].sha256)}
-    models.update({p.stem: load_mode("spectral-ca", p, sha(p)) for p in args.weights})
+    models.update({p.stem: load_mode(candidate_mode(p), p, sha(p)) for p in args.weights})
     size = 256
     y, x = np.indices((size, size), dtype="f") / size - 0.5
     rows = []

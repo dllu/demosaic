@@ -216,3 +216,23 @@ def test_flat_field_constraint_folds_into_input_weights():
     impulse[:, :, 6, 6] = 1
     response = model.condition(impulse).reshape(1, 64, 4, 12, 12)
     assert (response - response[:, :, :1]).abs().max() > 0.01
+
+
+def test_blind_bayer_registration_recovers_opposing_color_shifts_for_every_layout():
+    from demosaic.bayer_geometry import measured_color_flow
+    from demosaic.cfa import PATTERNS, color_indices, mosaic
+
+    y, x = torch.meshgrid(torch.arange(96), torch.arange(112), indexing="ij")
+
+    def surface(x, y):
+        return 0.5 + 0.10 * (x * 0.28 + y * 0.14).sin() + 0.12 * (y * 0.30 - x * 0.12).cos()
+
+    image = torch.stack((surface(x - 1, y), surface(x, y), surface(x, y + 1)))
+    colors = torch.stack([color_indices(p) for p in PATTERNS])
+    obs = mosaic(image.expand(4, -1, -1, -1), colors)
+    flow = measured_color_flow(obs, colors, 0)
+    mean = flow[..., 24:-24, 24:-24].mean((-1, -2))
+    truth = mean.new_tensor([1, 0, 0, -1]).expand_as(mean)
+    assert (truth - mean).abs().amax() < 0.45
+    flat = torch.as_tensor([0.18, 0.40, 0.62]).reshape(1, 3, 1, 1).expand(4, 3, 40, 56)
+    assert measured_color_flow(mosaic(flat, colors), colors, 0.01).abs().amax() < 1e-6

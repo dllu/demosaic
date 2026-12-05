@@ -20,6 +20,11 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("contrast", type=Path)
     parser.add_argument("runs", nargs="+")
+    parser.add_argument(
+        "--ifc",
+        action="store_true",
+        help="Also replay registered tower edges at all three noise priors",
+    )
     args = parser.parse_args()
     labels = args.runs
     registry = json.loads(REGISTRY.read_text())
@@ -29,7 +34,7 @@ def main():
         raise ValueError("The independent cab reference bundle changed")
     refs = np.load(bundle)
     scenes = {}
-    for name in ["cab", "platform"]:
+    for name in ["cab", "platform", "ifc"] if args.ifc else ["cab", "platform"]:
         spec = registry["scenes"][name]
         src = registry["sources"][spec["input"]]
         scenes[name] = observation(spec, checked(Path(src["path"]), src["sha256"]))
@@ -38,6 +43,12 @@ def main():
         "platform/station-fit/chain-link-fence",
         "platform/station-fit/overcast-sky",
     ]
+    if args.ifc:
+        keys.extend(
+            f"ifc/{iso}/{reg}"
+            for iso in ("iso700", "iso1600", "iso2500")
+            for reg in ("helipad", "halo", "grid-shift")
+        )
     rows = []
     with torch.inference_mode():
         for label in labels:
@@ -46,7 +57,7 @@ def main():
             default = checkpoint_path(receipt["mode"])
             candidates = (
                 [default]
-                if sha(default) == receipt["checkpoint_sha256"]
+                if default.is_file() and sha(default) == receipt["checkpoint_sha256"]
                 else [
                     p
                     for p in Path("src/demosaic/weights").glob("*.safetensors")
@@ -62,8 +73,11 @@ def main():
                 data = receipt["cases"][key]
                 baseline = np.load(checked(runpath / key / "linear.npy", data["sensor_chw_sha256"]))
                 policy = receipt["policy"].copy()
-                if receipt["mode"] == "spectral-ca":
-                    policy["lens_profile"] = RadialCA(**data["joint_ca"]["profile"])
+                if receipt["mode"] in ("spectral-ca", "unified"):
+                    if receipt["mode"] == "unified":
+                        model.optical_sigma = data["joint_ca"]["blur"]["sigma_rgb_px"]
+                    field = data["joint_ca"]["profile"]
+                    policy["lens_profile"] = RadialCA(**field) if field is not None else None
                 original = policy["overlap"]
                 for overlap in (original, original + 16, original + 32):
                     policy["overlap"] = overlap

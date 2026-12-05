@@ -4,7 +4,7 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from .bayer_geometry import rectified_phases
+from .bayer_geometry import measured_color_flow, rectified_phases
 from .cfa import malvar
 from .pretrained_rgb import RgbRestorationTrunk
 
@@ -45,8 +45,9 @@ def signed_gat(value, shot, read, *, inverse=False):
 class LensEncoder(nn.Module):
     """Estimate smooth red/blue displacements and RGB blur on the detector grid."""
 
-    def __init__(self):
+    def __init__(self, *, measured_flow=False):
         super().__init__()
+        self.measured_flow = measured_flow
         self.encoder = nn.Sequential(
             nn.Conv2d(17, 40, 5, stride=2, padding=2),
             nn.SiLU(),
@@ -65,7 +66,10 @@ class LensEncoder(nn.Module):
 
     def forward(self, z, colors, supplied, available, noise):
         h, w = z.shape[-2:]
-        prior = F.avg_pool2d(supplied, 2)
+        initial = supplied * available
+        if self.measured_flow and torch.any(available < 1):
+            initial = initial + (1 - available) * measured_color_flow(z, colors, noise)
+        prior = F.avg_pool2d(initial if self.measured_flow else supplied, 2)
         detail = z - F.avg_pool2d(z, 5, 1, 2, count_include_pad=False)
         scale = noise + 0.002
         features = torch.cat(
@@ -82,17 +86,17 @@ class LensEncoder(nn.Module):
         estimate = F.interpolate(
             estimate, size=(2 * h, 2 * w), mode="bilinear", align_corners=False
         )
-        flow = supplied * available + estimate[:, :4].tanh() * (4.5 - 3.25 * available)
+        flow = initial + estimate[:, :4].tanh() * (4.5 - 3.25 * available)
         return flow, F.softplus(estimate[:, 4:])
 
 
 class UnifiedGAT(nn.Module):
     """One full-resolution DRUNet-scale restoration, conditioned before its encoder."""
 
-    def __init__(self, *, normalize=True):
+    def __init__(self, *, normalize=True, measured_flow=False):
         super().__init__()
         self.normalize = normalize
-        self.lens = LensEncoder()
+        self.lens = LensEncoder(measured_flow=measured_flow)
         self.backbone = RgbRestorationTrunk(hidden_autocast=True, middle_skip_fp32=True)
         # Embed original CFA phases, four saturation flags and optics into the first feature map.
         self.condition = nn.Conv2d(27, 64 * 4, 3, padding=1, bias=False)

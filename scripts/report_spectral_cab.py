@@ -13,7 +13,7 @@ from review_ca_plaque import edge_metrics, residual_offsets
 from scipy.ndimage import fourier_shift, gaussian_filter
 
 
-def plot_wire_profiles(path, output, entries, sample):
+def plot_wire_profiles(path, output, entries, sample, candidate):
     """Fold the actual green pixels by the local wire phase of the reference."""
     contrast = json.loads(path.read_text())
     source = (
@@ -30,7 +30,7 @@ def plot_wire_profiles(path, output, entries, sample):
             "Noisy ISO 6400": "#939ba5",
             "Quality": "#b64f34",
             "Direct CA": "#9b73a6",
-            "Spectral CA": "#087c78",
+            candidate: "#087c78",
         }
         result = {
             "contrast_receipt_sha256": sha(path),
@@ -83,7 +83,7 @@ def plot_wire_profiles(path, output, entries, sample):
                         average * 100,
                         label=label,
                         color=colors[label],
-                        lw=1.9 if label in ("ISO 100 reference", "Spectral CA") else 1.1,
+                        lw=1.9 if label in ("ISO 100 reference", candidate) else 1.1,
                         linestyle=":" if label == "Noisy ISO 6400" else "-",
                     )
                 result["cases"][case].append(
@@ -99,7 +99,7 @@ def plot_wire_profiles(path, output, entries, sample):
                 )
                 ax.axhline(0, color="#777777", lw=0.5)
             cross_sections[side] = crossing_profiles(panels, phases, window, delta)
-        plot_crossings(cross_sections, path, output)
+        plot_crossings(cross_sections, path, output, candidate)
         fig.supxlabel("Local wire phase in the ISO 100 reference (cycles)")
         fig.supylabel("Green modulation (% of mean exposure)")
         fig.legend(
@@ -158,8 +158,8 @@ def crossing_profiles(panels, phases, window, delta, bins=12):
     }
 
 
-def plot_crossings(rows, receipt, output):
-    labels = ("Noisy ISO 6400", "Quality", "Spectral CA", "ISO 100 reference")
+def plot_crossings(rows, receipt, output, candidate):
+    labels = ("Noisy ISO 6400", "Quality", candidate, "ISO 100 reference")
     fig, axes = plt.subplots(2, len(labels), figsize=(9.2, 4.65), layout="constrained")
     limit = max(
         abs(np.array(r["panels"]["ISO 100 reference"]["mean_green_contrast"])).max()
@@ -203,6 +203,7 @@ def main():
         type=Path,
         help="Plot registered wire profiles from the signed contrast receipt",
     )
+    p.add_argument("--candidate-label", default="Spectral CA")
     args = p.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     ref = CACHE / "references" / sha(REGISTRY)
@@ -210,7 +211,7 @@ def main():
     entries = {
         "Quality": "plaque-v1-quality",
         "Direct CA": "direct-ca-v1-release",
-        "Spectral CA": args.run,
+        args.candidate_label: args.run,
     }
     runs = {k: CACHE / "runs" / r for k, r in entries.items()}
     receipts = {k: json.loads((r / "receipt.json").read_text()) for k, r in runs.items()}
@@ -228,7 +229,7 @@ def main():
             return im.convert("RGB")
 
     if args.contrast:
-        plot_wire_profiles(args.contrast, args.output, entries, sample)
+        plot_wire_profiles(args.contrast, args.output, entries, sample, args.candidate_label)
 
     rows = []
     for side in ("left", "right"):

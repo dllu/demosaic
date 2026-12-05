@@ -75,11 +75,11 @@ def measure(image, truth):
     }
 
 
-def ca_panel(model, binding, out, *, spectral=False):
-    label = "Spectral CA" if spectral else "Direct CA"
+def ca_panel(model, binding, out, *, spectral=False, unified=False):
+    label = "Unified GAT" if unified else "Spectral CA" if spectral else "Direct CA"
 
     def predict(raw, field, colors, wb, shot, read, matrix):
-        if not spectral:
+        if not (spectral or unified):
             return model(raw, field, colors, wb, shot, read)
         model.set_noise(shot, read)
         packed = pack(raw[:, None])
@@ -124,6 +124,8 @@ def ca_panel(model, binding, out, *, spectral=False):
                 predictions["Direct then geometric"] = torch.from_numpy(
                     geometric(image.numpy(), (0, 0), roi, raw.shape, w)
                 )
+        if unified:
+            predictions["Blind optics"] = predict(raw.cuda()[None], None, *args, matrix)[0].cpu()[:, 16:-16, 16:-16]
         gt = item["target"][:, 16:-16, 16:-16]
         row = {k: v for k, v in item.items() if k not in ("raw", "target")}
         row["metrics"] = {k: measure(im, gt) for k, im in predictions.items()}
@@ -204,8 +206,10 @@ def ca_panel(model, binding, out, *, spectral=False):
             label: pred,
             "Zero field": zero,
         }
+        if unified:
+            estimates["Blind optics"] = predict(raw, None, colors, wb, shot, read, matrix)[0].cpu()
         sharp_scores = {}
-        if spectral:
+        if spectral or unified:
             sharp_raw, *_, sharp = observe(
                 torch.from_numpy(canvas).cuda()[None],
                 torch.Generator(device="cuda").manual_seed(seed),
@@ -244,7 +248,10 @@ def ca_panel(model, binding, out, *, spectral=False):
 
     report = {
         "checkpoint": binding,
-        "initialization": "Quality backbone and new measurement path" if spectral else "random",
+        "initialization": (
+            "DRUNet teacher transfer and fitted sensor and RGB projections" if unified
+            else "Quality backbone and new measurement path" if spectral else "random"
+        ),
         "quality_control_sha256": MODES["quality"].sha256,
         "manifest_sha256": cfg["manifest_sha256"],
         "matched32": means(rows),
@@ -253,7 +260,7 @@ def ca_panel(model, binding, out, *, spectral=False):
         "rows": rows,
         "fresh_rows": fresh_rows,
     }
-    if spectral:
+    if spectral or unified:
         report["sharp_target_sigma_subtract"] = 0.45
         report["sharp_fresh128"] = means(
             [r for r in fresh_rows if r["kind"] == "photo"], "sharp_target_metrics"
@@ -262,7 +269,39 @@ def ca_panel(model, binding, out, *, spectral=False):
             [r for r in fresh_rows if r["kind"] == "procedural"], "sharp_target_metrics"
         )
     (out / "optical.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    if unified:
+        write_triplet_provenance(out, report)
     print({k: report[k] for k in ("matched32", "fresh128", "procedural48")}, flush=True)
+
+
+def write_triplet_provenance(out, report):
+    rows = []
+    for index, case in enumerate(report["rows"][:2], 1):
+        name = f"target-{index}.png"
+        x, y = case["origin_xy"]
+        camera = case["camera"]
+        rows.append(
+            {
+                "image": name,
+                "sha256": sha(out / name),
+                "source_id": case["source_id"],
+                "source_xywh": case["source_xywh"],
+                "detector_xywh": [x + 16, y + 16, 96, 96],
+                "model_input_xywh": [16, 16, 96, 96],
+                "noise": {k: camera[k] for k in ("shot", "read")},
+                "display_ev": 0,
+                "pattern": camera["pattern"],
+                "checkpoint_sha256": report["checkpoint"]["sha256"],
+            }
+        )
+    record = {
+        "optical_sha256": sha(out / "optical.json"),
+        "reference": "Exact integrated RGB from a held-out QI photograph and simulated sensor. "
+        "All native columns share white balance, color matrix and sRGB transfer. "
+        "The noisy column uses Malvar interpolation.",
+        "rows": rows,
+    }
+    (out / "triplets.json").write_text(json.dumps(record, indent=2) + "\n")
 
 
 def main():
@@ -271,14 +310,21 @@ def main():
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--step", type=int, required=True)
-    parser.add_argument("--spectral", action="store_true")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--spectral", action="store_true")
+    group.add_argument("--unified", action="store_true")
     parser.add_argument(
         "--primary-cache", type=Path, help="Resume hash-bound per-batch fixed-panel measurements"
     )
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     torch.set_num_threads(2)
-    if args.spectral:
+    if args.unified:
+        from demosaic.unified_inference import load_unified
+
+        digest = sha(args.checkpoint)
+        model, _, _ = load_unified(args.checkpoint, digest)
+    elif args.spectral:
         from demosaic.spectral_ca import build_spectral
 
         model, _ = build_spectral(args.checkpoint)
@@ -315,6 +361,8 @@ def main():
                         )
                     ),
                 ]
+                if args.unified:
+                    sources += [package / n for n in ("unified_gat.py", "bayer_geometry.py", "pretrained_rgb.py", "cfa.py", "unified_inference.py")]
                 if args.spectral and model.measurements.support is not None:
                     sources.append(package / "spectral_support.py")
                 if args.spectral and model.direct_inverse is not None:
@@ -333,7 +381,9 @@ def main():
                     args.primary_cache / hashlib.sha256(json.dumps(identity).encode()).hexdigest()
                 )
             report = primary(
-                model if args.spectral else CanonicalAdapter(model), args.output, cache=cache
+                model if args.spectral or args.unified else CanonicalAdapter(model),
+                args.output,
+                cache=cache,
             )
             report.update(
                 checkpoint=binding, precision="CUDA IEEE FP32", seconds=time.monotonic() - start
@@ -341,7 +391,7 @@ def main():
             (args.output / "primary.json").write_text(json.dumps(report, indent=2) + "\n")
             print(report["means"], flush=True)
         else:
-            ca_panel(model, binding, args.output, spectral=args.spectral)
+            ca_panel(model, binding, args.output, spectral=args.spectral, unified=args.unified)
 
 
 if __name__ == "__main__":

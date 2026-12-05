@@ -28,7 +28,7 @@ def main():
         j = json.loads(file.read_text())
         mode = j["mode"]
         path = checkpoint_path(mode)
-        if sha(path) != j["checkpoint_sha256"]:
+        if not path.is_file() or sha(path) != j["checkpoint_sha256"]:
             choices = [
                 f
                 for f in Path("src/demosaic/weights").glob("*.safetensors")
@@ -71,6 +71,17 @@ def main():
                 rdir = CACHE / "runs" / label / key
                 ref[label] = np.load(checked(rdir / "linear.npy", row["sensor_chw_sha256"]))
                 options = run["policy"].copy()
+                if run["mode"] == "unified":
+                    from demosaic.unified_inference import camera_prior
+
+                    field, binding = camera_prior(path, clean.shape, row["joint_ca"]["prior"])
+                    if (
+                        binding["profile"] is not None
+                        and json.loads(json.dumps(binding["profile"])) != row["joint_ca"]["profile"]
+                    ):
+                        raise ValueError(f"Embedded lens metadata changed for {key}")
+                    options["lens_profile"] = field
+                    net.optical_sigma = row["joint_ca"]["blur"]["sigma_rgb_px"]
                 if run["mode"] == "spectral-ca":
                     data = row["joint_ca"]["profile"]
                     cls = RadialCA

@@ -1,0 +1,143 @@
+"""Compare native plaque RGB profiles with equally calibrated post-demosaic correction."""
+
+import argparse
+import json
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import tifffile
+import torch
+from fixed_qualitative import CACHE, REGISTRY, checked, display, sha
+from PIL import Image
+from report_fixed_qualitative import board
+from review_ca_plaque import edge_metrics
+
+from demosaic.ca_edges import geometric
+from demosaic.lateral_ca import RadialCA
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("label")
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    args.output.mkdir(exist_ok=True, parents=True)
+    source = Path("docs/comparisons/celebration/metrics.json")
+    historical = json.loads(source.read_text())
+    control = checked(
+        Path(".cache/DSCF3689-celebration/DSCF3689-quality-linear.tiff"),
+        historical["parent_tiff_sha256"],
+    )
+    meta = json.loads(control.with_suffix(".json").read_text())
+    assert meta["checkpoint_sha256"] == historical["checkpoint_sha256"]
+    canvas = tifffile.memmap(control)
+    spec = json.loads(REGISTRY.read_text())["scenes"]["plaque"]["regions"]["celebration"]
+    key = "plaque/plaque-fit/celebration"
+    curves, panels, bindings = {}, {}, {}
+    for title, label in [("Optical Joint", "ca-optical-joint-v1"), ("Unified GAT", args.label)]:
+        run = CACHE / "runs" / label
+        receipt = json.loads((run / "receipt.json").read_text())
+        case = receipt["cases"][key]
+        assert (
+            receipt["registry_sha256"] == sha(REGISTRY)
+            and case["sensor_xywh"] == spec["sensor_xywh"]
+        )
+        assert {k: meta[k] for k in ("shot", "read")} == case["noise"]
+        curves[title] = np.load(checked(run / key / "linear.npy", case["sensor_chw_sha256"]))
+        panels[title] = Image.open(checked(run / key / "restored.png", case["png_sha256"]))
+        bindings[title] = {
+            "checkpoint": receipt["checkpoint_sha256"],
+            "output": case["sensor_chw_sha256"],
+            "prior": case["joint_ca"],
+        }
+    x, y, w, h = spec["sensor_xywh"]
+    pad = 24
+    raw = (
+        np.asarray(canvas[y - pad : y + h + pad, x - pad : x + w + pad])
+        .transpose(2, 0, 1)
+        .astype("f")
+    )
+    raw *= meta["linear_headroom"] / 65535
+    wb = np.array(meta["raw_metadata"]["white_balance"])
+    matrix = np.array(meta["raw_metadata"]["camera_to_srgb"])
+    for name, cal in [
+        ("Quality + refined CA", historical["joint_receipt"]["joint_ca"]["profile"]),
+        ("Quality + EXIF CA", case["joint_ca"]["profile"]),
+    ]:
+        curves[name] = geometric(
+            raw, (x - pad, y - pad), (x, y, w, h), canvas.shape[:2], RadialCA(**cal)
+        )
+        panels[name] = display(torch.from_numpy(curves[name]), wb, matrix, case["display_ev"])
+        bindings[name] = {
+            "checkpoint": meta["checkpoint_sha256"],
+            "output_sha256": sha(control),
+            "prior": cal,
+        }
+    ref = CACHE / "references" / sha(REGISTRY)
+    filename = "plaque/celebration/camera-jpeg.png"
+    jp = checked(ref / filename, json.loads((ref / "hashes.json").read_text())[filename])
+    panels["Camera JPEG"] = Image.open(jp)
+    board(
+        args.output / "plaque.png",
+        [
+            (
+                "DSCF3689   native sensor pixels   RAW +2 EV",
+                [
+                    (name, panels[name])
+                    for name in ("Quality + EXIF CA", "Unified GAT", "Camera JPEG")
+                ],
+            )
+        ],
+    )
+    star = spec["star_profile"]
+    row = star["row_in_crop"]
+    columns = np.array(historical["profile_grid_x"])
+    profiles, edges = {}, {}
+    names = ["Quality + EXIF CA", "Optical Joint", "Unified GAT"]
+    fig, axes = plt.subplots(
+        len(names), 1, figsize=(9, 5.6), sharex=True, sharey=True, layout="constrained"
+    )
+    for name, im in curves.items():
+        profiles[name] = (im[:, row, columns] * wb[:, None]).tolist()
+        edges[name] = {
+            r: [
+                edge_metrics(im, r, center, half, sign)
+                for center, halves in zip(star["centers_in_crop"], star["dark_window_distances"])
+                for sign, half in zip((-1, 1), halves)
+            ]
+            for r in (row, *star["verification_rows"])
+        }
+    for ax, name in zip(axes, names):
+        for signal, color, title in zip(profiles[name], ("#a53529", "#28754e", "#2e5ba0"), "RGB"):
+            ax.plot(x + columns, signal, color=color, lw=1.3, label=title)
+        ax.set_title(name, loc="left", fontsize=10)
+        ax.set_ylabel("Linear signal")
+        ax.grid(alpha=0.18)
+    axes[0].legend(ncol=3, fontsize=8)
+    axes[-1].set_xlabel(f"Sensor column, row {row + y}")
+    fig.savefig(args.output / "star-profiles.png", dpi=145)
+    plt.close(fig)
+    record = {
+        "registry_sha256": sha(REGISTRY),
+        "jpeg_sha256": sha(jp),
+        "control_receipt": sha(source),
+        "bindings": bindings,
+        "sensor_xywh": spec["sensor_xywh"],
+        "display_ev": case["display_ev"],
+        "noise": case["noise"],
+        "white_balance": wb.tolist(),
+        "camera_to_srgb": matrix.tolist(),
+        "columns": (x + columns).tolist(),
+        "sensor_row": y + row,
+        "profiles": profiles,
+        "edges": edges,
+        "png_sha256": sha(args.output / "plaque.png"),
+    }
+    (args.output / "plaque-profiles.json").write_text(
+        json.dumps(record, indent=2, allow_nan=False) + "\n"
+    )
+
+
+if __name__ == "__main__":
+    main()

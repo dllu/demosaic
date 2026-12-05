@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 import torch
 from fixed_qualitative import sha
+from research_restore import load_candidate
 
 from demosaic.ca_direct import load_direct
 from demosaic.cfa import PATTERNS, color_indices, mosaic, unpack
@@ -16,7 +17,6 @@ from demosaic.data import camera_pair
 from demosaic.precision import ieee_fp32
 from demosaic.release_models import DIRECT_CA_SHA256, MODES, checkpoint_path
 from demosaic.restore import load_mode
-from demosaic.spectral_ca import build_spectral
 
 
 def powers(images, truth):
@@ -71,9 +71,13 @@ def main():
     seed = 763411
     rng = np.random.default_rng(seed)
     ids = rng.choice(sorted(candidates.keys() - used), args.count, replace=False)
-    models = {f.stem: build_spectral(f)[0] for f in args.weights}
+    models = {f.stem: load_candidate(f)[0] for f in args.weights}
     if args.decoder_views is not None:
         for model in models.values():
+            if not hasattr(model, "paired_views"):
+                raise ValueError(
+                    "Only models with a paired photographic decoder support --decoder-views"
+                )
             model.paired_views = args.decoder_views == 2
     cached = {}
     direct = None

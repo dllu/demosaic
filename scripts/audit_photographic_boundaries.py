@@ -10,13 +10,13 @@ import torch
 from audit_spectral_leakage import run_model, scores
 from fixed_qualitative import sha
 from PIL import Image, ImageDraw
+from research_restore import load_candidate
 from scipy.ndimage import gaussian_filter
 
 from demosaic.cfa import PATTERNS, color_indices
 from demosaic.precision import ieee_fp32
 from demosaic.release_models import MODES, checkpoint_path
 from demosaic.restore import load_mode
-from demosaic.spectral_ca import build_spectral
 
 
 def main():
@@ -36,7 +36,7 @@ def main():
     rng = np.random.default_rng(417930)
     chosen = rng.choice(len(records), 2 * args.count, replace=False)
     base_model, _, _ = load_mode("quality", checkpoint_path("quality"), MODES["quality"].sha256)
-    models = {"Quality": base_model, **{w.stem: build_spectral(w)[0] for w in args.checkpoints}}
+    models = {"Quality": base_model, **{w.stem: load_candidate(w)[0] for w in args.checkpoints}}
 
     def patch(record):
         path = manifest.parent / record["cache"]

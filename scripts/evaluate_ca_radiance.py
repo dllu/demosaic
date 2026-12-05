@@ -17,7 +17,8 @@ from demosaic.color import render
 from demosaic.precision import ieee_fp32
 from demosaic.release_models import MODES, checkpoint_path
 from demosaic.restore import load_mode
-from demosaic.spectral_ca import build_spectral, rectified_phases
+from demosaic.bayer_geometry import rectified_phases
+from research_restore import load_candidate
 
 
 def main():
@@ -31,7 +32,7 @@ def main():
         help="Measure transfer and error against sharp green targets by frequency band",
     )
     args = p.parse_args()
-    endpoints = {f.stem: build_spectral(f)[0] for f in args.checkpoints}
+    endpoints = {f.stem: load_candidate(f)[0] for f in args.checkpoints}
     direct, direct_sha = load_direct(checkpoint_path("direct-ca"), "cuda")
     identities = {f.stem: sha(f) for f in args.checkpoints}
     identities.update({"Q + geometric": MODES["quality"].sha256, "Direct CA": direct_sha})
