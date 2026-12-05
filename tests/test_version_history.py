@@ -159,3 +159,11 @@ def test_spectral_endpoint_binds_parent_and_all_standard_panels(endpoint):
     )
     assert len(points) == 1 and points[0] in registry["points"]
     assert all(source in registry["sources"] for source in sources)
+
+
+@pytest.mark.parametrize("endpoint", list(history.NATIVE_SENSOR_ENDPOINTS))
+def test_native_sensor_endpoint_binds_measured_panels_and_training_sources(endpoint):
+    points, sources = history.collect_native_sensor(endpoint)
+    registry = json.loads((history.REPO / "docs/results" / f"version-PSNR-history-corpus-v{history.CORPUS_REGISTRY_VERSION}.json").read_text())
+    assert points[0] in registry["points"]
+    assert all(entry in registry["sources"] for entry in sources)

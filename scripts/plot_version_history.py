@@ -13,10 +13,14 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 MODEL_SELECTION = REPO / "configs/current-model.json"
-CORPUS_REGISTRY_VERSION = 31
+CORPUS_REGISTRY_VERSION = 32
+NATIVE_SENSOR_ENDPOINTS = {
+    "packed-parent-7500": ("Packed sensor 7.5k", "comparisons/unified-frame/native-sensor.md"),
+    "native-frame-warm-2500": ("Native attention +2.5k", "comparisons/unified-frame/native-attention.md"),
+}
 NATIVE_CORPUS_STEPS = (1000, 5000, 18_000, 50_000, 100_000)
 COVERAGE_NOTE = (
-    "**Coverage reviewed December 5, 2026.** Both 64,000-update sensor-frame networks have photo and camera panels, independent SNR and native controls. The [window-attention model](comparisons/unified-frame/README.md) and [green cross-spectrum model](comparisons/unified-frame/spectrum.md) share training through update 33,000. The [finite-material training comparison](comparisons/unified-frame/factorial.md) includes the fixed photo and camera panels for the trained endpoint and both matched trajectory controls. Six preceding [DRUNet-scale signed-GAT endpoints](comparisons/unified-physics/README.md) have fixed photo and measured camera panels with internally estimated CA and blur. The separate [paired lens fit](results/unified-lens-pairs-v1/README.md) has optical and native evaluations only. Both [single-view optical inverse endpoints](comparisons/ca-optical-inverse/README.md) have all three primary panels. They compare a trained optical readout and a jointly tuned photographic decoder. Four trained [texture-support models](comparisons/spectral-support/README.md) and their [boundary-aware composition](comparisons/spectral-boundary/README.md) include fixed photo and camera scores, repeat-exposure SNR and texture-boundary controls. The four earlier trained [Spectral CA endpoints and their measured-color inference comparison](comparisons/spectral-ca/README.md) have all three standard panels and separate calibrated optics and wire measurements. The [standalone Direct CA model](comparisons/direct-ca/README.md) "
+    "**Coverage reviewed December 5, 2026.** The [native attention warm start](comparisons/unified-frame/native-attention.md) adds native spectral inputs to the trained frame model. The [7,500-update packed sensor control](comparisons/unified-frame/native-sensor.md) has full photo and measured-camera panels from training its restoration trunk from scratch. Both 64,000-update sensor-frame networks have photo and camera panels, independent SNR and native controls. The [window-attention model](comparisons/unified-frame/README.md) and [green cross-spectrum model](comparisons/unified-frame/spectrum.md) share training through update 33,000. The [finite-material training comparison](comparisons/unified-frame/factorial.md) includes the fixed photo and camera panels for the trained endpoint and both matched trajectory controls. Six preceding [DRUNet-scale signed-GAT endpoints](comparisons/unified-physics/README.md) have fixed photo and measured camera panels with internally estimated CA and blur. The separate [paired lens fit](results/unified-lens-pairs-v1/README.md) has optical and native evaluations only. Both [single-view optical inverse endpoints](comparisons/ca-optical-inverse/README.md) have all three primary panels. They compare a trained optical readout and a jointly tuned photographic decoder. Four trained [texture-support models](comparisons/spectral-support/README.md) and their [boundary-aware composition](comparisons/spectral-boundary/README.md) include fixed photo and camera scores, repeat-exposure SNR and texture-boundary controls. The four earlier trained [Spectral CA endpoints and their measured-color inference comparison](comparisons/spectral-ca/README.md) have all three standard panels and separate calibrated optics and wire measurements. The [standalone Direct CA model](comparisons/direct-ca/README.md) "
     "has all three standard panels at zero supplied CA, alongside separate calibrated optical tests. Corpus 20k and Corpus 100k have "
     "completed the fixed photo and both camera panels. The [packed-Bayer research models](packed-unfolded-review.md) also have all three panels. "
     "The [native nine-block Corpus checkpoints](native-corpus-100k.md) have fixed photo and camera measurements at 1,000, 5,000, 18,000, 50,000 and 100,000 updates. "
@@ -1282,6 +1286,48 @@ def collect_direct_ca(endpoint="direct-ca-v1"):
     return [point], evidence
 
 
+def collect_native_sensor(endpoint, *, original_weights=False):
+    label, report = NATIVE_SENSOR_ENDPOINTS[endpoint]
+    directory = REPO / "docs/results" / endpoint
+    training, checkpoint = (directory / n for n in ("training.json", "checkpoint.json"))
+    run, bound = (json.loads(p.read_text()) for p in (training, checkpoint))
+    primary = directory / "primary.json"
+    result, rows = read_canonical_primary(primary)
+    sources = directory / "training-source.tar.xz"
+    fixed = directory / "fixed-run.json"
+    native = json.loads(fixed.read_text())
+    inspected = bound["checkpoint_sha256"]
+    assert run["experiment"] == endpoint
+    assert inspected == run["checkpoint_sha256"] == native["checkpoint_sha256"]
+    assert result["checkpoint"]["sha256"] == inspected
+    assert int(bound["metadata"]["step"]) == run["step"] == result["checkpoint"]["step"]
+    assert bound["metadata"]["weights"] == result["checkpoint"]["weights"] == "EMA"
+    assert len(native["cases"]) == 37 and run["examples"] == sum(run["counts"].values())
+    assert digest(training) == bound["training_receipt_sha256"]
+    assert digest(sources) == bound["training_source_sha256"]
+    with tarfile.open(sources) as file:
+        code = {Path(name).name: hashlib.sha256(file.extractfile(name).read()).hexdigest()
+                for name in file.getnames()}
+    assert code == run["binding"]["sources"]
+    if original_weights:
+        assert digest(Path(bound["archive"])) == inspected
+    point = {
+        "version": None, "endpoint": endpoint, "label": label, "step": run["step"],
+        "checkpoint_sha256": inspected, "source": str(primary.relative_to(directory.parent)),
+        "report": report, "inference_policy": "Standalone signed-GAT EMA, blind optics, CUDA IEEE FP32",
+        "photo_srgb_PSNR": result["means"]["photo"], "known_CFA_PSNR": result["means"]["known"],
+        "unseen_CFA_PSNR": result["means"]["unseen"],
+        "evaluation_metadata": {
+            stage: {"canonical_inputs_sha256": result["canonical_sha256"],
+                    "observations_per_model": count, "precision": result["precision"]}
+            for stage,count in result["counts"].items()
+        },
+    }
+    evidence = [{"path": str(p.relative_to(REPO)), "sha256": digest(p), "endpoints": [endpoint],
+                 "report": report} for p in (primary,rows,training,checkpoint,sources,fixed)]
+    return [point], evidence
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -1313,7 +1359,7 @@ def main():
         for version in range(CORPUS_REGISTRY_VERSION - 1, 0, -1):
             previous = registry_dir / f"version-PSNR-history-corpus-v{version}.json"
             if previous.exists():
-                if version in (22, 23, 24, 25, 26, 27, 28, 29, 30):
+                if 22 <= version < CORPUS_REGISTRY_VERSION:
                     historical = json.loads(previous.read_text())
                     present = {
                         point["endpoint"] for point in historical["points"] if "endpoint" in point
@@ -1323,6 +1369,10 @@ def main():
                             new_points, new_sources = collect_direct_ca(endpoint)
                             historical["points"].extend(new_points)
                             historical["sources"].extend(new_sources)
+                    for endpoint in (e for e in NATIVE_SENSOR_ENDPOINTS if e not in present):
+                        new_points, new_sources = collect_native_sensor(endpoint)
+                        historical["points"].extend(new_points)
+                        historical["sources"].extend(new_sources)
                     historical["coverage_note"] = COVERAGE_NOTE
                     destination.write_text(json.dumps(historical, indent=2, allow_nan=False) + "\n")
                 else:
@@ -1380,6 +1430,10 @@ def main():
             direct_points, direct_evidence = collect_direct_ca(endpoint)
             points.extend(direct_points)
             evidence.extend(direct_evidence)
+        for endpoint in NATIVE_SENSOR_ENDPOINTS:
+            new_points, new_sources = collect_native_sensor(endpoint, original_weights=True)
+            points.extend(new_points)
+            evidence.extend(new_sources)
         label = endpoint_label(working_reference(points, selection, args.preferred_version))
         result = {
             "coverage_note": COVERAGE_NOTE,
@@ -1458,7 +1512,7 @@ def main():
                 p
                 for p in points
                 if p["version"] not in (72, 73)
-                and not p["endpoint"].startswith(("packed-unfolded-", "direct-ca-", "spectral-ca-", "ca-optical-", "unified-physics-", "unified-frame-"))
+                and not p["endpoint"].startswith(("packed-unfolded-", "direct-ca-", "spectral-ca-", "ca-optical-", "unified-physics-", "unified-frame-", "native-frame-", "packed-sensor-", "packed-parent-", "packed-camera-", "packed-prox-", "prox-only-", "camera-stem-", "calibrated-camera-"))
             ]
         )
         photo, camera = axes[row]

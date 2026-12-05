@@ -9,6 +9,7 @@
 
 | Review | Relevant outcome |
 | --- | --- |
+| [Packed sensor 7.5k and learned update at 5.5k](comparisons/unified-frame/native-sensor.md#what-the-learned-detector-update-preserves) | The learned update reduces speck depth. Both forks still lose crossings under grain on both cab crops. [Both priors and camera JPEGs](results/packed-parent-7500/cab.png) |
 | [Native attention warm start, 2,500 updates](comparisons/unified-frame/native-attention.md) | Left 5.4/3.4% and right 46.3/12.1% under nominal ISO 6400. The post remains clear while most left intersections disappear. |
 | [Green-spectrum DRUNet, matched 64k trajectory](comparisons/unified-frame/spectrum.md) | Left 8.0/7.8% and right 46.4/29.9% at nominal ISO 6400. Its learned spectrum contribution on the left is below 0.3 percentage point. [Native comparison and ablation](results/unified-frame-spectrum-v9/controls/spectrum-native.png) |
 | [Window-attention DRUNet, 64,000 updates](comparisons/unified-frame/README.md#completed-a100-run) | Left 8.6/7.1% and right 46.1/29.1% at nominal ISO 6400. The separate station fit gives higher contrast. [Native cab and camera references](results/unified-frame-v7/cab.png) |

@@ -1,0 +1,10 @@
+# Separate Bayer-noise transfer from optical signal recovery
+
+Recorded: 2026-12-05T13:48:53-08:00 (America/Los_Angeles).
+
+
+At the 5,500-update checkpoint, switching the detector rule while holding the entire proposal network fixed showed that the learned update transmits less independent detector noise and retains the green grating response. Its gain on a clean edge is higher. Opponent-color response falls, the cab still contains dark pinpricks and the full model remains noisy on flat fields. Early and later matched scratch trials also found a quality cost to simply doubling the learning rate. [Detector measurements and native crops](../docs/comparisons/unified-frame/native-sensor.md#what-the-learned-detector-update-preserves)
+
+The native attention warm start gained 0.915 dB on known cameras and 0.301 dB on unseen cameras over V7 but lost the second direction in the cab. The packed control completed the identical 427-photo and measured-camera panels at 7,500 updates. Its native comparisons retain grain on the platform, cab and exact photographic targets. Both use full IEEE FP32 T4 evaluations with independent GB10 replays on shared observations. The separate repeat-exposure SNR and further trajectory reviews are in progress. [Attention endpoint](../docs/comparisons/unified-frame/native-attention.md) · [Packed control](../docs/comparisons/unified-frame/native-sensor.md#complete-panels-for-the-matched-packed-control) · [Source-bound history chart](../docs/performance-history.md) · [Platform review](../docs/gfx-qualitative.md) · [Cab review](../docs/gfx-green-mesh.md)
+
+The 33M calibrated donor's ordinary ADC-only results improve by accounting for detector consistency. With supplied optical displacement the raw native-site correction degraded fidelity. Projecting through the lens before computing the censored residual retained the gain. The implementation accepts mixed stochastic and noiseless batches. [Optical controls](../docs/comparisons/unified-frame/native-sensor.md#quantization-only-observations)

@@ -41,6 +41,7 @@ class CameraStemGAT(FrameUnifiedGAT):
         self.saturation_cutoff = 1 - 0.5 / 65535
         self.optical_sigma = None
         self.sensor_frame_geometry = True
+        self.project_noiseless = False
         self.register_buffer("radiometry", None, persistent=False)
 
     def set_radiometry(self, knots):
@@ -168,4 +169,17 @@ class CameraStemGAT(FrameUnifiedGAT):
         finally:
             if handle is not None:
                 handle.remove()
-        return black + span * prediction[..., :h, :w], latent[0] if latent else None
+        restored = black + span * prediction[..., :h, :w]
+        if self.project_noiseless:
+            # Ordinary RAW inference supplies scalar camera noise. Avoid both a
+            # host/GPU synchronization and an optical forward pass in that case.
+            scalar_profile = isinstance(self.shot, (int, float)) and isinstance(
+                self.read, (int, float)
+            )
+            if not scalar_profile or self.shot == self.read == 0:
+                from .noiseless_optics import noiseless_projection
+
+                restored = noiseless_projection(
+                    restored, packed, colors, metadata[:, :3].exp2(), flow, blur, cutoff, shot, read
+                )
+        return restored, latent[0] if latent else None

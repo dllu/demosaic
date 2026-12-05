@@ -298,6 +298,7 @@ def test_camera_photometric_coordinates_depend_only_on_noise_and_survive_export(
             "step": "0",
             "weights": "EMA donor initialization",
             "sensor_radiometry": json.dumps(knots),
+            "adc_projection": "registered",
             "color_gate": "green-consensus",
             "donor": "9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09",
         },
@@ -305,6 +306,7 @@ def test_camera_photometric_coordinates_depend_only_on_noise_and_survive_export(
     with path.open("rb") as f:
         digest = hashlib.file_digest(f, "sha256").hexdigest()
     loaded = load_unified(path, digest, "cpu")[0]
+    assert loaded.project_noiseless
     torch.testing.assert_close(loaded.radiometry, m.radiometry)
     # Measured exposure changes elsewhere in the tile must not renormalize the input stem.
     signal = torch.rand(1, 4, 26, 30).repeat(2, 1, 1, 1) * 0.12
@@ -346,3 +348,31 @@ def test_training_detector_tails_preserve_adc_and_share_changes_across_counterfa
     args.update(shot=torch.zeros(4), read=torch.zeros(4), raw=raw.clone())
     cal.apply(args, gen)
     assert torch.equal(args["raw"], raw)
+
+
+def test_registered_adc_is_censored_and_skips_stochastic_exposures():
+    from demosaic.cfa import mosaic
+    from demosaic.noiseless_optics import noiseless_projection
+
+    torch.manual_seed(123)
+    proposal = torch.rand(3, 3, 18, 22)
+    colors = torch.stack([color_indices(p) for p in ("RGGB", "BGGR", "GRBG")])
+    raw = mosaic(proposal, colors).clone()
+    raw[0] *= 0.73
+    raw[1:] = 0.09
+    raw[0, 2:, 3, 5] = 0.65
+    wb = torch.ones(3, 3)
+    flow = torch.zeros(3, 4, 18, 22)
+    blur = torch.zeros(3, 3, 1, 1)
+    cutoff = torch.tensor([1., 1., .64999, .64999]).reshape(1, 4, 1, 1)
+    shot = torch.tensor([0., 0.001, 0.]).reshape(3, 1, 1, 1)
+    read = torch.tensor([0., 0., 0.00001]).reshape_as(shot)
+    proposal.requires_grad_()
+    result = noiseless_projection(proposal, raw, colors, wb, flow, blur, cutoff, shot, read)
+    torch.testing.assert_close(result[1:], proposal[1:], atol=0, rtol=0)
+    observed = mosaic(result, colors)[0]
+    valid = (raw[0] < cutoff[0]) & (raw[0] > 1 / 65535)
+    torch.testing.assert_close(observed[valid], raw[0][valid], atol=3e-6, rtol=1e-6)
+    assert (observed[~valid] >= cutoff[0].expand_as(observed)[~valid] - 3e-6).all()
+    result.square().mean().backward()
+    assert torch.isfinite(proposal.grad).all()

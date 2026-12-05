@@ -67,6 +67,10 @@ def load_unified(path, expected_sha256, device=None):
             normalize=metadata.get("coordinates") == "noise-scaled",
             measured_flow=metadata.get("blind_geometry") == "bayer-gradients",
         )
+    if "adc_projection" in metadata:
+        if metadata["architecture"] != "CameraStemGAT" or metadata["adc_projection"] != "registered":
+            raise ValueError("Unknown unified noiseless projection")
+        model.project_noiseless = True
     if "sensor_radiometry" in metadata:
         if metadata["architecture"] != "CameraStemGAT":
             raise ValueError("The radiometric table requires the calibrated sensor projection")

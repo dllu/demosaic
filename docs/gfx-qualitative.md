@@ -5,6 +5,7 @@
 **Review map updated December 5, 2026.** This page retains checkpoint-specific
 historical boards. Use these reports for the current completed comparisons:
 
+- The packed 7,500-update control leaves dark specks in the sky, grain on the fence and soft leaf interiors. [Station crops](results/packed-parent-7500/platform.png) · [Evaluation](comparisons/unified-frame/native-sensor.md#complete-panels-for-the-matched-packed-control)
 - The 2,500-update native attention warm start retains the main platform fence and smooth overcast sky. Small truss openings and leaf interiors stay soft. [Platform comparison](results/native-frame-warm-2500/platform.png) · [Full native review](comparisons/unified-frame/native-attention.md)
 
 - The 64k green-spectrum model preserves the platform fence diamonds, building outlines and smooth overcast sky. Faint cab crossings remain incomplete. [Native platform](results/unified-frame-spectrum-v9/platform.png) · [Matched attention and spectrum ablation](comparisons/unified-frame/spectrum.md)

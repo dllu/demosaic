@@ -207,6 +207,10 @@ def main():
         action="store_true",
         help="Initialize the complete native trunk and sensor measurement projection from Quality",
     )
+    ap.add_argument(
+        "--registered-adc", action="store_true",
+        help="Use the calibrated optical residual on noise-free predictions",
+    )
     ap.add_argument("--peak-lr", type=float, help="Peak AdamW learning rate before cosine decay")
     ap.add_argument("--max-grad-norm", type=float, default=2.0)
     ap.add_argument(
@@ -226,6 +230,8 @@ def main():
         help="Signed dark-site tail calibration fitted on the paired training bank",
     )
     a = ap.parse_args()
+    if a.registered_adc and not a.warm_camera:
+        ap.error("Registered ADC projection requires the camera-initialized sensor model")
     if a.sensor_radiometry and not a.warm_camera:
         ap.error("Use the camera-initialized sensor stem with a radiometry calibration")
     if a.snapshot_every < 500 or a.snapshot_every % 500:
@@ -300,6 +306,9 @@ def main():
             "sensor_radiometry": json.dumps(knots),
             "sensor_radiometry_sha256": sha(a.sensor_radiometry),
         }
+    if a.registered_adc:
+        net.project_noiseless = True
+        radiometry["adc_projection"] = "registered"
     architecture = type(net).__name__
     parent = Path("src/demosaic/weights/unified-gat-frame.safetensors")
     if sha(parent) != "e5919cb653d15a893094201e0de126487fd7f6028a2a9fb12f5eca64d75c6c53":
@@ -379,6 +388,8 @@ def main():
     if a.sensor_tails:
         binding["sensor_tail_calibration"] = sha(a.sensor_tails)
         binding["sources"]["sensor_tail_training.py"] = sha(source / "sensor_tail_training.py")
+    if a.registered_adc:
+        binding["sources"]["noiseless_optics.py"] = sha(model_source / "noiseless_optics.py")
     if a.warm_camera:
         binding["backbone_parent"] = DONOR
         binding["sources"]["unified_camera_stem.py"] = sha(model_source / "unified_camera_stem.py")
