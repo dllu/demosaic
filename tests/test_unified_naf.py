@@ -144,3 +144,100 @@ def test_spectral_training_coordinates_fold_back_to_one_convolution():
     torch.testing.assert_close(model.stem(x), original.stem(x))
     for name, value in export_weights(ema, scale).items():
         torch.testing.assert_close(value, original.state_dict()[name].half())
+
+
+def test_learned_prox_starts_at_proposal_has_no_bias_at_zero_and_preserves_exact_adc():
+    from demosaic.detector_prox import DetectorProx
+    from demosaic.sensor_optics import DetectorGrid
+
+    torch.manual_seed(92432)
+    torch.set_num_threads(2)
+    model = SensorNAF().eval()
+    model.detector_prox = DetectorProx()
+    colors = torch.stack([color_indices("GRBG"), color_indices("BGGR")])
+    proposal = torch.rand(2, 3, 32, 48) * 0.6
+    measured = mosaic(proposal, colors)
+    raw = measured + 0.05 * torch.randn_like(measured)
+    raw[:, :, :3, :3] = 1
+    cutoff = torch.full((2, 4, 1, 1), 0.98)
+    flow, blur = torch.zeros(2, 4, 32, 48), torch.zeros(2, 3)
+    grid = DetectorGrid(raw, colors, flow)
+    shot, read = (torch.tensor(v).reshape(2, 1, 1, 1) for v in ([0.001, 0.0], [0.000001, 0.0]))
+    span = 0.32 + 8 * model.noise_scale(shot, read)
+    context = torch.randn_like(proposal)
+    args = (colors, grid, flow, blur, cutoff, span, shot, read)
+    z = model.detector_update(proposal, context, raw, *args)
+    torch.testing.assert_close(z[0], signed_gat(proposal, shot, read)[0], atol=0, rtol=0)
+    sampled = mosaic(z, colors)[1]
+    torch.testing.assert_close(sampled[raw[1] < 0.98], raw[1][raw[1] < 0.98], atol=1e-6, rtol=0)
+    assert (sampled[raw[1] >= 0.98] >= 0.98 - 1e-6).all()
+    z[0].square().mean().backward()
+    assert model.detector_prox.update.weight.grad.abs().max() > 0
+    torch.nn.init.normal_(model.detector_prox.update.weight, std=0.3)
+    # Even trained coefficients cannot create detail from an identically zero innovation.
+    z0 = model.detector_update(proposal, context, measured, *args)
+    torch.testing.assert_close(z0, signed_gat(proposal, shot, read), atol=1e-7, rtol=0)
+
+
+def test_green_consensus_retains_opponent_phase_and_reduces_color_noise():
+    from demosaic.native_spectrum import spectral_bands
+
+    torch.manual_seed(203402)
+    colors = torch.stack([color_indices(p) for p in ("GRBG", "RGGB", "GBRG", "BGGR")])
+    axis = torch.arange(160)
+    wave = torch.cos((axis[None] * 13 + axis[:, None] * 9) * (2 * torch.pi / 160))
+    target = wave * torch.tensor([-0.1, 0.1, -0.1]).reshape(1, 3, 1, 1)
+    noise = torch.full((4, 1, 1, 1), 0.025)
+    eps = torch.randn(4, 4, 80, 80) * noise
+    blank = torch.zeros_like(eps, dtype=torch.bool)
+    for window in (16, 64):
+
+        def band(z, gate):
+            return spectral_bands(z, colors, blank, noise, window, gate)[..., 32:-32, 32:-32]
+
+        legacy, consensus = band(eps, "two-sided"), band(eps, "green-consensus")
+        torch.testing.assert_close(legacy[:, 1], consensus[:, 1], atol=0, rtol=0)
+        assert consensus[:, [0, 2]].square().mean() < 0.75 * legacy[:, [0, 2]].square().mean()
+        z = mosaic((target + 0.4).expand(4, -1, -1, -1), colors) + eps
+        response = band(z, "green-consensus")
+        corr = torch.nn.functional.cosine_similarity(
+            response.flatten(2), target[..., 32:-32, 32:-32].flatten(2), dim=2
+        )
+        assert (corr > 0.975).all()
+
+
+def test_camera_stem_copies_the_full_calibrated_projection_and_starts_at_supplied_optics():
+    from demosaic.unified_camera_stem import CameraStemGAT
+    from demosaic.unified_gat import LensEncoder
+
+    torch.manual_seed(42824)
+    torch.set_num_threads(2)
+    m = CameraStemGAT().eval()
+    donor = {
+        "pretrained_rgb.network." + k: v
+        for k, v in m.backbone.state_dict().items()
+        if not k.startswith("m_body.nonlocal.")
+    }
+    weight = torch.randn(64, 21, 1, 1) * 0.01
+    bias = torch.randn(64) * 0.001
+    donor.update(
+        {
+            "pretrained_rgb.measurement_adapter.weight": weight,
+            "pretrained_rgb.measurement_adapter.bias": bias,
+        }
+    )
+    m.initialize_donors(
+        donor, {"lens." + k: v for k, v in LensEncoder(measured_flow=True).state_dict().items()}
+    )
+    assert torch.count_nonzero(m.stem.weight[:, 21:]) == 0
+    z = torch.rand(2, 4, 30, 36) * 0.3
+    colors = torch.stack([color_indices("RGGB"), color_indices("GBRG")])
+    supplied = torch.randn(2, 4, 60, 72) * 0.3
+    known = torch.tensor([0.0, 1.0]).reshape(2, 1, 1, 1)
+    with torch.no_grad():
+        field, _ = m.lens(z, colors, supplied, known, z.new_full((2, 1, 1, 1), 0.01))
+        torch.testing.assert_close(field, supplied * known, atol=0, rtol=0)
+        features = torch.randn(2, 47, 9, 7)
+        torch.testing.assert_close(
+            m.stem(features), torch.nn.functional.conv2d(features[:, :21], weight, bias)
+        )

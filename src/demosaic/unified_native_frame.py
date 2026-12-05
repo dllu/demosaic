@@ -38,7 +38,9 @@ class NativeFrameGAT(FrameUnifiedGAT):
         read,
     ):
         bands = (
-            measurement_features(z, colors, packed >= cutoff, noise)
+            measurement_features(
+                z, colors, packed >= cutoff, noise, getattr(self, "color_gate", "two-sided")
+            )
             if self.use_spectrum
             else sites.new_zeros(len(sites), 9, *sites.shape[-2:])
         )

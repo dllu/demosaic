@@ -20,7 +20,7 @@ def main():
 
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("panel", choices=("subset", "flat", "crossing"))
-    p.add_argument("intervention", choices=("noise-anchor", "no-spectrum", "no-noisy-innovation"))
+    p.add_argument("intervention", choices=("noise-anchor", "no-spectrum", "no-noisy-innovation", "green-consensus", "positive"))
     p.add_argument("checkpoint", type=Path)
     p.add_argument("output", type=Path)
     a = p.parse_args()
@@ -54,6 +54,8 @@ def main():
                 if not model.use_spectrum:
                     raise ValueError("Input spectrum is already off")
                 model.use_spectrum = False
+            elif a.intervention in ("green-consensus", "positive"):
+                model.color_gate = a.intervention
             elif a.intervention == "no-noisy-innovation":
                 # The detector update still enforces exact ADC and censored white samples.
                 # Only its stochastic, unsaturated measurement gain changes.

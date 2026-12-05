@@ -370,8 +370,12 @@ def main():
                 architecture = type(model).__name__
                 if architecture in ("SensorNAF", "PackedSensorNAF"):
                     sources.extend(package / n for n in ("unified_naf.py", "native_spectrum.py", "sensor_optics.py"))
+                if getattr(model, "detector_prox", None) is not None:
+                    sources.append(package / "detector_prox.py")
                 if architecture == "PackedSensorNAF":
                     sources.append(package / "unified_packed_naf.py")
+                if architecture == "CameraStemGAT":
+                    sources.extend(package / n for n in ("unified_camera_stem.py", "native_spectrum.py"))
                 if architecture == "NativeFrameGAT":
                     sources.extend(package / n for n in ("unified_native_frame.py", "native_spectrum.py"))
                 if getattr(model, "noise_anchor", None) is not None:

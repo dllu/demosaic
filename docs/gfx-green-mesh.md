@@ -9,6 +9,7 @@
 
 | Review | Relevant outcome |
 | --- | --- |
+| [Native attention warm start, 2,500 updates](comparisons/unified-frame/native-attention.md) | Left 5.4/3.4% and right 46.3/12.1% under nominal ISO 6400. The post remains clear while most left intersections disappear. |
 | [Green-spectrum DRUNet, matched 64k trajectory](comparisons/unified-frame/spectrum.md) | Left 8.0/7.8% and right 46.4/29.9% at nominal ISO 6400. Its learned spectrum contribution on the left is below 0.3 percentage point. [Native comparison and ablation](results/unified-frame-spectrum-v9/controls/spectrum-native.png) |
 | [Window-attention DRUNet, 64,000 updates](comparisons/unified-frame/README.md#completed-a100-run) | Left 8.6/7.1% and right 46.1/29.1% at nominal ISO 6400. The separate station fit gives higher contrast. [Native cab and camera references](results/unified-frame-v7/cab.png) |
 | [Sensor-frame DRUNet with independent crossing materials](comparisons/unified-frame/factorial.md#registered-native-crops) | The 13,000-update matched branches retain very little of either left-hand diagonal. On the right, the result differs by wire direction and noise conditioning. [Native comparisons with both camera JPEGs](results/unified-frame-factorial-v8/cab.png) |

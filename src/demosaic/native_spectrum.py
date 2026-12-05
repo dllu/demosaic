@@ -8,7 +8,7 @@ from torch.nn import functional as F
 from .cfa import unpack
 
 
-def spectral_bands(z, colors, clipped, noise, width):
+def spectral_bands(z, colors, clipped, noise, width, color_gate="two-sided"):
     """Phase-align four windowed Bayer spectra, then resynthesize three supported bands."""
     b, _, h, w = z.shape
     hop = width // 2
@@ -39,17 +39,30 @@ def spectral_bands(z, colors, clipped, noise, width):
     energy = weight.square().sum((-1, -2))
     er, ea, eb, eb2 = energy.unbind(1)
     eg = (ea + eb) / 4
-    signal = torch.stack(
-        (
-            (red * green_mean.conj()).real.abs(),
-            (ga * gb.conj()).real,
-            (blue * green_mean.conj()).real.abs(),
-        ),
-        1,
-    )
+    gg = (ga * gb.conj()).real
+    rg, bg = ((c * green_mean.conj()).real for c in (red, blue))
+    threshold = 0.5 * math.log(width**2)
+    if color_gate == "two-sided":
+        rg, bg = rg.abs(), bg.abs()
+    elif color_gate == "green-consensus":
+        # Each signed hypothesis needs corroboration from both green phases.
+        # The two products share a color sample; they are not independent tests.
+        def corroborated(color):
+            a, b = (color * ga.conj()).real, (color * gb.conj()).real
+            return torch.maximum(torch.minimum(a, b), torch.minimum(-a, -b))
+
+        rg, bg = corroborated(red), corroborated(blue)
+    elif color_gate != "positive":
+        raise ValueError(f"Unknown color cross-spectrum gate {color_gate!r}")
+    signal = torch.stack((rg, gg, bg), 1)
     scale = torch.stack((er * eg, ea * eb, eb2 * eg), 1).sqrt()[..., None, None]
     power = noise.reshape(-1, 1, 1, 1, 1, 1).square() * scale
-    signal = (signal - 0.5 * math.log(width**2) * power).clamp_min(0)
+    if color_gate == "green-consensus":
+        # For circular complex Gaussian noise the real cross-product has Laplace
+        # scale power/2. Pay for both signs on R/B, leaving the green test unchanged.
+        adjustment = power.new_tensor([1, 0, 1]).view(1, 3, 1, 1, 1, 1)
+        threshold = threshold + 0.5 * math.log(2) * adjustment
+    signal = (signal - threshold * power).clamp_min(0)
     gain = signal / (signal + power + 1e-12)
     combined = torch.stack((red, green_mean, blue), 1) * gain
     windows = torch.fft.irfft2(
@@ -66,10 +79,11 @@ def spectral_bands(z, colors, clipped, noise, width):
     return F.pixel_shuffle(overlap(windows * window) / divisor, 2)
 
 
-def measurement_features(z, colors, clipped, noise):
+def measurement_features(z, colors, clipped, noise, color_gate="two-sided"):
     with torch.autocast(z.device.type, enabled=False):
         short, long = (
-            spectral_bands(z.float(), colors, clipped, noise, width) for width in (16, 64)
+            spectral_bands(z.float(), colors, clipped, noise, width, color_gate)
+            for width in (16, 64)
         )
         masks = F.one_hot(colors, 3).permute(0, 2, 1)[:, :, :, None, None]
         native = unpack(z)

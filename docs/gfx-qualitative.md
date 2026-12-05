@@ -5,6 +5,8 @@
 **Review map updated December 5, 2026.** This page retains checkpoint-specific
 historical boards. Use these reports for the current completed comparisons:
 
+- The 2,500-update native attention warm start retains the main platform fence and smooth overcast sky. Small truss openings and leaf interiors stay soft. [Platform comparison](results/native-frame-warm-2500/platform.png) · [Full native review](comparisons/unified-frame/native-attention.md)
+
 - The 64k green-spectrum model preserves the platform fence diamonds, building outlines and smooth overcast sky. Faint cab crossings remain incomplete. [Native platform](results/unified-frame-spectrum-v9/platform.png) · [Matched attention and spectrum ablation](comparisons/unified-frame/spectrum.md)
 
 - The 64,000-update attention model retains the platform fence and support outlines. The cab has stronger right-hand diagonals, with few crossings on the darker left surface. [Native platform](results/unified-frame-v7/platform.png) · [Sensor-frame report](comparisons/unified-frame/README.md#completed-a100-run)

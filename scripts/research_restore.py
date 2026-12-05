@@ -20,6 +20,7 @@ def candidate_mode(path):
                 "SensorNAF",
                 "PackedSensorNAF",
                 "NativeFrameGAT",
+                "CameraStemGAT",
             )
             else "spectral-ca"
         )
@@ -44,6 +45,8 @@ def load_fixed_model(receipt, extra_weights):
             intervention = receipt.get("intervention")
             if intervention == "Zero both native spectral bands and their spatial support":
                 model.use_spectrum = False
+            elif intervention == "Replace the native color cross-spectrum gate":
+                model.color_gate = receipt["color_gate"]
             elif intervention is not None:
                 raise ValueError(f"Unsupported intervention {intervention!r}")
             return model

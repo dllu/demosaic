@@ -135,7 +135,9 @@ class SensorNAF(FrameUnifiedGAT):
             return F.pad(t, pad, mode="replicate") if any(pad) else t
 
         bands = (
-            measurement_features(z, colors, packed >= cutoff, noise)
+            measurement_features(
+                z, colors, packed >= cutoff, noise, getattr(self, "color_gate", "two-sided")
+            )
             if self.use_spectrum
             else z.new_zeros(len(z), 9, h, w)
         )
@@ -161,16 +163,46 @@ class SensorNAF(FrameUnifiedGAT):
         with torch.autocast(z.device.type, enabled=False):
             proposal = signed_gat(anchor + span * delta, shot, read, inverse=True)
             sigma = blur.mean((-1, -2))
+            restored = self.detector_update(
+                proposal, confidence, packed, colors, grid, flow, sigma, cutoff, span, shot, read
+            )
+        return restored, latent
+
+    def detector_update(
+        self, proposal, confidence, packed, colors, grid, flow, sigma, cutoff, span, shot, read
+    ):
+        with torch.autocast(packed.device.type, enabled=False):
             mu = grid.project(detector_blur(proposal, sigma))
             saturated = packed >= cutoff
             residual = torch.where(saturated, (cutoff - mu).clamp_min(0), packed - mu)
             # Unit gain for exact ADC samples; noisy sites use a bounded learned gain.
             exact = (shot == 0) & (read == 0)
+            if getattr(self, "detector_prox", None) is not None:
+                stochastic = self.detector_prox(
+                    proposal,
+                    residual,
+                    mu,
+                    saturated,
+                    colors,
+                    span,
+                    shot,
+                    read,
+                    confidence,
+                    flow,
+                    sigma,
+                )
+                # Exact ADC observations carry no sampled noise. Preserve the optical
+                # adjoint and one-sided clipping law for this limit, including mixed batches.
+                if not torch.any(exact):
+                    return stochastic
+                adc = signed_gat(
+                    proposal + detector_blur(grid.adjoint(residual), sigma), shot, read
+                )
+                return torch.where(exact, adc, stochastic)
             reliability = torch.where(exact, 1.0, torch.sigmoid(confidence - 2.5))
             weight = torch.where(saturated, 1.0, grid.project(reliability))
             correction = detector_blur(grid.adjoint(weight * residual), sigma)
-            restored = signed_gat(proposal + correction, shot, read)
-        return restored, latent
+            return signed_gat(proposal + correction, shot, read)
 
     def neural(self, sites, bands, metadata):
         # Training selects BF16. Evaluation honors the precision selected by the caller.

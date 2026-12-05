@@ -223,6 +223,11 @@ def run(registry, paths, refs, args, output):
     model, state, policy = load_mode(args.mode, path, digest)
     naf_engine = getattr(args, "unified_engine_dir", None)
     no_spectrum = getattr(args, "no_native_spectrum", False)
+    gate = getattr(args, "native_color_gate", None)
+    if gate:
+        if no_spectrum or not hasattr(model, "use_spectrum"):
+            raise ValueError("The color-gate intervention requires active native measurements")
+        model.color_gate = gate
     if no_spectrum and not hasattr(model, "use_spectrum"):
         raise ValueError("The checkpoint has no native spectral features to ablate")
     if no_spectrum:
@@ -284,8 +289,12 @@ def run(registry, paths, refs, args, output):
             files += ("unified_frame.py", "frame_geometry.py", "pretrained_rgb.py", "cfa.py")
         if type(model).__name__ in ("SensorNAF", "PackedSensorNAF"):
             files += ("unified_naf.py", "native_spectrum.py", "sensor_optics.py")
+        if getattr(model, "detector_prox", None) is not None:
+            files += ("detector_prox.py",)
         if getattr(model, "noise_anchor", None) is not None:
             files += ("noise_anchor.py",)
+        if type(model).__name__ == "CameraStemGAT":
+            files += ("unified_camera_stem.py", "native_spectrum.py")
         if type(model).__name__ == "NativeFrameGAT":
             files += ("unified_native_frame.py", "native_spectrum.py")
         if type(model).__name__ == "PackedSensorNAF":
@@ -456,6 +465,9 @@ def run(registry, paths, refs, args, output):
         report["spectral_backbone_engine"] = spectral_engine_receipt(model)
     if no_spectrum:
         report["intervention"] = "Zero both native spectral bands and their spatial support"
+    if gate:
+        report["intervention"] = "Replace the native color cross-spectrum gate"
+        report["color_gate"] = gate
     if naf_engine:
         report["unified_neural_engine"] = {"sha256": naf_digest, "tiles": model.neural_engine.tiles}
     write_json(output / "receipt.json", report)
@@ -479,6 +491,7 @@ def main():
         "--spectral-engine-dir", type=Path, help="Cache for a Spectral CA TensorRT replay"
     )
     parser.add_argument("--unified-engine-dir", type=Path, help="Checkpoint-bound native sensor TensorRT engine")
+    parser.add_argument("--native-color-gate", choices=("positive", "green-consensus"), help="Test one color-coherence gate at fixed weights")
     parser.add_argument("--no-native-spectrum", action="store_true", help="Run a fixed-weight intervention on native spectral inputs")
     parser.add_argument("--label", help="Unique run directory in the cache")
     args = parser.parse_args()

@@ -191,8 +191,41 @@ def main():
         action="store_true",
         help="Match photons outside the changed material and supervise its finite response",
     )
+    ap.add_argument(
+        "--detector-prox",
+        action="store_true",
+        help="Learn a spatial update from the censored, whitened forward residual",
+    )
+    ap.add_argument(
+        "--color-gate", choices=("two-sided", "positive", "green-consensus"), default="two-sided"
+    )
+    ap.add_argument(
+        "--warm-camera",
+        action="store_true",
+        help="Initialize the complete native trunk and sensor measurement projection from Quality",
+    )
+    ap.add_argument("--peak-lr", type=float, help="Peak AdamW learning rate before cosine decay")
+    ap.add_argument("--max-grad-norm", type=float, default=2.0)
+    ap.add_argument(
+        "--snapshot-every",
+        type=int,
+        default=2500,
+        help="Save intermediate EMA measurements at this multiple of 500 updates",
+    )
     a = ap.parse_args()
-    if not 1 <= a.spectral_step_ratio <= 64 or (a.spectral_step_ratio != 1 and not a.warm_frame):
+    if a.snapshot_every < 500 or a.snapshot_every % 500:
+        ap.error("The EMA snapshot interval must be a positive multiple of 500")
+    if a.peak_lr is None:
+        a.peak_lr = 2e-5 if a.warm_frame or a.warm_camera else 3e-4
+    if not (0 < a.peak_lr <= 0.01 and 0 < a.max_grad_norm < float("inf")):
+        ap.error("Choose a positive finite clipping norm and an AdamW peak rate in (0,0.01]")
+    if a.warm_camera and (a.warm_frame or a.packed or a.noise_anchor or a.detector_prox):
+        ap.error("Select one restoration backbone and its compatible anchor")
+    if a.detector_prox and a.warm_frame:
+        ap.error("The NAF detector proposal is required for the spatial residual update")
+    if not 1 <= a.spectral_step_ratio <= 64 or (
+        a.spectral_step_ratio != 1 and not (a.warm_frame or a.warm_camera)
+    ):
         ap.error("A spectral update ratio in [1,64] applies only to the native attention stem")
     if a.warm_frame and (a.packed or a.noise_anchor):
         ap.error("--warm-frame uses the 64k attention weights and their original signed-GAT skip")
@@ -213,12 +246,21 @@ def main():
         from pixelshift_training import PixelShiftBank
 
         banks["pixelshift"] = PixelShiftBank(a.pixelshift)
-    if a.warm_frame:
+    if a.warm_camera:
+        from demosaic.unified_camera_stem import CameraStemGAT
+
+        net = CameraStemGAT()
+    elif a.warm_frame:
         from demosaic.unified_native_frame import NativeFrameGAT
 
         net = NativeFrameGAT()
     else:
         net = PackedSensorNAF() if a.packed else SensorNAF()
+    net.color_gate = a.color_gate
+    if a.detector_prox:
+        from demosaic.detector_prox import DetectorProx
+
+        net.detector_prox = DetectorProx()
     net = net.cuda().to(memory_format=torch.channels_last)
     if a.noise_anchor:
         from demosaic.noise_anchor import NoiseAnchor
@@ -228,7 +270,14 @@ def main():
     parent = Path("src/demosaic/weights/unified-gat-frame.safetensors")
     if sha(parent) != "e5919cb653d15a893094201e0de126487fd7f6028a2a9fb12f5eca64d75c6c53":
         raise ValueError("Unexpected geometry donor")
-    if a.warm_frame:
+    if a.warm_camera:
+        from demosaic.release_models import checkpoint_path
+
+        camera_weights = checkpoint_path("quality")
+        if sha(camera_weights) != DONOR:
+            raise ValueError("Unexpected RGB camera projection donor")
+        net.initialize_donors(load_file(camera_weights), load_file(parent))
+    elif a.warm_frame:
         net.initialize_attention(load_file(parent))
     else:
         lens = {
@@ -241,8 +290,13 @@ def main():
     mentors = load_teachers()
     context = teacher_backbone(mentors["quality"])
     output_width = context.backbone.config.hidden_sizes[1]
-    head = torch.nn.Conv2d(512 if a.warm_frame else 384, output_width, 1).cuda()
-    params = list(net.parameters()) + list(head.parameters())
+    head = torch.nn.Conv2d(512 if a.warm_frame or a.warm_camera else 384, output_width, 1).cuda()
+    # Legacy Adam slots end with the training-only semantic head. Append new
+    # proximal slots after it so each inherited moment keeps its original owner.
+    params = [v for key, v in net.named_parameters() if not key.startswith("detector_prox.")]
+    params.extend(head.parameters())
+    if a.detector_prox:
+        params.extend(net.detector_prox.parameters())
     opt = torch.optim.AdamW(params, lr=0.0003, weight_decay=1e-4, fused=True)
     out = a.out
     out.mkdir(parents=True, exist_ok=True)
@@ -250,6 +304,10 @@ def main():
     model_source = source.parent / "src/demosaic"
     binding = dict(
         architecture=architecture,
+        peak_lr=a.peak_lr,
+        max_grad_norm=a.max_grad_norm,
+        color_gate=a.color_gate,
+        detector="learned-prox" if a.detector_prox else "gain",
         steps=a.steps,
         batch=a.batch,
         microbatch=a.microbatch,
@@ -283,6 +341,12 @@ def main():
             )
         },
     )
+    if a.warm_camera:
+        binding["backbone_parent"] = DONOR
+        binding["sources"]["unified_camera_stem.py"] = sha(model_source / "unified_camera_stem.py")
+        binding["sources"]["pretrained_rgb.py"] = sha(model_source / "pretrained_rgb.py")
+    if a.detector_prox:
+        binding["sources"]["detector_prox.py"] = sha(model_source / "detector_prox.py")
     if a.warm_frame:
         binding["backbone_parent"] = sha(parent)
         binding["sources"]["unified_native_frame.py"] = sha(
@@ -332,12 +396,25 @@ def main():
                 raise ValueError(f"Branch would change the bound {key}")
         if continuing and state["binding"] != binding:
             raise ValueError("Training source, input, or schedule changed on resume")
-        net.load_state_dict(state["model"])
-        ema.load_state_dict(state["ema"])
+        add_prox = a.detector_prox and state["binding"].get("detector") != "learned-prox"
+        for model, weights in ((net, "model"), (ema, "ema")):
+            if add_prox:
+                extra = {
+                    "detector_prox." + k: v for k, v in model.detector_prox.state_dict().items()
+                }
+                model.load_state_dict({**state[weights], **extra})
+            else:
+                model.load_state_dict(state[weights])
+        if add_prox:
+            indices = state["opt"]["param_groups"][0]["params"]
+            old_count = len(params) - len(list(net.detector_prox.parameters()))
+            if indices != list(range(old_count)):
+                raise ValueError("Unexpected parent optimizer parameter ordering")
+            indices.extend(range(old_count, len(params)))
         head.load_state_dict(state["head"])
         opt.load_state_dict(state["opt"])
         i0, elapsed, counts = state["step"], state["seconds"], state["counts"]
-        if not continuing and a.warm_frame:
+        if not continuing and (a.warm_frame or a.warm_camera):
             from spectral_stem_training import change_coordinates
 
             old_scale = state["binding"].get("spectral_step_ratio", 1.0)
@@ -368,7 +445,7 @@ def main():
         # slot per forty updates. Other domains retain their original seeds.
         multishot = a.pixelshift is not None and i % 40 in (7, 33)
         lr = (
-            (2e-5 if a.warm_frame else 0.0003)
+            a.peak_lr
             * min(1, (i + 1) / 300)
             * (0.01 + 0.99 * (1 + math.cos(math.pi * i / a.steps)) / 2)
         )
@@ -399,7 +476,7 @@ def main():
             (loss / accumulation).backward()
         if a.spectral_step_ratio != 1:
             net.stem.weight.grad[:, 21:].div_(a.spectral_step_ratio)
-        gnorm = torch.nn.utils.clip_grad_norm_(params, 2, error_if_nonfinite=True)
+        gnorm = torch.nn.utils.clip_grad_norm_(params, a.max_grad_norm, error_if_nonfinite=True)
         if a.spectral_step_ratio != 1:
             net.stem.weight.grad[:, 21:].mul_(a.spectral_step_ratio)
         opt.step()
@@ -420,6 +497,8 @@ def main():
                         domain=cycle,
                         loss=float(loss.detach()),
                         grad=float(gnorm),
+                        lr=lr,
+                        clipping_multiplier=min(1.0, a.max_grad_norm / max(float(gnorm), 1e-12)),
                         seconds=elapsed + time.monotonic() - tick,
                     )
                 ),
@@ -459,7 +538,7 @@ def main():
                     path,
                 ),
             )
-            if step % 2500 == 0 or step in (500, 1000) or step == total:
+            if step % a.snapshot_every == 0 or step in (500, 1000) or step == total:
                 from spectral_stem_training import export_weights
 
                 weight = out / f"ema-{step:06d}.safetensors"
@@ -474,6 +553,8 @@ def main():
                             step=str(step),
                             donor=DONOR,
                             anchor=binding.get("anchor", "malvar"),
+                            detector=binding["detector"],
+                            color_gate=a.color_gate,
                         ),
                     ),
                 )

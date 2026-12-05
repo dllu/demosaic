@@ -25,18 +25,28 @@ def load_unified(path, expected_sha256, device=None):
         and metadata.get("weights") == "EMA with fitted RGB head"
         and len(metadata.get("output_fit_parent", "")) == 64
     )
+    donor_initialization = (
+        metadata.get("architecture") == "CameraStemGAT"
+        and metadata.get("weights") == "EMA donor initialization"
+        and metadata.get("step") == "0"
+    )
     if metadata.get("architecture") not in (
         "UnifiedPhysicsGAT",
         "FrameUnifiedGAT",
         "NativeFrameGAT",
+        "CameraStemGAT",
         "SensorNAF",
         "PackedSensorNAF",
-    ) or (metadata.get("weights") != "EMA" and not fitted_head):
+    ) or (metadata.get("weights") != "EMA" and not fitted_head and not donor_initialization):
         raise ValueError("Expected a standalone UnifiedGAT EMA checkpoint")
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
     if metadata.get("donor") != "9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09":
         raise ValueError("Unexpected unified teacher binding")
-    if metadata["architecture"] == "NativeFrameGAT":
+    if metadata["architecture"] == "CameraStemGAT":
+        from .unified_camera_stem import CameraStemGAT
+
+        model = CameraStemGAT()
+    elif metadata["architecture"] == "NativeFrameGAT":
         from .unified_native_frame import NativeFrameGAT
 
         model = NativeFrameGAT()
@@ -57,6 +67,17 @@ def load_unified(path, expected_sha256, device=None):
             normalize=metadata.get("coordinates") == "noise-scaled",
             measured_flow=metadata.get("blind_geometry") == "bayer-gradients",
         )
+    if metadata.get("detector") == "learned-prox":
+        if metadata["architecture"] not in ("SensorNAF", "PackedSensorNAF"):
+            raise ValueError("The learned detector update requires a sensor proposal")
+        from .detector_prox import DetectorProx
+
+        model.detector_prox = DetectorProx()
+    elif metadata.get("detector") not in (None, "gain"):
+        raise ValueError("Unknown detector update")
+    model.color_gate = metadata.get("color_gate", "two-sided")
+    if model.color_gate not in ("two-sided", "positive", "green-consensus"):
+        raise ValueError("Unknown color cross-spectrum gate")
     if metadata.get("anchor") == "variance-conditioned-malvar":
         from .noise_anchor import NoiseAnchor
 
