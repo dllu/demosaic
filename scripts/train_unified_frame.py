@@ -42,6 +42,92 @@ def initialize(model, trunk, lens):
     return sum(v.numel() for v in params.values())
 
 
+def restoration_loss(model, mentors, b, domain, i, budget, gen):
+    repeated = domain.startswith("repeat ")
+    material = domain == "repeat materials"
+    calibrate_adc(
+        b,
+        gen,
+        repeat_material=material,
+        repeated=repeated,
+        states=4 if domain == "factorial materials" else 1,
+    )
+    if i % 16 in (0, 2, 3, 6, 7, 9, 10, 11, 13, 15):
+        optical = domain in (
+            "optical",
+            "shared optics",
+            "repeat materials",
+            "factorial materials",
+            "dark scene and lamps",
+        )
+        b["teacher"] = teach(mentors["optical" if optical else "quality"], b, optical=optical)
+    model.set_noise(b["shot"], b["read"])
+    with torch.autocast("cuda", dtype=torch.bfloat16):
+        z, aux = model(
+            b["raw"],
+            None,
+            b["colors"],
+            b["wb"],
+            b["matrix"],
+            lens_offsets=b["field"],
+            prior_present=b["available"],
+            blur_sigma=b["blur_prior"],
+            sensor_frame=b.get("sensor_frame"),
+            shared_frame=b.get("shared_frame", False),
+            saturation_cutoff=b["saturation_cutoff"],
+            return_gat=True,
+            return_aux=True,
+        )
+    loss = objective(z, aux, b, i, budget // 2)
+    if b["mask"] is None:
+        loss = loss + 0.45 * opponent_loss(z, b) + 2.0 * highlight_loss(z, b)
+    if repeated:
+        loss = loss + 0.9 * repeat_loss(z, b, materials=material)
+    if material:
+        loss = loss + 1.8 * response_loss(z, b)
+    if "teacher" in b:
+        loss = loss + (1.25 - 0.75 * min(1, i / (budget * 0.65))) * teacher_residual_loss(z, b)
+    # Batch supervision for shared optics covers multiple positions on one simulated sensor.
+    if domain == "shared optics":
+        loss = loss + 2.0 * torch.nn.functional.smooth_l1_loss(
+            aux["field"], b["truth_field"], beta=0.18
+        )
+    if domain == "factorial materials":
+        from unified_factorial_training import coherent_loss
+
+        loss = loss + 8.0 * coherent_loss(z, b)
+    return loss
+
+
+def frame_optimizer(model):
+    new_ids = {
+        id(v)
+        for n, v in model.named_parameters()
+        if n.startswith(("backbone.m_body.nonlocal.", "stem.", "condition.", "metadata.", "lens."))
+    }
+    return torch.optim.AdamW(
+        [
+            {"params": [v for v in model.parameters() if id(v) not in new_ids]},
+            {"params": [v for v in model.parameters() if id(v) in new_ids]},
+        ],
+        fused=True,
+    )
+
+
+def update_frame(model, ema, opt, loss, i, budget):
+    schedule = min((i + 1) / 400, 1) * (0.12 + 0.88 * (1 + math.cos(math.pi * i / budget)) / 2)
+    opt.param_groups[0]["lr"] = 3.3e-5 * schedule
+    opt.param_groups[1]["lr"] = 1.6e-4 * schedule
+    opt.zero_grad(set_to_none=True)
+    loss.backward()
+    torch.nn.utils.clip_grad_norm_(model.parameters(), 2, error_if_nonfinite=True)
+    opt.step()
+    with torch.no_grad():
+        torch._foreach_lerp_(
+            list(ema.parameters()), [v.detach() for v in model.parameters()], 0.004
+        )
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("out", type=Path)
@@ -85,18 +171,7 @@ def main():
         ]
     }
     binding = hashlib.sha256(json.dumps(fingerprint, sort_keys=True).encode()).hexdigest()
-    new_ids = {
-        id(v)
-        for n, v in model.named_parameters()
-        if n.startswith(("backbone.m_body.nonlocal.", "stem.", "condition.", "metadata.", "lens."))
-    }
-    opt = torch.optim.AdamW(
-        [
-            {"params": [v for v in model.parameters() if id(v) not in new_ids]},
-            {"params": [v for v in model.parameters() if id(v) in new_ids]},
-        ],
-        fused=True,
-    )
+    opt = frame_optimizer(model)
     mentors = load_teachers()
     state_path = out / "resume.pt"
     start = 0
@@ -136,61 +211,10 @@ def main():
         rng = np.random.default_rng(seed)
         gen = torch.Generator(device="cuda").manual_seed(seed)
         b, domain = draw_frame_batch(pool, epoch, i, a.batch, rng, gen)
-        repeated = domain.startswith("repeat ")
-        material = domain == "repeat materials"
-        calibrate_adc(b, gen, repeat_material=material, repeated=repeated)
-        if i % 16 in (0, 2, 3, 6, 7, 9, 10, 11, 13, 15):
-            optical = domain in (
-                "optical",
-                "shared optics",
-                "repeat materials",
-                "dark scene and lamps",
-            )
-            b["teacher"] = teach(mentors["optical" if optical else "quality"], b, optical=optical)
-        model.set_noise(b["shot"], b["read"])
-        with torch.autocast("cuda", dtype=torch.bfloat16):
-            z, aux = model(
-                b["raw"],
-                None,
-                b["colors"],
-                b["wb"],
-                b["matrix"],
-                lens_offsets=b["field"],
-                prior_present=b["available"],
-                blur_sigma=b["blur_prior"],
-                sensor_frame=b.get("sensor_frame"),
-                shared_frame=b.get("shared_frame", False),
-                saturation_cutoff=b["saturation_cutoff"],
-                return_gat=True,
-                return_aux=True,
-            )
-        loss = objective(z, aux, b, i, a.steps // 2)
-        if b["mask"] is None:
-            loss = loss + 0.45 * opponent_loss(z, b) + 2.0 * highlight_loss(z, b)
-        if repeated:
-            loss = loss + 0.9 * repeat_loss(z, b, materials=material)
-        if material:
-            loss = loss + 1.8 * response_loss(z, b)
-        if "teacher" in b:
-            loss = loss + (1.25 - 0.75 * min(1, i / (a.steps * 0.65))) * teacher_residual_loss(z, b)
-        # Batch supervision for shared optics covers multiple positions on one simulated sensor.
-        if domain == "shared optics":
-            loss = loss + 2.0 * torch.nn.functional.smooth_l1_loss(
-                aux["field"], b["truth_field"], beta=0.18
-            )
-        schedule = min((i + 1) / 400, 1) * (0.12 + 0.88 * (1 + math.cos(math.pi * i / a.steps)) / 2)
-        opt.param_groups[0]["lr"] = 3.3e-5 * schedule
-        opt.param_groups[1]["lr"] = 1.6e-4 * schedule
-        opt.zero_grad(set_to_none=True)
-        loss.backward()
-        torch.nn.utils.clip_grad_norm_(model.parameters(), 2, error_if_nonfinite=True)
-        opt.step()
-        with torch.no_grad():
-            torch._foreach_lerp_(
-                list(ema.parameters()), [v.detach() for v in model.parameters()], 0.004
-            )
+        loss = restoration_loss(model, mentors, b, domain, i, a.steps, gen)
+        update_frame(model, ema, opt, loss, i, a.steps)
         step = i + 1
-        counts[domain] = counts.get(domain, 0) + len(z)
+        counts[domain] = counts.get(domain, 0) + len(b["raw"])
         if step % 100 == 0 or step == 1:
             print(
                 json.dumps(

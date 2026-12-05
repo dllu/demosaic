@@ -1,0 +1,9 @@
+# Independently exposed crossing materials
+
+This matched training experiment tests whether a model can learn to recover two crossing structures, including their real gaps, without transferring a pattern onto an unrelated surface. It uses the same 33,029,163-parameter sensor-frame DRUNet at inference as the main 64,000-update study. [Network and sensor model](README.md)
+
+## Matched training branches
+
+Both branches started with the same raw parameters, EMA and Adam moments after 9,000 A100 updates. Each trained for 4,000 further updates of eight examples. The control continued the original A100 schedule. The experimental branch ran on the local GB10 and replaced two of each sixteen updates. For those updates a training photograph provided the backdrop for two finite, partly interrupted materials. Four exposures contained neither, either or both structures. They shared their camera, Bayer pattern, blur, saturation calibration and spatially varying lens field. Each received a fresh photon and read-noise draw. All other slots used the same data schedule and seeds. The change in GPU is a limitation of this comparison. [Bound parent and control](../../results/unified-frame-factorial-v8/launch.json) · [Training source](../../results/unified-frame-factorial-v8/training-source.tar.gz)
+
+The additional loss estimates both materials’ amplitudes jointly over native 64×64-pixel windows. It penalizes missing contrast where the material exists and false contrast where it ends. A weight derived from the simulated Bayer photon counts reduces the contribution of structures the detector barely resolves. The Ochanomizu mesh, IFC helipad and Union Pacific sign are held out. [Loss and exposure simulator](../../../scripts/unified_factorial_training.py) · [Training driver](../../../scripts/train_frame_response.py)

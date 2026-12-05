@@ -21,7 +21,7 @@ from unified_training_data import PhysicsBatches, PROFILES, spectral_error
 from unified_training_optics import training_lens
 
 
-def materials(scene, size, g, noise, *, natural_reflectance=False, return_expectation=False):
+def materials(scene, size, g, noise, *, natural_reflectance=False, return_expectation=False, return_layers=False):
     """Registered pairs with one finite wire family inserted before optics, CFA and noise."""
     n = len(scene)
     dev = scene.device
@@ -96,6 +96,8 @@ def materials(scene, size, g, noise, *, natural_reflectance=False, return_expect
     if natural_reflectance:
         present = draw(1, 1, 1) >= 0.14
         common, changed = common * present, changed * present
+    if return_layers:
+        return base, wire, common, changed, wb, inv
     before = torch.lerp(base, wire, common)
     after = torch.lerp(before, wire, changed)
     fine = torch.cat((before, after))

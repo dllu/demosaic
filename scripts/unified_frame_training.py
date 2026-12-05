@@ -217,11 +217,11 @@ def draw_frame_batch(pool, epoch, step, batch, rng, g):
     return draw_wide(pool, step + 77343, batch, rng, g, "native"), "wide photo"
 
 
-def calibrate_adc(b, g, *, repeat_material=False, repeated=False):
+def calibrate_adc(b, g, *, repeat_material=False, repeated=False, states=1):
     """Vary the clipping code of individual Bayer phases, keeping the optical target intact."""
     raw = b["raw"]
     n = len(raw)
-    count = n // 4 if repeat_material else n // 2 if repeated else n
+    count = n // 4 if repeat_material else n // 2 if repeated else n // states
     shape = (count, 1, 1, 1)
     device = raw.device
     levels = 2.0 ** torch.randint(12, 17, shape, device=device, generator=g) - 1
@@ -229,6 +229,8 @@ def calibrate_adc(b, g, *, repeat_material=False, repeated=False):
     limits = 1 - 0.25 * torch.rand(count, 4, 1, 1, device=device, generator=g) * (
         torch.rand(shape, device=device, generator=g) < 0.28
     )
+    if states > 1:
+        span, limits = (torch.cat([t] * states) for t in (span, limits))
     if repeated:
         span, limits = (t.repeat_interleave(2, 0) for t in (span, limits))
     if repeat_material:
