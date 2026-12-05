@@ -13,6 +13,7 @@ from safetensors import safe_open
 from safetensors.torch import save_file
 from unified_frame_training import calibrate_adc
 
+from demosaic.unified_camera_stem import CameraStemGAT
 from demosaic.unified_gat import signed_gat
 from demosaic.unified_inference import load_unified
 from demosaic.unified_packed_naf import PackedSensorNAF
@@ -31,17 +32,24 @@ def main():
     out.mkdir(exist_ok=True, parents=True)
     digest = sha(a.checkpoint)
     model, _, _ = load_unified(a.checkpoint, digest)
-    if not isinstance(model, PackedSensorNAF):
-        raise ValueError("Expected a packed native-sensor model")
+    if isinstance(model, CameraStemGAT):
+        layer_name = "backbone.m_tail"
+    elif isinstance(model, PackedSensorNAF):
+        layer_name = "output"
+    else:
+        raise ValueError("Expected a sensor model with an identifiable linear RGB head")
+    layer = model.get_submodule(layer_name)
     bank = {k: TrainingBank(a.data / k) for k in ("native", "paired")}
     bank["photo"] = TrainingBank(a.photos, "bank.json")
-    weights = model.output.weight[:3]
-    old = torch.cat((weights.float().flatten(1), model.output.bias[:3, None].float()), 1)
+    weights = layer.weight[:3]
+    old = weights.float().flatten(1)
+    if layer.bias is not None:
+        old = torch.cat((old, layer.bias[:3, None].float()), 1)
     d = old.shape[1]
     gram = old.new_zeros(3, d, d, dtype=torch.float64)
     rhs = old.new_zeros(3, d, 1, dtype=torch.float64)
     tapped = []
-    hook = model.output.register_forward_pre_hook(lambda module, args: tapped.append(args[0]))
+    hook = layer.register_forward_pre_hook(lambda module, args: tapped.append(args[0]))
     t = time.perf_counter()
     domains = {}
     with torch.inference_mode():
@@ -73,7 +81,13 @@ def main():
                     return_gat=True,
                 )
             feature = tapped.pop().float()
-            ideal = (signed_gat(b["target"], b["shot"], b["read"]) - aux["anchor"]) / aux["span"]
+            origin, width = aux["anchor"], aux["span"]
+            if isinstance(model, CameraStemGAT):
+                origin = torch.zeros_like(width)
+                if model.radiometry is not None:
+                    noise = model.noise_scale(b["shot"], b["read"])[:, None, None, None]
+                    origin, width = model.photometric_coordinates(noise)
+            ideal = (signed_gat(b["target"], b["shot"], b["read"]) - origin) / width
             n, _, h, w = ideal.shape
             y = torch.randint(12, h - 12, (n, 2048), generator=gen, device="cuda")
             x = torch.randint(12, w - 12, (n, 2048), generator=gen, device="cuda")
@@ -83,7 +97,8 @@ def main():
             X = torch.stack(
                 [sample[tix, y + dy, x + dx] for dy in (-1, 0, 1) for dx in (-1, 0, 1)], -1
             ).flatten(-2)
-            X = torch.cat((X, torch.ones_like(X[:, :, :1])), 2)
+            if layer.bias is not None:
+                X = torch.cat((X, torch.ones_like(X[:, :, :1])), 2)
             Y = ideal.permute(0, 2, 3, 1)[tix, y, x]
             valid = (
                 torch.ones_like(Y)
@@ -106,8 +121,11 @@ def main():
     ridge = 0.001 * torch.diag_embed(gram.diagonal(dim1=-2, dim2=-1).clamp_min(1))
     solution = old + torch.linalg.solve(gram + ridge, rhs).squeeze(-1).float()
     state = {k: v.detach().half().cpu().contiguous() for k, v in model.state_dict().items()}
-    state["output.weight"][:3] = solution[:, :-1].reshape_as(weights).half().cpu()
-    state["output.bias"][:3] = solution[:, -1].half().cpu()
+    state[layer_name + ".weight"][:3] = (
+        solution[:, : weights[0].numel()].reshape_as(weights).half().cpu()
+    )
+    if layer.bias is not None:
+        state[layer_name + ".bias"][:3] = solution[:, -1].half().cpu()
     with safe_open(a.checkpoint, framework="pt") as f:
         md = f.metadata()
     md.update(
@@ -129,6 +147,7 @@ def main():
                 indices={k: v.index_sha for k, v in bank.items()},
                 coefficient_change_rms=float((solution - old).square().mean().sqrt()),
                 feature_count=d,
+                layer=layer_name,
                 random_seed=316729,
                 pixels_per_crop=2048,
             ),

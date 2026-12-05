@@ -71,6 +71,7 @@ def loss_for(
     *,
     registered_blind=False,
     coupled_factorial=False,
+    sensor_tails=None,
 ):
     cycle = SCHEDULE[i % len(SCHEDULE)]
     # Alternate at the same within-cycle positions so both noise laws cover the same materials.
@@ -81,6 +82,8 @@ def loss_for(
         b["raw"] = coupled_observation(b["detector_expectation"], b["shot"], b["read"], gen).clamp(
             -0.03, 1
         )
+    if sensor_tails is not None:
+        sensor_tails.apply(b, gen)
     calibrate_adc(b, gen, states=4 if cycle == "factorial" else 1)
     paired = cycle == "paired"
     blind_pair = paired and registered_blind and (i // 5) % 2 == 1
@@ -212,7 +215,19 @@ def main():
         default=2500,
         help="Save intermediate EMA measurements at this multiple of 500 updates",
     )
+    ap.add_argument(
+        "--sensor-radiometry",
+        type=Path,
+        help="Admitted training-camera calibration for exposure-independent GAT coordinates",
+    )
+    ap.add_argument(
+        "--sensor-tails",
+        type=Path,
+        help="Signed dark-site tail calibration fitted on the paired training bank",
+    )
     a = ap.parse_args()
+    if a.sensor_radiometry and not a.warm_camera:
+        ap.error("Use the camera-initialized sensor stem with a radiometry calibration")
     if a.snapshot_every < 500 or a.snapshot_every % 500:
         ap.error("The EMA snapshot interval must be a positive multiple of 500")
     if a.peak_lr is None:
@@ -246,6 +261,14 @@ def main():
         from pixelshift_training import PixelShiftBank
 
         banks["pixelshift"] = PixelShiftBank(a.pixelshift)
+    sensor_tails = None
+    if a.sensor_tails:
+        from sensor_tail_training import SensorTailCalibration
+
+        tail_fit = json.loads(a.sensor_tails.read_text())
+        if tail_fit["training_index"] != banks["paired"].index_sha:
+            raise ValueError("Dark detector tails use a different paired training bank")
+        sensor_tails = SensorTailCalibration(tail_fit, "cuda")
     if a.warm_camera:
         from demosaic.unified_camera_stem import CameraStemGAT
 
@@ -266,6 +289,17 @@ def main():
         from demosaic.noise_anchor import NoiseAnchor
 
         net.noise_anchor = NoiseAnchor().cuda()
+    radiometry = {}
+    if a.sensor_radiometry:
+        calibrated = json.loads(a.sensor_radiometry.read_text())
+        if calibrated["banks"] != {k: banks[k].index_sha for k in ("photo", "paired", "native")}:
+            raise ValueError("Exposure calibration uses different training inputs")
+        knots = [[v[k] for k in ("noise", "offset", "span")] for v in calibrated["knots"]]
+        net.set_radiometry(knots)
+        radiometry = {
+            "sensor_radiometry": json.dumps(knots),
+            "sensor_radiometry_sha256": sha(a.sensor_radiometry),
+        }
     architecture = type(net).__name__
     parent = Path("src/demosaic/weights/unified-gat-frame.safetensors")
     if sha(parent) != "e5919cb653d15a893094201e0de126487fd7f6028a2a9fb12f5eca64d75c6c53":
@@ -304,6 +338,7 @@ def main():
     model_source = source.parent / "src/demosaic"
     binding = dict(
         architecture=architecture,
+        **radiometry,
         peak_lr=a.peak_lr,
         max_grad_norm=a.max_grad_norm,
         color_gate=a.color_gate,
@@ -341,6 +376,9 @@ def main():
             )
         },
     )
+    if a.sensor_tails:
+        binding["sensor_tail_calibration"] = sha(a.sensor_tails)
+        binding["sources"]["sensor_tail_training.py"] = sha(source / "sensor_tail_training.py")
     if a.warm_camera:
         binding["backbone_parent"] = DONOR
         binding["sources"]["unified_camera_stem.py"] = sha(model_source / "unified_camera_stem.py")
@@ -472,6 +510,7 @@ def main():
                 gen,
                 registered_blind=a.registered_blind,
                 coupled_factorial=a.coupled_factorial,
+                sensor_tails=sensor_tails,
             )
             (loss / accumulation).backward()
         if a.spectral_step_ratio != 1:
@@ -550,6 +589,7 @@ def main():
                         metadata=dict(
                             architecture=architecture,
                             weights="EMA",
+                            **radiometry,
                             step=str(step),
                             donor=DONOR,
                             anchor=binding.get("anchor", "malvar"),

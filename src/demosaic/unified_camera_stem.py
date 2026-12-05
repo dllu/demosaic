@@ -41,6 +41,32 @@ class CameraStemGAT(FrameUnifiedGAT):
         self.saturation_cutoff = 1 - 0.5 / 65535
         self.optical_sigma = None
         self.sensor_frame_geometry = True
+        self.register_buffer("radiometry", None, persistent=False)
+
+    def set_radiometry(self, knots):
+        device = self.stem.weight.device
+        table = torch.as_tensor(knots, dtype=torch.float32, device=device)
+        if (
+            table.ndim != 2
+            or table.shape[1] != 3
+            or len(table) < 2
+            or not torch.isfinite(table).all()
+            or not (table[1:, 0] > table[:-1, 0]).all()
+            or table[0, 0] != 0
+            or not (table[:, 2] > 0).all()
+        ):
+            raise ValueError("Invalid noise, black, span calibration")
+        self.radiometry = table.contiguous()
+
+    def photometric_coordinates(self, noise):
+        n = noise.flatten()
+        table = self.radiometry
+        ix = torch.searchsorted(table[:, 0].contiguous(), n).clamp(1, len(table) - 1)
+        low, high = table[ix - 1], table[ix]
+        weight = ((n - low[:, 0]) / (high[:, 0] - low[:, 0])).clamp(0, 1)
+        values = torch.lerp(low[:, 1:], high[:, 1:], weight[:, None])
+        black, width = values.T[:, :, None, None, None]
+        return black, torch.maximum(width, 8 * noise).clamp_min(0.001)
 
     @torch.no_grad()
     def initialize_donors(self, camera, geometry):
@@ -87,7 +113,22 @@ class CameraStemGAT(FrameUnifiedGAT):
         )
         identity = torch.eye(3, device=z.device).flatten()
         camera = torch.cat((metadata[:, :3], metadata[:, 3:12] + identity), 1)[:, :, None, None]
-        photometry = torch.cat((torch.zeros_like(span), torch.asinh(1 / span), family, camera), 1)
+        black = torch.zeros_like(span)
+        if self.radiometry is not None:
+            black, width = self.photometric_coordinates(noise)
+            mask = sites[:, 6:9]
+            sites = torch.cat(
+                (
+                    (sites[:, :3] * span - black * mask) / width,
+                    (sites[:, 3:6] * span - black * mask) / width,
+                    sites[:, 6:],
+                ),
+                1,
+            )
+            span, anchor = width, anchor - black
+        photometry = torch.cat(
+            (torch.asinh(-black / span), torch.asinh((1 - black) / span), family, camera), 1
+        )
         # Six aligned CFA planes plus fifteen black/white/noise and camera coefficients
         # use the exact trained donor ordering. Remaining inputs initially have zero gain.
         bands = (
@@ -127,4 +168,4 @@ class CameraStemGAT(FrameUnifiedGAT):
         finally:
             if handle is not None:
                 handle.remove()
-        return span * prediction[..., :h, :w], latent[0] if latent else None
+        return black + span * prediction[..., :h, :w], latent[0] if latent else None

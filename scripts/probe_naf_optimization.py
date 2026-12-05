@@ -24,7 +24,17 @@ def main():
     p.add_argument("--rates", type=float, nargs="+", default=[0.0003, 0.0009, 0.002])
     p.add_argument("--batch", type=int, default=16)
     p.add_argument("--microbatch", type=int, default=8)
+    p.add_argument(
+        "--epsilons",
+        type=float,
+        nargs="+",
+        help="One Adam denominator epsilon per rate, retaining the source optimizer moments",
+    )
     a = p.parse_args()
+    if a.epsilons is not None and (
+        len(a.epsilons) != len(a.rates) or any(v <= 0 for v in a.epsilons)
+    ):
+        p.error("Supply one positive Adam epsilon per learning rate")
     if a.batch % a.microbatch or a.microbatch % 4 or a.updates <= 0:
         p.error("Use positive update counts and complete four-state microbatches")
     torch.set_num_threads(2)
@@ -91,12 +101,15 @@ def main():
         banks={k: v.index_sha for k, v in bank.items()},
         arms={},
     )
-    for rate in a.rates:
+    epsilons = a.epsilons or [state["opt"]["param_groups"][0]["eps"]] * len(a.rates)
+    for rate, epsilon in zip(a.rates, epsilons, strict=True):
+        arm = f"{rate}-eps{epsilon}" if a.epsilons else str(rate)
         model.load_state_dict(state["model"])
         head.load_state_dict(state["head"])
         opt = torch.optim.AdamW(params, lr=rate, weight_decay=1e-4, fused=True)
         opt.load_state_dict(state["opt"])
         opt.param_groups[0]["lr"] = rate
+        opt.param_groups[0]["eps"] = epsilon
         if "baseline" not in result:
             result["baseline"] = validation(model)
         averaged = copy.deepcopy(model).eval().requires_grad_(False)
@@ -115,6 +128,8 @@ def main():
             norm = torch.nn.utils.clip_grad_norm_(params, 2, error_if_nonfinite=True)
             w = model.native_features.weight
             before = w.detach().clone()
+            deep = model.enc[-1].blocks[-1].expand.weight
+            deep_before = deep.detach().clone()
             opt.step()
             # Give the trailing half of each arm equal weight. This distinguishes
             # persistent changes from the domain sampled by its final update.
@@ -133,16 +148,19 @@ def main():
                     loss=loss.item(),
                     norm=norm.item(),
                     relative_stem_update=relative.item(),
+                    relative_bottleneck_update=(
+                        (deep.detach() - deep_before).norm() / deep_before.norm()
+                    ).item(),
                 )
             )
-        result["arms"][str(rate)] = dict(
+        result["arms"][arm] = dict(
             seconds=time.monotonic() - t,
             rows=rows,
             validation=validation(model),
             average_validation=validation(averaged),
         )
         a.output.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
-        print(rate, result["arms"][str(rate)]["validation"], flush=True)
+        print(arm, result["arms"][arm]["validation"], flush=True)
 
 
 if __name__ == "__main__":

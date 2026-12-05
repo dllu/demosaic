@@ -21,7 +21,7 @@ def load_unified(path, expected_sha256, device=None):
     with safe_open(path, framework="pt") as f:
         metadata = f.metadata() or {}
     fitted_head = (
-        metadata.get("architecture") == "PackedSensorNAF"
+        metadata.get("architecture") in ("PackedSensorNAF", "CameraStemGAT")
         and metadata.get("weights") == "EMA with fitted RGB head"
         and len(metadata.get("output_fit_parent", "")) == 64
     )
@@ -67,6 +67,10 @@ def load_unified(path, expected_sha256, device=None):
             normalize=metadata.get("coordinates") == "noise-scaled",
             measured_flow=metadata.get("blind_geometry") == "bayer-gradients",
         )
+    if "sensor_radiometry" in metadata:
+        if metadata["architecture"] != "CameraStemGAT":
+            raise ValueError("The radiometric table requires the calibrated sensor projection")
+        model.set_radiometry(json.loads(metadata["sensor_radiometry"]))
     if metadata.get("detector") == "learned-prox":
         if metadata["architecture"] not in ("SensorNAF", "PackedSensorNAF"):
             raise ValueError("The learned detector update requires a sensor proposal")

@@ -179,6 +179,36 @@ def test_learned_prox_starts_at_proposal_has_no_bias_at_zero_and_preserves_exact
     torch.testing.assert_close(z0, signed_gat(proposal, shot, read), atol=1e-7, rtol=0)
 
 
+def test_spatial_detector_innovation_cannot_populate_a_distant_patch():
+    from demosaic.detector_prox import DetectorProx
+
+    torch.manual_seed(43382)
+    block = DetectorProx().eval()
+    torch.nn.init.normal_(block.update.weight, std=0.05)
+    raw = torch.full((1, 4, 15, 19), 0.13)
+    rgb = torch.full((1, 3, 30, 38), 0.13)
+    innovation = torch.zeros_like(raw)
+    innovation[:, 2, 7, 10] = -0.005
+    shot, read, span = (torch.tensor(v).view(1, 1, 1, 1) for v in (0.001, 1e-6, 0.4))
+    z = block(
+        rgb,
+        innovation,
+        raw,
+        torch.zeros_like(raw, dtype=torch.bool),
+        color_indices("BGGR")[None],
+        span,
+        shot,
+        read,
+        torch.randn_like(rgb),
+        torch.zeros(1, 4, 30, 38),
+        torch.zeros(1, 3),
+    )
+    delta = z - signed_gat(rgb, shot, read)
+    assert delta[..., 10:20, 16:26].abs().max() > 0
+    delta[..., 10:20, 16:26] = 0
+    assert torch.count_nonzero(delta) == 0
+
+
 def test_green_consensus_retains_opponent_phase_and_reduces_color_noise():
     from demosaic.native_spectrum import spectral_bands
 
@@ -241,3 +271,78 @@ def test_camera_stem_copies_the_full_calibrated_projection_and_starts_at_supplie
         torch.testing.assert_close(
             m.stem(features), torch.nn.functional.conv2d(features[:, :21], weight, bias)
         )
+
+
+def test_camera_photometric_coordinates_depend_only_on_noise_and_survive_export(tmp_path):
+    import hashlib
+    import json
+
+    from safetensors.torch import save_file
+
+    from demosaic.unified_camera_stem import CameraStemGAT
+    from demosaic.unified_inference import load_unified
+
+    m = CameraStemGAT().eval()
+    knots = [[0, -0.015, 0.65], [0.01, -0.012, 0.7], [0.06, -0.045, 1.1]]
+    m.set_radiometry(knots)
+    noise = torch.tensor([0.005, 0.06, 0.2]).reshape(-1, 1, 1, 1)
+    black, width = m.photometric_coordinates(noise)
+    torch.testing.assert_close(black.flatten(), torch.tensor([-0.0135, -0.045, -0.045]))
+    torch.testing.assert_close(width.flatten(), torch.tensor([0.675, 1.1, 1.6]))
+    path = tmp_path / "calibrated.safetensors"
+    save_file(
+        {k: v.half().contiguous() for k, v in m.state_dict().items()},
+        str(path),
+        metadata={
+            "architecture": "CameraStemGAT",
+            "step": "0",
+            "weights": "EMA donor initialization",
+            "sensor_radiometry": json.dumps(knots),
+            "color_gate": "green-consensus",
+            "donor": "9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09",
+        },
+    )
+    with path.open("rb") as f:
+        digest = hashlib.file_digest(f, "sha256").hexdigest()
+    loaded = load_unified(path, digest, "cpu")[0]
+    torch.testing.assert_close(loaded.radiometry, m.radiometry)
+    # Measured exposure changes elsewhere in the tile must not renormalize the input stem.
+    signal = torch.rand(1, 4, 26, 30).repeat(2, 1, 1, 1) * 0.12
+    signal[1, :, -3:, -3:] = 1.0
+    loaded.set_noise(0.001, 0.000002)
+    captured = []
+    hook = loaded.stem.register_forward_pre_hook(lambda layer, args: captured.append(args[0]))
+    with torch.inference_mode():
+        loaded(signal, None, color_indices("RGGB"), lens_offsets=signal.new_zeros(2, 4, 52, 60))
+    hook.remove()
+    torch.testing.assert_close(
+        captured[0][0, :21, 5:12, 5:12], captured[0][1, :21, 5:12, 5:12], atol=0, rtol=0
+    )
+
+
+def test_training_detector_tails_preserve_adc_and_share_changes_across_counterfactuals():
+    from sensor_tail_training import SensorTailCalibration
+
+    side = {"probability": 0.03, "quantiles": [5, 6, 9]}
+    cal = SensorTailCalibration({"negative": side, "positive": side}, "cpu")
+    raw = torch.full((4, 4, 96, 96), 0.02)
+    raw[..., -10:] = 0.4
+    args = {
+        "domain": "factorial",
+        "detector_expectation": raw,
+        "raw": raw.clone(),
+        "shot": torch.full((4,), 1e-4),
+        "read": torch.full((4,), 1e-7),
+    }
+    gen = torch.Generator().manual_seed(4891)
+    before = gen.get_state()
+    cal.apply(args, gen)
+    assert torch.equal(gen.get_state(), before)
+    assert (args["raw"] == args["raw"][:1]).all()
+    assert torch.equal(args["raw"][..., -10:], raw[..., -10:])
+    delta = args["raw"][0, ..., :-10] - raw[0, ..., :-10]
+    for sign in (-1, 1):
+        assert abs((delta * sign > 0).float().mean().item() - 0.03) < 0.005
+    args.update(shot=torch.zeros(4), read=torch.zeros(4), raw=raw.clone())
+    cal.apply(args, gen)
+    assert torch.equal(args["raw"], raw)
