@@ -13,10 +13,10 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 MODEL_SELECTION = REPO / "configs/current-model.json"
-CORPUS_REGISTRY_VERSION = 28
+CORPUS_REGISTRY_VERSION = 29
 NATIVE_CORPUS_STEPS = (1000, 5000, 18_000, 50_000, 100_000)
 COVERAGE_NOTE = (
-    "**Coverage reviewed December 4, 2026.** Six [DRUNet-scale signed-GAT endpoints](comparisons/unified-physics/README.md) have fixed photo and measured camera panels with internally estimated CA and blur. The separate [paired lens fit](results/unified-lens-pairs-v1/README.md) has optical and native evaluations only. Both [single-view optical inverse endpoints](comparisons/ca-optical-inverse/README.md) have all three primary panels. They compare a trained optical readout and a jointly tuned photographic decoder. Four trained [texture-support models](comparisons/spectral-support/README.md) and their [boundary-aware composition](comparisons/spectral-boundary/README.md) include fixed photo and camera scores, repeat-exposure SNR and texture-boundary controls. The four earlier trained [Spectral CA endpoints and their measured-color inference comparison](comparisons/spectral-ca/README.md) have all three standard panels and separate calibrated optics and wire measurements. The [standalone Direct CA model](comparisons/direct-ca/README.md) "
+    "**Coverage reviewed December 4, 2026.** The [finite-material training comparison](comparisons/unified-frame/factorial.md) includes the fixed photo and camera panels for the trained endpoint and both matched trajectory controls. Six preceding [DRUNet-scale signed-GAT endpoints](comparisons/unified-physics/README.md) have fixed photo and measured camera panels with internally estimated CA and blur. The separate [paired lens fit](results/unified-lens-pairs-v1/README.md) has optical and native evaluations only. Both [single-view optical inverse endpoints](comparisons/ca-optical-inverse/README.md) have all three primary panels. They compare a trained optical readout and a jointly tuned photographic decoder. Four trained [texture-support models](comparisons/spectral-support/README.md) and their [boundary-aware composition](comparisons/spectral-boundary/README.md) include fixed photo and camera scores, repeat-exposure SNR and texture-boundary controls. The four earlier trained [Spectral CA endpoints and their measured-color inference comparison](comparisons/spectral-ca/README.md) have all three standard panels and separate calibrated optics and wire measurements. The [standalone Direct CA model](comparisons/direct-ca/README.md) "
     "has all three standard panels at zero supplied CA, alongside separate calibrated optical tests. Corpus 20k and Corpus 100k have "
     "completed the fixed photo and both camera panels. The [packed-Bayer research models](packed-unfolded-review.md) also have all three panels. "
     "The [native nine-block Corpus checkpoints](native-corpus-100k.md) have fixed photo and camera measurements at 1,000, 5,000, 18,000, 50,000 and 100,000 updates. "
@@ -1049,6 +1049,7 @@ CA_ENDPOINTS = {
     "spectral-ca-boundary-v1": ("Spectral boundary support", "spectral-ca-boundary.safetensors"),
     "ca-optical-inverse-v1": ("Single-view optical inverse", "spectral-ca-optical.safetensors"),
     "ca-optical-joint-v1": ("Joint optical decoder", "spectral-ca-optical-joint.safetensors"),
+    "unified-frame-factorial-v8": ("Unified finite material states", "unified-gat-factorial.safetensors"),
     "unified-physics-v2": ("Unified physics DRUNet", "unified-gat.safetensors"),
     "unified-physics-materials-v2": ("Unified physical materials", "unified-gat-materials.safetensors"),
     "unified-physics-calibrated-v3": ("Unified calibrated DRUNet", "unified-gat-calibrated.safetensors"),
@@ -1060,7 +1061,9 @@ CA_ENDPOINTS = {
 
 def collect_direct_ca(endpoint="direct-ca-v1"):
     label, filename = CA_ENDPOINTS[endpoint]
-    unified = endpoint.startswith("unified-physics-")
+    frame = endpoint.startswith("unified-frame-")
+    factorial = endpoint == "unified-frame-factorial-v8"
+    unified = frame or endpoint.startswith("unified-physics-")
     spectral = not unified and endpoint != "direct-ca-v1"
     directory = REPO / "docs/results" / endpoint
     measured = endpoint == "spectral-ca-measured-v1"
@@ -1129,19 +1132,32 @@ def collect_direct_ca(endpoint="direct-ca-v1"):
             if endpoint == "unified-physics-v2":
                 assert receipt["warm_start"]["teacher_sha256"] == donor
             assert file.metadata()["source_fp32_ema_sha256"] == receipt["fp32_checkpoint_sha256"]
-            assert file.metadata()["coordinates"] == "noise-scaled"
-            assert file.metadata()["architecture"] == "UnifiedPhysicsGAT"
+            if frame:
+                assert file.metadata()["coordinates"] == "noise-anchored"
+                assert file.metadata()["architecture"] == "FrameUnifiedGAT"
+                assert file.metadata()["blind_geometry"] == "sensor-frame-radial"
+                if factorial:
+                    assert file.metadata()["parent_state_sha256"] == receipt["parent_state_sha256"]
+                else:
+                    assert file.metadata()["parent"] == receipt["parent"]
+                    assert file.metadata()["lens_parent"] == receipt["lens_parent"]
+            else:
+                assert file.metadata()["coordinates"] == "noise-scaled"
+                assert file.metadata()["architecture"] == "UnifiedPhysicsGAT"
             if endpoint in ("unified-physics-geometry-v5", "unified-physics-repeats-v6"):
                 assert file.metadata()["blind_geometry"] == receipt["blind_geometry"] == "bayer-gradients"
         continuation_parents = {
             "unified-physics-calibrated-v3": "unified-physics-v2",
             "unified-physics-wide-v4": "unified-physics-calibrated-v3",
+            "unified-frame-v7": "unified-physics-wide-v4",
             "unified-physics-geometry-v5": "unified-physics-calibrated-v3",
             "unified-physics-repeats-v6": "unified-physics-calibrated-v3",
         }
         if endpoint == "unified-physics-v2":
             assert receipt["parent"] == "Quality DRUNet warm start"
             ancestry = directory / "teacher-observations.json"
+        elif factorial:
+            ancestry = directory.parent / "unified-frame-v7/training-source.tar.gz"
         elif endpoint in continuation_parents:
             parent = continuation_parents[endpoint]
             ancestry = directory.parent / parent / "training-fp32.json"
@@ -1156,6 +1172,32 @@ def collect_direct_ca(endpoint="direct-ca-v1"):
         policy = "Full-resolution EMA DRUNet in signed GAT, CUDA IEEE FP32, internally estimated CA and blur"
     if endpoint in ("unified-physics-geometry-v5", "unified-physics-repeats-v6"):
         policy += ", differential registration on the original Bayer measurements"
+    if frame:
+        report = "comparisons/unified-frame/README.md"
+        policy = "Noise-anchored signed GAT, EMA, CUDA IEEE FP32, blind local optics on isolated canonical patches"
+        launch = directory / "launch.json"
+        sources = directory / "training-source.tar.gz"
+        recipe = json.loads(launch.read_text())
+        frame_evidence = [launch, sources]
+        if factorial:
+            report = "comparisons/unified-frame/factorial.md"
+            assert digest(ancestry) == recipe["trajectory_source_archive_sha256"]
+            assert digest(sources) == recipe["training_source_sha256"]
+            assert receipt["parent_state_sha256"] == recipe["endpoints"]["parent"]["optimizer_sha256"]
+            for key, folder in (("parent", "parent-9000"), ("control", "continuation-13000")):
+                control_file = directory / "controls" / folder / "primary.json"
+                control, control_rows = read_canonical_primary(control_file)
+                binding = recipe["endpoints"][key]
+                assert control["checkpoint"]["sha256"] == binding["fp16_ema_sha256"]
+                assert control["checkpoint"]["step"] == binding["trajectory_step"]
+                assert control["canonical_sha256"] == result["canonical_sha256"]
+                frame_evidence.extend([control_file, control_rows])
+        else:
+            lens_ancestry = directory.parent / "unified-physics-geometry-v5/training-fp32.json"
+            assert json.loads(lens_ancestry.read_text())["checkpoint_sha256"] == receipt["lens_parent"]
+            assert digest(sources) == recipe["source_archive_sha256"]
+            assert recipe["trunk"] == receipt["parent"] and recipe["lens"] == receipt["lens_parent"]
+            frame_evidence.append(lens_ancestry)
     if measured:
         policy = "Radiance EMA, measured-site color estimate, CUDA IEEE FP32, zero supplied CA"
     point = {
@@ -1184,6 +1226,8 @@ def collect_direct_ca(endpoint="direct-ca-v1"):
         evidence_paths.append(directory / "optical.json")
     if unified:
         evidence_paths.extend([teacher, fp32, ancestry])
+    if frame:
+        evidence_paths.extend(frame_evidence)
     if endpoint in (
         "spectral-ca-directional-v4",
         "spectral-ca-chromatic-v5",
@@ -1246,7 +1290,7 @@ def main():
         for version in range(CORPUS_REGISTRY_VERSION - 1, 0, -1):
             previous = registry_dir / f"version-PSNR-history-corpus-v{version}.json"
             if previous.exists():
-                if version in (22, 23, 24, 25, 26, 27):
+                if version in (22, 23, 24, 25, 26, 27, 28):
                     historical = json.loads(previous.read_text())
                     present = {
                         point["endpoint"] for point in historical["points"] if "endpoint" in point
@@ -1391,7 +1435,7 @@ def main():
                 p
                 for p in points
                 if p["version"] not in (72, 73)
-                and not p["endpoint"].startswith(("packed-unfolded-", "direct-ca-", "spectral-ca-", "ca-optical-", "unified-physics-"))
+                and not p["endpoint"].startswith(("packed-unfolded-", "direct-ca-", "spectral-ca-", "ca-optical-", "unified-physics-", "unified-frame-"))
             ]
         )
         photo, camera = axes[row]
