@@ -23,6 +23,10 @@ The scheduled run has 64,000 updates at batch eight. It cycles through the entir
   --bank-root .cache/unified-gat-v1 --steps 64000 --batch 8
 ```
 
+## Native inference cost
+
+A profile on the GB10 identified a copy of the entire native conditioning feature when the tile already fit the decoder grid. The public implementation skips padding on aligned shapes. At the 1,000-update development checkpoint, the median time for two 512×512 tiles fell from 79.97 to 71.36 ms. The camera-linear output matched bit for bit on 18 embedded and blind CPU/GPU comparisons, covering divisible and non-divisible shapes. The training archive preserves the original operator. Full RAW timings use the public CLI and include decoding and writing. [Development timing and output checks](../../results/unified-frame-v7/padding-development.json) · [Replay program](../../../scripts/benchmark_frame_padding.py)
+
 ## Optical controls
 
 A source-disjoint plan fixes 32 simulated lenses with eight photographic patches at known sensor locations for each lens. It compares estimating each patch separately with fitting one field over all eight patches, including genuinely zero-displacement acquisitions. A separate 96-photo test adds a finite light to the same noisy shadow exposure. The Bayer measurements beyond the light are identical. It measures the change in shadow pixels and their error against the known radiance as a function of distance. Checks with the bottleneck attention, camera conditioning or saturation inputs disabled measure reliance on those trained components. The ablations reuse the trained weights. [Source IDs, seeds and exclusions](../../results/unified-frame-v7/physical-controls-plan.json) · [Evaluator](../../../scripts/evaluate_frame_controls.py)

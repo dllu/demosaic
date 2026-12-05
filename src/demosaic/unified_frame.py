@@ -27,7 +27,8 @@ class WindowAttention(nn.Module):
     def forward(self, features):
         b, _, h, w = features.shape
         window, halo = 8, 2
-        padded = F.pad(features, (0, -w % window, 0, -h % window), mode="replicate")
+        pad = (0, -w % window, 0, -h % window)
+        padded = F.pad(features, pad, mode="replicate") if any(pad) else features
         q, k, v = self.qkv(padded).chunk(3, 1)
         hp, wp = q.shape[-2:]
         d = q.shape[1] // self.heads
@@ -216,7 +217,7 @@ class FrameUnifiedGAT(nn.Module):
         pad = (0, -W % 8, 0, -H % 8)
 
         def padded(x):
-            return F.pad(x, pad, mode="replicate")
+            return F.pad(x, pad, mode="replicate") if any(pad) else x
 
         residual = self.backbone(
             padded(anchor / span),
