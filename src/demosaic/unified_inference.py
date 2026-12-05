@@ -20,10 +20,17 @@ def load_unified(path, expected_sha256, device=None):
         raise ValueError("Unified GAT checkpoint hash mismatch")
     with safe_open(path, framework="pt") as f:
         metadata = f.metadata() or {}
-    if (
-        metadata.get("architecture") not in ("UnifiedPhysicsGAT", "FrameUnifiedGAT", "SensorNAF", "PackedSensorNAF")
-        or metadata.get("weights") != "EMA"
-    ):
+    fitted_head = (
+        metadata.get("architecture") == "PackedSensorNAF"
+        and metadata.get("weights") == "EMA with fitted RGB head"
+        and len(metadata.get("output_fit_parent", "")) == 64
+    )
+    if metadata.get("architecture") not in (
+        "UnifiedPhysicsGAT",
+        "FrameUnifiedGAT",
+        "SensorNAF",
+        "PackedSensorNAF",
+    ) or (metadata.get("weights") != "EMA" and not fitted_head):
         raise ValueError("Expected a standalone UnifiedGAT EMA checkpoint")
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
     if metadata.get("donor") != "9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09":
@@ -45,6 +52,12 @@ def load_unified(path, expected_sha256, device=None):
             normalize=metadata.get("coordinates") == "noise-scaled",
             measured_flow=metadata.get("blind_geometry") == "bayer-gradients",
         )
+    if metadata.get("anchor") == "variance-conditioned-malvar":
+        from .noise_anchor import NoiseAnchor
+
+        model.noise_anchor = NoiseAnchor()
+    elif metadata.get("anchor") not in (None, "malvar"):
+        raise ValueError("Unknown unified measurement anchor")
     model.load_state_dict(load_file(path))
     model.to(device=device, memory_format=torch.channels_last).eval()
     policy = {
@@ -54,7 +67,10 @@ def load_unified(path, expected_sha256, device=None):
         "device": device,
         "precision": "float16" if device == "cuda" else "float32",
     }
-    return model, {"loaded_sha256": digest, "step": int(metadata["step"])}, policy
+    binding = {"loaded_sha256": digest, "step": int(metadata["step"])}
+    if fitted_head:
+        binding.update(weights=metadata["weights"], output_fit_parent=metadata["output_fit_parent"])
+    return model, binding, policy
 
 
 def camera_prior(path, shape, policy="auto", *, camera=True):

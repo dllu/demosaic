@@ -199,6 +199,8 @@ class FrameUnifiedGAT(nn.Module):
             aligned = rectified_phases(z, colors, flow)
             balance = torch.where((shot == 0).reshape(b, 1), wbs, torch.ones_like(wbs))
             anchor = malvar(aligned, colors, balance)
+            if getattr(self, "noise_anchor", None) is not None:
+                anchor = self.noise_anchor(anchor, noise)
             # A change elsewhere in the exposure cannot change the GAT coordinate system.
             span = 0.32 + 8 * noise
             masks = (

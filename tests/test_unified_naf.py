@@ -59,3 +59,17 @@ def test_spectral_phase_on_independent_colored_sublattices():
     actual = band[..., 32:-32, 32:-32].flatten(2)
     expected = (amplitude * wave)[..., 32:-32, 32:-32].flatten(2)
     assert (torch.nn.functional.cosine_similarity(actual, expected, dim=2) > 0.995).all()
+
+
+def test_noise_anchor_preserves_adc_and_suppresses_spatially_white_noise():
+    from demosaic.noise_anchor import NoiseAnchor
+
+    model = NoiseAnchor()
+    generator = torch.Generator().manual_seed(9115)
+    rgb = torch.randn(2, 3, 64, 64, generator=generator) * 0.02 + 0.25
+    noise = torch.tensor([0.0, 0.025]).reshape(2, 1, 1, 1)
+    result = model(rgb, noise)
+    torch.testing.assert_close(result[0], rgb[0], atol=0, rtol=0)
+    assert result[1, :, 16:-16, 16:-16].std() < 0.65 * rgb[1, :, 16:-16, 16:-16].std()
+    constant = torch.full_like(rgb, 0.25)
+    torch.testing.assert_close(model(constant, noise), constant, atol=1e-7, rtol=0)

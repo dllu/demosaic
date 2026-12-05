@@ -221,6 +221,16 @@ def run(registry, paths, refs, args, output):
     unified = args.mode == "unified"
     digest = sha(path) if args.checkpoint else mode_digest(args.mode)
     model, state, policy = load_mode(args.mode, path, digest)
+    naf_engine = getattr(args, "unified_engine_dir", None)
+    no_spectrum = getattr(args, "no_native_spectrum", False)
+    if no_spectrum and not hasattr(model, "use_spectrum"):
+        raise ValueError("The checkpoint has no native spectral features to ablate")
+    if no_spectrum:
+        model.use_spectrum = False
+    if naf_engine:
+        from demosaic.naf_engine import load_naf_engine
+
+        naf_digest = load_naf_engine(naf_engine, model, state, policy)
     engine_dir = getattr(args, "spectral_engine_dir", None)
     if engine_dir:
         prepare_spectral_engine(model, state, policy, engine_dir)
@@ -274,6 +284,8 @@ def run(registry, paths, refs, args, output):
             files += ("unified_frame.py", "frame_geometry.py", "pretrained_rgb.py", "cfa.py")
         if type(model).__name__ in ("SensorNAF", "PackedSensorNAF"):
             files += ("unified_naf.py", "native_spectrum.py", "sensor_optics.py")
+        if getattr(model, "noise_anchor", None) is not None:
+            files += ("noise_anchor.py",)
         if type(model).__name__ == "PackedSensorNAF":
             files += ("unified_packed_naf.py",)
     if spectral:
@@ -440,6 +452,10 @@ def run(registry, paths, refs, args, output):
         print(f"Rendered {scene_name}", flush=True)
     if engine_dir:
         report["spectral_backbone_engine"] = spectral_engine_receipt(model)
+    if no_spectrum:
+        report["intervention"] = "Zero both native spectral bands and their spatial support"
+    if naf_engine:
+        report["unified_neural_engine"] = {"sha256": naf_digest, "tiles": model.neural_engine.tiles}
     write_json(output / "receipt.json", report)
 
 
@@ -460,6 +476,8 @@ def main():
     parser.add_argument(
         "--spectral-engine-dir", type=Path, help="Cache for a Spectral CA TensorRT replay"
     )
+    parser.add_argument("--unified-engine-dir", type=Path, help="Checkpoint-bound native sensor TensorRT engine")
+    parser.add_argument("--no-native-spectrum", action="store_true", help="Run a fixed-weight intervention on native spectral inputs")
     parser.add_argument("--label", help="Unique run directory in the cache")
     args = parser.parse_args()
     if args.calibrated_optics and args.mode != "spectral-ca":

@@ -146,6 +146,11 @@ def main():
         help="Fork a verified optimizer, EMA and model state into a new recipe",
     )
     ap.add_argument("--branch-sha256", help="Expected digest of the source optimizer state")
+    ap.add_argument(
+        "--noise-anchor",
+        action="store_true",
+        help="Noise-adaptive linear MMSE bands in the signed-GAT input anchor",
+    )
     a = ap.parse_args()
     if bool(a.branch_state) != bool(a.branch_sha256):
         ap.error("Bind --branch-state to its --branch-sha256")
@@ -169,6 +174,10 @@ def main():
         .cuda()
         .to(memory_format=torch.channels_last)
     )
+    if a.noise_anchor:
+        from demosaic.noise_anchor import NoiseAnchor
+
+        net.noise_anchor = NoiseAnchor().cuda()
     architecture = type(net).__name__
     parent = Path("src/demosaic/weights/unified-gat-frame.safetensors")
     if sha(parent) != "e5919cb653d15a893094201e0de126487fd7f6028a2a9fb12f5eca64d75c6c53":
@@ -222,6 +231,9 @@ def main():
             )
         },
     )
+    if a.noise_anchor:
+        binding["anchor"] = "variance-conditioned-malvar"
+        binding["sources"]["noise_anchor.py"] = sha(model_source / "noise_anchor.py")
     if a.pixelshift:
         binding["pixelshift"] = banks["pixelshift"].index_sha
         binding["sources"]["pixelshift_training.py"] = sha(source / "pixelshift_training.py")
@@ -370,7 +382,11 @@ def main():
                         },
                         str(path),
                         metadata=dict(
-                            architecture=architecture, weights="EMA", step=str(step), donor=DONOR
+                            architecture=architecture,
+                            weights="EMA",
+                            step=str(step),
+                            donor=DONOR,
+                            anchor=binding.get("anchor", "malvar"),
                         ),
                     ),
                 )
