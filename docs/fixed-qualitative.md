@@ -19,6 +19,8 @@ The station ISO 100 photographs differ in aperture, exposure time and moving sub
 
 The two new optical checkpoints have standard and calibrated replays of all 37 regions. The comparison includes the stars and wreath, both Ochanomizu captures and all three IFC priors. [Single-pass optical models and native evidence](comparisons/ca-optical-inverse/README.md)
 
+The [standalone DRUNet-scale review](comparisons/unified-physics/README.md) also compares these 37 cases with Quality and Optical Joint, including the camera JPEG, star profiles and matched geometric correction on the plaque.
+
 ## Cache and replay
 
 From a full research checkout, install the evaluation and inference dependencies with `uv sync --locked --extra fast --extra eval`. Configure the encoder as in the [inference guide](usage.md). The cache command verifies all source bytes, extracts each reference into an individual PNG and checks existing cached crops on repeat runs. It reads the existing local caches first. `--source-dir DIR` can point to a flat backup containing any missing inputs under their registered filenames. The personal full frames stay local. The synthetic sheet can also be rebuilt from the original 32 hash-bound prepared photos and recipes.

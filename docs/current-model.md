@@ -10,6 +10,8 @@ Two single-pass research checkpoints use the calibrated original detector coordi
 
 **Direct CA** is the opt-in mode for photographs with visible lateral chromatic aberration. It uses per-pixel red and blue lens displacement during reconstruction. It retains measured shading across the plaque stars and separates the date and shields better than Quality with the same geometric correction. On 128 held-out photos with simulated optics it gains 1.67 dB over applying CA correction after the same network. On the general 427-photo test it scores 33.29 dB, with higher noise and weaker low-light texture than Quality. The earlier `--joint-ca` material fit flattened all three stars. [Plaque, optical controls and standing scenes](comparisons/direct-ca/README.md) · [Historical material fit](comparisons/celebration/README.md)
 
+**Unified** is a standalone, teacher-initialized 32.95M research model with an exact signed-GAT sensor path, native spatial skip and joint lens estimation. It preserves the plaque’s surface relief while sharpening lettering and the rim. In the first full run, the six-edge median width is 2.34 pixels versus 4.13 pixels for Quality with the same EXIF-based geometric correction. The independent 512-source SNR test and smooth-sky crops favor Quality. [Trained checkpoints, results and native review](comparisons/unified-physics/README.md)
+
 | | Fast | Quality |
 | --- | --- | --- |
 | Restoration trunk | 9 DRUNet residual blocks | 28 DRUNet residual blocks |

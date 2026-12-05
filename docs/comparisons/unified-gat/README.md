@@ -1,5 +1,7 @@
 # First standalone signed-GAT study (2.5M parameters)
 
+The 2.5M-parameter model and its DC-window experiments are historical. The [32.95M successor](../unified-physics/README.md) uses a native-resolution signed-GAT skip, teacher initialization and internal lens estimation.
+
 This historical study predates the [DRUNet-scale restart](../unified-physics/README.md). Its Unified GAT learns camera-linear RGB from packed Bayer measurements. Every trainable parameter starts from random initialization. The network has 2,496,124 parameters and one learned RGB projection. A single encoder-decoder handles demosaicing, denoising and lateral chromatic aberration.
 
 ## Sensor coordinates and radiometry

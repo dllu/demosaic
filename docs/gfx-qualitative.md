@@ -5,6 +5,8 @@
 **Review map updated December 4, 2026.** This page retains checkpoint-specific
 historical boards. Use these reports for the current completed comparisons:
 
+- **Standalone signed-GAT restoration.** The ordinary training and physical-material control differ visibly on smooth sky and the surface behind the platform fence. [DRUNet-scale review](comparisons/unified-physics/README.md#registered-comparisons)
+
 - **Single-pass optical readout and joint decoder.** Across the registered overcast sky both differ from Quality by less than 0.03 display code RMS at +2 EV. Both preserve coarse fence diagonals and leaf outlines. Fine bracket openings are softer than the independent ISO 100 frame. [Optical readout](results/ca-optical-inverse-v1/platform.png) · [Joint decoder](results/ca-optical-joint-v1/platform.png) · [Matched interventions and settings](comparisons/ca-optical-inverse/README.md)
 
 - **Boundary-aware Spectral CA** keeps the overcast sky within 0.0275 display code RMS of Quality. It reduces alternating dark holes in the coarse fence compared with the released spectral model. The smallest building braces remain soft. [Native platform comparison](results/spectral-ca-boundary-v1/platform.png) · [Full optical and artifact review](comparisons/spectral-boundary/README.md)

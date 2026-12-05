@@ -15,7 +15,7 @@ uv sync --locked --extra fast
 .venv/bin/demosaic infer photo.raf photo-quality.tiff --mode quality
 ```
 
-For Quality alone, use `uv sync --locked`. The sparse checkout skips the large research galleries. Use the current source checkout for Spectral CA and Direct CA. Source version 0.2.2 also includes the smooth-sky and clipped-light corrections. The original `models-1` wheel contains version 0.2.0. These Fast and Quality versions use the same published checkpoints. [Clipped-light comparison](comparisons/clipped-lights/README.md)
+For Quality alone, use `uv sync --locked`. The sparse checkout skips the large research galleries. Use the current source checkout or a wheel built from it for Spectral CA, Direct CA and Unified. Source version 0.2.2 also includes the smooth-sky and clipped-light corrections. The original `models-1` wheel contains version 0.2.0. These Fast and Quality versions use the same published checkpoints. [Clipped-light comparison](comparisons/clipped-lights/README.md)
 
 The first Fast or Quality export downloads the chosen restoration checkpoint and the pinned DINOv3 weights. Fast also builds tile engines for the local GPU. The first engine build and priming export took about 109 s on the GB10. Subsequent launches reuse the plans. Disk caches must be writable. [Cold and warm timings](native-corpus-budget.md)
 
@@ -62,3 +62,14 @@ The earlier `--mode quality --joint-ca` reproduces the material-fit experiment. 
 ## Repeating mesh crops
 
 [Ochanomizu comparison and settings](comparisons/README.md) · [Earlier experimental wire options and recipes](research-usage.md#repeating-mesh-crops)
+
+## Standalone joint restoration
+
+The research mode `unified` uses the 32.95M-parameter signed-GAT network. It reads a supported embedded lateral CA profile when available and estimates a spatial field internally when the profile is missing. It also accepts an optional RGB blur sigma in sensor pixels. Noise fitting and output exposure follow the ordinary RAW export commands.
+
+```sh
+.venv/bin/demosaic infer photo.raf restored.tiff --mode unified
+.venv/bin/demosaic infer photo.raf blind-ca.tiff --mode unified --ca-prior blind
+```
+
+Use `--ca-prior embedded` to require source calibration, `--blur-sigma R G B` to supply known optical blur, or `--checkpoint PATH` to replay a compatible independent EMA endpoint. The export receipt records the model hash, noise conditioning and selected optical priors. [Training, image quality and limitations](comparisons/unified-physics/README.md)

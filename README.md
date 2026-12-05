@@ -8,12 +8,13 @@ Turn a noisy Bayer RAW photo into a full-resolution, 16-bit RGB image. Demosaic 
 | **Quality** | A larger network for fine texture. The 102 MP train photo below took **32 seconds** on the same GB10. It scored **37.25 vs 36.63 dB** for Fast across 427 held-out photos. Both can soften very faint wires. |
 | **Spectral CA** | Recovers both wire directions in the ISO 6400 cab mesh in **29 seconds** for 102 MP on the GB10. Some openings look rounded and wires can continue past a boundary. [Native crops](docs/comparisons/spectral-ca/README.md) · [Higher-SNR boundary model](docs/comparisons/spectral-boundary/README.md) · [Single-pass optics and texture leakage](docs/comparisons/ca-optical-inverse/README.md) |
 | **Direct CA** | Reduces lateral color fringing and preserves star shading. Quality retains more faint structure at high ISO. [Native plaque, shaded lettering and wreath](docs/comparisons/direct-ca/README.md) |
+| **Unified** (research) | A standalone 32.95M network jointly restores Bayer data and estimates lens aberration and blur. It sharpens the plaque, with weaker denoising on ordinary photos. [Native results and limitations](docs/comparisons/unified-physics/README.md) |
 
 [Timings on nine real RAWs](docs/native-corpus-budget.md) · [Model tradeoffs and benchmark conditions](docs/current-model.md) · [Night sky](docs/comparisons/ifc/README.md) · [Clipped ornament lights](docs/comparisons/clipped-lights/README.md)
 
 ## Setup and inference
 
-Use Linux, Python 3.12+, `uv` and a CUDA 13-compatible NVIDIA driver for Fast. Install ExifTool for camera and ISO metadata. For Fast, Quality or Spectral CA, request access to Meta’s gated DINOv3 encoder and set `HF_TOKEN` or run `.venv/bin/hf auth login` after installation. Direct CA ships its own weights. [Encoder access](https://huggingface.co/facebook/dinov3-convnext-small-pretrain-lvd1689m)
+Use Linux, Python 3.12+, `uv` and a CUDA 13-compatible NVIDIA driver for Fast. Install ExifTool for camera and ISO metadata. For Fast, Quality or Spectral CA, request access to Meta’s gated DINOv3 encoder and set `HF_TOKEN` or run `.venv/bin/hf auth login` after installation. Direct CA and Unified ship their own weights. [Encoder access](https://huggingface.co/facebook/dinov3-convnext-small-pretrain-lvd1689m)
 
 ```sh
 git clone --filter=blob:none --sparse https://github.com/dllu/demosaic.git
@@ -25,7 +26,7 @@ uv sync --locked --extra fast
 .venv/bin/demosaic infer photo.raf photo-quality.tiff --mode quality
 ```
 
-For the CA modes, install `uv sync --locked --extra ca` and use `--mode spectral-ca` or `--mode direct-ca`. Fast and Quality weights download on first use. Fast also builds GPU-specific engines on the first run. Later runs reuse them. Quality works with the base install (`uv sync --locked`) and can run on CPU. The command estimates noise from the photo and records the coefficients, checkpoint and TIFF highlight scale in a JSON sidecar. [Weights](https://github.com/dllu/demosaic/releases/tag/models-1) · [Installation, noise profiles, crops and output formats](docs/usage.md)
+For Spectral CA and Direct CA, install `uv sync --locked --extra ca`. Use `--mode unified` for the standalone signed-GAT model. Fast and Quality weights download on first use. Fast also builds GPU-specific engines on the first run. Later runs reuse them. Quality works with the base install (`uv sync --locked`) and can run on CPU. The command estimates noise from the photo and records the coefficients, checkpoint and TIFF highlight scale in a JSON sidecar. [Weights](https://github.com/dllu/demosaic/releases/tag/models-1) · [Installation, noise profiles, crops and output formats](docs/usage.md)
 
 ## Calibrated CA on a train plaque
 
@@ -63,7 +64,7 @@ Each panel is 256×256 native pixels from DSCF5964 (GFX100S, ISO 2500). The RAW 
 
 ## How it works
 
-A Bayer sensor measures one color per pixel. The model keeps those measurements, interpolates an initial RGB tile, and uses the estimated noise level to stabilize the signal. A frozen DINOv3 encoder reads a color preview. Its features guide a DRUNet encoder–decoder as it reconstructs RGB detail.
+A Bayer sensor measures one color per pixel. Fast and Quality keep those measurements, interpolate an initial RGB tile, and use the estimated noise level to stabilize the signal. A frozen DINOv3 encoder reads a color preview. Its features guide a DRUNet encoder–decoder as it reconstructs RGB detail.
 
 ```mermaid
 flowchart LR

@@ -1,8 +1,14 @@
 # Training data, augmentation and sampling
 
-## Data used by the two released modes
+## Data used by Fast and Quality
 
 Both networks trained for 100,000 updates with 16 targets per update. About half the batches draw from the Commons and procedural branch, one quarter from low-noise camera RAW targets with simulated noise, and one quarter from registered noisy/low-noise RAW pairs. The ordinary photo set comprises 90,778 training images. The nine-block Fast retrain visited every one at least five times. The two Ochanomizu capture families and their siblings were held out. [Exact source coverage](results/native-corpus-100k/step100000/coverage.json) · [All Commons credits](credits/README.md) · [Overview diagram](../README.md#what-it-learned-from)
+
+## Standalone Unified training
+
+The 32.95M unified model starts from transferred DRUNet weights and fits its signed-GAT sensor input and residual output to teacher observations. All layers then train together. The optical simulator warps red and blue before Bayer sampling, integrates finite pixel area, varies channel blur and applies Poisson–Gaussian noise and ADC clipping. A censored detector likelihood supervises clipped observations. Registered camera pairs use their measured-site validity masks. [Original training and comparisons](comparisons/unified-physics/README.md)
+
+The sensor-frame DRUNet takes its backbone from the wide-context endpoint and its lens encoder from the measured-geometry endpoint. All weights are trainable. Native crops traverse the shuffled source bank in order. Other updates include training photographs under a shared simulated radial lens, dark scenes with finite lights and channel-specific clipping, measured camera pairs, and independent sensor reads of finite materials. [64,000-update schedule and evaluation plan](comparisons/unified-frame/README.md)
 
 ## Other prepared research cohorts
 
