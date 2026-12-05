@@ -72,6 +72,7 @@ def loss_for(
     registered_blind=False,
     coupled_factorial=False,
     sensor_tails=None,
+    repeat_photos=False,
 ):
     cycle = SCHEDULE[i % len(SCHEDULE)]
     # Alternate at the same within-cycle positions so both noise laws cover the same materials.
@@ -84,7 +85,7 @@ def loss_for(
         )
     if sensor_tails is not None:
         sensor_tails.apply(b, gen)
-    calibrate_adc(b, gen, states=4 if cycle == "factorial" else 1)
+    calibrate_adc(b, gen, repeated=repeat_photos, states=4 if cycle == "factorial" else 1)
     paired = cycle == "paired"
     blind_pair = paired and registered_blind and (i // 5) % 2 == 1
     if paired and not blind_pair:
@@ -119,6 +120,10 @@ def loss_for(
             loss += 0.5 * F.smooth_l1_loss(aux["field"], b["truth_field"], beta=0.3)
     else:
         loss = objective(z, aux, b, i, 0) + 0.55 * highlight_loss(z, b)
+        if repeat_photos:
+            from training_photo_risk import repeat_risk
+
+            loss = loss + 1.5 * repeat_risk(z, b)
         if cycle == "factorial":
             loss = loss + 4 * coherent_loss(z, b)
             if coupled:
@@ -208,8 +213,24 @@ def main():
         help="Initialize the complete native trunk and sensor measurement projection from Quality",
     )
     ap.add_argument(
-        "--registered-adc", action="store_true",
+        "--registered-adc",
+        action="store_true",
         help="Use the calibrated optical residual on noise-free predictions",
+    )
+    ap.add_argument(
+        "--coherent-coordinates",
+        action="store_true",
+        help="Split the Bayer exposure into locally confirmed periodic radiance and its complement before the unified backbone",
+    )
+    ap.add_argument(
+        "--repeat-photo-risk",
+        action="store_true",
+        help="Train on independent sensor repeats of ordinary photographs with camera-linear and rendered risk",
+    )
+    ap.add_argument(
+        "--material-context",
+        type=int,
+        help="Native field size of one of the two finite-material batches in each cycle",
     )
     ap.add_argument("--peak-lr", type=float, help="Peak AdamW learning rate before cosine decay")
     ap.add_argument("--max-grad-norm", type=float, default=2.0)
@@ -230,8 +251,14 @@ def main():
         help="Signed dark-site tail calibration fitted on the paired training bank",
     )
     a = ap.parse_args()
-    if a.registered_adc and not a.warm_camera:
-        ap.error("Registered ADC projection requires the camera-initialized sensor model")
+    if a.material_context is not None and (a.material_context < a.tile or a.material_context % 16):
+        ap.error("Material context must be a multiple of 16 and at least the ordinary patch size")
+    if a.repeat_photo_risk and a.microbatch % 2:
+        ap.error("Independent photographic repeats require an even microbatch")
+    if a.coherent_coordinates and not (a.warm_frame or a.warm_camera):
+        ap.error("Coherent exposure coordinates require a native DRUNet stem")
+    if a.registered_adc and not (a.warm_camera or a.warm_frame):
+        ap.error("Registered ADC projection requires a native DRUNet stem")
     if a.sensor_radiometry and not a.warm_camera:
         ap.error("Use the camera-initialized sensor stem with a radiometry calibration")
     if a.snapshot_every < 500 or a.snapshot_every % 500:
@@ -329,6 +356,23 @@ def main():
             if k.startswith("lens.")
         }
         net.lens.load_state_dict(lens)
+    if a.coherent_coordinates:
+        from demosaic.spectral_coordinates import LinearSpectrumCoordinates
+
+        spectral_donor = Path("src/demosaic/weights/spectral-ca-optical-joint.safetensors")
+        if (
+            sha(spectral_donor)
+            != "9e4d1a551566b1cd1467dc25426bd9cfff99443c9173790727b88805aab3ef79"
+        ):
+            raise ValueError("Unexpected spectral measurement donor")
+        net.spectral_coordinates = LinearSpectrumCoordinates(green_reference=True).cuda()
+        with torch.no_grad():
+            net.spectral_coordinates.parameters_raw.copy_(
+                load_file(spectral_donor)["measurements.parameters_raw"]
+            )
+            net.spectral_coordinates.parameters_raw[:2].zero_()
+        radiometry["spectral_coordinates"] = "green-reference"
+        radiometry["spectral_donor"] = sha(spectral_donor)
     ema = copy.deepcopy(net).eval().requires_grad_(False)
     mentors = load_teachers()
     context = teacher_backbone(mentors["quality"])
@@ -336,10 +380,13 @@ def main():
     head = torch.nn.Conv2d(512 if a.warm_frame or a.warm_camera else 384, output_width, 1).cuda()
     # Legacy Adam slots end with the training-only semantic head. Append new
     # proximal slots after it so each inherited moment keeps its original owner.
-    params = [v for key, v in net.named_parameters() if not key.startswith("detector_prox.")]
+    additions = ("detector_prox.", "spectral_coordinates.")
+    params = [v for key, v in net.named_parameters() if not key.startswith(additions)]
     params.extend(head.parameters())
     if a.detector_prox:
         params.extend(net.detector_prox.parameters())
+    if a.coherent_coordinates:
+        params.extend(net.spectral_coordinates.parameters())
     opt = torch.optim.AdamW(params, lr=0.0003, weight_decay=1e-4, fused=True)
     out = a.out
     out.mkdir(parents=True, exist_ok=True)
@@ -388,6 +435,14 @@ def main():
     if a.sensor_tails:
         binding["sensor_tail_calibration"] = sha(a.sensor_tails)
         binding["sources"]["sensor_tail_training.py"] = sha(source / "sensor_tail_training.py")
+    if a.coherent_coordinates:
+        for filename in ("spectral_coordinates.py", "spectral_ca.py"):
+            binding["sources"][filename] = sha(model_source / filename)
+    if a.material_context is not None:
+        binding["material_context"] = a.material_context
+    if a.repeat_photo_risk:
+        binding["repeat_photo_risk"] = True
+        binding["sources"]["training_photo_risk.py"] = sha(source / "training_photo_risk.py")
     if a.registered_adc:
         binding["sources"]["noiseless_optics.py"] = sha(model_source / "noiseless_optics.py")
     if a.warm_camera:
@@ -446,17 +501,22 @@ def main():
         if continuing and state["binding"] != binding:
             raise ValueError("Training source, input, or schedule changed on resume")
         add_prox = a.detector_prox and state["binding"].get("detector") != "learned-prox"
+        add_spectrum = a.coherent_coordinates and "spectral_coordinates" not in state["binding"]
+        new_module = (
+            "detector_prox" if add_prox else "spectral_coordinates" if add_spectrum else None
+        )
         for model, weights in ((net, "model"), (ema, "ema")):
-            if add_prox:
+            inherited = state[weights]
+            if new_module:
                 extra = {
-                    "detector_prox." + k: v for k, v in model.detector_prox.state_dict().items()
+                    new_module + "." + k: v
+                    for k, v in model.get_submodule(new_module).state_dict().items()
                 }
-                model.load_state_dict({**state[weights], **extra})
-            else:
-                model.load_state_dict(state[weights])
-        if add_prox:
+                inherited = {**inherited, **extra}
+            model.load_state_dict(inherited)
+        if new_module:
             indices = state["opt"]["param_groups"][0]["params"]
-            old_count = len(params) - len(list(net.detector_prox.parameters()))
+            old_count = len(params) - len(list(net.get_submodule(new_module).parameters()))
             if indices != list(range(old_count)):
                 raise ValueError("Unexpected parent optimizer parameter ordering")
             indices.extend(range(old_count, len(params)))
@@ -506,10 +566,25 @@ def main():
             torch.manual_seed(seed)
             gen = torch.Generator(device="cuda").manual_seed(seed)
             rng = np.random.default_rng(seed)
+            repeated = False
             if multishot:
                 b = banks["pixelshift"].observation(a.microbatch, a.tile, gen, rng)
             else:
-                b = draw(banks, i, a.microbatch, a.tile, gen, rng)
+                repeated = (
+                    a.repeat_photo_risk
+                    and SCHEDULE[i % len(SCHEDULE)] == "photo"
+                    and (i // len(SCHEDULE)) % 2 == 0
+                )
+                size = a.tile
+                if a.material_context is not None and i % len(SCHEDULE) == SCHEDULE.index(
+                    "factorial"
+                ):
+                    size = a.material_context
+                b = draw(banks, i, a.microbatch // 2 if repeated else a.microbatch, size, gen, rng)
+                if repeated:
+                    from training_photo_risk import repeat_photo
+
+                    b = repeat_photo(b, gen)
             loss = loss_for(
                 net,
                 head,
@@ -522,6 +597,7 @@ def main():
                 registered_blind=a.registered_blind,
                 coupled_factorial=a.coupled_factorial,
                 sensor_tails=sensor_tails,
+                repeat_photos=repeated,
             )
             (loss / accumulation).backward()
         if a.spectral_step_ratio != 1:

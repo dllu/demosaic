@@ -101,7 +101,25 @@ def prepare(output, archive):
     )
 
 
-def evaluate(plan_path, archive, weight, output):
+def quality_rows(reference, plan_path):
+    recorded = json.loads(reference.read_text())
+    expected = {
+        "plan_sha256": sha(plan_path),
+        "quality_sha256": MODES["quality"].sha256,
+        "device": torch.cuda.get_device_name(),
+        "torch": str(torch.__version__),
+        "sources": COUNT,
+        "observations": COUNT * REPEATS * len(PROFILES),
+    }
+    if any(recorded.get(key) != value for key, value in expected.items()):
+        raise ValueError("Quality reference uses a different model, panel or compute environment")
+    rows = {(r["id"], r["noise"]): r for r in recorded["rows"]}
+    if len(rows) != COUNT * len(PROFILES) or len(rows) != len(recorded["rows"]):
+        raise ValueError("Missing or repeated Quality observations")
+    return rows
+
+
+def evaluate(plan_path, archive, weight, output, quality_reference=None):
     plan = json.loads(plan_path.read_text())
     # This immutable 512-source plan predates standalone checkpoint dispatch.
     # The published file hash binds all original sampling, noise, crop and exclusion records.
@@ -117,6 +135,7 @@ def evaluate(plan_path, archive, weight, output):
     if len(images) != COUNT or len({r["id"] for r in plan["rows"]}) != COUNT:
         raise ValueError("Missing or repeated sources")
     quality, _, _ = load_mode("quality", checkpoint_path("quality"), MODES["quality"].sha256)
+    cached = quality_rows(quality_reference, plan_path) if quality_reference else {}
     with safe_open(weight, framework="np") as checkpoint:
         architecture = (checkpoint.metadata() or {}).get("architecture")
     if architecture == "DirectCA":
@@ -151,7 +170,16 @@ def evaluate(plan_path, archive, weight, output):
                 ).round() / 65535 * 1.02 - 0.02
                 variance = packed.clamp_min(0) * shot + read
                 scores = {}
+                observation_hash = hashlib.sha256(packed.cpu().numpy().tobytes()).hexdigest()
+                if cached:
+                    row = cached[src["id"], noise]
+                    if row["observation_sha256"] != observation_hash:
+                        raise ValueError("Frozen Quality evaluation used different Bayer samples")
+                    scores["Quality"] = row["scores"]["Quality"]
                 for name, model in (("Quality", quality), (weight.stem, candidate)):
+                    # Replay each noise level on the first photograph to check the numerical policy.
+                    if cached and name == "Quality" and i:
+                        continue
                     model.set_noise(shot, read)
                     result = model(
                         packed,
@@ -160,15 +188,21 @@ def evaluate(plan_path, archive, weight, output):
                         wb.expand(REPEATS, -1),
                         matrix.expand(REPEATS, -1, -1),
                     )
-                    scores[name] = powers(result[..., 12:-12, 12:-12], gt[..., 12:-12, 12:-12])
+                    observed = powers(result[..., 12:-12, 12:-12], gt[..., 12:-12, 12:-12])
+                    if name in scores and any(
+                        not np.isclose(v, scores[name][key], rtol=1e-6, atol=1e-12)
+                        for key, v in observed.items()
+                    ):
+                        raise ValueError(
+                            "Quality numerical replay differs from the bound reference"
+                        )
+                    scores[name] = observed
                 rows.append(
                     {
                         "id": src["id"],
                         "noise": noise,
                         "scores": scores,
-                        "observation_sha256": hashlib.sha256(
-                            packed.cpu().numpy().tobytes()
-                        ).hexdigest(),
+                        "observation_sha256": observation_hash,
                     }
                 )
             if (i + 1) % 64 == 0:
@@ -197,6 +231,11 @@ def evaluate(plan_path, archive, weight, output):
                 "plan_sha256": sha(plan_path),
                 "code_sha256": sha(Path(__file__)),
                 "quality_sha256": MODES["quality"].sha256,
+                **(
+                    {"quality_reference_sha256": sha(quality_reference)}
+                    if quality_reference
+                    else {}
+                ),
                 "checkpoint_sha256": sha(weight),
                 "sources": COUNT,
                 "observations": COUNT * REPEATS * len(PROFILES),
@@ -222,8 +261,11 @@ if __name__ == "__main__":
         if action == "evaluate":
             p.add_argument("weight", type=Path)
             p.add_argument("output", type=Path)
+            p.add_argument(
+                "--quality-reference", type=Path, help="Reuse checksum-matched Quality observations"
+            )
     args = parser.parse_args()
     if args.command == "prepare":
         prepare(args.plan, args.archive)
     else:
-        evaluate(args.plan, args.archive, args.weight, args.output)
+        evaluate(args.plan, args.archive, args.weight, args.output, args.quality_reference)

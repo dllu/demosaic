@@ -36,14 +36,19 @@ class NativeFrameGAT(FrameUnifiedGAT):
         cutoff,
         shot,
         read,
+        *,
+        spectral_cues=None,
     ):
-        bands = (
-            measurement_features(
-                z, colors, packed >= cutoff, noise, getattr(self, "color_gate", "two-sided")
+        if spectral_cues is not None:
+            bands = spectral_cues
+        else:
+            bands = (
+                measurement_features(
+                    z, colors, packed >= cutoff, noise, getattr(self, "color_gate", "two-sided")
+                )
+                if self.use_spectrum
+                else sites.new_zeros(len(sites), 9, *sites.shape[-2:])
             )
-            if self.use_spectrum
-            else sites.new_zeros(len(sites), 9, *sites.shape[-2:])
-        )
         # The attention features are used only by the training-time semantic loss.
         latent = []
         handle = None

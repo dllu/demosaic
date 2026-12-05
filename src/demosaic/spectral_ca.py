@@ -14,9 +14,9 @@ def local_mean(image, width):
     return F.avg_pool2d(F.pad(horizontal, (0, 0, radius, radius), mode="replicate"), (width, 1), 1)
 
 
-def confirmed_amplitude(packed, component, colors, shot, read, difference, gids, support=None):
+def confirmed_amplitude(packed, component, colors, shot, read, difference, gids, support=None, grid=None):
     """Validate the local modulation with the complementary CFA phase at its actual site."""
-    proposal = mosaic(component, colors)
+    proposal = mosaic(component, colors) if grid is None else grid.project(component)
     opposite = torch.where(torch.arange(4, device=colors.device)[None] == gids[:, :1], -1.0, 1.0)
     independent = proposal + opposite[:, :, None, None] * (colors == 1)[
         :, :, None, None
@@ -46,7 +46,7 @@ def confirmed_amplitude(packed, component, colors, shot, read, difference, gids,
     return F.interpolate(gain, scale_factor=2, mode="bilinear", align_corners=False)
 
 
-def isolated_carriers(cross, variance, n, fx, fy):
+def isolated_carriers(cross, variance, n, fx, fy, peak_ratio=2.5, peak_power=1.3):
     # Edges produce radial ridges in the Fourier plane. A repeating wire produces
     # an isolated peak above both the lower and the higher radial neighbours.
     z = (cross / variance[..., None, None]).clamp_min(0)
@@ -72,7 +72,7 @@ def isolated_carriers(cross, variance, n, fx, fy):
     near = torch.maximum(neighbor(-5), neighbor(5))
     ratio = pooled / (near + 0.7)
     # Spatial support in reciprocal space is based solely on sensor samples.
-    seed = ((ratio - 2.5) / 2).clamp(0, 1) * ((pooled - 1.3) / 2.5).clamp(0, 1)
+    seed = ((ratio - peak_ratio) / 2).clamp(0, 1) * ((pooled - peak_power) / 2.5).clamp(0, 1)
     seed = seed * ((r - 5) / 4).clamp(0, 1)
     spread = F.max_pool2d(seed, 5, 1, 2)
     return torch.fft.ifftshift(spread.reshape_as(z), dim=-2)
@@ -154,7 +154,7 @@ def reconcile_measured_color(prediction, aligned, packed, colors, shot, read, *,
     )
 
 
-class SpectralMeasurements(nn.Module):
+class CoherentBayerSpectrum(nn.Module):
     """Estimate locally repeating irradiance using cross-power of independent green phases."""
 
     def __init__(self, confirm=True, harmonics=False):
@@ -166,17 +166,8 @@ class SpectralMeasurements(nn.Module):
         self.finite_aperture = False
         self.directional_support = False
         self.parameters_raw = nn.Parameter(torch.zeros(3))
-        self.optical = nn.Sequential(
-            nn.Conv2d(16, 32, 3, padding=1),
-            nn.SiLU(),
-            nn.Conv2d(32, 32, 3, padding=1),
-            nn.SiLU(),
-            nn.Conv2d(32, 4, 3, padding=1),
-        )
-        nn.init.zeros_(self.optical[-1].weight)
-        nn.init.zeros_(self.optical[-1].bias)
 
-    def separate(self, packed, colors, shot, read):
+    def separate(self, packed, colors, shot, read, *, grid=None):
         b, _, h, w = packed.shape
         # The window length sets frequency resolution. All orientations and pitches
         # between the local trend and the packed sampling limit are eligible.
@@ -224,10 +215,16 @@ class SpectralMeasurements(nn.Module):
             green_mean.clamp_min(0) * shot.view(-1, 1, 1) + read.view(-1, 1, 1) + 1.0e-11
         ) * win.square().sum()
         p = self.parameters_raw.sigmoid()
-        excess = cross / variance[..., None, None] - (1.2 + 3.0 * p[0])
-        mask = (excess / (excess.clamp_min(0) + 1 + 2 * p[1])).clamp(0, 1)
         if self.confirm:
-            mask = isolated_carriers(cross, variance, n, fx, fy)
+            thresholds = ()
+            if grid is not None:
+                # Log adjustments about the measured narrow-peak thresholds.
+                ratio, power = self.parameters_raw[:2].tanh().exp().unbind()
+                thresholds = (2.5 * ratio, 1.3 * power)
+            mask = isolated_carriers(cross, variance, n, fx, fy, *thresholds)
+        else:
+            excess = cross / variance[..., None, None] - (1.2 + 3.0 * p[0])
+            mask = (excess / (excess.clamp_min(0) + 1 + 2 * p[1])).clamp(0, 1)
         radius2 = fx.square() + fy.square()
         band = ((radius2.sqrt() - 2 / n) * n / 2).clamp(0, 1) * (
             (0.49 - radius2.sqrt()) * 15
@@ -301,6 +298,7 @@ class SpectralMeasurements(nn.Module):
                     synthesize(discrepancy),
                     gids,
                     self.support,
+                    grid,
                 )
                 * safe_edge
             )
@@ -314,6 +312,22 @@ class SpectralMeasurements(nn.Module):
         sectors = (angle * (3 / torch.pi) + 0.5).floor().long() % 3
         terms = [recover(spec * (sectors == j), difference_spec * (sectors == j)) for j in range(3)]
         return tuple(sum(parts) for parts in zip(*terms))
+
+
+class SpectralMeasurements(CoherentBayerSpectrum):
+    """Coherent Bayer measurements with the original optional learned optical readout."""
+
+    def __init__(self, confirm=True, harmonics=False):
+        super().__init__(confirm, harmonics)
+        self.optical = nn.Sequential(
+            nn.Conv2d(16, 32, 3, padding=1),
+            nn.SiLU(),
+            nn.Conv2d(32, 32, 3, padding=1),
+            nn.SiLU(),
+            nn.Conv2d(32, 4, 3, padding=1),
+        )
+        nn.init.zeros_(self.optical[-1].weight)
+        nn.init.zeros_(self.optical[-1].bias)
 
     def split_aligned(self, packed, aligned, colors, offsets, shot, read):
         plain, sharp = self.separate(aligned, colors, shot, read)

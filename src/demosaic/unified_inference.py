@@ -26,7 +26,7 @@ def load_unified(path, expected_sha256, device=None):
         and len(metadata.get("output_fit_parent", "")) == 64
     )
     donor_initialization = (
-        metadata.get("architecture") == "CameraStemGAT"
+        metadata.get("architecture") in ("CameraStemGAT", "NativeFrameGAT")
         and metadata.get("weights") == "EMA donor initialization"
         and metadata.get("step") == "0"
     )
@@ -67,8 +67,22 @@ def load_unified(path, expected_sha256, device=None):
             normalize=metadata.get("coordinates") == "noise-scaled",
             measured_flow=metadata.get("blind_geometry") == "bayer-gradients",
         )
+    if "spectral_coordinates" in metadata:
+        if (
+            metadata["architecture"] not in ("NativeFrameGAT", "CameraStemGAT")
+            or metadata["spectral_coordinates"] not in ("linear-complement", "green-reference")
+        ):
+            raise ValueError("Unknown unified spectral coordinates")
+        from .spectral_coordinates import LinearSpectrumCoordinates
+
+        model.spectral_coordinates = LinearSpectrumCoordinates(
+            green_reference=metadata["spectral_coordinates"] == "green-reference"
+        )
     if "adc_projection" in metadata:
-        if metadata["architecture"] != "CameraStemGAT" or metadata["adc_projection"] != "registered":
+        if (
+            metadata["architecture"] not in ("NativeFrameGAT", "CameraStemGAT")
+            or metadata["adc_projection"] != "registered"
+        ):
             raise ValueError("Unknown unified noiseless projection")
         model.project_noiseless = True
     if "sensor_radiometry" in metadata:

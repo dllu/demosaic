@@ -364,9 +364,9 @@ def test_registered_adc_is_censored_and_skips_stochastic_exposures():
     wb = torch.ones(3, 3)
     flow = torch.zeros(3, 4, 18, 22)
     blur = torch.zeros(3, 3, 1, 1)
-    cutoff = torch.tensor([1., 1., .64999, .64999]).reshape(1, 4, 1, 1)
-    shot = torch.tensor([0., 0.001, 0.]).reshape(3, 1, 1, 1)
-    read = torch.tensor([0., 0., 0.00001]).reshape_as(shot)
+    cutoff = torch.tensor([1.0, 1.0, 0.64999, 0.64999]).reshape(1, 4, 1, 1)
+    shot = torch.tensor([0.0, 0.001, 0.0]).reshape(3, 1, 1, 1)
+    read = torch.tensor([0.0, 0.0, 0.00001]).reshape_as(shot)
     proposal.requires_grad_()
     result = noiseless_projection(proposal, raw, colors, wb, flow, blur, cutoff, shot, read)
     torch.testing.assert_close(result[1:], proposal[1:], atol=0, rtol=0)
@@ -376,3 +376,92 @@ def test_registered_adc_is_censored_and_skips_stochastic_exposures():
     assert (observed[~valid] >= cutoff[0].expand_as(observed)[~valid] - 3e-6).all()
     result.square().mean().backward()
     assert torch.isfinite(proposal.grad).all()
+
+
+def test_coherent_coordinates_preserve_detector_identity_and_clipping():
+    from demosaic.cfa import mosaic
+    from demosaic.spectral_coordinates import LinearSpectrumCoordinates
+    from demosaic.unified_gat import signed_gat
+
+    torch.manual_seed(433)
+    net = LinearSpectrumCoordinates()
+    raw = torch.rand(2, 4, 40, 48) * 0.04
+    phases = torch.stack((color_indices("GBRG"), color_indices("BGGR")))
+    field = raw.new_zeros(2, 4, 80, 96)
+    shot = raw.new_tensor([0.0, 0.00025]).reshape(-1, 1, 1, 1)
+    read = raw.new_tensor([0.0, 0.000001]).reshape_as(shot)
+    cutoff = raw.new_tensor([0.02, 0.035, 0.03, 0.025]).reshape(1, 4, 1, 1)
+    signal, _ = net.separate(raw, phases, shot, read)
+    residual, z, limit, restored_band, cues = net(
+        raw, phases, field, cutoff, shot, read, (shot + read).sqrt()
+    )
+    torch.testing.assert_close(residual[1] + mosaic(signal, phases)[1], raw[1])
+    assert torch.equal(raw >= cutoff, residual >= limit)
+    torch.testing.assert_close(residual[0], raw[0], atol=0, rtol=0)
+    assert not restored_band[0].count_nonzero()
+    assert not cues[0].count_nonzero()
+    assert cues.shape == (2, 9, 80, 96)
+    torch.testing.assert_close(signed_gat(z, shot, read, inverse=True), residual)
+    (z.square().mean() + restored_band.square().mean()).backward()
+    assert all(p.grad is not None and p.grad.isfinite().all() for p in net.parameters())
+
+
+def test_photographic_risk_uses_independent_reads_of_the_same_camera_scene():
+    from training_photo_risk import repeat_photo, repeat_risk
+    from unified_frame_training import calibrate_adc
+
+    gen = torch.Generator().manual_seed(971)
+    target = torch.rand(2, 3, 36, 38, generator=gen) * 0.3
+    colors = torch.stack([color_indices("BGGR"), color_indices("RGGB")])
+    source = dict(
+        domain="photo",
+        mask=None,
+        target=target,
+        raw=mosaic(target, colors),
+        colors=colors,
+        wb=torch.ones(2, 3),
+        matrix=torch.eye(3).expand(2, 3, 3),
+        shot=torch.tensor([0.0, 0.002]),
+        read=torch.tensor([0.0, 5e-6]),
+    )
+    batch = repeat_photo(source, gen)
+    calibrate_adc(batch, gen, repeated=True)
+    for key in ("target", "colors", "wb", "matrix", "saturation_cutoff"):
+        torch.testing.assert_close(batch[key][::2], batch[key][1::2], atol=0, rtol=0)
+    torch.testing.assert_close(batch["raw"][0], batch["raw"][1], atol=0, rtol=0)
+    assert (batch["raw"][2] != batch["raw"][3]).float().mean() > 0.97
+    truth = signed_gat(batch["target"], batch["shot"], batch["read"])
+    prediction = (truth + 0.002).requires_grad_()
+    err = repeat_risk(prediction, batch)
+    assert err > repeat_risk(truth, batch)
+    err.backward()
+    assert torch.isfinite(prediction.grad).all() and prediction.grad.abs().sum() > 0
+
+
+def test_green_carrier_is_subtracted_at_displaced_detector_sites():
+    from demosaic.sensor_optics import DetectorGrid
+    from demosaic.spectral_coordinates import LinearSpectrumCoordinates
+
+    class KnownCarrier(LinearSpectrumCoordinates):
+        def separate(self, raw, colors, shot, read, *, grid):
+            assert grid is not None
+            return band, band
+
+    y, x = torch.meshgrid(torch.arange(52), torch.arange(60), indexing="ij")
+    band = (0.017 * torch.cos(0.74 * x + 0.22 * y))[None, None].expand(1, 3, -1, -1)
+    colors = color_indices("GRBG")[None]
+    flow = torch.zeros(1, 4, 52, 60)
+    flow[:, 0], flow[:, 1], flow[:, 2] = 1.6 + x / 300, -0.3, -1.4
+    base = torch.full((1, 4, 26, 30), 0.025)
+    grid = DetectorGrid(base, colors, flow)
+    raw = base + grid.project(band)
+    shot, read = base.new_full((1, 1, 1, 1), 0.0004), base.new_full((1, 1, 1, 1), 1e-6)
+    cutoff = torch.full_like(shot, 0.03)
+    model = KnownCarrier(green_reference=True)
+    residual, _, new_cutoff, restored, _ = model(
+        raw, colors, flow, cutoff, shot, read, (shot + read).sqrt()
+    )
+    torch.testing.assert_close(restored, band)
+    torch.testing.assert_close(residual, base)
+    assert torch.equal(raw >= cutoff, residual >= new_cutoff)
+    assert (grid.project(band) - mosaic(band, colors)).abs().max() > 0.01

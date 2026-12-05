@@ -9,6 +9,7 @@
 
 | Review | Relevant outcome |
 | --- | --- |
+| [Coupled attention at 2.5k](comparisons/unified-frame/native-attention.md#matched-camera-noise-training) | The left cab loses both wire directions under nominal conditioning. The right shows predominantly one. [Both priors and camera JPEGs](results/native-frame-coupled-host-2500/cab.png) |
 | [Packed sensor 7.5k and learned update at 5.5k](comparisons/unified-frame/native-sensor.md#what-the-learned-detector-update-preserves) | The learned update reduces speck depth. Both forks still lose crossings under grain on both cab crops. [Both priors and camera JPEGs](results/packed-parent-7500/cab.png) |
 | [Native attention warm start, 2,500 updates](comparisons/unified-frame/native-attention.md) | Left 5.4/3.4% and right 46.3/12.1% under nominal ISO 6400. The post remains clear while most left intersections disappear. |
 | [Green-spectrum DRUNet, matched 64k trajectory](comparisons/unified-frame/spectrum.md) | Left 8.0/7.8% and right 46.4/29.9% at nominal ISO 6400. Its learned spectrum contribution on the left is below 0.3 percentage point. [Native comparison and ablation](results/unified-frame-spectrum-v9/controls/spectrum-native.png) |

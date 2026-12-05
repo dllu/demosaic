@@ -105,6 +105,8 @@ class CameraStemGAT(FrameUnifiedGAT):
         cutoff,
         shot,
         read,
+        *,
+        spectral_cues=None,
     ):
         b, _, h, w = sites.shape
         family = torch.where(
@@ -132,11 +134,14 @@ class CameraStemGAT(FrameUnifiedGAT):
         )
         # Six aligned CFA planes plus fifteen black/white/noise and camera coefficients
         # use the exact trained donor ordering. Remaining inputs initially have zero gain.
-        bands = (
-            measurement_features(z, colors, packed >= cutoff, noise, self.color_gate)
-            if self.use_spectrum
-            else sites.new_zeros(b, 9, h, w)
-        )
+        if spectral_cues is not None:
+            bands = spectral_cues
+        else:
+            bands = (
+                measurement_features(z, colors, packed >= cutoff, noise, self.color_gate)
+                if self.use_spectrum
+                else sites.new_zeros(b, 9, h, w)
+            )
         extra = torch.cat(
             (sites[:, :3], sites[:, 9:], metadata[:, 14:, None, None].expand(-1, -1, h, w), bands),
             1,
@@ -170,16 +175,4 @@ class CameraStemGAT(FrameUnifiedGAT):
             if handle is not None:
                 handle.remove()
         restored = black + span * prediction[..., :h, :w]
-        if self.project_noiseless:
-            # Ordinary RAW inference supplies scalar camera noise. Avoid both a
-            # host/GPU synchronization and an optical forward pass in that case.
-            scalar_profile = isinstance(self.shot, (int, float)) and isinstance(
-                self.read, (int, float)
-            )
-            if not scalar_profile or self.shot == self.read == 0:
-                from .noiseless_optics import noiseless_projection
-
-                restored = noiseless_projection(
-                    restored, packed, colors, metadata[:, :3].exp2(), flow, blur, cutoff, shot, read
-                )
         return restored, latent[0] if latent else None

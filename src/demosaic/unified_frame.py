@@ -73,6 +73,7 @@ class FrameUnifiedGAT(nn.Module):
         self.optical_sigma = None
         self.saturation_cutoff = 1 - 0.5 / 65535
         self.sensor_frame_geometry = True
+        self.project_noiseless = False
 
     def set_noise(self, shot, read):
         self.shot, self.read = shot, read
@@ -195,6 +196,13 @@ class FrameUnifiedGAT(nn.Module):
             if matrix is None
             else (matrix.reshape(-1, 9) - identity).expand(b, -1)
         )
+        measured_band = None
+        spectral_cues = None
+        coordinates_model = getattr(self, "spectral_coordinates", None)
+        if coordinates_model is not None:
+            packed, z, cutoff, measured_band, spectral_cues = coordinates_model(
+                packed, colors, flow, cutoff, shot, read, noise
+            )
         with torch.autocast(z.device.type, enabled=False):
             aligned = rectified_phases(z, colors, flow)
             balance = torch.where((shot == 0).reshape(b, 1), wbs, torch.ones_like(wbs))
@@ -230,10 +238,42 @@ class FrameUnifiedGAT(nn.Module):
                 ),
                 1,
             )
-        restored, latent = self.restore_sensor(
-            sites, metadata, anchor, span, noise, packed, z, colors, flow, blur, cutoff, shot, read
+        inputs = (
+            sites,
+            metadata,
+            anchor,
+            span,
+            noise,
+            packed,
+            z,
+            colors,
+            flow,
+            blur,
+            cutoff,
+            shot,
+            read,
         )
-        result = restored if return_gat else signed_gat(restored, shot, read, inverse=True)
+        if spectral_cues is None:
+            restored, latent = self.restore_sensor(*inputs)
+        else:
+            restored, latent = self.restore_sensor(*inputs, spectral_cues=spectral_cues)
+        if getattr(self, "project_noiseless", False):
+            # Ordinary RAW inference supplies scalar camera noise. Avoid both a
+            # host/GPU synchronization and an optical forward pass in that case.
+            scalar_profile = isinstance(self.shot, (int, float)) and isinstance(
+                self.read, (int, float)
+            )
+            if not scalar_profile or self.shot == self.read == 0:
+                from .noiseless_optics import noiseless_projection
+
+                restored = noiseless_projection(
+                    restored, packed, colors, wbs, flow, blur, cutoff, shot, read
+                )
+        if measured_band is None:
+            result = restored if return_gat else signed_gat(restored, shot, read, inverse=True)
+        else:
+            linear = signed_gat(restored, shot, read, inverse=True) + measured_band
+            result = signed_gat(linear, shot, read) if return_gat else linear
         if return_aux:
             aux = dict(field=flow, blur=inferred, anchor=anchor, span=span)
             if latent is not None:
