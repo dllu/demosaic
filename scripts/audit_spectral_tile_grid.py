@@ -7,12 +7,23 @@ from pathlib import Path
 import numpy as np
 import torch
 from fixed_qualitative import CACHE, REGISTRY, checked, observation, sha
+from scipy.ndimage import gaussian_filter
 from score_cab_contrast import measure, spectra
 
 from demosaic.inference import restore_tiled
 from demosaic.lateral_ca import RadialCA
 from demosaic.release_models import checkpoint_path
 from demosaic.restore import load_mode
+
+
+def sky_band_rms(rgb):
+    """RMS of broad spatial variation in linear camera pixels, away from ROI boundaries."""
+    band = gaussian_filter(rgb, (0, 4, 4)) - gaussian_filter(rgb, (0, 16, 16))
+    red, green, blue = band[:, 32:-32, 32:-32] * 65535
+    return {
+        "green": float(np.mean(green**2) ** 0.5),
+        "chroma": float(((np.mean((red - green) ** 2) + np.mean((blue - green) ** 2)) / 2) ** 0.5),
+    }
 
 
 def main():
@@ -25,6 +36,11 @@ def main():
         action="store_true",
         help="Also replay registered tower edges at all three noise priors",
     )
+    parser.add_argument(
+        "--ifc-open-sky",
+        action="store_true",
+        help="Measure just the four IFC open-sky regions at all three noise settings",
+    )
     args = parser.parse_args()
     labels = args.runs
     registry = json.loads(REGISTRY.read_text())
@@ -34,7 +50,10 @@ def main():
         raise ValueError("The independent cab reference bundle changed")
     refs = np.load(bundle)
     scenes = {}
-    for name in ["cab", "platform", "ifc"] if args.ifc else ["cab", "platform"]:
+    scene_names = ["ifc"] if args.ifc_open_sky else ["cab", "platform"]
+    if args.ifc and "ifc" not in scene_names:
+        scene_names.append("ifc")
+    for name in scene_names:
         spec = registry["scenes"][name]
         src = registry["sources"][spec["input"]]
         scenes[name] = observation(spec, checked(Path(src["path"]), src["sha256"]))
@@ -43,7 +62,14 @@ def main():
         "platform/station-fit/chain-link-fence",
         "platform/station-fit/overcast-sky",
     ]
-    if args.ifc:
+    if args.ifc_open_sky:
+        keys = [
+            f"ifc/{iso}/{region}"
+            for iso in ("iso700", "iso1600", "iso2500")
+            for region in registry["scenes"]["ifc"]["regions"]
+            if region.startswith("open-sky-")
+        ]
+    elif args.ifc:
         keys.extend(
             f"ifc/{iso}/{reg}"
             for iso in ("iso700", "iso1600", "iso2500")
@@ -77,7 +103,9 @@ def main():
                     if receipt["mode"] == "unified":
                         model.optical_sigma = data["joint_ca"]["blur"]["sigma_rgb_px"]
                         if "saturation_cutoffs_per_phase" in data["joint_ca"]:
-                            model.saturation_cutoff = data["joint_ca"]["saturation_cutoffs_per_phase"]
+                            model.saturation_cutoff = data["joint_ca"][
+                                "saturation_cutoffs_per_phase"
+                            ]
                     field = data["joint_ca"]["profile"]
                     policy["lens_profile"] = RadialCA(**field) if field is not None else None
                 original = policy["overlap"]
@@ -110,6 +138,9 @@ def main():
                             np.mean((output - baseline) ** 2) ** 0.5 * 65535
                         ),
                     }
+                    if args.ifc_open_sky:
+                        row["sky_band_rms_dn16"] = sky_band_rms(output)
+                        row["sky_band_grid_difference_dn16"] = sky_band_rms(output - baseline)
                     if scene == "cab":
                         case = cab["cases"][key]
                         reference = refs[f"{region}_reference_rgb"]
