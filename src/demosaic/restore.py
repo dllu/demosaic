@@ -14,7 +14,7 @@ from pathlib import Path
 
 from .formats import PATTERNS
 from .inputs import read_input
-from .release_models import MODES, cache_directory, checkpoint_path
+from .release_models import MODES, cache_directory, checkpoint_path, mode_digest
 from .safety import inference_path
 
 
@@ -25,7 +25,24 @@ def parser():
     infer.add_argument("input", type=Path)
     infer.add_argument("output", type=Path, help="Linear camera RGB TIFF")
     infer.add_argument(
-        "--mode", choices=(*MODES, "direct-ca", "spectral-ca"), default="fast", help="Default: fast"
+        "--mode",
+        choices=(*MODES, "direct-ca", "spectral-ca", "unified"),
+        default="fast",
+        help="Default: fast",
+    )
+    infer.add_argument(
+        "--blur-sigma",
+        type=float,
+        nargs=3,
+        metavar=("R", "G", "B"),
+        help="Unified optical blur prior in native sensor pixels",
+    )
+    infer.add_argument("--checkpoint", type=Path, help="Use a standalone Unified GAT checkpoint")
+    infer.add_argument(
+        "--ca-prior",
+        choices=("auto", "embedded", "blind"),
+        default="auto",
+        help="Unified model lens field. Auto uses a supported embedded calibration and otherwise runs blind.",
     )
     infer.add_argument(
         "--spectral-checkpoint",
@@ -155,6 +172,11 @@ def load_mode(name, checkpoint, expected_sha256):
     """Load and verify an endpoint with the same runtime used by the public command."""
     from importlib.util import find_spec
 
+    if name == "unified":
+        from .unified_inference import load_unified
+
+        return load_unified(checkpoint, expected_sha256)
+
     if name == "spectral-ca":
         from safetensors import safe_open
 
@@ -275,19 +297,22 @@ def restore(args):
         raise ValueError("--ca-weights requires --joint-ca")
     if args.joint_ca and args.mode != "quality":
         raise ValueError("--joint-ca requires --mode quality")
-    from .release_models import DIRECT_CA_SHA256, SPECTRAL_CA_SHA256
 
     direct = args.mode == "direct-ca"
     spectral = args.mode == "spectral-ca"
-    expected = (
-        SPECTRAL_CA_SHA256 if spectral else DIRECT_CA_SHA256 if direct else MODES[args.mode].sha256
-    )
+    unified = args.mode == "unified"
+    expected = mode_digest(args.mode)
+    standalone_path = getattr(args, "checkpoint", None)
+    prior_policy = getattr(args, "ca_prior", "auto")
+    if not unified and (standalone_path or prior_policy != "auto"):
+        raise ValueError("--checkpoint and --ca-prior require --mode unified")
     override = getattr(args, "spectral_checkpoint", None)
     engine_dir = getattr(args, "spectral_engine_dir", None)
     if getattr(args, "calibrated_optics", False) and not spectral:
         raise ValueError("--calibrated-optics requires --mode spectral-ca")
     if (override or engine_dir) and not spectral:
         raise ValueError("Spectral checkpoint and engine options require --mode spectral-ca")
+    override = standalone_path or override
     checkpoint = override or checkpoint_path(args.mode)
     if override:
         with checkpoint.open("rb") as stream:
@@ -304,6 +329,21 @@ def restore(args):
     from .io import write_preview16, write_rgb16
 
     restore_image = restore_tiled
+    if getattr(args, "blur_sigma", None) is not None and not unified:
+        raise ValueError("--blur-sigma requires --mode unified")
+    if unified:
+        from .unified_inference import camera_blur, camera_prior
+
+        field, metadata = camera_prior(args.input, raw.shape, prior_policy, camera=meta is not None)
+        explicit = getattr(args, "blur_sigma", None)
+        if explicit is not None:
+            if any(not math.isfinite(v) or v < 0 for v in explicit):
+                raise ValueError("Blur sigma must be finite and nonnegative")
+            model.optical_sigma = explicit
+            metadata["blur"] = {"source": "explicit", "sigma_rgb_px": explicit}
+        else:
+            model.optical_sigma, metadata["blur"] = camera_blur(args.input, camera=meta is not None)
+        options["lens_profile"] = field
     if direct or spectral:
         from .ca_direct import capture_field, restore_direct
 
@@ -350,6 +390,8 @@ def restore(args):
         roi=args.roi,
         **options,
     )
+    if unified:
+        stats["joint_ca"] = {"method": "unified-gat", **metadata}
     if engine_dir:
         stats["spectral_backbone_engine"] = spectral_engine_receipt(model)
     if spectral:

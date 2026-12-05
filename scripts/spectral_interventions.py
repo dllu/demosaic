@@ -7,7 +7,9 @@ from demosaic.ca_optics import optical_blur
 from demosaic.cfa import PATTERNS, color_indices, mosaic
 
 
-def intervention(canvas, size, generator, noise, *, independent_color=False):
+def intervention(
+    canvas, size, generator, noise, *, independent_color=False, lens=None, metadata=None
+):
     batch = len(canvas)
     device = canvas.device
 
@@ -77,7 +79,10 @@ def intervention(canvas, size, generator, noise, *, independent_color=False):
     fine = torch.cat((base.clamp_min(0), (base + changed * carrier * mask[:, None]).clamp_min(0)))
     target = F.avg_pool2d(fine, 2)
     sigma = (0.25 + 1.2 * draw(1)) * (0.85 + 0.3 * draw(3))
-    observed = F.avg_pool2d(optical_blur(fine, torch.cat((sigma, sigma))), 2)
+    if metadata is not None:
+        metadata["sigma"] = torch.cat((sigma, sigma))
+    light = optical_blur(fine, torch.cat((sigma, sigma)))
+    observed = F.avg_pool2d(light if lens is None else lens(light), 2)
     colors = torch.stack([color_indices(p, device=device) for p in PATTERNS])[
         torch.randint(4, (batch,), device=device, generator=generator)
     ]

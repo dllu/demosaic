@@ -30,7 +30,7 @@ def sha(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def wire_batch(seed, count, size, background=None):
+def wire_batch(seed, count, size, background=None, *, lens=None, metadata=None):
     """Random finite wires, apertures, occluders and blank fields at 2× sensor resolution."""
     g = torch.Generator(device="cuda").manual_seed(seed)
 
@@ -97,7 +97,10 @@ def wire_batch(seed, count, size, background=None):
     value = F.conv2d(
         F.pad(value, (0, 0, 8, 8), mode="replicate"), kernel.unsqueeze(-1), groups=count * 3
     )
-    clean = F.avg_pool2d(value.reshape_as(fine), 2)
+    if metadata is not None:
+        metadata["sigma"] = sigma.reshape(count, 1).expand(count, 3)
+    light = value.reshape_as(fine)
+    clean = F.avg_pool2d(light if lens is None else lens(light), 2)
     colors = torch.stack([color_indices(z, device="cuda") for z in PATTERNS])[
         torch.randint(4, (count,), device="cuda", generator=g)
     ]

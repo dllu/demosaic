@@ -10,6 +10,7 @@ from urllib.request import urlopen
 
 from .safety import inference_path
 
+UNIFIED_GAT_SHA256 = "478546c120ea7740bfb9e4b69546a1fb8cb8d006ef2c0f247fdf4ba1cb069c35"
 SPECTRAL_CA_SHA256 = "bb8498ee6278e68a84a0e87d9c9ac5f1b65b07aa10dcf94c4b87f10b9d582a8b"
 DIRECT_CA_SHA256 = "288d93c4792f3050c33792cde8278afae80e9efe2335e20fd1a33c17e2ab71f7"
 
@@ -45,7 +46,19 @@ def cache_directory():
     return root / "demosaic"
 
 
+def mode_digest(mode):
+    if mode == "unified":
+        return UNIFIED_GAT_SHA256
+    if mode == "spectral-ca":
+        return SPECTRAL_CA_SHA256
+    if mode == "direct-ca":
+        return DIRECT_CA_SHA256
+    return MODES[mode].sha256
+
+
 def checkpoint_path(mode):
+    if mode == "unified":
+        return Path(__file__).with_name("weights") / "unified-gat.safetensors"
     if mode == "spectral-ca":
         return Path(__file__).with_name("weights") / "spectral-ca-measured.safetensors"
     if mode == "direct-ca":

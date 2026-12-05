@@ -1,6 +1,7 @@
 """Load the independent signed-GAT network and its optional metadata-only lens field."""
 
 import hashlib
+import json
 import subprocess
 from pathlib import Path
 
@@ -19,17 +20,16 @@ def load_unified(path, expected_sha256, device=None):
         raise ValueError("Unified GAT checkpoint hash mismatch")
     with safe_open(path, framework="pt") as f:
         metadata = f.metadata() or {}
-    if metadata.get("architecture") != "UnifiedGAT" or metadata.get("weights") != "EMA":
+    if metadata.get("architecture") != "UnifiedPhysicsGAT" or metadata.get("weights") != "EMA":
         raise ValueError("Expected a standalone UnifiedGAT EMA checkpoint")
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
-    basis = metadata.get("input_basis", "color-dc")
-    if basis not in {"color-dc", "noise-contrast"}:
-        raise ValueError(f"Unrecognized UnifiedGAT input basis {basis}")
-    model = UnifiedGAT(noise_contrasts=basis == "noise-contrast")
+    if metadata.get("donor") != "9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09":
+        raise ValueError("Unexpected unified teacher binding")
+    model = UnifiedGAT(normalize=metadata.get("coordinates") == "noise-scaled")
     model.load_state_dict(load_file(path))
     model.to(device=device, memory_format=torch.channels_last).eval()
     policy = {
-        "tile": 768,
+        "tile": 512,
         "overlap": 128,
         "batch_size": 2,
         "device": device,
@@ -55,3 +55,26 @@ def camera_prior(path, shape, policy="auto", *, camera=True):
     elif policy == "embedded":
         raise ValueError("An embedded lens prior requires a supported camera RAW")
     return None, {"prior": "blind", "profile": None}
+
+
+def camera_blur(path, *, camera=True):
+    if camera:
+        from .optical_calibration import diffraction_sigma
+
+        try:
+            exif = json.loads(
+                subprocess.check_output(
+                    ["exiftool", "-n", "-j", "-Model", "-FNumber", str(path)], text=True, timeout=25
+                )
+            )[0]
+            pitch, sigma = diffraction_sigma(exif.get("Model"), exif.get("FNumber"))
+            if sigma is not None:
+                return sigma, {
+                    "source": "aperture and pixel pitch",
+                    "pitch_um": pitch,
+                    "f_number": exif["FNumber"],
+                    "sigma_rgb_px": sigma,
+                }
+        except (ValueError, OSError, IndexError, subprocess.SubprocessError):
+            pass
+    return None, {"source": "internal estimate", "sigma_rgb_px": None}

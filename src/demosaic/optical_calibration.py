@@ -215,6 +215,18 @@ def dng_radial_opcode(data):
     )
 
 
+def diffraction_sigma(model, f_number):
+    """Approximate diffraction-limited RGB Gaussian sigmas in native sensor pixels."""
+    pitch = {"GFX100S": 43800 / 11648, "GFX 50R": 43800 / 8256, "LEICA Q2": 36000 / 8368}.get(model)
+    aperture = f_number or 0
+    sigma = (
+        [0.437 * w * aperture / pitch for w in (0.62, 0.54, 0.46)]
+        if pitch and 0 < aperture <= 64
+        else None
+    )
+    return pitch, sigma
+
+
 def embedded_field(path, shape):
     """Read only camera mappings that match the decoded visible detector grid."""
     import json
@@ -295,15 +307,8 @@ def capture_calibration(path, raw, pattern, shot, read, standard):
             ["exiftool", "-n", "-j", "-Model", "-FNumber", str(path)], text=True, timeout=30
         )
     )[0]
-    pitch = {"GFX100S": 43800 / 11648, "GFX 50R": 43800 / 8256, "LEICA Q2": 36000 / 8368}.get(
-        exif.get("Model")
-    )
     aperture = exif.get("FNumber") or 0
-    sigma = (
-        [0.437 * w * aperture / pitch for w in (0.62, 0.54, 0.46)]
-        if pitch and 0 < aperture <= 64
-        else None
-    )
+    pitch, sigma = diffraction_sigma(exif.get("Model"), aperture)
     return fitted, {
         "samples": [len(r) for r in records],
         "embedded_source": source,
