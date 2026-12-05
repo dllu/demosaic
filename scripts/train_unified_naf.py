@@ -59,11 +59,12 @@ def semantic_loss(latent, projector, context, b):
     return (1 - F.cosine_similarity(projection, target, dim=1, eps=1e-6)).mean()
 
 
-def loss_for(net, head, mentors, context, b, i, budget, gen):
+def loss_for(net, head, mentors, context, b, i, budget, gen, *, registered_blind=False):
     cycle = SCHEDULE[i % len(SCHEDULE)]
     calibrate_adc(b, gen, states=4 if cycle == "factorial" else 1)
     paired = cycle == "paired"
-    if paired:
+    blind_pair = paired and registered_blind and (i // 5) % 2 == 1
+    if paired and not blind_pair:
         # Unlabeled paired RGB sites cannot supervise optics. Condition on camera-plane
         # measurements; no learned flow or PSF correction is applied on this training call.
         b["available"].fill_(1)
@@ -79,13 +80,20 @@ def loss_for(net, head, mentors, context, b, i, budget, gen):
         prior_present=b["available"],
         blur_sigma=b["blur_prior"],
         sensor_frame=b.get("sensor_frame"),
-        frame_coefficients=b["raw"].new_zeros(len(b["raw"]), 2, 4) if paired else None,
+        frame_coefficients=b["raw"].new_zeros(len(b["raw"]), 2, 4)
+        if paired and not blind_pair
+        else None,
         saturation_cutoff=b["saturation_cutoff"],
         return_aux=True,
         return_gat=True,
     )
     if paired:
         loss = measured_loss(z, b)
+        if blind_pair:
+            # These registered exposures share a lens image. Their supervised
+            # restoration needs no additional deconvolution or relative displacement.
+            loss += 0.25 * F.smooth_l1_loss(aux["blur"], torch.zeros_like(aux["blur"]), beta=0.15)
+            loss += 0.5 * F.smooth_l1_loss(aux["field"], b["truth_field"], beta=0.3)
     else:
         loss = objective(z, aux, b, i, 0) + 0.55 * highlight_loss(z, b)
         if cycle == "factorial":
@@ -124,7 +132,23 @@ def main():
         action="store_true",
         help="Rearrange the shared native features into four phases before the NAF encoder",
     )
+    ap.add_argument(
+        "--pixelshift", type=Path, help="Admitted training split of the four-shot Sony bank"
+    )
+    ap.add_argument(
+        "--registered-blind",
+        action="store_true",
+        help="Also supervise the blind sensor-plane response on registered camera pairs",
+    )
+    ap.add_argument(
+        "--branch-state",
+        type=Path,
+        help="Fork a verified optimizer, EMA and model state into a new recipe",
+    )
+    ap.add_argument("--branch-sha256", help="Expected digest of the source optimizer state")
     a = ap.parse_args()
+    if bool(a.branch_state) != bool(a.branch_sha256):
+        ap.error("Bind --branch-state to its --branch-sha256")
     if (
         a.batch % a.microbatch
         or a.microbatch % 4
@@ -136,6 +160,10 @@ def main():
     torch.set_float32_matmul_precision("high")
     banks = {k: TrainingBank(a.data / k) for k in ("paired", "native")}
     banks["photo"] = TrainingBank(a.photos, "bank.json")
+    if a.pixelshift:
+        from pixelshift_training import PixelShiftBank
+
+        banks["pixelshift"] = PixelShiftBank(a.pixelshift)
     net = (
         (PackedSensorNAF() if a.packed else SensorNAF())
         .cuda()
@@ -194,10 +222,37 @@ def main():
             )
         },
     )
+    if a.pixelshift:
+        binding["pixelshift"] = banks["pixelshift"].index_sha
+        binding["sources"]["pixelshift_training.py"] = sha(source / "pixelshift_training.py")
+    if a.registered_blind:
+        binding["registered_blind"] = True
+    if a.branch_state:
+        if sha(a.branch_state) != a.branch_sha256:
+            raise ValueError("Forked state digest differs")
+        binding["branch_state"] = a.branch_sha256
     i0, elapsed, counts = 0, 0.0, {}
-    if (out / "state.pt").exists():
-        state = torch.load(out / "state.pt", map_location="cpu", weights_only=True, mmap=True)
-        if state["binding"] != binding:
+    continuing = (out / "state.pt").exists()
+    if continuing or a.branch_state:
+        state = torch.load(
+            out / "state.pt" if continuing else a.branch_state,
+            map_location="cpu",
+            weights_only=True,
+            mmap=True,
+        )
+        for key in (
+            "architecture",
+            "batch",
+            "steps",
+            "paired",
+            "native",
+            "photo",
+            "teacher",
+            "geometry",
+        ):
+            if binding[key] != state["binding"][key]:
+                raise ValueError(f"Branch would change the bound {key}")
+        if continuing and state["binding"] != binding:
             raise ValueError("Training source, input, or schedule changed on resume")
         net.load_state_dict(state["model"])
         ema.load_state_dict(state["ema"])
@@ -222,6 +277,9 @@ def main():
     )
     tick = time.monotonic()
     for i in range(i0, total):
+        # A matched fork replaces one native-camera slot and one ordinary-photo
+        # slot per forty updates. Other domains retain their original seeds.
+        multishot = a.pixelshift is not None and i % 40 in (7, 33)
         lr = (
             0.0003
             * min(1, (i + 1) / 300)
@@ -234,8 +292,14 @@ def main():
             seed = 2431307 + i * a.batch + j * a.microbatch
             torch.manual_seed(seed)
             gen = torch.Generator(device="cuda").manual_seed(seed)
-            b = draw(banks, i, a.microbatch, a.tile, gen, np.random.default_rng(seed))
-            loss = loss_for(net, head, mentors, context, b, i, a.steps, gen)
+            rng = np.random.default_rng(seed)
+            if multishot:
+                b = banks["pixelshift"].observation(a.microbatch, a.tile, gen, rng)
+            else:
+                b = draw(banks, i, a.microbatch, a.tile, gen, rng)
+            loss = loss_for(
+                net, head, mentors, context, b, i, a.steps, gen, registered_blind=a.registered_blind
+            )
             (loss / accumulation).backward()
         gnorm = torch.nn.utils.clip_grad_norm_(params, 2, error_if_nonfinite=True)
         opt.step()
@@ -246,7 +310,7 @@ def main():
                 max(0.001, 1 / min(1000, i + 1)),
             )
         step = i + 1
-        cycle = SCHEDULE[i % len(SCHEDULE)]
+        cycle = "pixelshift" if multishot else SCHEDULE[i % len(SCHEDULE)]
         counts[cycle] = counts.get(cycle, 0) + a.batch
         if step <= 20 or step % 50 == 0:
             print(

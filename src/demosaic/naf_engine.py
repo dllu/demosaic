@@ -41,5 +41,6 @@ def load_naf_engine(directory, model, state, policy):
         [("prediction", torch.float16)],
         input_dtype=torch.float16,
     )
+    model.trt_stream = torch.cuda.Stream(device=runtime_device)
     policy.update(tile=tile, overlap=64, batch_size=1)
     return report["engine_sha256"]

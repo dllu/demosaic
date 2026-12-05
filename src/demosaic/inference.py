@@ -593,10 +593,12 @@ def restore_tiled(
 
     pipeline = None
     stream_context = nullcontext()
-    if getattr(model, "trt_receipt", None) is not None and device.type == "cuda":
+    engine = getattr(model, "neural_engine", None)
+    if getattr(model, "trt_receipt", None) is not None:
+        engine = model.pretrained_rgb.network.trt_engine
+    if engine is not None and device.type == "cuda":
         # TensorRT synchronizes more often on the legacy default stream.
         # Copy each result on the producer stream, including a caller-supplied stream.
-        engine = model.pretrained_rgb.network.trt_engine
         if (
             roi is None
             and len(coords) > batch_size
