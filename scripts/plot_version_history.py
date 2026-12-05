@@ -13,10 +13,10 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 MODEL_SELECTION = REPO / "configs/current-model.json"
-CORPUS_REGISTRY_VERSION = 27
+CORPUS_REGISTRY_VERSION = 28
 NATIVE_CORPUS_STEPS = (1000, 5000, 18_000, 50_000, 100_000)
 COVERAGE_NOTE = (
-    "**Coverage reviewed December 4, 2026.** Both [single-view optical inverse endpoints](comparisons/ca-optical-inverse/README.md) have all three primary panels. They compare a trained optical readout and a jointly tuned photographic decoder. Four trained [texture-support models](comparisons/spectral-support/README.md) and their [boundary-aware composition](comparisons/spectral-boundary/README.md) include fixed photo and camera scores, repeat-exposure SNR and texture-boundary controls. The four earlier trained [Spectral CA endpoints and their measured-color inference comparison](comparisons/spectral-ca/README.md) have all three standard panels and separate calibrated optics and wire measurements. The [standalone Direct CA model](comparisons/direct-ca/README.md) "
+    "**Coverage reviewed December 4, 2026.** Six [DRUNet-scale signed-GAT endpoints](comparisons/unified-physics/README.md) have fixed photo and measured camera panels with internally estimated CA and blur. The separate [paired lens fit](results/unified-lens-pairs-v1/README.md) has optical and native evaluations only. Both [single-view optical inverse endpoints](comparisons/ca-optical-inverse/README.md) have all three primary panels. They compare a trained optical readout and a jointly tuned photographic decoder. Four trained [texture-support models](comparisons/spectral-support/README.md) and their [boundary-aware composition](comparisons/spectral-boundary/README.md) include fixed photo and camera scores, repeat-exposure SNR and texture-boundary controls. The four earlier trained [Spectral CA endpoints and their measured-color inference comparison](comparisons/spectral-ca/README.md) have all three standard panels and separate calibrated optics and wire measurements. The [standalone Direct CA model](comparisons/direct-ca/README.md) "
     "has all three standard panels at zero supplied CA, alongside separate calibrated optical tests. Corpus 20k and Corpus 100k have "
     "completed the fixed photo and both camera panels. The [packed-Bayer research models](packed-unfolded-review.md) also have all three panels. "
     "The [native nine-block Corpus checkpoints](native-corpus-100k.md) have fixed photo and camera measurements at 1,000, 5,000, 18,000, 50,000 and 100,000 updates. "
@@ -1049,12 +1049,19 @@ CA_ENDPOINTS = {
     "spectral-ca-boundary-v1": ("Spectral boundary support", "spectral-ca-boundary.safetensors"),
     "ca-optical-inverse-v1": ("Single-view optical inverse", "spectral-ca-optical.safetensors"),
     "ca-optical-joint-v1": ("Joint optical decoder", "spectral-ca-optical-joint.safetensors"),
+    "unified-physics-v2": ("Unified physics DRUNet", "unified-gat.safetensors"),
+    "unified-physics-materials-v2": ("Unified physical materials", "unified-gat-materials.safetensors"),
+    "unified-physics-calibrated-v3": ("Unified calibrated DRUNet", "unified-gat-calibrated.safetensors"),
+    "unified-physics-wide-v4": ("Unified wide-context DRUNet", "unified-gat-wide.safetensors"),
+    "unified-physics-geometry-v5": ("Unified Bayer-geometry DRUNet", "unified-gat-geometry.safetensors"),
+    "unified-physics-repeats-v6": ("Unified independent sensor repeats", "unified-gat-repeats.safetensors"),
 }
 
 
 def collect_direct_ca(endpoint="direct-ca-v1"):
     label, filename = CA_ENDPOINTS[endpoint]
-    spectral = endpoint != "direct-ca-v1"
+    unified = endpoint.startswith("unified-physics-")
+    spectral = not unified and endpoint != "direct-ca-v1"
     directory = REPO / "docs/results" / endpoint
     measured = endpoint == "spectral-ca-measured-v1"
     record_name = {"spectral-ca-measured-v1": "policy.json", "spectral-ca-boundary-v1": "composition.json"}
@@ -1110,6 +1117,45 @@ def collect_direct_ca(endpoint="direct-ca-v1"):
     if endpoint in ("ca-optical-inverse-v1", "ca-optical-joint-v1"):
         report = "comparisons/ca-optical-inverse/README.md"
         policy = "EMA, single residual view, detector forward/adjoint, CUDA IEEE FP32, no supplied blur or CA"
+    if unified:
+        from safetensors import safe_open
+
+        teacher = directory.parent / "unified-physics-v2/teacher-initialization.json"
+        donor = json.loads(teacher.read_text())["teacher_sha256"]
+        fp32 = directory / "training-fp32.json"
+        assert json.loads(fp32.read_text())["checkpoint_sha256"] == receipt["fp32_checkpoint_sha256"]
+        with safe_open(weights, framework="np") as file:
+            assert file.metadata()["donor"] == donor
+            if endpoint == "unified-physics-v2":
+                assert receipt["warm_start"]["teacher_sha256"] == donor
+            assert file.metadata()["source_fp32_ema_sha256"] == receipt["fp32_checkpoint_sha256"]
+            assert file.metadata()["coordinates"] == "noise-scaled"
+            assert file.metadata()["architecture"] == "UnifiedPhysicsGAT"
+            if endpoint in ("unified-physics-geometry-v5", "unified-physics-repeats-v6"):
+                assert file.metadata()["blind_geometry"] == receipt["blind_geometry"] == "bayer-gradients"
+        continuation_parents = {
+            "unified-physics-calibrated-v3": "unified-physics-v2",
+            "unified-physics-wide-v4": "unified-physics-calibrated-v3",
+            "unified-physics-geometry-v5": "unified-physics-calibrated-v3",
+            "unified-physics-repeats-v6": "unified-physics-calibrated-v3",
+        }
+        if endpoint == "unified-physics-v2":
+            assert receipt["parent"] == "Quality DRUNet warm start"
+            ancestry = directory / "teacher-observations.json"
+        elif endpoint in continuation_parents:
+            parent = continuation_parents[endpoint]
+            ancestry = directory.parent / parent / "training-fp32.json"
+            original = json.loads(ancestry.read_text())
+            assert receipt["parent"] == original["checkpoint_sha256"]
+        else:
+            ancestry = directory.parent / "unified-physics-v2/colab-handoff.json"
+            handoff = json.loads(ancestry.read_text())
+            assert receipt["parent_state_sha256"] == handoff["sha256"]
+
+        report = "comparisons/unified-physics/README.md"
+        policy = "Full-resolution EMA DRUNet in signed GAT, CUDA IEEE FP32, internally estimated CA and blur"
+    if endpoint in ("unified-physics-geometry-v5", "unified-physics-repeats-v6"):
+        policy += ", differential registration on the original Bayer measurements"
     if measured:
         policy = "Radiance EMA, measured-site color estimate, CUDA IEEE FP32, zero supplied CA"
     point = {
@@ -1134,8 +1180,10 @@ def collect_direct_ca(endpoint="direct-ca-v1"):
         },
     }
     evidence_paths = [training, path, rows, weights]
-    if spectral:
+    if spectral or unified:
         evidence_paths.append(directory / "optical.json")
+    if unified:
+        evidence_paths.extend([teacher, fp32, ancestry])
     if endpoint in (
         "spectral-ca-directional-v4",
         "spectral-ca-chromatic-v5",
@@ -1198,7 +1246,7 @@ def main():
         for version in range(CORPUS_REGISTRY_VERSION - 1, 0, -1):
             previous = registry_dir / f"version-PSNR-history-corpus-v{version}.json"
             if previous.exists():
-                if version in (22, 23, 24, 25, 26):
+                if version in (22, 23, 24, 25, 26, 27):
                     historical = json.loads(previous.read_text())
                     present = {
                         point["endpoint"] for point in historical["points"] if "endpoint" in point
@@ -1343,7 +1391,7 @@ def main():
                 p
                 for p in points
                 if p["version"] not in (72, 73)
-                and not p["endpoint"].startswith(("packed-unfolded-", "direct-ca-", "spectral-ca-", "ca-optical-"))
+                and not p["endpoint"].startswith(("packed-unfolded-", "direct-ca-", "spectral-ca-", "ca-optical-", "unified-physics-"))
             ]
         )
         photo, camera = axes[row]
@@ -1477,7 +1525,7 @@ def main():
         + "\n\n![PSNR versus model version](images/version-PSNR-history.png)\n\n"
         + result["description"]
         + pending_note
-        + f" Camera references are measured CFA samples; independently demosaiced RGB references are not exact GT. Small camera panels have scene uncertainty. The plot describes checkpoints with unequal budgets and data; use the linked comparisons to assess particular gains and weaknesses. Dashed lines show {endpoint_label(reference)}'s measured means. There are {len(metric_points(points, 'photo_srgb_PSNR')[0])} completed photo endpoints and {len(metric_points(points, 'known_CFA_PSNR')[0])}/{len(metric_points(points, 'unseen_CFA_PSNR')[0])} known/unseen camera endpoints. The upper panels show all evaluated families. The lower panels magnify the established RGB families, excluding V72/V73 and the packed-Bayer, Direct CA and Spectral CA families.\n\nAll photo points use the full fixed427-source panel, seven conditions and four CFAs. Known/unseen points balance captures within scenes, then scenes (4/5 scenes,72/90 crops). Precision, checkpoint hashes and per-source results remain in the source reports.\n\nV98/V99 use common ADC-only inference projection; only V99 trained through it. Their original V43/V95 references retain their checkpoint policies. The [completed ADC study](v95-adc-training-quality-review.md) improves ADC color but retains positive-noise color/detail weaknesses. Study-specific statistical gates do not prevent showing progress or choosing a stronger development baseline.\n\n"
+        + f" Camera references are measured CFA samples; independently demosaiced RGB references are not exact GT. Small camera panels have scene uncertainty. The plot describes checkpoints with unequal budgets and data; use the linked comparisons to assess particular gains and weaknesses. Dashed lines show {endpoint_label(reference)}'s measured means. There are {len(metric_points(points, 'photo_srgb_PSNR')[0])} completed photo endpoints and {len(metric_points(points, 'known_CFA_PSNR')[0])}/{len(metric_points(points, 'unseen_CFA_PSNR')[0])} known/unseen camera endpoints. The upper panels show all evaluated families. The lower panels magnify the established RGB families, excluding V72/V73 and the packed-Bayer, Direct CA, Spectral CA and standalone signed-GAT families.\n\nAll photo points use the full fixed427-source panel, seven conditions and four CFAs. Known/unseen points balance captures within scenes, then scenes (4/5 scenes,72/90 crops). Precision, checkpoint hashes and per-source results remain in the source reports.\n\nV98/V99 use common ADC-only inference projection; only V99 trained through it. Their original V43/V95 references retain their checkpoint policies. The [completed ADC study](v95-adc-training-quality-review.md) improves ADC color but retains positive-noise color/detail weaknesses. Study-specific statistical gates do not prevent showing progress or choosing a stronger development baseline.\n\n"
         + "\n".join(rows)
         + f"\n\n[CSV]({csv_link}) · [Source records, checkpoint hashes and evaluation metadata]({data_link}) · [SVG](images/version-PSNR-history.svg) · [PDF](images/version-PSNR-history.pdf). Rebuild from the shipped JSON with `source scripts/env.sh` then `.venv/bin/python scripts/plot_version_history.py`; `--refresh-sources` additionally audits and recollects the original local report archives. `--data docs/results/NAME.json` chooses another recorded registry. These figures reuse completed reports and perform no model inference. Native noisy/restored/reference crops remain in each linked review and the README.\n"
     )

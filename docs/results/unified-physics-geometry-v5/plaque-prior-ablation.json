@@ -1,0 +1,2969 @@
+{
+  "program_sha256": "d58b2c6d2421a5459134eeed0af2cfd4955c3d36777e732618ec377c530723ee",
+  "source_sha256": "f1b8fcc0bd662bb887dff72f98577f19f102b74e56bfa6c90fb34cf77a3f90a5",
+  "checkpoint_sha256": "31de2944f31efa1ff55f39fd5d74fb82002374819c02838b17cab2463f6a0e6f",
+  "sensor_xywh": [
+    8780,
+    3541,
+    475,
+    244
+  ],
+  "display_ev": 2,
+  "noise": {
+    "shot": 6.067200692594576e-05,
+    "read": 0.0
+  },
+  "comparison": "Same RAW, blur treatment, noise and model. Only CA prior availability changes. Profiles use the public camera-linear uint16 TIFF exports.",
+  "jpeg_sha256": "d202ce1bbf27db30d80a31193924e7412ba66b16e33170a5d219463d9db90716",
+  "output_sha256": "009d26c921cf3c22123e794667579a7cb021df93eba979b6e851351650729133",
+  "bindings": {
+    "embedded": {
+      "tiff_sha256": "12f2d101c2c61396f2ebcfd5a70138e4276f6dd042c7b4f721e7b75be4d4eb64",
+      "receipt_sha256": "6e29f591c74a5442c6781dc27cec01d3b4737b59c5e0439b44786dda5f0e91c0",
+      "export": {
+        "adc_detail": {
+          "applied": false,
+          "seconds": 0.0
+        },
+        "sensor_roi": {
+          "xywh": [
+            8780,
+            3541,
+            475,
+            244
+          ],
+          "blend_xywh": [
+            8780,
+            3541,
+            475,
+            244
+          ],
+          "full_grid_tiles": 713
+        },
+        "seconds": 0.7992347159888595,
+        "tile_seconds": 0.779325749957934,
+        "compute_transfer_seconds": 0.7775895660743117,
+        "blend_seconds": 0.001435286016203463,
+        "normalization_seconds": 0.00010510499123483896,
+        "normalizer_bytes": 463600,
+        "pinned_tile_staging_bytes": 0,
+        "processed_megapixels": 2.097152,
+        "megapixels": 101.995852,
+        "tiles": 8,
+        "tile": 512,
+        "overlap": 128,
+        "tile_grid_alignment": 2,
+        "tile_stride": 384,
+        "batch_size": 2,
+        "self_ensemble": "none",
+        "model_views_per_tile": 1,
+        "clipped_context": null,
+        "fused_vst_inverse": false,
+        "highlight_guard": null,
+        "compute_precision": "float16",
+        "refinement_compute_precision": "float32",
+        "memory_format": "channels_last",
+        "cuda_tile_graphs": 0,
+        "peak_cuda_gb": 0.808745472,
+        "joint_ca": {
+          "method": "unified-gat",
+          "prior": "embedded",
+          "source": "Fuji nine-knot table with central extension",
+          "profile": {
+            "radii": [
+              0.0,
+              0.3535648995,
+              0.5001828154,
+              0.6124314442,
+              0.7071297989,
+              0.7904936015,
+              0.866179159,
+              0.9352833638,
+              1.0,
+              1.060694698
+            ],
+            "red": [
+              -0.0002746582031,
+              -0.0002746582031,
+              -0.0002746582031,
+              -0.0002746582031,
+              -0.0002746582031,
+              -0.0002746582031,
+              -0.0002746582031,
+              -0.0002746582031,
+              -0.0002746582031,
+              -0.0002746582031
+            ],
+            "blue": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "blur": {
+            "source": "aperture and pixel pitch",
+            "pitch_um": 3.760302197802198,
+            "f_number": 9,
+            "sigma_rgb_px": [
+              0.6484744767123287,
+              0.5648003506849315,
+              0.48112622465753424
+            ]
+          }
+        },
+        "mode": "unified",
+        "input": ".cache/fixed-qualitative/sources/2026-11-21-12-34-35_DSCF3689_18ff3820c5dbfb367dba60eb97a884e2dd65ef97.raf",
+        "checkpoint": "src/demosaic/weights/unified-gat-geometry.safetensors",
+        "checkpoint_sha256": "31de2944f31efa1ff55f39fd5d74fb82002374819c02838b17cab2463f6a0e6f",
+        "step": 12000,
+        "linear_headroom": 1.0,
+        "raw_metadata": {
+          "source": "/home/dllu/proj/demosaic/.cache/fixed-qualitative/sources/2026-11-21-12-34-35_DSCF3689_18ff3820c5dbfb367dba60eb97a884e2dd65ef97.raf",
+          "camera": "GFX100S",
+          "pattern": "RGGB",
+          "black_levels": [
+            1022.0,
+            1022.0,
+            1022.0,
+            1022.0
+          ],
+          "white_levels": [
+            15872.0,
+            15872.0,
+            15872.0,
+            15872.0
+          ],
+          "white_balance": [
+            1.6788079470198676,
+            1.0,
+            1.8377483443708609
+          ],
+          "camera_to_srgb": [
+            [
+              1.0725188393098881,
+              0.17123593128834644,
+              -0.24375477059823436
+            ],
+            [
+              -0.1267191317089774,
+              1.4310509369654432,
+              -0.3043318052564657
+            ],
+            [
+              -0.009697676902906037,
+              -0.29348063283422965,
+              1.3031783097371357
+            ]
+          ],
+          "flip": 0,
+          "iso": 250,
+          "adc_white_level": 15872.0,
+          "make": "FUJIFILM",
+          "xyz_to_camera": [
+            [
+              1.6211999654769897,
+              -0.8422999978065491,
+              -0.1582999974489212
+            ],
+            [
+              -0.4336000084877014,
+              1.2582999467849731,
+              0.19370000064373016
+            ],
+            [
+              -0.019500000402331352,
+              0.07259999960660934,
+              0.6198999881744385
+            ]
+          ]
+        },
+        "pattern": "RGGB",
+        "shot": 6.067200692594576e-05,
+        "read": 0.0,
+        "noise_method": "flat-patch fit",
+        "noise_profile": null,
+        "end_to_end_seconds": 2.468966524931602
+      }
+    },
+    "blind": {
+      "tiff_sha256": "4762b42e9d405ee0082af7316b8c94897e6f7339f655967bb4e39c45e7897a4e",
+      "receipt_sha256": "63d23773e80223a41efe748a5544e3b4c6503d85ac01237a52e7ea10954eb895",
+      "export": {
+        "adc_detail": {
+          "applied": false,
+          "seconds": 0.0
+        },
+        "sensor_roi": {
+          "xywh": [
+            8780,
+            3541,
+            475,
+            244
+          ],
+          "blend_xywh": [
+            8780,
+            3541,
+            475,
+            244
+          ],
+          "full_grid_tiles": 713
+        },
+        "seconds": 0.9197418030817062,
+        "tile_seconds": 0.8980540130287409,
+        "compute_transfer_seconds": 0.8957602439913899,
+        "blend_seconds": 0.0017661349847912788,
+        "normalization_seconds": 0.0003259059740230441,
+        "normalizer_bytes": 463600,
+        "pinned_tile_staging_bytes": 0,
+        "processed_megapixels": 2.097152,
+        "megapixels": 101.995852,
+        "tiles": 8,
+        "tile": 512,
+        "overlap": 128,
+        "tile_grid_alignment": 2,
+        "tile_stride": 384,
+        "batch_size": 2,
+        "self_ensemble": "none",
+        "model_views_per_tile": 1,
+        "clipped_context": null,
+        "fused_vst_inverse": false,
+        "highlight_guard": null,
+        "compute_precision": "float16",
+        "refinement_compute_precision": "float32",
+        "memory_format": "channels_last",
+        "cuda_tile_graphs": 0,
+        "peak_cuda_gb": 0.80926976,
+        "joint_ca": {
+          "method": "unified-gat",
+          "prior": "blind",
+          "profile": null,
+          "blur": {
+            "source": "aperture and pixel pitch",
+            "pitch_um": 3.760302197802198,
+            "f_number": 9,
+            "sigma_rgb_px": [
+              0.6484744767123287,
+              0.5648003506849315,
+              0.48112622465753424
+            ]
+          }
+        },
+        "mode": "unified",
+        "input": ".cache/fixed-qualitative/sources/2026-11-21-12-34-35_DSCF3689_18ff3820c5dbfb367dba60eb97a884e2dd65ef97.raf",
+        "checkpoint": "src/demosaic/weights/unified-gat-geometry.safetensors",
+        "checkpoint_sha256": "31de2944f31efa1ff55f39fd5d74fb82002374819c02838b17cab2463f6a0e6f",
+        "step": 12000,
+        "linear_headroom": 1.0,
+        "raw_metadata": {
+          "source": "/home/dllu/proj/demosaic/.cache/fixed-qualitative/sources/2026-11-21-12-34-35_DSCF3689_18ff3820c5dbfb367dba60eb97a884e2dd65ef97.raf",
+          "camera": "GFX100S",
+          "pattern": "RGGB",
+          "black_levels": [
+            1022.0,
+            1022.0,
+            1022.0,
+            1022.0
+          ],
+          "white_levels": [
+            15872.0,
+            15872.0,
+            15872.0,
+            15872.0
+          ],
+          "white_balance": [
+            1.6788079470198676,
+            1.0,
+            1.8377483443708609
+          ],
+          "camera_to_srgb": [
+            [
+              1.0725188393098881,
+              0.17123593128834644,
+              -0.24375477059823436
+            ],
+            [
+              -0.1267191317089774,
+              1.4310509369654432,
+              -0.3043318052564657
+            ],
+            [
+              -0.009697676902906037,
+              -0.29348063283422965,
+              1.3031783097371357
+            ]
+          ],
+          "flip": 0,
+          "iso": 250,
+          "adc_white_level": 15872.0,
+          "make": "FUJIFILM",
+          "xyz_to_camera": [
+            [
+              1.6211999654769897,
+              -0.8422999978065491,
+              -0.1582999974489212
+            ],
+            [
+              -0.4336000084877014,
+              1.2582999467849731,
+              0.19370000064373016
+            ],
+            [
+              -0.019500000402331352,
+              0.07259999960660934,
+              0.6198999881744385
+            ]
+          ]
+        },
+        "pattern": "RGGB",
+        "shot": 6.067200692594576e-05,
+        "read": 0.0,
+        "noise_method": "flat-patch fit",
+        "noise_profile": null,
+        "end_to_end_seconds": 2.541546324035153
+      }
+    }
+  },
+  "rows": {
+    "embedded": {
+      "60": {
+        "median_width": 2.7804057523608208,
+        "median_rgb_spread": 0.12466681003570557,
+        "max_excursions": [
+          0.0,
+          0.006504535675048828,
+          0.0
+        ],
+        "edges": [
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.11395308375358582,
+            "extended_reversal": [
+              0.006504535675048828,
+              0.0,
+              0.0
+            ],
+            "width_rgb": [
+              3.7661438584327698,
+              3.9216116666793823,
+              3.96645188331604
+            ],
+            "midpoint_spread": 0.39785873889923096,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0.006504535675048828,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.017360568046569824,
+            "extended_reversal": [
+              0.008228540420532227,
+              0.0,
+              0.00841832160949707
+            ],
+            "width_rgb": [
+              2.643064097966999,
+              2.6879650284536183,
+              2.6688572764396667
+            ],
+            "midpoint_spread": 0.02733602374792099,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0.0001552104949951172,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.094113290309906,
+            "extended_reversal": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "width_rgb": [
+              2.799319252371788,
+              2.9250567108392715,
+              3.088439017534256
+            ],
+            "midpoint_spread": 0.20482009649276733,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.031037747859954834,
+            "extended_reversal": [
+              0.0010954737663269043,
+              0.006330728530883789,
+              0.0019867573864758015
+            ],
+            "width_rgb": [
+              2.3480135202407837,
+              2.2147017270326614,
+              2.0407721996307373
+            ],
+            "midpoint_spread": 0.0445135235786438,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.10136678814888,
+            "extended_reversal": [
+              0.01828974485397339,
+              0.0007504820823669434,
+              0.006444871425628662
+            ],
+            "width_rgb": [
+              3.0013755559921265,
+              3.0241891480982304,
+              3.4645263701677322
+            ],
+            "midpoint_spread": 0.22574976086616516,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.023559868335723877,
+            "extended_reversal": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "width_rgb": [
+              2.7614922523498535,
+              2.6066574305295944,
+              2.575240895152092
+            ],
+            "midpoint_spread": 0.04152953624725342,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          }
+        ]
+      },
+      "58": {
+        "median_width": 3.52857799641788,
+        "median_rgb_spread": 0.11405965685844421,
+        "max_excursions": [
+          0.0038634948432445526,
+          0.0,
+          0.0033011436462402344
+        ],
+        "edges": [
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.08663040399551392,
+            "extended_reversal": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "width_rgb": [
+              4.914462774991989,
+              5.856555879116058,
+              6.0669044852256775
+            ],
+            "midpoint_spread": 0.2891467213630676,
+            "undershoot_overshoot_reversal": [
+              [
+                0.0029118796810507774,
+                0,
+                0
+              ],
+              [
+                0.0038634948432445526,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.04508167505264282,
+            "extended_reversal": [
+              0.01091468334197998,
+              0.01682102680206299,
+              0.0033011436462402344
+            ],
+            "width_rgb": [
+              2.447734637768008,
+              2.8718799352645874,
+              4.4139516949653625
+            ],
+            "midpoint_spread": 0.057432450354099274,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0.0033011436462402344
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.06769227981567383,
+            "extended_reversal": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "width_rgb": [
+              2.972989022731781,
+              3.582807119935751,
+              3.768417105078697
+            ],
+            "midpoint_spread": 0.16492867469787598,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.03028351068496704,
+            "extended_reversal": [
+              0.0,
+              0.0017006765119731426,
+              0.0
+            ],
+            "width_rgb": [
+              2.1334688663482666,
+              2.153559625148773,
+              2.2065080404281616
+            ],
+            "midpoint_spread": 0.04673326015472412,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.09109526872634888,
+            "extended_reversal": [
+              0.0007758140563964844,
+              0.0,
+              0.00012940168380737305
+            ],
+            "width_rgb": [
+              5.039644718170166,
+              5.7470806539058685,
+              6.668649546802044
+            ],
+            "midpoint_spread": 0.3164786100387573,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.027382493019104004,
+            "extended_reversal": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "width_rgb": [
+              3.474348872900009,
+              3.3936955630779266,
+              3.32307031750679
+            ],
+            "midpoint_spread": 0.06319063901901245,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          }
+        ]
+      },
+      "59": {
+        "median_width": 3.344373218715191,
+        "median_rgb_spread": 0.15132468938827515,
+        "max_excursions": [
+          0.0,
+          0.0024617910385131836,
+          0.0
+        ],
+        "edges": [
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.10276269912719727,
+            "extended_reversal": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "width_rgb": [
+              4.634314954280853,
+              5.002187296748161,
+              5.125468090176582
+            ],
+            "midpoint_spread": 0.26547953486442566,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.021812498569488525,
+            "extended_reversal": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "width_rgb": [
+              3.587456166744232,
+              3.707917992025614,
+              3.3576696813106537
+            ],
+            "midpoint_spread": 0.025883913040161133,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.08635976910591125,
+            "extended_reversal": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "width_rgb": [
+              3.306750327348709,
+              3.3175126910209656,
+              3.331076756119728
+            ],
+            "midpoint_spread": 0.251147985458374,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.02949124574661255,
+            "extended_reversal": [
+              0.009199380874633789,
+              0.015383243560791016,
+              0.00957334041595459
+            ],
+            "width_rgb": [
+              2.253381982445717,
+              2.2710947692394257,
+              2.1661805659532547
+            ],
+            "midpoint_spread": 0.017728179693222046,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0.0009683370590209961,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0.0024617910385131836,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.10048449039459229,
+            "extended_reversal": [
+              0.0009241104125976562,
+              0.004450678825378418,
+              0.004149973392486572
+            ],
+            "width_rgb": [
+              3.7929915487766266,
+              4.484579831361771,
+              5.023754119873047
+            ],
+            "midpoint_spread": 0.28718077018857,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.030947446823120117,
+            "extended_reversal": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "width_rgb": [
+              2.7364588528871536,
+              2.720218285918236,
+              2.673484191298485
+            ],
+            "midpoint_spread": 0.05150139331817627,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          }
+        ]
+      },
+      "61": {
+        "median_width": 2.6358178202062845,
+        "median_rgb_spread": 0.1268753707408905,
+        "max_excursions": [
+          0.0,
+          0.00761258602142334,
+          0.0
+        ],
+        "edges": [
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.09827405214309692,
+            "extended_reversal": [
+              0.003489255905151367,
+              0.0,
+              0.0
+            ],
+            "width_rgb": [
+              2.832258880138397,
+              2.7601634711027145,
+              2.7514111399650574
+            ],
+            "midpoint_spread": 0.24221697449684143,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0.003489255905151367,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.03942441940307617,
+            "extended_reversal": [
+              0.002067089080810547,
+              0.00598454475402832,
+              0.00761258602142334
+            ],
+            "width_rgb": [
+              2.514484703540802,
+              2.48852401971817,
+              2.4741354286670685
+            ],
+            "midpoint_spread": 0.05746769905090332,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0.0017491579055786133,
+                0
+              ],
+              [
+                0,
+                0.00598454475402832,
+                0
+              ],
+              [
+                0,
+                0.00761258602142334,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.08687925338745117,
+            "extended_reversal": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "width_rgb": [
+              2.7124568969011307,
+              2.657873559743166,
+              2.721193239092827
+            ],
+            "midpoint_spread": 0.19628304243087769,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.019437074661254883,
+            "extended_reversal": [
+              0.0,
+              0.0035980315878987312,
+              0.0
+            ],
+            "width_rgb": [
+              2.4986192882061005,
+              2.5720336735248566,
+              2.613762080669403
+            ],
+            "midpoint_spread": 0.026492446660995483,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.11866778135299683,
+            "extended_reversal": [
+              0.011450350284576416,
+              0.0015315413475036621,
+              0.01155763864517212
+            ],
+            "width_rgb": [
+              2.7021531462669373,
+              2.701521709561348,
+              2.6697663068771362
+            ],
+            "midpoint_spread": 0.26581257581710815,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.04162728786468506,
+            "extended_reversal": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "width_rgb": [
+              1.9111476987600327,
+              1.8581182956695557,
+              1.8163293451070786
+            ],
+            "midpoint_spread": 0.010555028915405273,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          }
+        ]
+      },
+      "62": {
+        "median_width": 2.4685746282339096,
+        "median_rgb_spread": 0.1303139068186283,
+        "max_excursions": [
+          0.0,
+          0.02975010871887207,
+          0.0
+        ],
+        "edges": [
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.09258627891540527,
+            "extended_reversal": [
+              0.0,
+              0.00548243522644043,
+              0.02201831340789795
+            ],
+            "width_rgb": [
+              2.5769386887550354,
+              2.5798527598381042,
+              2.536497086286545
+            ],
+            "midpoint_spread": 0.21009540557861328,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0.00548243522644043,
+                0
+              ],
+              [
+                0,
+                0.02201831340789795,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.028943300247192383,
+            "extended_reversal": [
+              0.019504427909851074,
+              0.023097872734069824,
+              0.02975010871887207
+            ],
+            "width_rgb": [
+              2.2906199991703033,
+              2.2001770734786987,
+              2.1807815730571747
+            ],
+            "midpoint_spread": 0.017471671104431152,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0.019504427909851074,
+                0
+              ],
+              [
+                0,
+                0.023097872734069824,
+                0
+              ],
+              [
+                0,
+                0.02975010871887207,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.09918949007987976,
+            "extended_reversal": [
+              0.0,
+              0.0,
+              0.006626009941101074
+            ],
+            "width_rgb": [
+              2.704932652413845,
+              2.5349338948726654,
+              2.402215361595154
+            ],
+            "midpoint_spread": 0.218619704246521,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0.006626009941101074,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.015194714069366455,
+            "extended_reversal": [
+              0.0,
+              0.000506802462041378,
+              0.0
+            ],
+            "width_rgb": [
+              2.6090271174907684,
+              2.5757679790258408,
+              2.537581041455269
+            ],
+            "midpoint_spread": 0.011037543416023254,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.12168040871620178,
+            "extended_reversal": [
+              0.011275172233581543,
+              0.001018822193145752,
+              0.02290487289428711
+            ],
+            "width_rgb": [
+              2.535484403371811,
+              2.0937352776527405,
+              2.011021487414837
+            ],
+            "midpoint_spread": 0.28213487565517426,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.0648835301399231,
+            "extended_reversal": [
+              0.012991070747375488,
+              0.0,
+              0.0
+            ],
+            "width_rgb": [
+              2.1578056886792183,
+              1.8821583911776543,
+              1.8102420046925545
+            ],
+            "midpoint_spread": 0.05053240805864334,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "blind": {
+      "60": {
+        "median_width": 3.090002194046974,
+        "median_rgb_spread": 0.101131871342659,
+        "max_excursions": [
+          0.0,
+          0.0038591623306274414,
+          0.0
+        ],
+        "edges": [
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.0682586133480072,
+            "extended_reversal": [
+              0.0038591623306274414,
+              0.0,
+              0.0
+            ],
+            "width_rgb": [
+              4.085638910531998,
+              4.106220543384552,
+              4.113515913486481
+            ],
+            "midpoint_spread": 0.25786229968070984,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0.0038591623306274414,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.02160578966140747,
+            "extended_reversal": [
+              0.003720402717590332,
+              0.0,
+              0.0035673975944519043
+            ],
+            "width_rgb": [
+              2.949654459953308,
+              3.047242820262909,
+              3.03701514005661
+            ],
+            "midpoint_spread": 0.05902737379074097,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.05895376205444336,
+            "extended_reversal": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "width_rgb": [
+              3.062051147222519,
+              3.171387702226639,
+              3.1765711158514023
+            ],
+            "midpoint_spread": 0.14323636889457703,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.019269347190856934,
+            "extended_reversal": [
+              0.0029757022857666016,
+              0.00633394718170166,
+              0.001458105631172657
+            ],
+            "width_rgb": [
+              2.7271558046340942,
+              2.6623222827911377,
+              2.589161604642868
+            ],
+            "midpoint_spread": 0.035576701164245605,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.0636051595211029,
+            "extended_reversal": [
+              0.01554727554321289,
+              0.0010822415351867676,
+              0.006563425064086914
+            ],
+            "width_rgb": [
+              3.154278814792633,
+              3.385708808898926,
+              3.4796801395714283
+            ],
+            "midpoint_spread": 0.14682996273040771,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.011607110500335693,
+            "extended_reversal": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "width_rgb": [
+              3.1179532408714294,
+              3.0266871452331543,
+              3.049618810415268
+            ],
+            "midpoint_spread": 0.00902789831161499,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          }
+        ]
+      },
+      "58": {
+        "median_width": 4.015115715563297,
+        "median_rgb_spread": 0.10583783686161041,
+        "max_excursions": [
+          0.002335130237042904,
+          0.0,
+          0.0047147274017333984
+        ],
+        "edges": [
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.049450457096099854,
+            "extended_reversal": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "width_rgb": [
+              5.475879281759262,
+              6.001518666744232,
+              6.057278513908386
+            ],
+            "midpoint_spread": 0.17636190354824066,
+            "undershoot_overshoot_reversal": [
+              [
+                0.002292528748512268,
+                0,
+                0
+              ],
+              [
+                0.002335130237042904,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              2,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.05637979507446289,
+            "extended_reversal": [
+              0.0007685283198952675,
+              0.0047147274017333984,
+              0.0
+            ],
+            "width_rgb": [
+              3.04807585477829,
+              4.3625231720507145,
+              4.934219539165497
+            ],
+            "midpoint_spread": 0.1177767813205719,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0.0047147274017333984
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.032382309436798096,
+            "extended_reversal": [
+              0.0,
+              0.0,
+              0.00041887100087478757
+            ],
+            "width_rgb": [
+              3.713441699743271,
+              3.9552794694900513,
+              3.8278940320014954
+            ],
+            "midpoint_spread": 0.09389889240264893,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.03705894947052002,
+            "extended_reversal": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "width_rgb": [
+              2.2322307229042053,
+              2.2844447009265423,
+              2.5853825509548187
+            ],
+            "midpoint_spread": 0.05676162242889404,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.05697140097618103,
+            "extended_reversal": [
+              0.008485019207000732,
+              0.0,
+              0.0
+            ],
+            "width_rgb": [
+              5.53868505358696,
+              6.018864393234253,
+              6.591623961925507
+            ],
+            "midpoint_spread": 0.2167220115661621,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.013118207454681396,
+            "extended_reversal": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "width_rgb": [
+              4.067198723554611,
+              3.845107153058052,
+              3.9630327075719833
+            ],
+            "midpoint_spread": 0.014694154262542725,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          }
+        ]
+      },
+      "59": {
+        "median_width": 3.780873214825988,
+        "median_rgb_spread": 0.09563947655260563,
+        "max_excursions": [
+          0.0,
+          0.0006464719772338867,
+          0.0
+        ],
+        "edges": [
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.05867433547973633,
+            "extended_reversal": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "width_rgb": [
+              4.981572985649109,
+              5.04328666254878,
+              5.06366403400898
+            ],
+            "midpoint_spread": 0.18282762169837952,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.02502208948135376,
+            "extended_reversal": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "width_rgb": [
+              3.9625393748283386,
+              4.042637228965759,
+              4.170934021472931
+            ],
+            "midpoint_spread": 0.03766930103302002,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.04945841431617737,
+            "extended_reversal": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "width_rgb": [
+              3.578339636325836,
+              3.599207054823637,
+              3.4772377610206604
+            ],
+            "midpoint_spread": 0.15360965207219124,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.016185224056243896,
+            "extended_reversal": [
+              0.0063034892082214355,
+              0.004177451133728027,
+              0.0
+            ],
+            "width_rgb": [
+              2.3670506477355957,
+              2.4190120846033096,
+              2.376474902033806
+            ],
+            "midpoint_spread": 0.014481961727142334,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0.0006464719772338867,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.05982333421707153,
+            "extended_reversal": [
+              0.0059716105461120605,
+              0.005017280578613281,
+              0.0038884878158569336
+            ],
+            "width_rgb": [
+              4.079703286290169,
+              4.652052015066147,
+              4.944983571767807
+            ],
+            "midpoint_spread": 0.17985248565673828,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.01620006561279297,
+            "extended_reversal": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "width_rgb": [
+              3.2346551194787025,
+              3.1106048449873924,
+              3.2202427461743355
+            ],
+            "midpoint_spread": 0.016032159328460693,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          }
+        ]
+      },
+      "61": {
+        "median_width": 2.7696661725640297,
+        "median_rgb_spread": 0.07958263158798218,
+        "max_excursions": [
+          0.0,
+          0.0039556026458740234,
+          0.0
+        ],
+        "edges": [
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.05794218182563782,
+            "extended_reversal": [
+              0.0034744739532470703,
+              0.0,
+              0.0
+            ],
+            "width_rgb": [
+              3.194753587245941,
+              3.0200066566467285,
+              2.94679140066728
+            ],
+            "midpoint_spread": 0.14506611227989197,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0.0034744739532470703,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.01571512222290039,
+            "extended_reversal": [
+              0.0009511709213256836,
+              0.0039556026458740234,
+              0.001702427864074707
+            ],
+            "width_rgb": [
+              2.63939668238163,
+              2.6415412425994873,
+              2.63971745967865
+            ],
+            "midpoint_spread": 0.015603423118591309,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0.0009511709213256836,
+                0
+              ],
+              [
+                0,
+                0.0039556026458740234,
+                0
+              ],
+              [
+                0,
+                0.001702427864074707,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.0670052170753479,
+            "extended_reversal": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "width_rgb": [
+              2.842040866613388,
+              2.8520272821187973,
+              2.870781660079956
+            ],
+            "midpoint_spread": 0.14045774936676025,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.02520155906677246,
+            "extended_reversal": [
+              0.0,
+              0.00025147292762994766,
+              0.0
+            ],
+            "width_rgb": [
+              2.624713510274887,
+              2.7081007212400436,
+              2.994921311736107
+            ],
+            "midpoint_spread": 0.004458069801330566,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.07695645093917847,
+            "extended_reversal": [
+              0.012044370174407959,
+              0.004930317401885986,
+              0.011392593383789062
+            ],
+            "width_rgb": [
+              2.760206937789917,
+              2.784516401588917,
+              2.7791254073381424
+            ],
+            "midpoint_spread": 0.18359071016311646,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.019877135753631592,
+            "extended_reversal": [
+              0.02126288414001465,
+              0.0,
+              0.0
+            ],
+            "width_rgb": [
+              2.2515843361616135,
+              2.0869722962379456,
+              1.9867284893989563
+            ],
+            "midpoint_spread": 0.0187075138092041,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          }
+        ]
+      },
+      "62": {
+        "median_width": 2.5368127077817917,
+        "median_rgb_spread": 0.08259478211402893,
+        "max_excursions": [
+          0.0,
+          0.022059917449951172,
+          0.0
+        ],
+        "edges": [
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.05559742450714111,
+            "extended_reversal": [
+              0.0,
+              0.009006023406982422,
+              0.022059917449951172
+            ],
+            "width_rgb": [
+              2.6748500168323517,
+              2.695647269487381,
+              2.659474641084671
+            ],
+            "midpoint_spread": 0.12447184324264526,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0.009006023406982422,
+                0
+              ],
+              [
+                0,
+                0.022059917449951172,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.016379475593566895,
+            "extended_reversal": [
+              0.016085267066955566,
+              0.0187913179397583,
+              0.020657896995544434
+            ],
+            "width_rgb": [
+              2.4298915565013885,
+              2.3611273765563965,
+              2.3572117686271667
+            ],
+            "midpoint_spread": 0.008289873600006104,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0.016085267066955566,
+                0
+              ],
+              [
+                0,
+                0.0187913179397583,
+                0
+              ],
+              [
+                0,
+                0.020657896995544434,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.0653022825717926,
+            "extended_reversal": [
+              0.0004596710205078125,
+              0.0,
+              0.007928252220153809
+            ],
+            "width_rgb": [
+              2.7356658205389977,
+              2.661628767848015,
+              2.5949525833129883
+            ],
+            "midpoint_spread": 0.14383631944656372,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0.007928252220153809,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.020438313484191895,
+            "extended_reversal": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "width_rgb": [
+              2.704639658331871,
+              2.6982689648866653,
+              2.752646565437317
+            ],
+            "midpoint_spread": 0.0407177209854126,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.07487648725509644,
+            "extended_reversal": [
+              0.013598918914794922,
+              0.004497945308685303,
+              0.027121305465698242
+            ],
+            "width_rgb": [
+              2.478672832250595,
+              2.258855104446411,
+              2.055162735283375
+            ],
+            "midpoint_spread": 0.18351921439170837,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "crossing_counts": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "max_transition_disagreement": 0.03205960988998413,
+            "extended_reversal": [
+              0.014048457145690918,
+              0.01668095588684082,
+              0.027001619338989258
+            ],
+            "width_rgb": [
+              2.348138127475977,
+              2.1697322502732277,
+              2.0016791820526123
+            ],
+            "midpoint_spread": 0.02005469799041748,
+            "undershoot_overshoot_reversal": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
