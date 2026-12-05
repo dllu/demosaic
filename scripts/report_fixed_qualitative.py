@@ -2,6 +2,7 @@
 
 import argparse
 import tempfile
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -54,6 +55,41 @@ def rms(array):
 
 def case(scene, profile, name):
     return f"{scene}/{profile}/{name}"
+
+
+def ifc_green_sites(a):
+    # Native RGGB rotated CCW is GB/RG. The fixed portrait crops start on even coordinates.
+    return (a[::2, ::2] + a[1::2, 1::2]) / 2
+
+
+def ifc_profile_metrics(ifc, measured_helipad, linear):
+    """Measure native, portrait-oriented green values in 16-bit linear camera units."""
+
+    def band(a):
+        return (
+            (gaussian_filter(a, 1.5) - gaussian_filter(a, 5))[6:-6, 6:-6].ravel().astype("float64")
+        )
+
+    # Inner rim away from the lettering, same native sites as the historical audit.
+    rim_slice = np.s_[64:224, 32:176]
+    roof = measured_helipad[rim_slice]
+    g1, g2 = band(roof[::2, ::2]), band(roof[1::2, 1::2])
+    u, v, w, h = ifc["regions"]["grid-shift"]["sky_probe_in_portrait_crop_xywh"]
+    window = np.s_[v : v + h, u : u + w]
+    rms_sky = {}
+    for name in ifc["regions"]:
+        if name.startswith("open-sky-"):
+            green = linear(name)[1]
+            rms_sky[name] = rms((green - gaussian_filter(green, 12))[24:-24, 24:-24])
+    diff = (linear("grid-shift", True)[1] - linear("grid-shift")[1])[window]
+    rim = band(ifc_green_sites(linear("helipad")[1][rim_slice]))
+    return {
+        "mean_halo_green_dn16": float(ifc_green_sites(linear("halo")[1]).mean()),
+        "grid_shift_green_rms_dn16": rms(diff),
+        "grid_shift_abs_p95_dn16": float(np.percentile(abs(diff), 95)),
+        "open_sky_highpass_green_rms_dn16": rms_sky,
+        "rim_response": float(rim @ ((g1 + g2) / 2) / (g1 @ g2)),
+    }
 
 
 def ifc_gallery(output, registry, receipts, ref, restored, linear):
@@ -256,52 +292,27 @@ def report(args, output):
         x, y, w, h = ifc["regions"][name]["portrait_xywh"]
         return raw[y : y + h, x : x + w] * 65535
 
-    def greens(a):
-        # Native RGGB rotated CCW is GB/RG. The fixed portrait crops start on even coordinates.
-        return (a[::2, ::2] + a[1::2, 1::2]) / 2
-
     def shadow(a):
         mask = np.indices(a.shape).sum(0) % 2 == 0
         measured = gaussian_filter(a * mask, 3) / gaussian_filter(mask.astype("float32"), 3)
         return gray((measured - 240) / 125)
 
-    def band(a):
-        return (
-            (gaussian_filter(a, 1.5) - gaussian_filter(a, 5))[6:-6, 6:-6].ravel().astype("float64")
-        )
-
-    # Inner rim away from the lettering, same native sites as the historical audit.
-    rim_slice = np.s_[64:224, 32:176]
-    roof = measurement("helipad")[rim_slice]
-    g1, g2 = band(roof[::2, ::2]), band(roof[1::2, 1::2])
-    u, v, w, h = ifc["regions"]["grid-shift"]["sky_probe_in_portrait_crop_xywh"]
-    window = np.s_[v : v + h, u : u + w]
+    measured_helipad = measurement("helipad")
     metrics = {
         "registry_sha256": sha(REGISTRY),
         "runs": {},
-        "measured_halo_green_dn16": float(greens(measurement("halo")).mean()),
+        "measured_halo_green_dn16": float(ifc_green_sites(measurement("halo")).mean()),
         "ifc": {},
     }
     for key, path in runs.items():
         receipt = receipts[key]
         metrics["runs"][key] = {"label": path.name, **receipt}
         for profile in ifc["profiles"]:
-            rms_sky = {}
-            for name in ifc["regions"]:
-                if name.startswith("open-sky-"):
-                    green = linear(key, profile, name)[1]
-                    rms_sky[name] = rms((green - gaussian_filter(green, 12))[24:-24, 24:-24])
-            diff = (
-                linear(key, profile, "grid-shift", True)[1] - linear(key, profile, "grid-shift")[1]
-            )[window]
-            rim = band(greens(linear(key, profile, "helipad")[1][rim_slice]))
-            metrics["ifc"][key + "/" + profile] = {
-                "mean_halo_green_dn16": float(greens(linear(key, profile, "halo")[1]).mean()),
-                "grid_shift_green_rms_dn16": rms(diff),
-                "grid_shift_abs_p95_dn16": float(np.percentile(abs(diff), 95)),
-                "open_sky_highpass_green_rms_dn16": rms_sky,
-                "rim_response": float(rim @ ((g1 + g2) / 2) / (g1 @ g2)),
-            }
+            read_linear = partial(linear, key, profile)
+
+            metrics["ifc"][key + "/" + profile] = ifc_profile_metrics(
+                ifc, measured_helipad, read_linear
+            )
 
     choose = [("fast", "iso2500"), ("quality", "iso1600"), ("quality", "iso700")]
     rows = []
