@@ -52,10 +52,18 @@ class WindowAttention(nn.Module):
 
 
 class FrameUnifiedGAT(nn.Module):
-    def __init__(self):
+    def __init__(self, bottleneck="attention"):
         super().__init__()
         self.backbone = RgbRestorationTrunk(hidden_autocast=True, middle_skip_fp32=True)
-        self.backbone.m_body.add_module("nonlocal", WindowAttention())
+        self.spectrum = None
+        if bottleneck == "attention":
+            self.backbone.m_body.add_module("nonlocal", WindowAttention())
+        elif bottleneck == "green-spectrum":
+            from .green_spectrum import GreenSpectrum
+
+            self.spectrum = GreenSpectrum()
+        else:
+            raise ValueError(f"Unknown sensor-frame bottleneck {bottleneck!r}")
         self.lens = LensEncoder(measured_flow=True)
         self.stem = nn.Conv2d(21, 32, 3, padding=1)
         self.metadata = nn.Linear(16, 32)
@@ -223,6 +231,11 @@ class FrameUnifiedGAT(nn.Module):
             padded(anchor / span),
             padded((noise / span).expand(b, 1, H, W)),
             head_offset=padded(feature),
+            middle_offset=(
+                self.spectrum(z, colors, noise, packed >= cutoff)
+                if self.spectrum is not None
+                else None
+            ),
         )
         restored = anchor + span * residual[..., :H, :W]
         result = restored if return_gat else signed_gat(restored, shot, read, inverse=True)

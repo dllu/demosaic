@@ -1,4 +1,4 @@
-"""Disable only the trained bottleneck attention residual for a matched native RAW replay."""
+"""Disable the trained non-local bottleneck contribution for a matched native RAW replay."""
 
 import argparse
 import json
@@ -23,13 +23,19 @@ def main():
     if metadata.get("architecture") != "FrameUnifiedGAT":
         parser.error("Expected the sensor-frame DRUNet")
     state = load_file(args.checkpoint)
-    name = "backbone.m_body.nonlocal.project.weight"
+    spectrum = metadata.get("bottleneck") == "green-spectrum"
+    name = "spectrum.projection.weight" if spectrum else "backbone.m_body.nonlocal.project.weight"
     projection = state[name]
     active = int(projection.count_nonzero())
     if not active:
-        raise ValueError("The source attention projection already vanishes")
+        raise ValueError("The source bottleneck projection already vanishes")
     source = sha(args.checkpoint)
-    metadata.update(ablation="zero attention output projection", ablation_source=source)
+    metadata.update(
+        ablation="zero green-spectrum projection"
+        if spectrum
+        else "zero attention output projection",
+        ablation_source=source,
+    )
     projection.zero_()
     save_file(state, args.output, metadata=metadata)
     receipt = dict(

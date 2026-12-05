@@ -365,6 +365,8 @@ def main():
                     sources += [package / n for n in ("unified_gat.py", "bayer_geometry.py", "pretrained_rgb.py", "cfa.py", "unified_inference.py")]
                 if getattr(model, "sensor_frame_geometry", False):
                     sources.extend([package / "unified_frame.py", package / "frame_geometry.py"])
+                    if getattr(model, "spectrum", None) is not None:
+                        sources.append(package / "green_spectrum.py")
                 if args.spectral and model.measurements.support is not None:
                     sources.append(package / "spectral_support.py")
                 if args.spectral and model.direct_inverse is not None:

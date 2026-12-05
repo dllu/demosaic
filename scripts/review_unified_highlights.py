@@ -140,7 +140,7 @@ def main():
             pixels = previews[name][y - y0 : y - y0 + h, x - x0 : x - x0 + w]
             panels.append((name, Image.fromarray(np.rint(pixels / 257).astype("uint8"))))
         panels.append(("Camera JPEG", jpeg.crop((jx, jy, jx + w, jy + h))))
-        rows.append((f"DSCF3929   sensor ({x}, {y})   144 × 112   ISO 640   0 EV", panels))
+        rows.append((f"DSCF3929   sensor ({x}, {y})   144 x 112   ISO 640   0 EV", panels))
     image = args.output / "ornament-lights.png"
     board(image, rows)
     result = dict(

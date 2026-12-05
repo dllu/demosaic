@@ -1,4 +1,4 @@
-"""Fork a signed-GAT optimizer trajectory and supervise independently noisy finite interventions."""
+"""Compare a single change in material supervision or bottleneck on a shared optimizer trajectory."""
 
 import argparse
 import copy
@@ -21,11 +21,47 @@ from unified_training_data import PROFILES, PhysicsBatches
 from unified_wide_training import load_teachers
 
 
+def initialize_spectrum(raw, ema, opt, state):
+    """Transfer raw weights, EMA and Adam state by name, replacing only the attention block."""
+    original = FrameUnifiedGAT()
+    original_optimizer = frame_optimizer(original)
+    names = {id(p): name for name, p in original.named_parameters()}
+    moments = {}
+    for group, saved in zip(
+        original_optimizer.param_groups, state["optimizer"]["param_groups"], strict=True
+    ):
+        for parameter, index in zip(group["params"], saved["params"], strict=True):
+            moments[names[id(parameter)]] = state["optimizer"]["state"][index]
+    for model, key in ((raw, "raw"), (ema, "ema")):
+        shared = {
+            name: p
+            for name, p in state[key].items()
+            if not name.startswith("backbone.m_body.nonlocal.")
+        }
+        missing, extra = model.load_state_dict(shared, strict=False)
+        if missing != ["spectrum.projection.weight"] or extra:
+            raise ValueError("Unmatched shared weights in spectrum handoff")
+    names = {id(p): name for name, p in raw.named_parameters()}
+    transferred = opt.state_dict()
+    for group, saved in zip(opt.param_groups, transferred["param_groups"], strict=True):
+        for parameter, index in zip(group["params"], saved["params"], strict=True):
+            name = names[id(parameter)]
+            if name == "spectrum.projection.weight":
+                continue
+            if moments[name]["exp_avg"].shape != parameter.shape:
+                raise ValueError(f"Unexpected optimizer moment for {name}")
+            transferred["state"][index] = moments[name]
+    opt.load_state_dict(transferred)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("out", type=Path)
     p.add_argument("parent_state", type=Path)
     p.add_argument("--parent-sha", required=True)
+    p.add_argument(
+        "--intervention", choices=("finite-materials", "green-spectrum"), default="finite-materials"
+    )
     p.add_argument("--updates", type=int, default=4000)
     p.add_argument("--benchmark-steps", type=int)
     p.add_argument("--bank-root", type=Path, default=Path(".cache/unified-gat-v1"))
@@ -42,7 +78,11 @@ def main():
         or parent["teacher"] != DONOR
     ):
         raise ValueError("Expected the frame-model training state")
-    raw = FrameUnifiedGAT().cuda().to(memory_format=torch.channels_last)
+    spectrum = a.intervention == "green-spectrum"
+    bottleneck = "green-spectrum" if spectrum else "attention"
+    if parent["updates"] + a.updates > parent["budget"]:
+        raise ValueError("The intervention exceeds the parent trajectory's training budget")
+    raw = FrameUnifiedGAT(bottleneck).cuda().to(memory_format=torch.channels_last)
     ema = copy.deepcopy(raw).eval().requires_grad_(False)
     opt = frame_optimizer(raw)
     a.out.mkdir(exist_ok=True, parents=True)
@@ -70,6 +110,8 @@ def main():
             for k in ["train_frame_response.py", "unified_factorial_training.py"]
         }
     )
+    if spectrum:
+        srcs["green_spectrum.py"] = sha(Path("src/demosaic/green_spectrum.py"))
     binding = hashlib.sha256(json.dumps(srcs, sort_keys=True).encode()).hexdigest()
     resume = a.out / "resume.pt"
     state = (
@@ -83,9 +125,14 @@ def main():
         a.updates,
     ):
         raise ValueError("Incompatible response-study resume")
-    raw.load_state_dict(state["raw"])
-    ema.load_state_dict(state["ema"])
-    opt.load_state_dict(state["optimizer"])
+    if resume.exists() and state.get("intervention", "finite-materials") != a.intervention:
+        raise ValueError("Cannot resume a different training intervention")
+    if spectrum and not resume.exists():
+        initialize_spectrum(raw, ema, opt, state)
+    else:
+        raw.load_state_dict(state["raw"])
+        ema.load_state_dict(state["ema"])
+        opt.load_state_dict(state["optimizer"])
     first = parent["updates"]
     start = state["updates"] if resume.exists() else 0
     elapsed = state["seconds"] if resume.exists() else 0.0
@@ -98,7 +145,9 @@ def main():
         teacher=DONOR,
         parent_binding=parent["binding"],
         binding=binding,
-        experiment="unified-frame-factorial-v8",
+        experiment="unified-frame-spectrum-v9" if spectrum else "unified-frame-factorial-v8",
+        intervention=a.intervention,
+        bottleneck=bottleneck,
         budget=a.updates,
         batch=batch,
         parameters=sum(t.numel() for t in raw.parameters()),
@@ -124,7 +173,7 @@ def main():
         seed = 11713687 + i
         rng = np.random.default_rng(seed)
         g = torch.Generator(device="cuda").manual_seed(seed)
-        if i % 16 in (3, 11):
+        if not spectrum and i % 16 in (3, 11):
             scene = pool.sources.batch(i + 46271, batch // 4, rng)
             b = factorial_materials(
                 scene, int(rng.choice([224, 256, 320])), g, PROFILES[int(rng.integers(3, 8))]
@@ -184,6 +233,7 @@ def main():
                 weights = {k: v.cpu().contiguous() for k, v in ema.state_dict().items()}
                 extra = dict(
                     architecture="FrameUnifiedGAT",
+                    bottleneck=bottleneck,
                     coordinates="noise-anchored",
                     blind_geometry="sensor-frame-radial",
                     weights="EMA",
@@ -194,7 +244,8 @@ def main():
                 save_file(weights, file, metadata=extra)
                 rec["checkpoint_sha256"] = sha(file)
                 (a.out / "training-fp32.json").write_text(json.dumps(rec, indent=2) + "\n")
-                out = a.out / "unified-gat-factorial.safetensors"
+                stem = "spectrum" if spectrum else "factorial"
+                out = a.out / f"unified-gat-{stem}.safetensors"
                 extra.update(source_fp32_ema_sha256=rec["checkpoint_sha256"], storage="FP16")
                 save_file({k: v.half() for k, v in weights.items()}, out, metadata=extra)
                 rec.update(

@@ -103,7 +103,9 @@ def frame_optimizer(model):
     new_ids = {
         id(v)
         for n, v in model.named_parameters()
-        if n.startswith(("backbone.m_body.nonlocal.", "stem.", "condition.", "metadata.", "lens."))
+        if n.startswith(
+            ("backbone.m_body.nonlocal.", "spectrum.", "stem.", "condition.", "metadata.", "lens.")
+        )
     }
     return torch.optim.AdamW(
         [

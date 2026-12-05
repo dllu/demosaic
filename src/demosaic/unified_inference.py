@@ -31,7 +31,7 @@ def load_unified(path, expected_sha256, device=None):
     if metadata["architecture"] == "FrameUnifiedGAT":
         from .unified_frame import FrameUnifiedGAT
 
-        model = FrameUnifiedGAT()
+        model = FrameUnifiedGAT(metadata.get("bottleneck", "attention"))
     else:
         model = UnifiedGAT(
             normalize=metadata.get("coordinates") == "noise-scaled",
