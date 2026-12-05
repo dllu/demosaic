@@ -2,8 +2,10 @@
 
 [Current Fast and Quality native crops](comparisons/smooth-sky/platform.png) · [Fixed-set review and settings](comparisons/smooth-sky/README.md#detail-checks) · [0.2.2 replay](comparisons/clipped-lights/README.md#fixed-set-replay)
 
-**Review map updated December 4, 2026.** This page retains checkpoint-specific
+**Review map updated December 5, 2026.** This page retains checkpoint-specific
 historical boards. Use these reports for the current completed comparisons:
+
+- The 64k green-spectrum model preserves the platform fence diamonds, building outlines and smooth overcast sky. Faint cab crossings remain incomplete. [Native platform](results/unified-frame-spectrum-v9/platform.png) · [Matched attention and spectrum ablation](comparisons/unified-frame/spectrum.md)
 
 - The 64,000-update attention model retains the platform fence and support outlines. The cab has stronger right-hand diagonals, with few crossings on the darker left surface. [Native platform](results/unified-frame-v7/platform.png) · [Sensor-frame report](comparisons/unified-frame/README.md#completed-a100-run)
 

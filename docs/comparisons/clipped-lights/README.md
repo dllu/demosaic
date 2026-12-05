@@ -13,7 +13,9 @@ At sensor (6032, 6045), a complete 2×2 Bayer neighborhood reached sensor white.
 
 Each panel shows 144×112 native pixels. The RAW origins are (5870, 5874) and (5960, 5984) in the unrotated visible sensor array. All five RAW panels use the camera white balance and matrix, 0 EV and the sRGB transfer function. Both modes used the full 101.996 MP RAF at ISO 640 and the same automatic noise fit (shot 0.0001373893, read variance 1.938867×10⁻⁸). The right column is the camera's same-exposure JPEG, aligned by integer translation with its own tone curve and lens correction. It provides a photographic reference. The original light spectra and unclipped peak intensities are unknown.
 
-On the same registered lights, the 64,000-update sensor-frame DRUNet predicts (135, 201, 255) in the clipped core and (0, 0, 231) at the genuinely blue location. The model reduces the effect of distant lights on dark pixels in controlled exposures, while the real white core retains a visible cyan cast. [Native comparison and probe locations](../../results/unified-frame-v7/ornament-lights.png) · [Lamp intervention and headroom measurements](../unified-frame/README.md#what-the-sensor-and-bottleneck-contribute)
+On the same registered lights, the 64,000-update sensor-frame DRUNet predicts (135, 201, 255) in the clipped core and (0, 0, 231) at the genuinely blue location. The green-spectrum branch gives (159, 220, 255) and (52, 0, 205) at the same two locations. [Matched native branches and camera JPEG](../../results/unified-frame-spectrum-v9/ornament-lights.png)
+
+The attention model reduces the effect of distant lights on dark pixels in controlled exposures, while the real white core retains a visible cyan cast. [Native comparison and probe locations](../../results/unified-frame-v7/ornament-lights.png) · [Lamp intervention and headroom measurements](../unified-frame/README.md#what-the-sensor-and-bottleneck-contribute)
 
 ## What changed
 

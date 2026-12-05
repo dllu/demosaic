@@ -1,0 +1,2582 @@
+[
+  {
+    "scene": "cab",
+    "source_sha256": "6b62382150df3d336e2847cfda2a83593e6223295d03f4e481c5326aee72ae7e",
+    "roi": null,
+    "cycle": 1,
+    "label": "Quality",
+    "seconds": 31.344484140980057,
+    "receipt": {
+      "smooth_regions": {
+        "supported_grid_samples_in_extent": 768502,
+        "seconds": 0.665927627007477
+      },
+      "clipped_lights": {
+        "pixels": 5379,
+        "seconds": 0.34716752695385367
+      },
+      "adc_detail": {
+        "applied": false,
+        "seconds": 0.0
+      },
+      "seconds": 27.80134701600764,
+      "tile_seconds": 26.742202444933355,
+      "compute_transfer_seconds": 26.278711849823594,
+      "blend_seconds": 0.4072921237675473,
+      "normalization_seconds": 0.0554195890435949,
+      "normalizer_bytes": 23883776,
+      "pinned_tile_staging_bytes": 0,
+      "processed_megapixels": 136.31488,
+      "megapixels": 101.995852,
+      "tiles": 520,
+      "tile": 512,
+      "overlap": 64,
+      "tile_grid_alignment": 2,
+      "tile_stride": 448,
+      "batch_size": 4,
+      "self_ensemble": "none",
+      "model_views_per_tile": 1,
+      "clipped_context": null,
+      "fused_vst_inverse": true,
+      "highlight_guard": null,
+      "compute_precision": "float16",
+      "refinement_compute_precision": "float32",
+      "memory_format": "channels_last",
+      "cuda_tile_graphs": 0,
+      "peak_cuda_gb": 2.287847936,
+      "mode": "quality",
+      "input": ".cache/fixed-qualitative/sources/2023-12-31-17-07-56_DSCF3842_7af769eaa6d030dfad426b272c29c286df13c88b.raf",
+      "checkpoint": "/home/dllu/proj/demosaic/.cache/share-cleanup/empty-model-cache/quality.safetensors",
+      "checkpoint_sha256": "9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09",
+      "step": 100000,
+      "linear_headroom": 2.5372564792633057,
+      "raw_metadata": {
+        "source": "/home/dllu/proj/demosaic/.cache/fixed-qualitative/sources/2023-12-31-17-07-56_DSCF3842_7af769eaa6d030dfad426b272c29c286df13c88b.raf",
+        "camera": "GFX100S",
+        "pattern": "RGGB",
+        "black_levels": [
+          4098.0,
+          4097.0,
+          4104.0,
+          4104.0
+        ],
+        "white_levels": [
+          65535.0,
+          65535.0,
+          65535.0,
+          65535.0
+        ],
+        "white_balance": [
+          1.5132450331125828,
+          1.0,
+          2.2152317880794703
+        ],
+        "camera_to_srgb": [
+          [
+            1.0725188393098881,
+            0.17123593128834644,
+            -0.24375477059823436
+          ],
+          [
+            -0.1267191317089774,
+            1.4310509369654432,
+            -0.3043318052564657
+          ],
+          [
+            -0.009697676902906037,
+            -0.29348063283422965,
+            1.3031783097371357
+          ]
+        ],
+        "flip": 0,
+        "iso": 6400,
+        "adc_white_level": 65535.0,
+        "make": "FUJIFILM",
+        "xyz_to_camera": [
+          [
+            1.6211999654769897,
+            -0.8422999978065491,
+            -0.1582999974489212
+          ],
+          [
+            -0.4336000084877014,
+            1.2582999467849731,
+            0.19370000064373016
+          ],
+          [
+            -0.019500000402331352,
+            0.07259999960660934,
+            0.6198999881744385
+          ]
+        ]
+      },
+      "pattern": "RGGB",
+      "shot": 0.00128,
+      "read": 6.553600000000001e-06,
+      "noise_method": "nominal ISO 6400 (insufficient_intensity_span)",
+      "noise_profile": null,
+      "end_to_end_seconds": 30.63381676597055
+    }
+  },
+  {
+    "scene": "cab",
+    "source_sha256": "6b62382150df3d336e2847cfda2a83593e6223295d03f4e481c5326aee72ae7e",
+    "roi": null,
+    "cycle": 1,
+    "label": "unified-frame-v7",
+    "seconds": 30.90805468102917,
+    "receipt": {
+      "adc_detail": {
+        "applied": false,
+        "seconds": 0.0
+      },
+      "seconds": 27.997282580006868,
+      "tile_seconds": 27.946116139995866,
+      "compute_transfer_seconds": 27.456821258063428,
+      "blend_seconds": 0.41227716649882495,
+      "normalization_seconds": 0.07490152004174888,
+      "normalizer_bytes": 23883776,
+      "pinned_tile_staging_bytes": 0,
+      "processed_megapixels": 186.908672,
+      "megapixels": 101.995852,
+      "tiles": 713,
+      "tile": 512,
+      "overlap": 128,
+      "tile_grid_alignment": 2,
+      "tile_stride": 384,
+      "batch_size": 2,
+      "self_ensemble": "none",
+      "model_views_per_tile": 1,
+      "clipped_context": null,
+      "fused_vst_inverse": false,
+      "highlight_guard": null,
+      "compute_precision": "float16",
+      "refinement_compute_precision": "float32",
+      "memory_format": "channels_last",
+      "cuda_tile_graphs": 0,
+      "peak_cuda_gb": 0.880886272,
+      "joint_ca": {
+        "method": "unified-gat",
+        "prior": "embedded",
+        "source": "Fuji nine-knot table with central extension",
+        "profile": {
+          "radii": [
+            0.0,
+            0.3535648995,
+            0.5001828154,
+            0.6124314442,
+            0.7071297989,
+            0.7904936015,
+            0.866179159,
+            0.9352833638,
+            1.0,
+            1.060694698
+          ],
+          "red": [
+            9.155273438e-05,
+            9.155273438e-05,
+            0.0001220703125,
+            0.0001525878906,
+            0.0001525878906,
+            0.0001220703125,
+            0.0001220703125,
+            9.155273438e-05,
+            0.0,
+            -3.051757812e-05
+          ],
+          "blue": [
+            -6.103515625e-05,
+            -6.103515625e-05,
+            -9.155273438e-05,
+            -6.103515625e-05,
+            -6.103515625e-05,
+            -3.051757812e-05,
+            0.0,
+            3.051757812e-05,
+            0.0001525878906,
+            0.000244140625
+          ]
+        },
+        "blur": {
+          "source": "aperture and pixel pitch",
+          "pitch_um": 3.760302197802198,
+          "f_number": 1.7,
+          "sigma_rgb_px": [
+            0.12248962337899542,
+            0.10668451068493151,
+            0.09087939799086757
+          ]
+        },
+        "saturation_cutoffs_per_phase": [
+          0.999991861581783,
+          0.9999918617142485,
+          0.9999918607868992,
+          0.9999918607868992
+        ]
+      },
+      "mode": "unified",
+      "input": ".cache/fixed-qualitative/sources/2023-12-31-17-07-56_DSCF3842_7af769eaa6d030dfad426b272c29c286df13c88b.raf",
+      "checkpoint": "src/demosaic/weights/unified-gat-frame.safetensors",
+      "checkpoint_sha256": "e5919cb653d15a893094201e0de126487fd7f6028a2a9fb12f5eca64d75c6c53",
+      "step": 64000,
+      "linear_headroom": 5.781554222106934,
+      "raw_metadata": {
+        "source": "/home/dllu/proj/demosaic/.cache/fixed-qualitative/sources/2023-12-31-17-07-56_DSCF3842_7af769eaa6d030dfad426b272c29c286df13c88b.raf",
+        "camera": "GFX100S",
+        "pattern": "RGGB",
+        "black_levels": [
+          4098.0,
+          4097.0,
+          4104.0,
+          4104.0
+        ],
+        "white_levels": [
+          65535.0,
+          65535.0,
+          65535.0,
+          65535.0
+        ],
+        "white_balance": [
+          1.5132450331125828,
+          1.0,
+          2.2152317880794703
+        ],
+        "camera_to_srgb": [
+          [
+            1.0725188393098881,
+            0.17123593128834644,
+            -0.24375477059823436
+          ],
+          [
+            -0.1267191317089774,
+            1.4310509369654432,
+            -0.3043318052564657
+          ],
+          [
+            -0.009697676902906037,
+            -0.29348063283422965,
+            1.3031783097371357
+          ]
+        ],
+        "flip": 0,
+        "iso": 6400,
+        "adc_white_level": 65535.0,
+        "make": "FUJIFILM",
+        "xyz_to_camera": [
+          [
+            1.6211999654769897,
+            -0.8422999978065491,
+            -0.1582999974489212
+          ],
+          [
+            -0.4336000084877014,
+            1.2582999467849731,
+            0.19370000064373016
+          ],
+          [
+            -0.019500000402331352,
+            0.07259999960660934,
+            0.6198999881744385
+          ]
+        ]
+      },
+      "pattern": "RGGB",
+      "shot": 0.00128,
+      "read": 6.553600000000001e-06,
+      "noise_method": "nominal ISO 6400 (insufficient_intensity_span)",
+      "noise_profile": null,
+      "end_to_end_seconds": 30.459334127022885
+    }
+  },
+  {
+    "scene": "cab",
+    "source_sha256": "6b62382150df3d336e2847cfda2a83593e6223295d03f4e481c5326aee72ae7e",
+    "roi": null,
+    "cycle": 1,
+    "label": "unified-frame-spectrum-v9",
+    "seconds": 30.695666812942363,
+    "receipt": {
+      "adc_detail": {
+        "applied": false,
+        "seconds": 0.0
+      },
+      "seconds": 27.893054090905935,
+      "tile_seconds": 27.85254648292903,
+      "compute_transfer_seconds": 27.49758466880303,
+      "blend_seconds": 0.3086419622413814,
+      "normalization_seconds": 0.04522138391621411,
+      "normalizer_bytes": 23883776,
+      "pinned_tile_staging_bytes": 0,
+      "processed_megapixels": 186.908672,
+      "megapixels": 101.995852,
+      "tiles": 713,
+      "tile": 512,
+      "overlap": 128,
+      "tile_grid_alignment": 2,
+      "tile_stride": 384,
+      "batch_size": 2,
+      "self_ensemble": "none",
+      "model_views_per_tile": 1,
+      "clipped_context": null,
+      "fused_vst_inverse": false,
+      "highlight_guard": null,
+      "compute_precision": "float16",
+      "refinement_compute_precision": "float32",
+      "memory_format": "channels_last",
+      "cuda_tile_graphs": 0,
+      "peak_cuda_gb": 0.888881152,
+      "joint_ca": {
+        "method": "unified-gat",
+        "prior": "embedded",
+        "source": "Fuji nine-knot table with central extension",
+        "profile": {
+          "radii": [
+            0.0,
+            0.3535648995,
+            0.5001828154,
+            0.6124314442,
+            0.7071297989,
+            0.7904936015,
+            0.866179159,
+            0.9352833638,
+            1.0,
+            1.060694698
+          ],
+          "red": [
+            9.155273438e-05,
+            9.155273438e-05,
+            0.0001220703125,
+            0.0001525878906,
+            0.0001525878906,
+            0.0001220703125,
+            0.0001220703125,
+            9.155273438e-05,
+            0.0,
+            -3.051757812e-05
+          ],
+          "blue": [
+            -6.103515625e-05,
+            -6.103515625e-05,
+            -9.155273438e-05,
+            -6.103515625e-05,
+            -6.103515625e-05,
+            -3.051757812e-05,
+            0.0,
+            3.051757812e-05,
+            0.0001525878906,
+            0.000244140625
+          ]
+        },
+        "blur": {
+          "source": "aperture and pixel pitch",
+          "pitch_um": 3.760302197802198,
+          "f_number": 1.7,
+          "sigma_rgb_px": [
+            0.12248962337899542,
+            0.10668451068493151,
+            0.09087939799086757
+          ]
+        },
+        "saturation_cutoffs_per_phase": [
+          0.999991861581783,
+          0.9999918617142485,
+          0.9999918607868992,
+          0.9999918607868992
+        ]
+      },
+      "mode": "unified",
+      "input": ".cache/fixed-qualitative/sources/2023-12-31-17-07-56_DSCF3842_7af769eaa6d030dfad426b272c29c286df13c88b.raf",
+      "checkpoint": "src/demosaic/weights/unified-gat-spectrum.safetensors",
+      "checkpoint_sha256": "fdc0f318ed8841de9e6773a3104d4a4def7fb1e6ea97d94dd3afd539e3520ed7",
+      "step": 31000,
+      "linear_headroom": 6.0415191650390625,
+      "raw_metadata": {
+        "source": "/home/dllu/proj/demosaic/.cache/fixed-qualitative/sources/2023-12-31-17-07-56_DSCF3842_7af769eaa6d030dfad426b272c29c286df13c88b.raf",
+        "camera": "GFX100S",
+        "pattern": "RGGB",
+        "black_levels": [
+          4098.0,
+          4097.0,
+          4104.0,
+          4104.0
+        ],
+        "white_levels": [
+          65535.0,
+          65535.0,
+          65535.0,
+          65535.0
+        ],
+        "white_balance": [
+          1.5132450331125828,
+          1.0,
+          2.2152317880794703
+        ],
+        "camera_to_srgb": [
+          [
+            1.0725188393098881,
+            0.17123593128834644,
+            -0.24375477059823436
+          ],
+          [
+            -0.1267191317089774,
+            1.4310509369654432,
+            -0.3043318052564657
+          ],
+          [
+            -0.009697676902906037,
+            -0.29348063283422965,
+            1.3031783097371357
+          ]
+        ],
+        "flip": 0,
+        "iso": 6400,
+        "adc_white_level": 65535.0,
+        "make": "FUJIFILM",
+        "xyz_to_camera": [
+          [
+            1.6211999654769897,
+            -0.8422999978065491,
+            -0.1582999974489212
+          ],
+          [
+            -0.4336000084877014,
+            1.2582999467849731,
+            0.19370000064373016
+          ],
+          [
+            -0.019500000402331352,
+            0.07259999960660934,
+            0.6198999881744385
+          ]
+        ]
+      },
+      "pattern": "RGGB",
+      "shot": 0.00128,
+      "read": 6.553600000000001e-06,
+      "noise_method": "nominal ISO 6400 (insufficient_intensity_span)",
+      "noise_profile": null,
+      "end_to_end_seconds": 30.25308552198112
+    }
+  },
+  {
+    "scene": "cab",
+    "source_sha256": "6b62382150df3d336e2847cfda2a83593e6223295d03f4e481c5326aee72ae7e",
+    "roi": null,
+    "cycle": 1,
+    "label": "unified-frame-spectrum-v9 (blind)",
+    "seconds": 31.818985461024567,
+    "receipt": {
+      "blind_radial_coefficients": [
+        [
+          0.08519016206264496,
+          -0.0022005452774465084,
+          0.023409022018313408,
+          0.025262432172894478
+        ],
+        [
+          -0.027094641700387,
+          0.007115621585398912,
+          0.027187859639525414,
+          -0.02889658510684967
+        ]
+      ],
+      "adc_detail": {
+        "applied": false,
+        "seconds": 0.0
+      },
+      "seconds": 29.014744111103937,
+      "tile_seconds": 28.417825091979466,
+      "compute_transfer_seconds": 27.907696676207706,
+      "blend_seconds": 0.437537110527046,
+      "normalization_seconds": 0.0708087079692632,
+      "normalizer_bytes": 23883776,
+      "pinned_tile_staging_bytes": 0,
+      "processed_megapixels": 186.908672,
+      "megapixels": 101.995852,
+      "tiles": 713,
+      "tile": 512,
+      "overlap": 128,
+      "tile_grid_alignment": 2,
+      "tile_stride": 384,
+      "batch_size": 2,
+      "self_ensemble": "none",
+      "model_views_per_tile": 1,
+      "clipped_context": null,
+      "fused_vst_inverse": false,
+      "highlight_guard": null,
+      "compute_precision": "float16",
+      "refinement_compute_precision": "float32",
+      "memory_format": "channels_last",
+      "cuda_tile_graphs": 0,
+      "peak_cuda_gb": 0.897270272,
+      "joint_ca": {
+        "method": "unified-gat",
+        "prior": "blind",
+        "profile": null,
+        "blur": {
+          "source": "aperture and pixel pitch",
+          "pitch_um": 3.760302197802198,
+          "f_number": 1.7,
+          "sigma_rgb_px": [
+            0.12248962337899542,
+            0.10668451068493151,
+            0.09087939799086757
+          ]
+        },
+        "saturation_cutoffs_per_phase": [
+          0.999991861581783,
+          0.9999918617142485,
+          0.9999918607868992,
+          0.9999918607868992
+        ]
+      },
+      "mode": "unified",
+      "input": ".cache/fixed-qualitative/sources/2023-12-31-17-07-56_DSCF3842_7af769eaa6d030dfad426b272c29c286df13c88b.raf",
+      "checkpoint": "src/demosaic/weights/unified-gat-spectrum.safetensors",
+      "checkpoint_sha256": "fdc0f318ed8841de9e6773a3104d4a4def7fb1e6ea97d94dd3afd539e3520ed7",
+      "step": 31000,
+      "linear_headroom": 6.359731197357178,
+      "raw_metadata": {
+        "source": "/home/dllu/proj/demosaic/.cache/fixed-qualitative/sources/2023-12-31-17-07-56_DSCF3842_7af769eaa6d030dfad426b272c29c286df13c88b.raf",
+        "camera": "GFX100S",
+        "pattern": "RGGB",
+        "black_levels": [
+          4098.0,
+          4097.0,
+          4104.0,
+          4104.0
+        ],
+        "white_levels": [
+          65535.0,
+          65535.0,
+          65535.0,
+          65535.0
+        ],
+        "white_balance": [
+          1.5132450331125828,
+          1.0,
+          2.2152317880794703
+        ],
+        "camera_to_srgb": [
+          [
+            1.0725188393098881,
+            0.17123593128834644,
+            -0.24375477059823436
+          ],
+          [
+            -0.1267191317089774,
+            1.4310509369654432,
+            -0.3043318052564657
+          ],
+          [
+            -0.009697676902906037,
+            -0.29348063283422965,
+            1.3031783097371357
+          ]
+        ],
+        "flip": 0,
+        "iso": 6400,
+        "adc_white_level": 65535.0,
+        "make": "FUJIFILM",
+        "xyz_to_camera": [
+          [
+            1.6211999654769897,
+            -0.8422999978065491,
+            -0.1582999974489212
+          ],
+          [
+            -0.4336000084877014,
+            1.2582999467849731,
+            0.19370000064373016
+          ],
+          [
+            -0.019500000402331352,
+            0.07259999960660934,
+            0.6198999881744385
+          ]
+        ]
+      },
+      "pattern": "RGGB",
+      "shot": 0.00128,
+      "read": 6.553600000000001e-06,
+      "noise_method": "nominal ISO 6400 (insufficient_intensity_span)",
+      "noise_profile": null,
+      "end_to_end_seconds": 31.32510375394486
+    }
+  },
+  {
+    "scene": "cab",
+    "source_sha256": "6b62382150df3d336e2847cfda2a83593e6223295d03f4e481c5326aee72ae7e",
+    "roi": null,
+    "cycle": 2,
+    "label": "unified-frame-spectrum-v9 (blind)",
+    "seconds": 31.758132874034345,
+    "receipt": {
+      "blind_radial_coefficients": [
+        [
+          0.08519016206264496,
+          -0.0022005452774465084,
+          0.023409022018313408,
+          0.025262432172894478
+        ],
+        [
+          -0.027094641700387,
+          0.007115621585398912,
+          0.027187859639525414,
+          -0.02889658510684967
+        ]
+      ],
+      "adc_detail": {
+        "applied": false,
+        "seconds": 0.0
+      },
+      "seconds": 29.010575201944448,
+      "tile_seconds": 28.37389725795947,
+      "compute_transfer_seconds": 27.899213817087002,
+      "blend_seconds": 0.4022482787258923,
+      "normalization_seconds": 0.07034514006227255,
+      "normalizer_bytes": 23883776,
+      "pinned_tile_staging_bytes": 0,
+      "processed_megapixels": 186.908672,
+      "megapixels": 101.995852,
+      "tiles": 713,
+      "tile": 512,
+      "overlap": 128,
+      "tile_grid_alignment": 2,
+      "tile_stride": 384,
+      "batch_size": 2,
+      "self_ensemble": "none",
+      "model_views_per_tile": 1,
+      "clipped_context": null,
+      "fused_vst_inverse": false,
+      "highlight_guard": null,
+      "compute_precision": "float16",
+      "refinement_compute_precision": "float32",
+      "memory_format": "channels_last",
+      "cuda_tile_graphs": 0,
+      "peak_cuda_gb": 0.897270272,
+      "joint_ca": {
+        "method": "unified-gat",
+        "prior": "blind",
+        "profile": null,
+        "blur": {
+          "source": "aperture and pixel pitch",
+          "pitch_um": 3.760302197802198,
+          "f_number": 1.7,
+          "sigma_rgb_px": [
+            0.12248962337899542,
+            0.10668451068493151,
+            0.09087939799086757
+          ]
+        },
+        "saturation_cutoffs_per_phase": [
+          0.999991861581783,
+          0.9999918617142485,
+          0.9999918607868992,
+          0.9999918607868992
+        ]
+      },
+      "mode": "unified",
+      "input": ".cache/fixed-qualitative/sources/2023-12-31-17-07-56_DSCF3842_7af769eaa6d030dfad426b272c29c286df13c88b.raf",
+      "checkpoint": "src/demosaic/weights/unified-gat-spectrum.safetensors",
+      "checkpoint_sha256": "fdc0f318ed8841de9e6773a3104d4a4def7fb1e6ea97d94dd3afd539e3520ed7",
+      "step": 31000,
+      "linear_headroom": 6.359731197357178,
+      "raw_metadata": {
+        "source": "/home/dllu/proj/demosaic/.cache/fixed-qualitative/sources/2023-12-31-17-07-56_DSCF3842_7af769eaa6d030dfad426b272c29c286df13c88b.raf",
+        "camera": "GFX100S",
+        "pattern": "RGGB",
+        "black_levels": [
+          4098.0,
+          4097.0,
+          4104.0,
+          4104.0
+        ],
+        "white_levels": [
+          65535.0,
+          65535.0,
+          65535.0,
+          65535.0
+        ],
+        "white_balance": [
+          1.5132450331125828,
+          1.0,
+          2.2152317880794703
+        ],
+        "camera_to_srgb": [
+          [
+            1.0725188393098881,
+            0.17123593128834644,
+            -0.24375477059823436
+          ],
+          [
+            -0.1267191317089774,
+            1.4310509369654432,
+            -0.3043318052564657
+          ],
+          [
+            -0.009697676902906037,
+            -0.29348063283422965,
+            1.3031783097371357
+          ]
+        ],
+        "flip": 0,
+        "iso": 6400,
+        "adc_white_level": 65535.0,
+        "make": "FUJIFILM",
+        "xyz_to_camera": [
+          [
+            1.6211999654769897,
+            -0.8422999978065491,
+            -0.1582999974489212
+          ],
+          [
+            -0.4336000084877014,
+            1.2582999467849731,
+            0.19370000064373016
+          ],
+          [
+            -0.019500000402331352,
+            0.07259999960660934,
+            0.6198999881744385
+          ]
+        ]
+      },
+      "pattern": "RGGB",
+      "shot": 0.00128,
+      "read": 6.553600000000001e-06,
+      "noise_method": "nominal ISO 6400 (insufficient_intensity_span)",
+      "noise_profile": null,
+      "end_to_end_seconds": 31.296728476067074
+    }
+  },
+  {
+    "scene": "cab",
+    "source_sha256": "6b62382150df3d336e2847cfda2a83593e6223295d03f4e481c5326aee72ae7e",
+    "roi": null,
+    "cycle": 2,
+    "label": "unified-frame-spectrum-v9",
+    "seconds": 31.1578141230857,
+    "receipt": {
+      "adc_detail": {
+        "applied": false,
+        "seconds": 0.0
+      },
+      "seconds": 28.40020279691089,
+      "tile_seconds": 28.361277302959934,
+      "compute_transfer_seconds": 27.747763073188253,
+      "blend_seconds": 0.536874218378216,
+      "normalization_seconds": 0.07553832500707358,
+      "normalizer_bytes": 23883776,
+      "pinned_tile_staging_bytes": 0,
+      "processed_megapixels": 186.908672,
+      "megapixels": 101.995852,
+      "tiles": 713,
+      "tile": 512,
+      "overlap": 128,
+      "tile_grid_alignment": 2,
+      "tile_stride": 384,
+      "batch_size": 2,
+      "self_ensemble": "none",
+      "model_views_per_tile": 1,
+      "clipped_context": null,
+      "fused_vst_inverse": false,
+      "highlight_guard": null,
+      "compute_precision": "float16",
+      "refinement_compute_precision": "float32",
+      "memory_format": "channels_last",
+      "cuda_tile_graphs": 0,
+      "peak_cuda_gb": 0.888881152,
+      "joint_ca": {
+        "method": "unified-gat",
+        "prior": "embedded",
+        "source": "Fuji nine-knot table with central extension",
+        "profile": {
+          "radii": [
+            0.0,
+            0.3535648995,
+            0.5001828154,
+            0.6124314442,
+            0.7071297989,
+            0.7904936015,
+            0.866179159,
+            0.9352833638,
+            1.0,
+            1.060694698
+          ],
+          "red": [
+            9.155273438e-05,
+            9.155273438e-05,
+            0.0001220703125,
+            0.0001525878906,
+            0.0001525878906,
+            0.0001220703125,
+            0.0001220703125,
+            9.155273438e-05,
+            0.0,
+            -3.051757812e-05
+          ],
+          "blue": [
+            -6.103515625e-05,
+            -6.103515625e-05,
+            -9.155273438e-05,
+            -6.103515625e-05,
+            -6.103515625e-05,
+            -3.051757812e-05,
+            0.0,
+            3.051757812e-05,
+            0.0001525878906,
+            0.000244140625
+          ]
+        },
+        "blur": {
+          "source": "aperture and pixel pitch",
+          "pitch_um": 3.760302197802198,
+          "f_number": 1.7,
+          "sigma_rgb_px": [
+            0.12248962337899542,
+            0.10668451068493151,
+            0.09087939799086757
+          ]
+        },
+        "saturation_cutoffs_per_phase": [
+          0.999991861581783,
+          0.9999918617142485,
+          0.9999918607868992,
+          0.9999918607868992
+        ]
+      },
+      "mode": "unified",
+      "input": ".cache/fixed-qualitative/sources/2023-12-31-17-07-56_DSCF3842_7af769eaa6d030dfad426b272c29c286df13c88b.raf",
+      "checkpoint": "src/demosaic/weights/unified-gat-spectrum.safetensors",
+      "checkpoint_sha256": "fdc0f318ed8841de9e6773a3104d4a4def7fb1e6ea97d94dd3afd539e3520ed7",
+      "step": 31000,
+      "linear_headroom": 6.0415191650390625,
+      "raw_metadata": {
+        "source": "/home/dllu/proj/demosaic/.cache/fixed-qualitative/sources/2023-12-31-17-07-56_DSCF3842_7af769eaa6d030dfad426b272c29c286df13c88b.raf",
+        "camera": "GFX100S",
+        "pattern": "RGGB",
+        "black_levels": [
+          4098.0,
+          4097.0,
+          4104.0,
+          4104.0
+        ],
+        "white_levels": [
+          65535.0,
+          65535.0,
+          65535.0,
+          65535.0
+        ],
+        "white_balance": [
+          1.5132450331125828,
+          1.0,
+          2.2152317880794703
+        ],
+        "camera_to_srgb": [
+          [
+            1.0725188393098881,
+            0.17123593128834644,
+            -0.24375477059823436
+          ],
+          [
+            -0.1267191317089774,
+            1.4310509369654432,
+            -0.3043318052564657
+          ],
+          [
+            -0.009697676902906037,
+            -0.29348063283422965,
+            1.3031783097371357
+          ]
+        ],
+        "flip": 0,
+        "iso": 6400,
+        "adc_white_level": 65535.0,
+        "make": "FUJIFILM",
+        "xyz_to_camera": [
+          [
+            1.6211999654769897,
+            -0.8422999978065491,
+            -0.1582999974489212
+          ],
+          [
+            -0.4336000084877014,
+            1.2582999467849731,
+            0.19370000064373016
+          ],
+          [
+            -0.019500000402331352,
+            0.07259999960660934,
+            0.6198999881744385
+          ]
+        ]
+      },
+      "pattern": "RGGB",
+      "shot": 0.00128,
+      "read": 6.553600000000001e-06,
+      "noise_method": "nominal ISO 6400 (insufficient_intensity_span)",
+      "noise_profile": null,
+      "end_to_end_seconds": 30.69459003501106
+    }
+  },
+  {
+    "scene": "cab",
+    "source_sha256": "6b62382150df3d336e2847cfda2a83593e6223295d03f4e481c5326aee72ae7e",
+    "roi": null,
+    "cycle": 2,
+    "label": "unified-frame-v7",
+    "seconds": 31.04531761794351,
+    "receipt": {
+      "adc_detail": {
+        "applied": false,
+        "seconds": 0.0
+      },
+      "seconds": 28.29048129892908,
+      "tile_seconds": 28.250335354008712,
+      "compute_transfer_seconds": 27.72593177005183,
+      "blend_seconds": 0.4499172430951148,
+      "normalization_seconds": 0.07251461991108954,
+      "normalizer_bytes": 23883776,
+      "pinned_tile_staging_bytes": 0,
+      "processed_megapixels": 186.908672,
+      "megapixels": 101.995852,
+      "tiles": 713,
+      "tile": 512,
+      "overlap": 128,
+      "tile_grid_alignment": 2,
+      "tile_stride": 384,
+      "batch_size": 2,
+      "self_ensemble": "none",
+      "model_views_per_tile": 1,
+      "clipped_context": null,
+      "fused_vst_inverse": false,
+      "highlight_guard": null,
+      "compute_precision": "float16",
+      "refinement_compute_precision": "float32",
+      "memory_format": "channels_last",
+      "cuda_tile_graphs": 0,
+      "peak_cuda_gb": 0.880886272,
+      "joint_ca": {
+        "method": "unified-gat",
+        "prior": "embedded",
+        "source": "Fuji nine-knot table with central extension",
+        "profile": {
+          "radii": [
+            0.0,
+            0.3535648995,
+            0.5001828154,
+            0.6124314442,
+            0.7071297989,
+            0.7904936015,
+            0.866179159,
+            0.9352833638,
+            1.0,
+            1.060694698
+          ],
+          "red": [
+            9.155273438e-05,
+            9.155273438e-05,
+            0.0001220703125,
+            0.0001525878906,
+            0.0001525878906,
+            0.0001220703125,
+            0.0001220703125,
+            9.155273438e-05,
+            0.0,
+            -3.051757812e-05
+          ],
+          "blue": [
+            -6.103515625e-05,
+            -6.103515625e-05,
+            -9.155273438e-05,
+            -6.103515625e-05,
+            -6.103515625e-05,
+            -3.051757812e-05,
+            0.0,
+            3.051757812e-05,
+            0.0001525878906,
+            0.000244140625
+          ]
+        },
+        "blur": {
+          "source": "aperture and pixel pitch",
+          "pitch_um": 3.760302197802198,
+          "f_number": 1.7,
+          "sigma_rgb_px": [
+            0.12248962337899542,
+            0.10668451068493151,
+            0.09087939799086757
+          ]
+        },
+        "saturation_cutoffs_per_phase": [
+          0.999991861581783,
+          0.9999918617142485,
+          0.9999918607868992,
+          0.9999918607868992
+        ]
+      },
+      "mode": "unified",
+      "input": ".cache/fixed-qualitative/sources/2023-12-31-17-07-56_DSCF3842_7af769eaa6d030dfad426b272c29c286df13c88b.raf",
+      "checkpoint": "src/demosaic/weights/unified-gat-frame.safetensors",
+      "checkpoint_sha256": "e5919cb653d15a893094201e0de126487fd7f6028a2a9fb12f5eca64d75c6c53",
+      "step": 64000,
+      "linear_headroom": 5.781554222106934,
+      "raw_metadata": {
+        "source": "/home/dllu/proj/demosaic/.cache/fixed-qualitative/sources/2023-12-31-17-07-56_DSCF3842_7af769eaa6d030dfad426b272c29c286df13c88b.raf",
+        "camera": "GFX100S",
+        "pattern": "RGGB",
+        "black_levels": [
+          4098.0,
+          4097.0,
+          4104.0,
+          4104.0
+        ],
+        "white_levels": [
+          65535.0,
+          65535.0,
+          65535.0,
+          65535.0
+        ],
+        "white_balance": [
+          1.5132450331125828,
+          1.0,
+          2.2152317880794703
+        ],
+        "camera_to_srgb": [
+          [
+            1.0725188393098881,
+            0.17123593128834644,
+            -0.24375477059823436
+          ],
+          [
+            -0.1267191317089774,
+            1.4310509369654432,
+            -0.3043318052564657
+          ],
+          [
+            -0.009697676902906037,
+            -0.29348063283422965,
+            1.3031783097371357
+          ]
+        ],
+        "flip": 0,
+        "iso": 6400,
+        "adc_white_level": 65535.0,
+        "make": "FUJIFILM",
+        "xyz_to_camera": [
+          [
+            1.6211999654769897,
+            -0.8422999978065491,
+            -0.1582999974489212
+          ],
+          [
+            -0.4336000084877014,
+            1.2582999467849731,
+            0.19370000064373016
+          ],
+          [
+            -0.019500000402331352,
+            0.07259999960660934,
+            0.6198999881744385
+          ]
+        ]
+      },
+      "pattern": "RGGB",
+      "shot": 0.00128,
+      "read": 6.553600000000001e-06,
+      "noise_method": "nominal ISO 6400 (insufficient_intensity_span)",
+      "noise_profile": null,
+      "end_to_end_seconds": 30.563917680061422
+    }
+  },
+  {
+    "scene": "cab",
+    "source_sha256": "6b62382150df3d336e2847cfda2a83593e6223295d03f4e481c5326aee72ae7e",
+    "roi": null,
+    "cycle": 2,
+    "label": "Quality",
+    "seconds": 31.277666494017467,
+    "receipt": {
+      "smooth_regions": {
+        "supported_grid_samples_in_extent": 768502,
+        "seconds": 0.5872218479635194
+      },
+      "clipped_lights": {
+        "pixels": 5379,
+        "seconds": 0.30739333399105817
+      },
+      "adc_detail": {
+        "applied": false,
+        "seconds": 0.0
+      },
+      "seconds": 27.68183597107418,
+      "tile_seconds": 26.74024610291235,
+      "compute_transfer_seconds": 26.287223215214908,
+      "blend_seconds": 0.4088437295285985,
+      "normalization_seconds": 0.04364906100090593,
+      "normalizer_bytes": 23883776,
+      "pinned_tile_staging_bytes": 0,
+      "processed_megapixels": 136.31488,
+      "megapixels": 101.995852,
+      "tiles": 520,
+      "tile": 512,
+      "overlap": 64,
+      "tile_grid_alignment": 2,
+      "tile_stride": 448,
+      "batch_size": 4,
+      "self_ensemble": "none",
+      "model_views_per_tile": 1,
+      "clipped_context": null,
+      "fused_vst_inverse": true,
+      "highlight_guard": null,
+      "compute_precision": "float16",
+      "refinement_compute_precision": "float32",
+      "memory_format": "channels_last",
+      "cuda_tile_graphs": 0,
+      "peak_cuda_gb": 2.287847936,
+      "mode": "quality",
+      "input": ".cache/fixed-qualitative/sources/2023-12-31-17-07-56_DSCF3842_7af769eaa6d030dfad426b272c29c286df13c88b.raf",
+      "checkpoint": "/home/dllu/proj/demosaic/.cache/share-cleanup/empty-model-cache/quality.safetensors",
+      "checkpoint_sha256": "9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09",
+      "step": 100000,
+      "linear_headroom": 2.5372564792633057,
+      "raw_metadata": {
+        "source": "/home/dllu/proj/demosaic/.cache/fixed-qualitative/sources/2023-12-31-17-07-56_DSCF3842_7af769eaa6d030dfad426b272c29c286df13c88b.raf",
+        "camera": "GFX100S",
+        "pattern": "RGGB",
+        "black_levels": [
+          4098.0,
+          4097.0,
+          4104.0,
+          4104.0
+        ],
+        "white_levels": [
+          65535.0,
+          65535.0,
+          65535.0,
+          65535.0
+        ],
+        "white_balance": [
+          1.5132450331125828,
+          1.0,
+          2.2152317880794703
+        ],
+        "camera_to_srgb": [
+          [
+            1.0725188393098881,
+            0.17123593128834644,
+            -0.24375477059823436
+          ],
+          [
+            -0.1267191317089774,
+            1.4310509369654432,
+            -0.3043318052564657
+          ],
+          [
+            -0.009697676902906037,
+            -0.29348063283422965,
+            1.3031783097371357
+          ]
+        ],
+        "flip": 0,
+        "iso": 6400,
+        "adc_white_level": 65535.0,
+        "make": "FUJIFILM",
+        "xyz_to_camera": [
+          [
+            1.6211999654769897,
+            -0.8422999978065491,
+            -0.1582999974489212
+          ],
+          [
+            -0.4336000084877014,
+            1.2582999467849731,
+            0.19370000064373016
+          ],
+          [
+            -0.019500000402331352,
+            0.07259999960660934,
+            0.6198999881744385
+          ]
+        ]
+      },
+      "pattern": "RGGB",
+      "shot": 0.00128,
+      "read": 6.553600000000001e-06,
+      "noise_method": "nominal ISO 6400 (insufficient_intensity_span)",
+      "noise_profile": null,
+      "end_to_end_seconds": 30.5614444790408
+    }
+  },
+  {
+    "scene": "plaque",
+    "source_sha256": "f1b8fcc0bd662bb887dff72f98577f19f102b74e56bfa6c90fb34cf77a3f90a5",
+    "roi": [
+      8780,
+      3541,
+      475,
+      244
+    ],
+    "cycle": 1,
+    "label": "Quality",
+    "seconds": 4.702869315980934,
+    "receipt": {
+      "smooth_regions": {
+        "supported_grid_samples_in_extent": 0,
+        "seconds": 0.092347047990188
+      },
+      "clipped_lights": {
+        "pixels": 0,
+        "seconds": 0.00019324896857142448
+      },
+      "adc_detail": {
+        "applied": false,
+        "seconds": 0.0
+      },
+      "sensor_roi": {
+        "xywh": [
+          8780,
+          3541,
+          475,
+          244
+        ],
+        "blend_xywh": [
+          8744,
+          3504,
+          544,
+          320
+        ],
+        "full_grid_tiles": 520
+      },
+      "seconds": 1.7697393459966406,
+      "tile_seconds": 1.643893028027378,
+      "compute_transfer_seconds": 1.6389708359492943,
+      "blend_seconds": 0.004412941983900964,
+      "normalization_seconds": 0.0003376969834789634,
+      "normalizer_bytes": 696320,
+      "pinned_tile_staging_bytes": 0,
+      "processed_megapixels": 3.145728,
+      "megapixels": 101.995852,
+      "tiles": 12,
+      "tile": 512,
+      "overlap": 64,
+      "tile_grid_alignment": 2,
+      "tile_stride": 448,
+      "batch_size": 4,
+      "self_ensemble": "none",
+      "model_views_per_tile": 1,
+      "clipped_context": null,
+      "fused_vst_inverse": true,
+      "highlight_guard": null,
+      "compute_precision": "float16",
+      "refinement_compute_precision": "float32",
+      "memory_format": "channels_last",
+      "cuda_tile_graphs": 0,
+      "peak_cuda_gb": 1.9872384,
+      "mode": "quality",
+      "input": ".cache/fixed-qualitative/sources/2026-11-21-12-34-35_DSCF3689_18ff3820c5dbfb367dba60eb97a884e2dd65ef97.raf",
+      "checkpoint": "/home/dllu/proj/demosaic/.cache/share-cleanup/empty-model-cache/quality.safetensors",
+      "checkpoint_sha256": "9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09",
+      "step": 100000,
+      "linear_headroom": 1.0,
+      "raw_metadata": {
+        "source": "/home/dllu/proj/demosaic/.cache/fixed-qualitative/sources/2026-11-21-12-34-35_DSCF3689_18ff3820c5dbfb367dba60eb97a884e2dd65ef97.raf",
+        "camera": "GFX100S",
+        "pattern": "RGGB",
+        "black_levels": [
+          1022.0,
+          1022.0,
+          1022.0,
+          1022.0
+        ],
+        "white_levels": [
+          15872.0,
+          15872.0,
+          15872.0,
+          15872.0
+        ],
+        "white_balance": [
+          1.6788079470198676,
+          1.0,
+          1.8377483443708609
+        ],
+        "camera_to_srgb": [
+          [
+            1.0725188393098881,
+            0.17123593128834644,
+            -0.24375477059823436
+          ],
+          [
+            -0.1267191317089774,
+            1.4310509369654432,
+            -0.3043318052564657
+          ],
+          [
+            -0.009697676902906037,
+            -0.29348063283422965,
+            1.3031783097371357
+          ]
+        ],
+        "flip": 0,
+        "iso": 250,
+        "adc_white_level": 15872.0,
+        "make": "FUJIFILM",
+        "xyz_to_camera": [
+          [
+            1.6211999654769897,
+            -0.8422999978065491,
+            -0.1582999974489212
+          ],
+          [
+            -0.4336000084877014,
+            1.2582999467849731,
+            0.19370000064373016
+          ],
+          [
+            -0.019500000402331352,
+            0.07259999960660934,
+            0.6198999881744385
+          ]
+        ]
+      },
+      "pattern": "RGGB",
+      "shot": 6.067200692594576e-05,
+      "read": 0.0,
+      "noise_method": "flat-patch fit",
+      "noise_profile": null,
+      "end_to_end_seconds": 4.036770235048607
+    }
+  },
+  {
+    "scene": "plaque",
+    "source_sha256": "f1b8fcc0bd662bb887dff72f98577f19f102b74e56bfa6c90fb34cf77a3f90a5",
+    "roi": [
+      8780,
+      3541,
+      475,
+      244
+    ],
+    "cycle": 1,
+    "label": "unified-frame-v7",
+    "seconds": 3.16086936800275,
+    "receipt": {
+      "adc_detail": {
+        "applied": false,
+        "seconds": 0.0
+      },
+      "sensor_roi": {
+        "xywh": [
+          8780,
+          3541,
+          475,
+          244
+        ],
+        "blend_xywh": [
+          8780,
+          3541,
+          475,
+          244
+        ],
+        "full_grid_tiles": 713
+      },
+      "seconds": 0.999819774995558,
+      "tile_seconds": 0.9775575639214367,
+      "compute_transfer_seconds": 0.9751054130028933,
+      "blend_seconds": 0.00215424585621804,
+      "normalization_seconds": 8.53280071169138e-05,
+      "normalizer_bytes": 463600,
+      "pinned_tile_staging_bytes": 0,
+      "processed_megapixels": 2.097152,
+      "megapixels": 101.995852,
+      "tiles": 8,
+      "tile": 512,
+      "overlap": 128,
+      "tile_grid_alignment": 2,
+      "tile_stride": 384,
+      "batch_size": 2,
+      "self_ensemble": "none",
+      "model_views_per_tile": 1,
+      "clipped_context": null,
+      "fused_vst_inverse": false,
+      "highlight_guard": null,
+      "compute_precision": "float16",
+      "refinement_compute_precision": "float32",
+      "memory_format": "channels_last",
+      "cuda_tile_graphs": 0,
+      "peak_cuda_gb": 0.880886272,
+      "joint_ca": {
+        "method": "unified-gat",
+        "prior": "embedded",
+        "source": "Fuji nine-knot table with central extension",
+        "profile": {
+          "radii": [
+            0.0,
+            0.3535648995,
+            0.5001828154,
+            0.6124314442,
+            0.7071297989,
+            0.7904936015,
+            0.866179159,
+            0.9352833638,
+            1.0,
+            1.060694698
+          ],
+          "red": [
+            -0.0002746582031,
+            -0.0002746582031,
+            -0.0002746582031,
+            -0.0002746582031,
+            -0.0002746582031,
+            -0.0002746582031,
+            -0.0002746582031,
+            -0.0002746582031,
+            -0.0002746582031,
+            -0.0002746582031
+          ],
+          "blue": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "blur": {
+          "source": "aperture and pixel pitch",
+          "pitch_um": 3.760302197802198,
+          "f_number": 9,
+          "sigma_rgb_px": [
+            0.6484744767123287,
+            0.5648003506849315,
+            0.48112622465753424
+          ]
+        },
+        "saturation_cutoffs_per_phase": [
+          0.99996632996633,
+          0.99996632996633,
+          0.99996632996633,
+          0.99996632996633
+        ]
+      },
+      "mode": "unified",
+      "input": ".cache/fixed-qualitative/sources/2026-11-21-12-34-35_DSCF3689_18ff3820c5dbfb367dba60eb97a884e2dd65ef97.raf",
+      "checkpoint": "src/demosaic/weights/unified-gat-frame.safetensors",
+      "checkpoint_sha256": "e5919cb653d15a893094201e0de126487fd7f6028a2a9fb12f5eca64d75c6c53",
+      "step": 64000,
+      "linear_headroom": 1.0,
+      "raw_metadata": {
+        "source": "/home/dllu/proj/demosaic/.cache/fixed-qualitative/sources/2026-11-21-12-34-35_DSCF3689_18ff3820c5dbfb367dba60eb97a884e2dd65ef97.raf",
+        "camera": "GFX100S",
+        "pattern": "RGGB",
+        "black_levels": [
+          1022.0,
+          1022.0,
+          1022.0,
+          1022.0
+        ],
+        "white_levels": [
+          15872.0,
+          15872.0,
+          15872.0,
+          15872.0
+        ],
+        "white_balance": [
+          1.6788079470198676,
+          1.0,
+          1.8377483443708609
+        ],
+        "camera_to_srgb": [
+          [
+            1.0725188393098881,
+            0.17123593128834644,
+            -0.24375477059823436
+          ],
+          [
+            -0.1267191317089774,
+            1.4310509369654432,
+            -0.3043318052564657
+          ],
+          [
+            -0.009697676902906037,
+            -0.29348063283422965,
+            1.3031783097371357
+          ]
+        ],
+        "flip": 0,
+        "iso": 250,
+        "adc_white_level": 15872.0,
+        "make": "FUJIFILM",
+        "xyz_to_camera": [
+          [
+            1.6211999654769897,
+            -0.8422999978065491,
+            -0.1582999974489212
+          ],
+          [
+            -0.4336000084877014,
+            1.2582999467849731,
+            0.19370000064373016
+          ],
+          [
+            -0.019500000402331352,
+            0.07259999960660934,
+            0.6198999881744385
+          ]
+        ]
+      },
+      "pattern": "RGGB",
+      "shot": 6.067200692594576e-05,
+      "read": 0.0,
+      "noise_method": "flat-patch fit",
+      "noise_profile": null,
+      "end_to_end_seconds": 2.702027525054291
+    }
+  },
+  {
+    "scene": "plaque",
+    "source_sha256": "f1b8fcc0bd662bb887dff72f98577f19f102b74e56bfa6c90fb34cf77a3f90a5",
+    "roi": [
+      8780,
+      3541,
+      475,
+      244
+    ],
+    "cycle": 1,
+    "label": "unified-frame-spectrum-v9",
+    "seconds": 3.1082299309782684,
+    "receipt": {
+      "adc_detail": {
+        "applied": false,
+        "seconds": 0.0
+      },
+      "sensor_roi": {
+        "xywh": [
+          8780,
+          3541,
+          475,
+          244
+        ],
+        "blend_xywh": [
+          8780,
+          3541,
+          475,
+          244
+        ],
+        "full_grid_tiles": 713
+      },
+      "seconds": 1.020207374007441,
+      "tile_seconds": 0.999026253935881,
+      "compute_transfer_seconds": 0.9953573630191386,
+      "blend_seconds": 0.0029825688106939197,
+      "normalization_seconds": 0.0004611370386555791,
+      "normalizer_bytes": 463600,
+      "pinned_tile_staging_bytes": 0,
+      "processed_megapixels": 2.097152,
+      "megapixels": 101.995852,
+      "tiles": 8,
+      "tile": 512,
+      "overlap": 128,
+      "tile_grid_alignment": 2,
+      "tile_stride": 384,
+      "batch_size": 2,
+      "self_ensemble": "none",
+      "model_views_per_tile": 1,
+      "clipped_context": null,
+      "fused_vst_inverse": false,
+      "highlight_guard": null,
+      "compute_precision": "float16",
+      "refinement_compute_precision": "float32",
+      "memory_format": "channels_last",
+      "cuda_tile_graphs": 0,
+      "peak_cuda_gb": 0.888881152,
+      "joint_ca": {
+        "method": "unified-gat",
+        "prior": "embedded",
+        "source": "Fuji nine-knot table with central extension",
+        "profile": {
+          "radii": [
+            0.0,
+            0.3535648995,
+            0.5001828154,
+            0.6124314442,
+            0.7071297989,
+            0.7904936015,
+            0.866179159,
+            0.9352833638,
+            1.0,
+            1.060694698
+          ],
+          "red": [
+            -0.0002746582031,
+            -0.0002746582031,
+            -0.0002746582031,
+            -0.0002746582031,
+            -0.0002746582031,
+            -0.0002746582031,
+            -0.0002746582031,
+            -0.0002746582031,
+            -0.0002746582031,
+            -0.0002746582031
+          ],
+          "blue": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "blur": {
+          "source": "aperture and pixel pitch",
+          "pitch_um": 3.760302197802198,
+          "f_number": 9,
+          "sigma_rgb_px": [
+            0.6484744767123287,
+            0.5648003506849315,
+            0.48112622465753424
+          ]
+        },
+        "saturation_cutoffs_per_phase": [
+          0.99996632996633,
+          0.99996632996633,
+          0.99996632996633,
+          0.99996632996633
+        ]
+      },
+      "mode": "unified",
+      "input": ".cache/fixed-qualitative/sources/2026-11-21-12-34-35_DSCF3689_18ff3820c5dbfb367dba60eb97a884e2dd65ef97.raf",
+      "checkpoint": "src/demosaic/weights/unified-gat-spectrum.safetensors",
+      "checkpoint_sha256": "fdc0f318ed8841de9e6773a3104d4a4def7fb1e6ea97d94dd3afd539e3520ed7",
+      "step": 31000,
+      "linear_headroom": 1.0,
+      "raw_metadata": {
+        "source": "/home/dllu/proj/demosaic/.cache/fixed-qualitative/sources/2026-11-21-12-34-35_DSCF3689_18ff3820c5dbfb367dba60eb97a884e2dd65ef97.raf",
+        "camera": "GFX100S",
+        "pattern": "RGGB",
+        "black_levels": [
+          1022.0,
+          1022.0,
+          1022.0,
+          1022.0
+        ],
+        "white_levels": [
+          15872.0,
+          15872.0,
+          15872.0,
+          15872.0
+        ],
+        "white_balance": [
+          1.6788079470198676,
+          1.0,
+          1.8377483443708609
+        ],
+        "camera_to_srgb": [
+          [
+            1.0725188393098881,
+            0.17123593128834644,
+            -0.24375477059823436
+          ],
+          [
+            -0.1267191317089774,
+            1.4310509369654432,
+            -0.3043318052564657
+          ],
+          [
+            -0.009697676902906037,
+            -0.29348063283422965,
+            1.3031783097371357
+          ]
+        ],
+        "flip": 0,
+        "iso": 250,
+        "adc_white_level": 15872.0,
+        "make": "FUJIFILM",
+        "xyz_to_camera": [
+          [
+            1.6211999654769897,
+            -0.8422999978065491,
+            -0.1582999974489212
+          ],
+          [
+            -0.4336000084877014,
+            1.2582999467849731,
+            0.19370000064373016
+          ],
+          [
+            -0.019500000402331352,
+            0.07259999960660934,
+            0.6198999881744385
+          ]
+        ]
+      },
+      "pattern": "RGGB",
+      "shot": 6.067200692594576e-05,
+      "read": 0.0,
+      "noise_method": "flat-patch fit",
+      "noise_profile": null,
+      "end_to_end_seconds": 2.6460442690877244
+    }
+  },
+  {
+    "scene": "plaque",
+    "source_sha256": "f1b8fcc0bd662bb887dff72f98577f19f102b74e56bfa6c90fb34cf77a3f90a5",
+    "roi": [
+      8780,
+      3541,
+      475,
+      244
+    ],
+    "cycle": 1,
+    "label": "unified-frame-spectrum-v9 (blind)",
+    "seconds": 3.2606118679977953,
+    "receipt": {
+      "blind_radial_coefficients": [
+        [
+          -0.932212233543396,
+          0.5149957537651062,
+          -0.01008001808077097,
+          -0.095313161611557
+        ],
+        [
+          0.02860867790877819,
+          -0.6307786703109741,
+          -0.007766364142298698,
+          0.003189698327332735
+        ]
+      ],
+      "adc_detail": {
+        "applied": false,
+        "seconds": 0.0
+      },
+      "sensor_roi": {
+        "xywh": [
+          8780,
+          3541,
+          475,
+          244
+        ],
+        "blend_xywh": [
+          8780,
+          3541,
+          475,
+          244
+        ],
+        "full_grid_tiles": 713
+      },
+      "seconds": 1.152969427057542,
+      "tile_seconds": 0.5506132430164143,
+      "compute_transfer_seconds": 0.5473480629734695,
+      "blend_seconds": 0.0026521701365709305,
+      "normalization_seconds": 0.00036452896893024445,
+      "normalizer_bytes": 463600,
+      "pinned_tile_staging_bytes": 0,
+      "processed_megapixels": 2.097152,
+      "megapixels": 101.995852,
+      "tiles": 8,
+      "tile": 512,
+      "overlap": 128,
+      "tile_grid_alignment": 2,
+      "tile_stride": 384,
+      "batch_size": 2,
+      "self_ensemble": "none",
+      "model_views_per_tile": 1,
+      "clipped_context": null,
+      "fused_vst_inverse": false,
+      "highlight_guard": null,
+      "compute_precision": "float16",
+      "refinement_compute_precision": "float32",
+      "memory_format": "channels_last",
+      "cuda_tile_graphs": 0,
+      "peak_cuda_gb": 0.897270272,
+      "joint_ca": {
+        "method": "unified-gat",
+        "prior": "blind",
+        "profile": null,
+        "blur": {
+          "source": "aperture and pixel pitch",
+          "pitch_um": 3.760302197802198,
+          "f_number": 9,
+          "sigma_rgb_px": [
+            0.6484744767123287,
+            0.5648003506849315,
+            0.48112622465753424
+          ]
+        },
+        "saturation_cutoffs_per_phase": [
+          0.99996632996633,
+          0.99996632996633,
+          0.99996632996633,
+          0.99996632996633
+        ]
+      },
+      "mode": "unified",
+      "input": ".cache/fixed-qualitative/sources/2026-11-21-12-34-35_DSCF3689_18ff3820c5dbfb367dba60eb97a884e2dd65ef97.raf",
+      "checkpoint": "src/demosaic/weights/unified-gat-spectrum.safetensors",
+      "checkpoint_sha256": "fdc0f318ed8841de9e6773a3104d4a4def7fb1e6ea97d94dd3afd539e3520ed7",
+      "step": 31000,
+      "linear_headroom": 1.0,
+      "raw_metadata": {
+        "source": "/home/dllu/proj/demosaic/.cache/fixed-qualitative/sources/2026-11-21-12-34-35_DSCF3689_18ff3820c5dbfb367dba60eb97a884e2dd65ef97.raf",
+        "camera": "GFX100S",
+        "pattern": "RGGB",
+        "black_levels": [
+          1022.0,
+          1022.0,
+          1022.0,
+          1022.0
+        ],
+        "white_levels": [
+          15872.0,
+          15872.0,
+          15872.0,
+          15872.0
+        ],
+        "white_balance": [
+          1.6788079470198676,
+          1.0,
+          1.8377483443708609
+        ],
+        "camera_to_srgb": [
+          [
+            1.0725188393098881,
+            0.17123593128834644,
+            -0.24375477059823436
+          ],
+          [
+            -0.1267191317089774,
+            1.4310509369654432,
+            -0.3043318052564657
+          ],
+          [
+            -0.009697676902906037,
+            -0.29348063283422965,
+            1.3031783097371357
+          ]
+        ],
+        "flip": 0,
+        "iso": 250,
+        "adc_white_level": 15872.0,
+        "make": "FUJIFILM",
+        "xyz_to_camera": [
+          [
+            1.6211999654769897,
+            -0.8422999978065491,
+            -0.1582999974489212
+          ],
+          [
+            -0.4336000084877014,
+            1.2582999467849731,
+            0.19370000064373016
+          ],
+          [
+            -0.019500000402331352,
+            0.07259999960660934,
+            0.6198999881744385
+          ]
+        ]
+      },
+      "pattern": "RGGB",
+      "shot": 6.067200692594576e-05,
+      "read": 0.0,
+      "noise_method": "flat-patch fit",
+      "noise_profile": null,
+      "end_to_end_seconds": 2.7829087839927524
+    }
+  },
+  {
+    "scene": "plaque",
+    "source_sha256": "f1b8fcc0bd662bb887dff72f98577f19f102b74e56bfa6c90fb34cf77a3f90a5",
+    "roi": [
+      8780,
+      3541,
+      475,
+      244
+    ],
+    "cycle": 2,
+    "label": "unified-frame-spectrum-v9 (blind)",
+    "seconds": 3.11410046601668,
+    "receipt": {
+      "blind_radial_coefficients": [
+        [
+          -0.932212233543396,
+          0.5149957537651062,
+          -0.01008001808077097,
+          -0.095313161611557
+        ],
+        [
+          0.02860867790877819,
+          -0.6307786703109741,
+          -0.007766364142298698,
+          0.003189698327332735
+        ]
+      ],
+      "adc_detail": {
+        "applied": false,
+        "seconds": 0.0
+      },
+      "sensor_roi": {
+        "xywh": [
+          8780,
+          3541,
+          475,
+          244
+        ],
+        "blend_xywh": [
+          8780,
+          3541,
+          475,
+          244
+        ],
+        "full_grid_tiles": 713
+      },
+      "seconds": 1.1185059149283916,
+      "tile_seconds": 0.5403136600507423,
+      "compute_transfer_seconds": 0.5377609960269183,
+      "blend_seconds": 0.0020241180900484324,
+      "normalization_seconds": 0.00031700904946774244,
+      "normalizer_bytes": 463600,
+      "pinned_tile_staging_bytes": 0,
+      "processed_megapixels": 2.097152,
+      "megapixels": 101.995852,
+      "tiles": 8,
+      "tile": 512,
+      "overlap": 128,
+      "tile_grid_alignment": 2,
+      "tile_stride": 384,
+      "batch_size": 2,
+      "self_ensemble": "none",
+      "model_views_per_tile": 1,
+      "clipped_context": null,
+      "fused_vst_inverse": false,
+      "highlight_guard": null,
+      "compute_precision": "float16",
+      "refinement_compute_precision": "float32",
+      "memory_format": "channels_last",
+      "cuda_tile_graphs": 0,
+      "peak_cuda_gb": 0.897270272,
+      "joint_ca": {
+        "method": "unified-gat",
+        "prior": "blind",
+        "profile": null,
+        "blur": {
+          "source": "aperture and pixel pitch",
+          "pitch_um": 3.760302197802198,
+          "f_number": 9,
+          "sigma_rgb_px": [
+            0.6484744767123287,
+            0.5648003506849315,
+            0.48112622465753424
+          ]
+        },
+        "saturation_cutoffs_per_phase": [
+          0.99996632996633,
+          0.99996632996633,
+          0.99996632996633,
+          0.99996632996633
+        ]
+      },
+      "mode": "unified",
+      "input": ".cache/fixed-qualitative/sources/2026-11-21-12-34-35_DSCF3689_18ff3820c5dbfb367dba60eb97a884e2dd65ef97.raf",
+      "checkpoint": "src/demosaic/weights/unified-gat-spectrum.safetensors",
+      "checkpoint_sha256": "fdc0f318ed8841de9e6773a3104d4a4def7fb1e6ea97d94dd3afd539e3520ed7",
+      "step": 31000,
+      "linear_headroom": 1.0,
+      "raw_metadata": {
+        "source": "/home/dllu/proj/demosaic/.cache/fixed-qualitative/sources/2026-11-21-12-34-35_DSCF3689_18ff3820c5dbfb367dba60eb97a884e2dd65ef97.raf",
+        "camera": "GFX100S",
+        "pattern": "RGGB",
+        "black_levels": [
+          1022.0,
+          1022.0,
+          1022.0,
+          1022.0
+        ],
+        "white_levels": [
+          15872.0,
+          15872.0,
+          15872.0,
+          15872.0
+        ],
+        "white_balance": [
+          1.6788079470198676,
+          1.0,
+          1.8377483443708609
+        ],
+        "camera_to_srgb": [
+          [
+            1.0725188393098881,
+            0.17123593128834644,
+            -0.24375477059823436
+          ],
+          [
+            -0.1267191317089774,
+            1.4310509369654432,
+            -0.3043318052564657
+          ],
+          [
+            -0.009697676902906037,
+            -0.29348063283422965,
+            1.3031783097371357
+          ]
+        ],
+        "flip": 0,
+        "iso": 250,
+        "adc_white_level": 15872.0,
+        "make": "FUJIFILM",
+        "xyz_to_camera": [
+          [
+            1.6211999654769897,
+            -0.8422999978065491,
+            -0.1582999974489212
+          ],
+          [
+            -0.4336000084877014,
+            1.2582999467849731,
+            0.19370000064373016
+          ],
+          [
+            -0.019500000402331352,
+            0.07259999960660934,
+            0.6198999881744385
+          ]
+        ]
+      },
+      "pattern": "RGGB",
+      "shot": 6.067200692594576e-05,
+      "read": 0.0,
+      "noise_method": "flat-patch fit",
+      "noise_profile": null,
+      "end_to_end_seconds": 2.67258444998879
+    }
+  },
+  {
+    "scene": "plaque",
+    "source_sha256": "f1b8fcc0bd662bb887dff72f98577f19f102b74e56bfa6c90fb34cf77a3f90a5",
+    "roi": [
+      8780,
+      3541,
+      475,
+      244
+    ],
+    "cycle": 2,
+    "label": "unified-frame-spectrum-v9",
+    "seconds": 3.1514298140536994,
+    "receipt": {
+      "adc_detail": {
+        "applied": false,
+        "seconds": 0.0
+      },
+      "sensor_roi": {
+        "xywh": [
+          8780,
+          3541,
+          475,
+          244
+        ],
+        "blend_xywh": [
+          8780,
+          3541,
+          475,
+          244
+        ],
+        "full_grid_tiles": 713
+      },
+      "seconds": 1.0490388239268214,
+      "tile_seconds": 1.0269465330056846,
+      "compute_transfer_seconds": 1.0253037781221792,
+      "blend_seconds": 0.001201010076329112,
+      "normalization_seconds": 0.0002315209712833166,
+      "normalizer_bytes": 463600,
+      "pinned_tile_staging_bytes": 0,
+      "processed_megapixels": 2.097152,
+      "megapixels": 101.995852,
+      "tiles": 8,
+      "tile": 512,
+      "overlap": 128,
+      "tile_grid_alignment": 2,
+      "tile_stride": 384,
+      "batch_size": 2,
+      "self_ensemble": "none",
+      "model_views_per_tile": 1,
+      "clipped_context": null,
+      "fused_vst_inverse": false,
+      "highlight_guard": null,
+      "compute_precision": "float16",
+      "refinement_compute_precision": "float32",
+      "memory_format": "channels_last",
+      "cuda_tile_graphs": 0,
+      "peak_cuda_gb": 0.888881152,
+      "joint_ca": {
+        "method": "unified-gat",
+        "prior": "embedded",
+        "source": "Fuji nine-knot table with central extension",
+        "profile": {
+          "radii": [
+            0.0,
+            0.3535648995,
+            0.5001828154,
+            0.6124314442,
+            0.7071297989,
+            0.7904936015,
+            0.866179159,
+            0.9352833638,
+            1.0,
+            1.060694698
+          ],
+          "red": [
+            -0.0002746582031,
+            -0.0002746582031,
+            -0.0002746582031,
+            -0.0002746582031,
+            -0.0002746582031,
+            -0.0002746582031,
+            -0.0002746582031,
+            -0.0002746582031,
+            -0.0002746582031,
+            -0.0002746582031
+          ],
+          "blue": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "blur": {
+          "source": "aperture and pixel pitch",
+          "pitch_um": 3.760302197802198,
+          "f_number": 9,
+          "sigma_rgb_px": [
+            0.6484744767123287,
+            0.5648003506849315,
+            0.48112622465753424
+          ]
+        },
+        "saturation_cutoffs_per_phase": [
+          0.99996632996633,
+          0.99996632996633,
+          0.99996632996633,
+          0.99996632996633
+        ]
+      },
+      "mode": "unified",
+      "input": ".cache/fixed-qualitative/sources/2026-11-21-12-34-35_DSCF3689_18ff3820c5dbfb367dba60eb97a884e2dd65ef97.raf",
+      "checkpoint": "src/demosaic/weights/unified-gat-spectrum.safetensors",
+      "checkpoint_sha256": "fdc0f318ed8841de9e6773a3104d4a4def7fb1e6ea97d94dd3afd539e3520ed7",
+      "step": 31000,
+      "linear_headroom": 1.0,
+      "raw_metadata": {
+        "source": "/home/dllu/proj/demosaic/.cache/fixed-qualitative/sources/2026-11-21-12-34-35_DSCF3689_18ff3820c5dbfb367dba60eb97a884e2dd65ef97.raf",
+        "camera": "GFX100S",
+        "pattern": "RGGB",
+        "black_levels": [
+          1022.0,
+          1022.0,
+          1022.0,
+          1022.0
+        ],
+        "white_levels": [
+          15872.0,
+          15872.0,
+          15872.0,
+          15872.0
+        ],
+        "white_balance": [
+          1.6788079470198676,
+          1.0,
+          1.8377483443708609
+        ],
+        "camera_to_srgb": [
+          [
+            1.0725188393098881,
+            0.17123593128834644,
+            -0.24375477059823436
+          ],
+          [
+            -0.1267191317089774,
+            1.4310509369654432,
+            -0.3043318052564657
+          ],
+          [
+            -0.009697676902906037,
+            -0.29348063283422965,
+            1.3031783097371357
+          ]
+        ],
+        "flip": 0,
+        "iso": 250,
+        "adc_white_level": 15872.0,
+        "make": "FUJIFILM",
+        "xyz_to_camera": [
+          [
+            1.6211999654769897,
+            -0.8422999978065491,
+            -0.1582999974489212
+          ],
+          [
+            -0.4336000084877014,
+            1.2582999467849731,
+            0.19370000064373016
+          ],
+          [
+            -0.019500000402331352,
+            0.07259999960660934,
+            0.6198999881744385
+          ]
+        ]
+      },
+      "pattern": "RGGB",
+      "shot": 6.067200692594576e-05,
+      "read": 0.0,
+      "noise_method": "flat-patch fit",
+      "noise_profile": null,
+      "end_to_end_seconds": 2.6699127319734544
+    }
+  },
+  {
+    "scene": "plaque",
+    "source_sha256": "f1b8fcc0bd662bb887dff72f98577f19f102b74e56bfa6c90fb34cf77a3f90a5",
+    "roi": [
+      8780,
+      3541,
+      475,
+      244
+    ],
+    "cycle": 2,
+    "label": "unified-frame-v7",
+    "seconds": 3.1240990770747885,
+    "receipt": {
+      "adc_detail": {
+        "applied": false,
+        "seconds": 0.0
+      },
+      "sensor_roi": {
+        "xywh": [
+          8780,
+          3541,
+          475,
+          244
+        ],
+        "blend_xywh": [
+          8780,
+          3541,
+          475,
+          244
+        ],
+        "full_grid_tiles": 713
+      },
+      "seconds": 0.9860523450188339,
+      "tile_seconds": 0.9646361359627917,
+      "compute_transfer_seconds": 0.9629133299458772,
+      "blend_seconds": 0.0013086451217532158,
+      "normalization_seconds": 0.00019643199630081654,
+      "normalizer_bytes": 463600,
+      "pinned_tile_staging_bytes": 0,
+      "processed_megapixels": 2.097152,
+      "megapixels": 101.995852,
+      "tiles": 8,
+      "tile": 512,
+      "overlap": 128,
+      "tile_grid_alignment": 2,
+      "tile_stride": 384,
+      "batch_size": 2,
+      "self_ensemble": "none",
+      "model_views_per_tile": 1,
+      "clipped_context": null,
+      "fused_vst_inverse": false,
+      "highlight_guard": null,
+      "compute_precision": "float16",
+      "refinement_compute_precision": "float32",
+      "memory_format": "channels_last",
+      "cuda_tile_graphs": 0,
+      "peak_cuda_gb": 0.880886272,
+      "joint_ca": {
+        "method": "unified-gat",
+        "prior": "embedded",
+        "source": "Fuji nine-knot table with central extension",
+        "profile": {
+          "radii": [
+            0.0,
+            0.3535648995,
+            0.5001828154,
+            0.6124314442,
+            0.7071297989,
+            0.7904936015,
+            0.866179159,
+            0.9352833638,
+            1.0,
+            1.060694698
+          ],
+          "red": [
+            -0.0002746582031,
+            -0.0002746582031,
+            -0.0002746582031,
+            -0.0002746582031,
+            -0.0002746582031,
+            -0.0002746582031,
+            -0.0002746582031,
+            -0.0002746582031,
+            -0.0002746582031,
+            -0.0002746582031
+          ],
+          "blue": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "blur": {
+          "source": "aperture and pixel pitch",
+          "pitch_um": 3.760302197802198,
+          "f_number": 9,
+          "sigma_rgb_px": [
+            0.6484744767123287,
+            0.5648003506849315,
+            0.48112622465753424
+          ]
+        },
+        "saturation_cutoffs_per_phase": [
+          0.99996632996633,
+          0.99996632996633,
+          0.99996632996633,
+          0.99996632996633
+        ]
+      },
+      "mode": "unified",
+      "input": ".cache/fixed-qualitative/sources/2026-11-21-12-34-35_DSCF3689_18ff3820c5dbfb367dba60eb97a884e2dd65ef97.raf",
+      "checkpoint": "src/demosaic/weights/unified-gat-frame.safetensors",
+      "checkpoint_sha256": "e5919cb653d15a893094201e0de126487fd7f6028a2a9fb12f5eca64d75c6c53",
+      "step": 64000,
+      "linear_headroom": 1.0,
+      "raw_metadata": {
+        "source": "/home/dllu/proj/demosaic/.cache/fixed-qualitative/sources/2026-11-21-12-34-35_DSCF3689_18ff3820c5dbfb367dba60eb97a884e2dd65ef97.raf",
+        "camera": "GFX100S",
+        "pattern": "RGGB",
+        "black_levels": [
+          1022.0,
+          1022.0,
+          1022.0,
+          1022.0
+        ],
+        "white_levels": [
+          15872.0,
+          15872.0,
+          15872.0,
+          15872.0
+        ],
+        "white_balance": [
+          1.6788079470198676,
+          1.0,
+          1.8377483443708609
+        ],
+        "camera_to_srgb": [
+          [
+            1.0725188393098881,
+            0.17123593128834644,
+            -0.24375477059823436
+          ],
+          [
+            -0.1267191317089774,
+            1.4310509369654432,
+            -0.3043318052564657
+          ],
+          [
+            -0.009697676902906037,
+            -0.29348063283422965,
+            1.3031783097371357
+          ]
+        ],
+        "flip": 0,
+        "iso": 250,
+        "adc_white_level": 15872.0,
+        "make": "FUJIFILM",
+        "xyz_to_camera": [
+          [
+            1.6211999654769897,
+            -0.8422999978065491,
+            -0.1582999974489212
+          ],
+          [
+            -0.4336000084877014,
+            1.2582999467849731,
+            0.19370000064373016
+          ],
+          [
+            -0.019500000402331352,
+            0.07259999960660934,
+            0.6198999881744385
+          ]
+        ]
+      },
+      "pattern": "RGGB",
+      "shot": 6.067200692594576e-05,
+      "read": 0.0,
+      "noise_method": "flat-patch fit",
+      "noise_profile": null,
+      "end_to_end_seconds": 2.659804831026122
+    }
+  },
+  {
+    "scene": "plaque",
+    "source_sha256": "f1b8fcc0bd662bb887dff72f98577f19f102b74e56bfa6c90fb34cf77a3f90a5",
+    "roi": [
+      8780,
+      3541,
+      475,
+      244
+    ],
+    "cycle": 2,
+    "label": "Quality",
+    "seconds": 4.657185922958888,
+    "receipt": {
+      "smooth_regions": {
+        "supported_grid_samples_in_extent": 0,
+        "seconds": 0.08982829004526138
+      },
+      "clipped_lights": {
+        "pixels": 0,
+        "seconds": 0.0001885279780253768
+      },
+      "adc_detail": {
+        "applied": false,
+        "seconds": 0.0
+      },
+      "sensor_roi": {
+        "xywh": [
+          8780,
+          3541,
+          475,
+          244
+        ],
+        "blend_xywh": [
+          8744,
+          3504,
+          544,
+          320
+        ],
+        "full_grid_tiles": 520
+      },
+      "seconds": 1.7376961229601875,
+      "tile_seconds": 1.6142704349476844,
+      "compute_transfer_seconds": 1.6107773849507794,
+      "blend_seconds": 0.00302237702999264,
+      "normalization_seconds": 0.0003016809932887554,
+      "normalizer_bytes": 696320,
+      "pinned_tile_staging_bytes": 0,
+      "processed_megapixels": 3.145728,
+      "megapixels": 101.995852,
+      "tiles": 12,
+      "tile": 512,
+      "overlap": 64,
+      "tile_grid_alignment": 2,
+      "tile_stride": 448,
+      "batch_size": 4,
+      "self_ensemble": "none",
+      "model_views_per_tile": 1,
+      "clipped_context": null,
+      "fused_vst_inverse": true,
+      "highlight_guard": null,
+      "compute_precision": "float16",
+      "refinement_compute_precision": "float32",
+      "memory_format": "channels_last",
+      "cuda_tile_graphs": 0,
+      "peak_cuda_gb": 1.9872384,
+      "mode": "quality",
+      "input": ".cache/fixed-qualitative/sources/2026-11-21-12-34-35_DSCF3689_18ff3820c5dbfb367dba60eb97a884e2dd65ef97.raf",
+      "checkpoint": "/home/dllu/proj/demosaic/.cache/share-cleanup/empty-model-cache/quality.safetensors",
+      "checkpoint_sha256": "9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09",
+      "step": 100000,
+      "linear_headroom": 1.0,
+      "raw_metadata": {
+        "source": "/home/dllu/proj/demosaic/.cache/fixed-qualitative/sources/2026-11-21-12-34-35_DSCF3689_18ff3820c5dbfb367dba60eb97a884e2dd65ef97.raf",
+        "camera": "GFX100S",
+        "pattern": "RGGB",
+        "black_levels": [
+          1022.0,
+          1022.0,
+          1022.0,
+          1022.0
+        ],
+        "white_levels": [
+          15872.0,
+          15872.0,
+          15872.0,
+          15872.0
+        ],
+        "white_balance": [
+          1.6788079470198676,
+          1.0,
+          1.8377483443708609
+        ],
+        "camera_to_srgb": [
+          [
+            1.0725188393098881,
+            0.17123593128834644,
+            -0.24375477059823436
+          ],
+          [
+            -0.1267191317089774,
+            1.4310509369654432,
+            -0.3043318052564657
+          ],
+          [
+            -0.009697676902906037,
+            -0.29348063283422965,
+            1.3031783097371357
+          ]
+        ],
+        "flip": 0,
+        "iso": 250,
+        "adc_white_level": 15872.0,
+        "make": "FUJIFILM",
+        "xyz_to_camera": [
+          [
+            1.6211999654769897,
+            -0.8422999978065491,
+            -0.1582999974489212
+          ],
+          [
+            -0.4336000084877014,
+            1.2582999467849731,
+            0.19370000064373016
+          ],
+          [
+            -0.019500000402331352,
+            0.07259999960660934,
+            0.6198999881744385
+          ]
+        ]
+      },
+      "pattern": "RGGB",
+      "shot": 6.067200692594576e-05,
+      "read": 0.0,
+      "noise_method": "flat-patch fit",
+      "noise_profile": null,
+      "end_to_end_seconds": 4.012818409013562
+    }
+  }
+]

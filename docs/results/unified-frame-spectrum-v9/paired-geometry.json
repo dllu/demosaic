@@ -1,0 +1,158 @@
+{
+  "parent": "unified-frame-v7",
+  "candidate": "unified-frame-spectrum-v9",
+  "checkpoints": [
+    "e5919cb653d15a893094201e0de126487fd7f6028a2a9fb12f5eca64d75c6c53",
+    "fdc0f318ed8841de9e6773a3104d4a4def7fb1e6ea97d94dd3afd539e3520ed7"
+  ],
+  "panels": {
+    "lens-estimates": [
+      "1d20d78a1f23d2e71978919e6a1a42216cfa0e1e2244541cb57ac19c91a1d433",
+      "681d1343c64b651b304c9e2532c85094c58be64378645268440c49dbca393abb"
+    ],
+    "zero-ca": [
+      "f95e59921aa1e44d94bc7f46fc22fc8a12271c7369b01d98d12a103745972d9b",
+      "2771d44a9b4c4df913b376154e1afa50b3e217f74743c6cd721671831d0769bc"
+    ]
+  },
+  "metric_program_sha256": "b489339b4acfd72fdcb43ce1c41b7c6b0e1d3c8ffdd05b9f245f585c99c42051",
+  "inference": "FP16 autocast, one native sensor crop per forward pass",
+  "interval": "Individual source-paired percentile intervals, 4000 bootstrap draws",
+  "comparisons": {
+    "all blind epe": {
+      "sources": 96,
+      "parent_mean": [
+        0.4355142759013688,
+        0.5192491237927849
+      ],
+      "candidate_mean": [
+        0.4359089371767671,
+        0.5208139261133814
+      ],
+      "paired_difference": [
+        0.0003946612753982966,
+        0.0015648023205964516
+      ],
+      "paired_95pct": [
+        [
+          -0.0009122463194216835,
+          -0.00011587433255044743
+        ],
+        [
+          0.0018863012644336175,
+          0.00435528936238067
+        ]
+      ]
+    },
+    "all blind sigma_mae": {
+      "sources": 96,
+      "parent_mean": 0.4821057371882489,
+      "candidate_mean": 0.48100759270892013,
+      "paired_difference": -0.0010981444793287665,
+      "paired_95pct": [
+        -0.004704558149872659,
+        0.002723571454892712
+      ]
+    },
+    "all blind linear_psnr": {
+      "sources": 96,
+      "parent_mean": 25.762533533697326,
+      "candidate_mean": 25.59093019521485,
+      "paired_difference": -0.17160333848247925,
+      "paired_95pct": [
+        -0.3345499488835533,
+        -0.045399049002056255
+      ]
+    },
+    "at least one color displaced by one pixel blind epe": {
+      "sources": 44,
+      "parent_mean": [
+        0.7006132305409252,
+        0.8292837329208851
+      ],
+      "candidate_mean": [
+        0.7026361282703213,
+        0.8325313837690786
+      ],
+      "paired_difference": [
+        0.002022897729396143,
+        0.003247650848193602
+      ],
+      "paired_95pct": [
+        [
+          0.00013377469757952813,
+          -0.00010713059031827884
+        ],
+        [
+          0.004699371688713489,
+          0.009080224145542493
+        ]
+      ]
+    },
+    "at least one color displaced by one pixel blind sigma_mae": {
+      "sources": 44,
+      "parent_mean": 0.48567663882435724,
+      "candidate_mean": 0.4861622909507291,
+      "paired_difference": 0.0004856521263718605,
+      "paired_95pct": [
+        -0.003747329543429342,
+        0.005382292400198904
+      ]
+    },
+    "at least one color displaced by one pixel blind linear_psnr": {
+      "sources": 44,
+      "parent_mean": 26.37008322910829,
+      "candidate_mean": 26.13379874012687,
+      "paired_difference": -0.23628448898142035,
+      "paired_95pct": [
+        -0.5602145422588696,
+        -0.016605490039695362
+      ]
+    },
+    "zero CA false_displacement_rb": {
+      "sources": 96,
+      "parent_mean": [
+        0.08627084184020835,
+        0.08891708454514931
+      ],
+      "candidate_mean": [
+        0.08670100955108258,
+        0.08909868271439336
+      ],
+      "paired_difference": [
+        0.00043016771087422967,
+        0.00018159816924404973
+      ],
+      "paired_95pct": [
+        [
+          -8.214563337484528e-05,
+          -0.0005623864661174593
+        ],
+        [
+          0.001007880350759176,
+          0.0009638889353179063
+        ]
+      ]
+    },
+    "zero CA blind_psnr": {
+      "sources": 96,
+      "parent_mean": 45.750527461369835,
+      "candidate_mean": 45.699535409609474,
+      "paired_difference": -0.05099205176035563,
+      "paired_95pct": [
+        -0.1659718081355095,
+        0.04374251862366995
+      ]
+    },
+    "zero CA zero_prior_psnr": {
+      "sources": 96,
+      "parent_mean": 46.06241740783056,
+      "candidate_mean": 46.09003645181656,
+      "paired_difference": 0.027619043986002605,
+      "paired_95pct": [
+        -0.04670573224623998,
+        0.12226262042919797
+      ]
+    }
+  }
+}

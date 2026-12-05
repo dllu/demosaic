@@ -19,7 +19,7 @@ The station ISO 100 photographs differ in aperture, exposure time and moving sub
 
 The two new optical checkpoints have standard and calibrated replays of all 37 regions. The comparison includes the stars and wreath, both Ochanomizu captures and all three IFC priors. [Single-pass optical models and native evidence](comparisons/ca-optical-inverse/README.md)
 
-The 64,000-update attention model and the 13,000-update material branch have replays of all 37 registered cases. The reports include native plaque and mesh comparisons, IFC at all three noise settings and controls for pattern transfer outside the material. [Attention](comparisons/unified-frame/README.md#completed-a100-run) · [Independent material states](comparisons/unified-frame/factorial.md#registered-native-crops)
+Both 64,000-update bottleneck models and the 13,000-update material branch have replays of all 37 registered cases. The reports include native plaque and mesh comparisons, IFC at all three noise settings and controls for pattern transfer outside the material. [Attention](comparisons/unified-frame/README.md#completed-a100-run) · [Green spectrum](comparisons/unified-frame/spectrum.md) · [Independent material states](comparisons/unified-frame/factorial.md#registered-native-crops)
 
 The [standalone DRUNet-scale review](comparisons/unified-physics/README.md) also compares these 37 cases with Quality and Optical Joint, including the camera JPEG, star profiles and matched geometric correction on the plaque.
 
