@@ -367,6 +367,15 @@ def main():
                     sources.extend([package / "unified_frame.py", package / "frame_geometry.py"])
                     if getattr(model, "spectrum", None) is not None:
                         sources.append(package / "green_spectrum.py")
+                architecture = type(model).__name__
+                if architecture in ("SensorNAF", "PackedSensorNAF"):
+                    sources.extend(package / n for n in ("unified_naf.py", "native_spectrum.py", "sensor_optics.py"))
+                if architecture == "PackedSensorNAF":
+                    sources.append(package / "unified_packed_naf.py")
+                if architecture == "NativeFrameGAT":
+                    sources.extend(package / n for n in ("unified_native_frame.py", "native_spectrum.py"))
+                if getattr(model, "noise_anchor", None) is not None:
+                    sources.append(package / "noise_anchor.py")
                 if args.spectral and model.measurements.support is not None:
                     sources.append(package / "spectral_support.py")
                 if args.spectral and model.direct_inverse is not None:

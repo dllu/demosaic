@@ -151,7 +151,14 @@ def main():
         action="store_true",
         help="Noise-adaptive linear MMSE bands in the signed-GAT input anchor",
     )
+    ap.add_argument(
+        "--warm-frame",
+        action="store_true",
+        help="Initialize the complete DRUNet from the packaged 64k attention checkpoint and expand its native stem",
+    )
     a = ap.parse_args()
+    if a.warm_frame and (a.packed or a.branch_state or a.noise_anchor):
+        ap.error("--warm-frame uses the 64k attention weights and their original signed-GAT skip")
     if bool(a.branch_state) != bool(a.branch_sha256):
         ap.error("Bind --branch-state to its --branch-sha256")
     if (
@@ -169,11 +176,13 @@ def main():
         from pixelshift_training import PixelShiftBank
 
         banks["pixelshift"] = PixelShiftBank(a.pixelshift)
-    net = (
-        (PackedSensorNAF() if a.packed else SensorNAF())
-        .cuda()
-        .to(memory_format=torch.channels_last)
-    )
+    if a.warm_frame:
+        from demosaic.unified_native_frame import NativeFrameGAT
+
+        net = NativeFrameGAT()
+    else:
+        net = PackedSensorNAF() if a.packed else SensorNAF()
+    net = net.cuda().to(memory_format=torch.channels_last)
     if a.noise_anchor:
         from demosaic.noise_anchor import NoiseAnchor
 
@@ -182,15 +191,20 @@ def main():
     parent = Path("src/demosaic/weights/unified-gat-frame.safetensors")
     if sha(parent) != "e5919cb653d15a893094201e0de126487fd7f6028a2a9fb12f5eca64d75c6c53":
         raise ValueError("Unexpected geometry donor")
-    lens = {
-        k.removeprefix("lens."): v for k, v in load_file(parent).items() if k.startswith("lens.")
-    }
-    net.lens.load_state_dict(lens)
+    if a.warm_frame:
+        net.initialize_attention(load_file(parent))
+    else:
+        lens = {
+            k.removeprefix("lens."): v
+            for k, v in load_file(parent).items()
+            if k.startswith("lens.")
+        }
+        net.lens.load_state_dict(lens)
     ema = copy.deepcopy(net).eval().requires_grad_(False)
     mentors = load_teachers()
     context = teacher_backbone(mentors["quality"])
     output_width = context.backbone.config.hidden_sizes[1]
-    head = torch.nn.Conv2d(384, output_width, 1).cuda()
+    head = torch.nn.Conv2d(512 if a.warm_frame else 384, output_width, 1).cuda()
     params = list(net.parameters()) + list(head.parameters())
     opt = torch.optim.AdamW(params, lr=0.0003, weight_decay=1e-4, fused=True)
     out = a.out
@@ -231,6 +245,12 @@ def main():
             )
         },
     )
+    if a.warm_frame:
+        binding["backbone_parent"] = sha(parent)
+        binding["sources"]["unified_native_frame.py"] = sha(
+            model_source / "unified_native_frame.py"
+        )
+        binding["sources"]["pretrained_rgb.py"] = sha(model_source / "pretrained_rgb.py")
     if a.noise_anchor:
         binding["anchor"] = "variance-conditioned-malvar"
         binding["sources"]["noise_anchor.py"] = sha(model_source / "noise_anchor.py")
@@ -293,7 +313,7 @@ def main():
         # slot per forty updates. Other domains retain their original seeds.
         multishot = a.pixelshift is not None and i % 40 in (7, 33)
         lr = (
-            0.0003
+            (2e-5 if a.warm_frame else 0.0003)
             * min(1, (i + 1) / 300)
             * (0.01 + 0.99 * (1 + math.cos(math.pi * i / a.steps)) / 2)
         )

@@ -73,3 +73,28 @@ def test_noise_anchor_preserves_adc_and_suppresses_spatially_white_noise():
     assert result[1, :, 16:-16, 16:-16].std() < 0.65 * rgb[1, :, 16:-16, 16:-16].std()
     constant = torch.full_like(rgb, 0.25)
     torch.testing.assert_close(model(constant, noise), constant, atol=1e-7, rtol=0)
+
+
+def test_expanding_pretrained_frame_stem_preserves_restoration_and_trains_new_inputs():
+    from demosaic.unified_frame import FrameUnifiedGAT
+    from demosaic.unified_native_frame import NativeFrameGAT
+
+    torch.set_num_threads(2)
+    torch.manual_seed(2774)
+    parent = FrameUnifiedGAT().eval()
+    torch.nn.init.normal_(parent.condition.weight, std=0.01)
+    model = NativeFrameGAT().eval()
+    model.initialize_attention(parent.state_dict())
+    raw = torch.rand(1, 4, 32, 32) * 0.3
+    colors = color_indices("BGGR")[None]
+    for m in (parent, model):
+        m.set_noise(0.00015, 6e-8)
+    args = (raw, None, colors)
+    kw = {"blur_sigma": torch.zeros(1, 3), "lens_offsets": torch.zeros(1, 4, 64, 64)}
+    with torch.no_grad():
+        torch.testing.assert_close(model(*args, **kw), parent(*args, **kw), atol=2e-6, rtol=1e-5)
+    model.train()
+    out, aux = model(*args, **kw, return_aux=True)
+    assert aux["latent"].shape == (1, 512, 8, 8)
+    out.square().mean().backward()
+    assert model.stem.weight.grad[:, 21:].abs().max() > 0

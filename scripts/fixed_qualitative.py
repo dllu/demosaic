@@ -286,6 +286,8 @@ def run(registry, paths, refs, args, output):
             files += ("unified_naf.py", "native_spectrum.py", "sensor_optics.py")
         if getattr(model, "noise_anchor", None) is not None:
             files += ("noise_anchor.py",)
+        if type(model).__name__ == "NativeFrameGAT":
+            files += ("unified_native_frame.py", "native_spectrum.py")
         if type(model).__name__ == "PackedSensorNAF":
             files += ("unified_packed_naf.py",)
     if spectral:

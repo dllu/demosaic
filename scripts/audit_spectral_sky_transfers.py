@@ -11,8 +11,7 @@ from scipy.ndimage import gaussian_filter
 
 from demosaic.inference import restore_tiled
 from demosaic.lateral_ca import RadialCA
-from demosaic.release_models import checkpoint_path
-from demosaic.restore import load_mode
+from research_restore import load_fixed_model
 
 
 def main():
@@ -20,24 +19,20 @@ def main():
     p.add_argument("output", type=Path)
     p.add_argument("runs", nargs="+")
     p.add_argument("--count", type=int, default=6)
+    p.add_argument(
+        "--checkpoint",
+        action="append",
+        type=Path,
+        default=[],
+        help="Additional research weights to match by digest",
+    )
     args = p.parse_args()
     registry = json.loads(REGISTRY.read_text())
     loaded = {}
     for label in args.runs:
         file = CACHE / "runs" / label / "receipt.json"
         j = json.loads(file.read_text())
-        mode = j["mode"]
-        path = checkpoint_path(mode)
-        if not path.is_file() or sha(path) != j["checkpoint_sha256"]:
-            choices = [
-                f
-                for f in Path("src/demosaic/weights").glob("*.safetensors")
-                if sha(f) == j["checkpoint_sha256"]
-            ]
-            if len(choices) != 1:
-                raise ValueError(f"Missing bound weights for {label}")
-            path = choices[0]
-        net, _, _ = load_mode(mode, path, j["checkpoint_sha256"])
+        net = load_fixed_model(j, args.checkpoint)
         loaded[label] = (j, net)
     rows = []
     scenes = [("platform", "station-fit", "overcast-sky"), ("ifc", "iso1600", "open-sky-east")]

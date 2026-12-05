@@ -12,8 +12,7 @@ from score_cab_contrast import measure, spectra
 
 from demosaic.inference import restore_tiled
 from demosaic.lateral_ca import RadialCA
-from demosaic.release_models import checkpoint_path
-from demosaic.restore import load_mode
+from research_restore import load_fixed_model
 
 
 def sky_band_rms(rgb):
@@ -40,6 +39,13 @@ def main():
         "--ifc-open-sky",
         action="store_true",
         help="Measure just the four IFC open-sky regions at all three noise settings",
+    )
+    parser.add_argument(
+        "--checkpoint",
+        action="append",
+        type=Path,
+        default=[],
+        help="Additional research weights to match by digest",
     )
     args = parser.parse_args()
     labels = args.runs
@@ -80,19 +86,7 @@ def main():
         for label in labels:
             runpath = CACHE / "runs" / label
             receipt = json.loads((runpath / "receipt.json").read_text())
-            default = checkpoint_path(receipt["mode"])
-            candidates = (
-                [default]
-                if default.is_file() and sha(default) == receipt["checkpoint_sha256"]
-                else [
-                    p
-                    for p in Path("src/demosaic/weights").glob("*.safetensors")
-                    if sha(p) == receipt["checkpoint_sha256"]
-                ]
-            )
-            if len(candidates) != 1:
-                raise ValueError(f"Missing or ambiguous weights for {label}")
-            model, _, _ = load_mode(receipt["mode"], candidates[0], receipt["checkpoint_sha256"])
+            model = load_fixed_model(receipt, args.checkpoint)
             for key in keys:
                 scene, _, region = key.split("/")
                 raw, colors, wb, matrix = scenes[scene]

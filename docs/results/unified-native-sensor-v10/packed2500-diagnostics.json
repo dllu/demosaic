@@ -1,0 +1,1552 @@
+{
+  "status": "intermediate development measurements; training underway",
+  "checkpoint": "3217ae4cb32db9f4e08a690b9f8cd7df84c61e58430928c5a440d66bc3ecd518",
+  "training": {
+    "step": 2500,
+    "seconds": 1570.577482916,
+    "counts": {
+      "paired": 8000,
+      "photo": 10000,
+      "camera": 8000,
+      "optical": 4000,
+      "factorial": 4000,
+      "flat": 4000,
+      "lamp": 2000
+    },
+    "binding": {
+      "architecture": "PackedSensorNAF",
+      "steps": 120000,
+      "batch": 16,
+      "microbatch": 8,
+      "tile": 256,
+      "photo": "a6da98736319091dc767ee6da96e506869ea0c255902aa8414d7c7e15b069a1e",
+      "paired": "4bdcf864b7f12dcd5794b92d5cf17cb019f1ed8bbe8a84d3ef7123ec654bdcfd",
+      "native": "6a4e4dcee8a2d71516bd94258d0c637f2992980b3ea3f140cf8e609d8e3ddac7",
+      "teacher": "9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09",
+      "geometry": "e5919cb653d15a893094201e0de126487fd7f6028a2a9fb12f5eca64d75c6c53",
+      "sources": {
+        "train_unified_naf.py": "8ae7482cdd7e60ec36f4614ddca08d0e4e2a41cf4480c17c3f5c6e055b74fe65",
+        "naf_sensor_training.py": "25569d382d2b462024f520fcde445fcdf8deb6176d78fe28d2fe09be3c99609d",
+        "unified_naf.py": "2c8bd97ea700bbcd46ca6055cc68522dd89982de60b5e4335c776e0d6bb47eca",
+        "unified_packed_naf.py": "49d11d8d7ead157eb0d9316e6e09152fe2e52b76c6e1aff04389fe379d865114",
+        "frame_geometry.py": "43eda3c7a50f92461edde67c4e0c4c589cded2c59c127cab6f2ab67b7aba7ded",
+        "unified_frame.py": "c6024424d06ad84d5e96381ff8755b92158b44a7bf0c0b46e8b4aa0e12a0a641",
+        "native_spectrum.py": "18e6bea620f0429435a7569c03b35aef1edd368ae14cb5898ccc93c703876ee1",
+        "train_unified_gat.py": "45757aa880bd818a9d0177ddde1088a3f8775a53a38044708a066510b0e50e22",
+        "unified_factorial_training.py": "49ae2033029f9d5e0ae7b8c2ccc94b81f50ac450ea4b11bbe256fc8c2eeeb9dc",
+        "unified_frame_training.py": "1db3a0e790425fd9f5d44fd50f1cda3b3f889d4a8527d19c2a33deeaa2d1a9b0",
+        "unified_training_data.py": "8f545b546be184909c58a70b216f922c413d047c39ff0f7d5c246d39ddcae94a",
+        "unified_wide_training.py": "4c9f1f309868210055a41003bb58415e897b24f90f74a9e61aab2d8da560f850",
+        "sensor_optics.py": "2a5aa62674c8d0f86219cdc7f20718f59e1cde4d78dffcf7ee4b1a03234fa6e6",
+        "unified_training_optics.py": "f275a434b41d1115155fba4b97fbf1dec610cb686e2658c5d18d1225c1a9f0ef",
+        "bayer_geometry.py": "15dde42b4ffce88cdc2224982562c4d563a6556d823cea60bda82511e98e27e4",
+        "unified_gat.py": "079618ebcd5c63eb42075ebc3fa9cbad0fa539bfa6eaa022ec65dd5b97790b3c",
+        "ca_optics.py": "4f0cd6645d162aa05e8d4230a33410cfb2ad44dc698284e19ba3c929d8107dad"
+      }
+    },
+    "checkpoint_sha256": "3217ae4cb32db9f4e08a690b9f8cd7df84c61e58430928c5a440d66bc3ecd518"
+  },
+  "fixed_sha256": "e6fa9a00e82f668946ee5c944b09a94050bbaac81aac31096eb8bd96580845b4",
+  "ablation_fixed_sha256": "90c0d4853bcf5d6e4c3f9c66041c6cfb37dba81527c53efd1a4b4bd4a90822ee",
+  "cab": {
+    "cab/iso6400/fine-green-mesh-left": {
+      "packed-sensor-002500-no-spectrum": [
+        0.27463808811886714,
+        0.29708506112469346
+      ],
+      "packed-sensor-002500": [
+        0.40557134213555923,
+        0.43231238269798694
+      ]
+    },
+    "cab/iso6400/fine-green-mesh-right": {
+      "packed-sensor-002500-no-spectrum": [
+        0.26590469608915407,
+        0.2822124168281143
+      ],
+      "packed-sensor-002500": [
+        0.44311032367731135,
+        0.5107725031395889
+      ]
+    },
+    "cab/station-fit/fine-green-mesh-left": {
+      "packed-sensor-002500-no-spectrum": [
+        0.339968097989205,
+        0.3460571976184967
+      ],
+      "packed-sensor-002500": [
+        0.4923972686329805,
+        0.5535795282944943
+      ]
+    },
+    "cab/station-fit/fine-green-mesh-right": {
+      "packed-sensor-002500-no-spectrum": [
+        0.3108595412468208,
+        0.333440154179194
+      ],
+      "packed-sensor-002500": [
+        0.503070325499814,
+        0.5757958673708242
+      ]
+    }
+  },
+  "crop": {
+    "cab/iso6400/fine-green-mesh-left": {
+      "sensor_xywh": [
+        806,
+        6489,
+        160,
+        160
+      ],
+      "display_ev": 4,
+      "noise": {
+        "shot": 0.0012799999999999999,
+        "read": 6.5535999999999985e-06
+      },
+      "panels": {
+        "Noisy CFA": {
+          "subcrop_xywh": [
+            0,
+            17,
+            160,
+            126
+          ],
+          "source_png_sha256": "b54c2c1406c9a5fb41e9e525c005d52f05428cb9bff7ea544e45cc48e172d09a"
+        },
+        "Quality": {
+          "subcrop_xywh": [
+            0,
+            17,
+            160,
+            126
+          ],
+          "source_png_sha256": "6c4de39b0d693a913b22fd47bc06472af70635e0ec375420ac51f04c9f736847"
+        },
+        "Spectrum disabled": {
+          "subcrop_xywh": [
+            0,
+            17,
+            160,
+            126
+          ],
+          "source_png_sha256": "a8044b671199ca3f9ee76c9817128b7ddf217fb1792a20742e84d2e4aa90e257"
+        },
+        "Spectrum enabled": {
+          "subcrop_xywh": [
+            0,
+            17,
+            160,
+            126
+          ],
+          "source_png_sha256": "388ec4fc74df4b4b4ea569c311464d32a44280cc6591694b72e70a714c824f6a"
+        },
+        "Independent ISO 100": {
+          "subcrop_xywh": [
+            0,
+            17,
+            160,
+            126
+          ],
+          "source_png_sha256": "017921705f93006964d638ce113c8ffa9da1b968297b17f83b282ad4dda61a45"
+        }
+      }
+    },
+    "cab/iso6400/fine-green-mesh-right": {
+      "sensor_xywh": [
+        1026,
+        6449,
+        160,
+        160
+      ],
+      "display_ev": 4,
+      "noise": {
+        "shot": 0.0012799999999999999,
+        "read": 6.5535999999999985e-06
+      },
+      "panels": {
+        "Noisy CFA": {
+          "subcrop_xywh": [
+            0,
+            17,
+            160,
+            126
+          ],
+          "source_png_sha256": "772635ab5b67ce6ae444ee87cf10b3bf3dcd9ab207c05dab476b2352a894ebe0"
+        },
+        "Quality": {
+          "subcrop_xywh": [
+            0,
+            17,
+            160,
+            126
+          ],
+          "source_png_sha256": "1a5a9f62ee7c613bb74a625cbeeed24f2285408e630263f134e2eccfc96a033f"
+        },
+        "Spectrum disabled": {
+          "subcrop_xywh": [
+            0,
+            17,
+            160,
+            126
+          ],
+          "source_png_sha256": "a057ba9796bde12b09b936bcb1b45a45ac2bcf7501d796470cd95cbe01bd8c7d"
+        },
+        "Spectrum enabled": {
+          "subcrop_xywh": [
+            0,
+            17,
+            160,
+            126
+          ],
+          "source_png_sha256": "1f978ceb37427dcc8466fba8f01a8e6eba00c93a7099a03a8e4ed8f8bfaa58a1"
+        },
+        "Independent ISO 100": {
+          "subcrop_xywh": [
+            0,
+            17,
+            160,
+            126
+          ],
+          "source_png_sha256": "dd2184be34a96ef05287dbdb838b90222d40c4a2fcbedcbed8fcc5a4f655605f"
+        }
+      }
+    },
+    "cab/station-fit/fine-green-mesh-left": {
+      "sensor_xywh": [
+        806,
+        6489,
+        160,
+        160
+      ],
+      "display_ev": 4,
+      "noise": {
+        "shot": 0.0014635775921166604,
+        "read": 1.0715704128646712e-06
+      },
+      "panels": {
+        "Noisy CFA": {
+          "subcrop_xywh": [
+            0,
+            17,
+            160,
+            126
+          ],
+          "source_png_sha256": "b54c2c1406c9a5fb41e9e525c005d52f05428cb9bff7ea544e45cc48e172d09a"
+        },
+        "Quality": {
+          "subcrop_xywh": [
+            0,
+            17,
+            160,
+            126
+          ],
+          "source_png_sha256": "48ad4a3cbce94a1f4eeb4ff611f753f9ca5d3e66092b583f748453d36c602c96"
+        },
+        "Spectrum disabled": {
+          "subcrop_xywh": [
+            0,
+            17,
+            160,
+            126
+          ],
+          "source_png_sha256": "3cd94d6dcc34bd007030e2d264cb55c0940e9fd95cfbdcd9466336b0571e0ed4"
+        },
+        "Spectrum enabled": {
+          "subcrop_xywh": [
+            0,
+            17,
+            160,
+            126
+          ],
+          "source_png_sha256": "7cc073daa85758e9c4399e583d0e95fa8d01ffd4e768970c203b2aa0842e715b"
+        },
+        "Independent ISO 100": {
+          "subcrop_xywh": [
+            0,
+            17,
+            160,
+            126
+          ],
+          "source_png_sha256": "017921705f93006964d638ce113c8ffa9da1b968297b17f83b282ad4dda61a45"
+        }
+      }
+    },
+    "cab/station-fit/fine-green-mesh-right": {
+      "sensor_xywh": [
+        1026,
+        6449,
+        160,
+        160
+      ],
+      "display_ev": 4,
+      "noise": {
+        "shot": 0.0014635775921166604,
+        "read": 1.0715704128646712e-06
+      },
+      "panels": {
+        "Noisy CFA": {
+          "subcrop_xywh": [
+            0,
+            17,
+            160,
+            126
+          ],
+          "source_png_sha256": "772635ab5b67ce6ae444ee87cf10b3bf3dcd9ab207c05dab476b2352a894ebe0"
+        },
+        "Quality": {
+          "subcrop_xywh": [
+            0,
+            17,
+            160,
+            126
+          ],
+          "source_png_sha256": "2b4e23d4f57900d1f3deb7ade21c97ab5f28d6e758e55e11389e06b1af37f4cc"
+        },
+        "Spectrum disabled": {
+          "subcrop_xywh": [
+            0,
+            17,
+            160,
+            126
+          ],
+          "source_png_sha256": "fb29838a2f7ac4f063c756b14f01df6dc414419f89f79512a8d25557634c568f"
+        },
+        "Spectrum enabled": {
+          "subcrop_xywh": [
+            0,
+            17,
+            160,
+            126
+          ],
+          "source_png_sha256": "cec9e29113796deb5ad1b8a16ec006212d238f248fc8f0ee1a0bd149932fc1ee"
+        },
+        "Independent ISO 100": {
+          "subcrop_xywh": [
+            0,
+            17,
+            160,
+            126
+          ],
+          "source_png_sha256": "dd2184be34a96ef05287dbdb838b90222d40c4a2fcbedcbed8fcc5a4f655605f"
+        }
+      }
+    }
+  },
+  "board_sha256": "508fb82a0359c48318f67f3826d186cd4a0731e346cb401200b0a817fac8a3af",
+  "cab_contrast_input": "b64712dd560c5d976c16863dad660855e2c10771b4982208c097cc2b1fa022e4",
+  "cab_contrast_source": "2e822ea89f717700da3eb96b381a9f61780062feaed968f775e048e9a466aadc",
+  "plaque": {
+    "Optical Joint": {
+      "median_width": 3.393224060535431,
+      "median_spread": 0.1118374913930893,
+      "worst_under_over_reversal": [
+        0.009379382245242596,
+        0.018823981285095215,
+        0.0
+      ]
+    },
+    "Unified GAT": {
+      "median_width": 3.814627718180418,
+      "median_spread": 0.2215780820697546,
+      "worst_under_over_reversal": [
+        0.014676902443170547,
+        0.04208493232727051,
+        0.0473555326461792
+      ]
+    },
+    "Quality + refined CA": {
+      "median_width": 4.124989651143551,
+      "median_spread": 0.1501690074801445,
+      "worst_under_over_reversal": [
+        0.0028212275356054306,
+        0.006758928298950195,
+        0.0
+      ]
+    },
+    "Quality + EXIF CA": {
+      "median_width": 4.1327540427446365,
+      "median_spread": 0.6035645492374897,
+      "worst_under_over_reversal": [
+        0.00011095404624938965,
+        0.0056765079498291016,
+        0.0
+      ]
+    }
+  },
+  "plaque_profiles_sha256": "4a1e73df1cb058c2e62621270dd7c8d26a25d5db5e7088e2afdec4b4aa3ce4b9",
+  "flat": {
+    "full": {
+      "source_sha256": "2347f0b8bcbf8243b6de05398e15c0b99b103ed6b377adbca4c7eca17dc1a81c",
+      "measurements": {
+        "Quality": {
+          "all": {
+            "green_highpass_rms_dn16": {
+              "mean": 3.9118061534439525,
+              "p95": 11.477838516235352,
+              "max": 22.22091007232666
+            },
+            "chroma_highpass_rms_dn16": {
+              "mean": 3.747284166282043,
+              "p95": 10.943071365356445,
+              "max": 17.432716369628906
+            },
+            "largest_green_sinusoid_dn16": {
+              "mean": 0.497121986579154,
+              "p95": 1.496623543058286,
+              "max": 3.609710387751801
+            }
+          },
+          "uniform": {
+            "green_highpass_rms_dn16": {
+              "mean": 3.962539504903058,
+              "p95": 12.463926076889036,
+              "max": 22.22091007232666
+            },
+            "chroma_highpass_rms_dn16": {
+              "mean": 3.726069458760321,
+              "p95": 11.370435380935668,
+              "max": 17.432716369628906
+            },
+            "largest_green_sinusoid_dn16": {
+              "mean": 0.526396800978053,
+              "p95": 1.852028321621217,
+              "max": 3.609710387751801
+            }
+          },
+          "slope": {
+            "green_highpass_rms_dn16": {
+              "mean": 3.8610728019848466,
+              "p95": 10.455640363693238,
+              "max": 12.207713603973389
+            },
+            "chroma_highpass_rms_dn16": {
+              "mean": 3.7684988738037646,
+              "p95": 10.562761926651,
+              "max": 11.598029136657715
+            },
+            "largest_green_sinusoid_dn16": {
+              "mean": 0.46784717218025507,
+              "p95": 1.2455597076427498,
+              "max": 1.4675202337192872
+            }
+          }
+        },
+        "ema-002500": {
+          "all": {
+            "green_highpass_rms_dn16": {
+              "mean": 196.94378666083017,
+              "p95": 560.7998275756836,
+              "max": 799.0869445800781
+            },
+            "chroma_highpass_rms_dn16": {
+              "mean": 208.78839841485023,
+              "p95": 600.2212600708008,
+              "max": 800.2747192382812
+            },
+            "largest_green_sinusoid_dn16": {
+              "mean": 15.050751717492822,
+              "p95": 39.59510176840725,
+              "max": 56.91488858333767
+            }
+          },
+          "uniform": {
+            "green_highpass_rms_dn16": {
+              "mean": 188.5637767513593,
+              "p95": 542.1420005798338,
+              "max": 799.0869445800781
+            },
+            "chroma_highpass_rms_dn16": {
+              "mean": 205.60183773438135,
+              "p95": 593.5716751098632,
+              "max": 800.2747192382812
+            },
+            "largest_green_sinusoid_dn16": {
+              "mean": 14.489175093289782,
+              "p95": 39.87575265582321,
+              "max": 56.91488858333767
+            }
+          },
+          "slope": {
+            "green_highpass_rms_dn16": {
+              "mean": 205.32379657030106,
+              "p95": 549.6335037231445,
+              "max": 651.5667114257812
+            },
+            "chroma_highpass_rms_dn16": {
+              "mean": 211.97495909531912,
+              "p95": 596.3591125488281,
+              "max": 674.7404174804688
+            },
+            "largest_green_sinusoid_dn16": {
+              "mean": 15.612328341695862,
+              "p95": 39.012009565294036,
+              "max": 54.155134708810564
+            }
+          }
+        }
+      },
+      "intervention": null
+    },
+    "no-spectrum": {
+      "source_sha256": "0620a916459f0312e74759e9c692b22fee0c9240045fb969e7beef67a7b14526",
+      "measurements": {
+        "Quality": {
+          "all": {
+            "green_highpass_rms_dn16": {
+              "mean": 3.9118061534439525,
+              "p95": 11.477838516235352,
+              "max": 22.22091007232666
+            },
+            "chroma_highpass_rms_dn16": {
+              "mean": 3.747284166282043,
+              "p95": 10.943071365356445,
+              "max": 17.432716369628906
+            },
+            "largest_green_sinusoid_dn16": {
+              "mean": 0.497121986579154,
+              "p95": 1.496623543058286,
+              "max": 3.609710387751801
+            }
+          },
+          "uniform": {
+            "green_highpass_rms_dn16": {
+              "mean": 3.962539504903058,
+              "p95": 12.463926076889036,
+              "max": 22.22091007232666
+            },
+            "chroma_highpass_rms_dn16": {
+              "mean": 3.726069458760321,
+              "p95": 11.370435380935668,
+              "max": 17.432716369628906
+            },
+            "largest_green_sinusoid_dn16": {
+              "mean": 0.526396800978053,
+              "p95": 1.852028321621217,
+              "max": 3.609710387751801
+            }
+          },
+          "slope": {
+            "green_highpass_rms_dn16": {
+              "mean": 3.8610728019848466,
+              "p95": 10.455640363693238,
+              "max": 12.207713603973389
+            },
+            "chroma_highpass_rms_dn16": {
+              "mean": 3.7684988738037646,
+              "p95": 10.562761926651,
+              "max": 11.598029136657715
+            },
+            "largest_green_sinusoid_dn16": {
+              "mean": 0.46784717218025507,
+              "p95": 1.2455597076427498,
+              "max": 1.4675202337192872
+            }
+          }
+        },
+        "ema-002500": {
+          "all": {
+            "green_highpass_rms_dn16": {
+              "mean": 191.7559993068377,
+              "p95": 552.3646926879883,
+              "max": 768.5387878417969
+            },
+            "chroma_highpass_rms_dn16": {
+              "mean": 207.20200055340925,
+              "p95": 595.9146041870117,
+              "max": 790.7879638671875
+            },
+            "largest_green_sinusoid_dn16": {
+              "mean": 14.656471667022373,
+              "p95": 39.17083972641935,
+              "max": 53.8866294440263
+            }
+          },
+          "uniform": {
+            "green_highpass_rms_dn16": {
+              "mean": 182.42483884096146,
+              "p95": 528.7178001403807,
+              "max": 768.5387878417969
+            },
+            "chroma_highpass_rms_dn16": {
+              "mean": 203.80153979857764,
+              "p95": 586.4506881713867,
+              "max": 790.7879638671875
+            },
+            "largest_green_sinusoid_dn16": {
+              "mean": 13.98628768066437,
+              "p95": 38.608870941876674,
+              "max": 53.8866294440263
+            }
+          },
+          "slope": {
+            "green_highpass_rms_dn16": {
+              "mean": 201.087159772714,
+              "p95": 544.1443145751953,
+              "max": 643.3246765136719
+            },
+            "chroma_highpass_rms_dn16": {
+              "mean": 210.6024613082409,
+              "p95": 594.5306213378906,
+              "max": 672.1479797363281
+            },
+            "largest_green_sinusoid_dn16": {
+              "mean": 15.32665565338038,
+              "p95": 39.0311847732776,
+              "max": 52.37252808211747
+            }
+          }
+        }
+      },
+      "intervention": {
+        "change": "no-spectrum",
+        "architecture": "PackedSensorNAF",
+        "weight_sha256": "3217ae4cb32db9f4e08a690b9f8cd7df84c61e58430928c5a440d66bc3ecd518",
+        "evaluator": "f4991da9fe2c27e81a02533d69f765682d49f153be9a7256be58fc8374913b05",
+        "intervention_source": "22ed89573c977eb68874ab2642a19638fffacf7e3be4376bdbd9b774743d6600",
+        "anchor_source": "73cb32f1c69dbaf8e784addaef6312c29eec053a11725a8dabbff72b7d99b017"
+      }
+    },
+    "no-noisy-innovation": {
+      "source_sha256": "efde97f0f5aee49ac684bdc6890031f92feeee52011bb0c815cecf30eb3e8b0e",
+      "measurements": {
+        "Quality": {
+          "all": {
+            "green_highpass_rms_dn16": {
+              "mean": 3.9118061534439525,
+              "p95": 11.477838516235352,
+              "max": 22.22091007232666
+            },
+            "chroma_highpass_rms_dn16": {
+              "mean": 3.747284166282043,
+              "p95": 10.943071365356445,
+              "max": 17.432716369628906
+            },
+            "largest_green_sinusoid_dn16": {
+              "mean": 0.497121986579154,
+              "p95": 1.496623543058286,
+              "max": 3.609710387751801
+            }
+          },
+          "uniform": {
+            "green_highpass_rms_dn16": {
+              "mean": 3.962539504903058,
+              "p95": 12.463926076889036,
+              "max": 22.22091007232666
+            },
+            "chroma_highpass_rms_dn16": {
+              "mean": 3.726069458760321,
+              "p95": 11.370435380935668,
+              "max": 17.432716369628906
+            },
+            "largest_green_sinusoid_dn16": {
+              "mean": 0.526396800978053,
+              "p95": 1.852028321621217,
+              "max": 3.609710387751801
+            }
+          },
+          "slope": {
+            "green_highpass_rms_dn16": {
+              "mean": 3.8610728019848466,
+              "p95": 10.455640363693238,
+              "max": 12.207713603973389
+            },
+            "chroma_highpass_rms_dn16": {
+              "mean": 3.7684988738037646,
+              "p95": 10.562761926651,
+              "max": 11.598029136657715
+            },
+            "largest_green_sinusoid_dn16": {
+              "mean": 0.46784717218025507,
+              "p95": 1.2455597076427498,
+              "max": 1.4675202337192872
+            }
+          }
+        },
+        "ema-002500": {
+          "all": {
+            "green_highpass_rms_dn16": {
+              "mean": 187.82979372640452,
+              "p95": 534.1091079711914,
+              "max": 751.6589660644531
+            },
+            "chroma_highpass_rms_dn16": {
+              "mean": 203.2984974036614,
+              "p95": 590.2009658813477,
+              "max": 773.4682312011719
+            },
+            "largest_green_sinusoid_dn16": {
+              "mean": 14.80433503326259,
+              "p95": 38.9588794658295,
+              "max": 55.371357569478555
+            }
+          },
+          "uniform": {
+            "green_highpass_rms_dn16": {
+              "mean": 179.83719869454703,
+              "p95": 514.0073112487792,
+              "max": 751.6589660644531
+            },
+            "chroma_highpass_rms_dn16": {
+              "mean": 200.64388797680536,
+              "p95": 580.6611724853515,
+              "max": 773.4682312011719
+            },
+            "largest_green_sinusoid_dn16": {
+              "mean": 14.247408142107268,
+              "p95": 39.000429405239124,
+              "max": 55.371357569478555
+            }
+          },
+          "slope": {
+            "green_highpass_rms_dn16": {
+              "mean": 195.822388758262,
+              "p95": 526.9714408874512,
+              "max": 618.4525756835938
+            },
+            "chroma_highpass_rms_dn16": {
+              "mean": 205.95310683051744,
+              "p95": 584.4088180541992,
+              "max": 655.1373291015625
+            },
+            "largest_green_sinusoid_dn16": {
+              "mean": 15.361261924417912,
+              "p95": 38.4231491717164,
+              "max": 52.74370841955284
+            }
+          }
+        }
+      },
+      "intervention": {
+        "change": "no-noisy-innovation",
+        "architecture": "PackedSensorNAF",
+        "weight_sha256": "3217ae4cb32db9f4e08a690b9f8cd7df84c61e58430928c5a440d66bc3ecd518",
+        "evaluator": "f4991da9fe2c27e81a02533d69f765682d49f153be9a7256be58fc8374913b05",
+        "intervention_source": "22ed89573c977eb68874ab2642a19638fffacf7e3be4376bdbd9b774743d6600",
+        "anchor_source": "73cb32f1c69dbaf8e784addaef6312c29eec053a11725a8dabbff72b7d99b017"
+      }
+    },
+    "noise-anchor": {
+      "source_sha256": "624f2eb7fccb3b66bd124839becd925bdc5859289423b6faa52258906c87db74",
+      "measurements": {
+        "Quality": {
+          "all": {
+            "green_highpass_rms_dn16": {
+              "mean": 3.9118061534439525,
+              "p95": 11.477838516235352,
+              "max": 22.22091007232666
+            },
+            "chroma_highpass_rms_dn16": {
+              "mean": 3.747284166282043,
+              "p95": 10.943071365356445,
+              "max": 17.432716369628906
+            },
+            "largest_green_sinusoid_dn16": {
+              "mean": 0.497121986579154,
+              "p95": 1.496623543058286,
+              "max": 3.609710387751801
+            }
+          },
+          "uniform": {
+            "green_highpass_rms_dn16": {
+              "mean": 3.962539504903058,
+              "p95": 12.463926076889036,
+              "max": 22.22091007232666
+            },
+            "chroma_highpass_rms_dn16": {
+              "mean": 3.726069458760321,
+              "p95": 11.370435380935668,
+              "max": 17.432716369628906
+            },
+            "largest_green_sinusoid_dn16": {
+              "mean": 0.526396800978053,
+              "p95": 1.852028321621217,
+              "max": 3.609710387751801
+            }
+          },
+          "slope": {
+            "green_highpass_rms_dn16": {
+              "mean": 3.8610728019848466,
+              "p95": 10.455640363693238,
+              "max": 12.207713603973389
+            },
+            "chroma_highpass_rms_dn16": {
+              "mean": 3.7684988738037646,
+              "p95": 10.562761926651,
+              "max": 11.598029136657715
+            },
+            "largest_green_sinusoid_dn16": {
+              "mean": 0.46784717218025507,
+              "p95": 1.2455597076427498,
+              "max": 1.4675202337192872
+            }
+          }
+        },
+        "ema-002500": {
+          "all": {
+            "green_highpass_rms_dn16": {
+              "mean": 121.28426135083039,
+              "p95": 359.10987091064453,
+              "max": 555.0325622558594
+            },
+            "chroma_highpass_rms_dn16": {
+              "mean": 116.69130733112495,
+              "p95": 351.95249938964844,
+              "max": 494.49755859375
+            },
+            "largest_green_sinusoid_dn16": {
+              "mean": 9.090994578842986,
+              "p95": 24.49053520219531,
+              "max": 38.51852939382343
+            }
+          },
+          "uniform": {
+            "green_highpass_rms_dn16": {
+              "mean": 116.30137963096301,
+              "p95": 386.8987747192382,
+              "max": 555.0325622558594
+            },
+            "chroma_highpass_rms_dn16": {
+              "mean": 107.75961833198865,
+              "p95": 340.7468429565429,
+              "max": 494.49755859375
+            },
+            "largest_green_sinusoid_dn16": {
+              "mean": 8.602127665465076,
+              "p95": 23.038413110191247,
+              "max": 38.51852939382343
+            }
+          },
+          "slope": {
+            "green_highpass_rms_dn16": {
+              "mean": 126.26714307069778,
+              "p95": 331.4732162475586,
+              "max": 509.09193420410156
+            },
+            "chroma_highpass_rms_dn16": {
+              "mean": 125.62299633026123,
+              "p95": 335.9403182983398,
+              "max": 419.7923278808594
+            },
+            "largest_green_sinusoid_dn16": {
+              "mean": 9.579861492220894,
+              "p95": 24.46992981356835,
+              "max": 35.639200338562695
+            }
+          }
+        }
+      },
+      "intervention": {
+        "change": "noise-anchor",
+        "architecture": "PackedSensorNAF",
+        "weight_sha256": "3217ae4cb32db9f4e08a690b9f8cd7df84c61e58430928c5a440d66bc3ecd518",
+        "evaluator": "f4991da9fe2c27e81a02533d69f765682d49f153be9a7256be58fc8374913b05",
+        "intervention_source": "22ed89573c977eb68874ab2642a19638fffacf7e3be4376bdbd9b774743d6600",
+        "anchor_source": "73cb32f1c69dbaf8e784addaef6312c29eec053a11725a8dabbff72b7d99b017"
+      }
+    }
+  },
+  "crossing": {
+    "Quality": {
+      "intact": {
+        "signed_transfer": {
+          "mean": 0.4799477545282291,
+          "p95_abs": 0.859189917358737
+        },
+        "counterfactual_rms_dn16": {
+          "mean": 43.38765797132461,
+          "p95_abs": 88.92544265398281
+        },
+        "counterfactual_highpass_dn16": {
+          "mean": 33.88881707750261,
+          "p95_abs": 71.90508270263672
+        },
+        "error_rms_dn16": {
+          "mean": 54.498698248303015,
+          "p95_abs": 83.0522416063447
+        }
+      },
+      "outside-6-12": {
+        "signed_transfer": {
+          "mean": 0.007756478374708945,
+          "p95_abs": 0.04529535870173893
+        },
+        "counterfactual_rms_dn16": {
+          "mean": 8.5099860123186,
+          "p95_abs": 21.73009663624633
+        },
+        "counterfactual_highpass_dn16": {
+          "mean": 5.95914813503623,
+          "p95_abs": 14.739949703216553
+        },
+        "error_rms_dn16": {
+          "mean": 39.315256971308955,
+          "p95_abs": 61.57667659848422
+        },
+        "exterior_highpass_dn16": {
+          "mean": 5.698823033832014,
+          "p95_abs": 14.76850175857544
+        }
+      },
+      "outside-12-24": {
+        "signed_transfer": {
+          "mean": 0.001973093195742606,
+          "p95_abs": 0.02224683653748596
+        },
+        "counterfactual_rms_dn16": {
+          "mean": 5.9136634031987905,
+          "p95_abs": 15.853807198640899
+        },
+        "counterfactual_highpass_dn16": {
+          "mean": 4.152449550417562,
+          "p95_abs": 11.087621450424194
+        },
+        "error_rms_dn16": {
+          "mean": 36.76742239903253,
+          "p95_abs": 56.83224895064087
+        },
+        "exterior_highpass_dn16": {
+          "mean": 4.146932261064649,
+          "p95_abs": 11.079748630523682
+        }
+      },
+      "outside-24-48": {
+        "signed_transfer": {
+          "mean": 0.0008238426215487648,
+          "p95_abs": 0.004520940089517291
+        },
+        "counterfactual_rms_dn16": {
+          "mean": 3.5422831708173743,
+          "p95_abs": 9.549170361535916
+        },
+        "counterfactual_highpass_dn16": {
+          "mean": 2.4759782274874547,
+          "p95_abs": 6.954459309577942
+        },
+        "error_rms_dn16": {
+          "mean": 36.08693978755462,
+          "p95_abs": 56.9644195715452
+        },
+        "exterior_highpass_dn16": {
+          "mean": 2.4759782274874547,
+          "p95_abs": 6.954459309577942
+        }
+      },
+      "outside-48-96": {
+        "signed_transfer": {
+          "mean": -6.972503762091375e-05,
+          "p95_abs": 0.0009570247107205141
+        },
+        "counterfactual_rms_dn16": {
+          "mean": 1.6574588449856211,
+          "p95_abs": 4.593508866137371
+        },
+        "counterfactual_highpass_dn16": {
+          "mean": 1.0820610747517396,
+          "p95_abs": 3.8766943216323853
+        },
+        "error_rms_dn16": {
+          "mean": 36.869055919259864,
+          "p95_abs": 60.30561809701412
+        },
+        "exterior_highpass_dn16": {
+          "mean": 1.0820610747517396,
+          "p95_abs": 3.8766943216323853
+        }
+      },
+      "blank": {
+        "residual_highpass_dn16": {
+          "mean": 29.49201424916585,
+          "p95_abs": 55.91590881347656
+        },
+        "rmse_dn16": {
+          "mean": 36.79137307405472,
+          "p95_abs": 59.119235038757324
+        }
+      }
+    },
+    "ema-002500": {
+      "intact": {
+        "signed_transfer": {
+          "mean": 0.838383469660938,
+          "p95_abs": 1.0185555888813265
+        },
+        "counterfactual_rms_dn16": {
+          "mean": 63.766348245324416,
+          "p95_abs": 99.65872441975843
+        },
+        "counterfactual_highpass_dn16": {
+          "mean": 53.06498897075653,
+          "p95_abs": 80.74830627441406
+        },
+        "error_rms_dn16": {
+          "mean": 114.43431449558314,
+          "p95_abs": 138.06114123432212
+        }
+      },
+      "outside-6-12": {
+        "signed_transfer": {
+          "mean": 0.05011634175055105,
+          "p95_abs": 0.08747971078947739
+        },
+        "counterfactual_rms_dn16": {
+          "mean": 6.1892761456203145,
+          "p95_abs": 10.150713595081648
+        },
+        "counterfactual_highpass_dn16": {
+          "mean": 5.2552231314281626,
+          "p95_abs": 8.827952146530151
+        },
+        "error_rms_dn16": {
+          "mean": 118.37541245542737,
+          "p95_abs": 157.85989463614604
+        },
+        "exterior_highpass_dn16": {
+          "mean": 5.060121652980645,
+          "p95_abs": 8.46165657043457
+        }
+      },
+      "outside-12-24": {
+        "signed_transfer": {
+          "mean": 0.023472343036406672,
+          "p95_abs": 0.0496884143284834
+        },
+        "counterfactual_rms_dn16": {
+          "mean": 3.9413221970032026,
+          "p95_abs": 7.005535451188193
+        },
+        "counterfactual_highpass_dn16": {
+          "mean": 3.3602310890952745,
+          "p95_abs": 6.378806233406067
+        },
+        "error_rms_dn16": {
+          "mean": 118.41505315149145,
+          "p95_abs": 151.78671275337396
+        },
+        "exterior_highpass_dn16": {
+          "mean": 3.3577394845585027,
+          "p95_abs": 6.378544092178345
+        }
+      },
+      "outside-24-48": {
+        "signed_transfer": {
+          "mean": 0.001869025238594246,
+          "p95_abs": 0.013440466382028652
+        },
+        "counterfactual_rms_dn16": {
+          "mean": 1.9101580508545986,
+          "p95_abs": 3.9917154532698924
+        },
+        "counterfactual_highpass_dn16": {
+          "mean": 1.6697198478505015,
+          "p95_abs": 3.614108920097351
+        },
+        "error_rms_dn16": {
+          "mean": 118.52383851212726,
+          "p95_abs": 151.96431410143126
+        },
+        "exterior_highpass_dn16": {
+          "mean": 1.6697198478505015,
+          "p95_abs": 3.614108920097351
+        }
+      },
+      "outside-48-96": {
+        "signed_transfer": {
+          "mean": -2.8860118218977987e-05,
+          "p95_abs": 0.0009427040091634155
+        },
+        "counterfactual_rms_dn16": {
+          "mean": 0.7600771503325606,
+          "p95_abs": 3.470861376715618
+        },
+        "counterfactual_highpass_dn16": {
+          "mean": 0.7188724220419923,
+          "p95_abs": 3.3724048733711243
+        },
+        "error_rms_dn16": {
+          "mean": 120.38981832030538,
+          "p95_abs": 159.38092201706684
+        },
+        "exterior_highpass_dn16": {
+          "mean": 0.7188724220419923,
+          "p95_abs": 3.3724048733711243
+        }
+      },
+      "blank": {
+        "residual_highpass_dn16": {
+          "mean": 109.04477540651958,
+          "p95_abs": 144.0864486694336
+        },
+        "rmse_dn16": {
+          "mean": 119.69584512710571,
+          "p95_abs": 158.67476654052734
+        }
+      }
+    }
+  },
+  "crossing_evaluator": "b62aa03827995c58c7d6bd554893359626391c1c08a75e2d067d4ec07b55eb50",
+  "crossing_source_sha256": "faa26404adbe5b0aaeb79ab2247ebd426ffa32e2cf7a556e3439d7c25a3f67a7",
+  "anchor_subset": {
+    "1000": {
+      "anchor": {
+        "photo": {
+          "V7": 36.725540196454084,
+          "Quality": 37.17424049200835,
+          "candidate": 31.058044133362948
+        },
+        "highlights": {
+          "V7": 35.325199842453,
+          "Quality": 36.20486295223236,
+          "candidate": 28.758563816547394
+        },
+        "adc-only": {
+          "V7": 36.26844024658203,
+          "Quality": 37.169749081134796,
+          "candidate": 29.084793210029602
+        },
+        "shadows": {
+          "V7": 39.46575152873993,
+          "Quality": 39.6057323217392,
+          "candidate": 35.341145396232605
+        },
+        "iso100-prior": {
+          "V7": 39.30881568363735,
+          "Quality": 39.75009986332485,
+          "candidate": 32.77999482836042
+        },
+        "iso12800-prior": {
+          "V7": 33.43790781497955,
+          "Quality": 33.68221616744995,
+          "candidate": 28.74230057001114
+        },
+        "iso1600-prior": {
+          "V7": 37.899011731147766,
+          "Quality": 38.21883726119995,
+          "candidate": 32.35765093564987
+        },
+        "legacy-noise": {
+          "V7": 35.5495673588344,
+          "Quality": 35.72958646501814,
+          "candidate": 30.485541139330184
+        },
+        "known": {
+          "V7": 50.633612757143766,
+          "Quality": 51.91675036886464,
+          "candidate": 49.99610618923021
+        },
+        "unseen": {
+          "V7": 51.477448830237755,
+          "Quality": 52.73659309974084,
+          "candidate": 50.0373832996075
+        }
+      },
+      "original": {
+        "photo": {
+          "V7": 36.725540196454084,
+          "Quality": 37.17424049200835,
+          "candidate": 30.257445609128034
+        },
+        "highlights": {
+          "V7": 35.325199842453,
+          "Quality": 36.20486295223236,
+          "candidate": 28.747637152671814
+        },
+        "adc-only": {
+          "V7": 36.26844024658203,
+          "Quality": 37.169749081134796,
+          "candidate": 29.084793210029602
+        },
+        "shadows": {
+          "V7": 39.46575152873993,
+          "Quality": 39.6057323217392,
+          "candidate": 32.90960395336151
+        },
+        "iso100-prior": {
+          "V7": 39.30881568363735,
+          "Quality": 39.75009986332485,
+          "candidate": 32.76491151537214
+        },
+        "iso12800-prior": {
+          "V7": 33.43790781497955,
+          "Quality": 33.68221616744995,
+          "candidate": 26.866707682609558
+        },
+        "iso1600-prior": {
+          "V7": 37.899011731147766,
+          "Quality": 38.21883726119995,
+          "candidate": 31.922851383686066
+        },
+        "legacy-noise": {
+          "V7": 35.5495673588344,
+          "Quality": 35.72958646501814,
+          "candidate": 29.756419318062918
+        },
+        "known": {
+          "V7": 50.633612757143766,
+          "Quality": 51.91675036886464,
+          "candidate": 44.558741279270336
+        },
+        "unseen": {
+          "V7": 51.477448830237755,
+          "Quality": 52.73659309974084,
+          "candidate": 41.57414671090933
+        }
+      },
+      "bound": {
+        "change": "noise-anchor",
+        "architecture": "PackedSensorNAF",
+        "weight_sha256": "3d56e29eb1bd6201d1c907763854b81ed82c24a158f0578cc79e82b5b62b4d87",
+        "evaluator": "86fe1b35e9b5cbd9da4bb5a709dba1ce52c3a253917280313600d875e87637e7",
+        "intervention_source": "22ed89573c977eb68874ab2642a19638fffacf7e3be4376bdbd9b774743d6600",
+        "anchor_source": "73cb32f1c69dbaf8e784addaef6312c29eec053a11725a8dabbff72b7d99b017"
+      },
+      "inputs": "64cacba459e09a90eb2727bf85b876f295ab21e13135585cbc501cc7738e3b09",
+      "batch_indices": [
+        20,
+        31,
+        156,
+        187,
+        198,
+        231,
+        432,
+        506,
+        568,
+        571,
+        659,
+        675,
+        689,
+        748,
+        750,
+        788,
+        791,
+        829,
+        966,
+        1129,
+        1209,
+        1299,
+        1367,
+        1370,
+        1445,
+        1456,
+        1700,
+        1717,
+        1776,
+        1783,
+        1788,
+        1859,
+        1873,
+        1976,
+        2012,
+        2200,
+        2207,
+        2239,
+        2276,
+        2301,
+        2302,
+        2338,
+        2339,
+        2440,
+        2490,
+        2491,
+        2503,
+        2551,
+        2619,
+        2688,
+        2718,
+        2926,
+        2932,
+        2961,
+        3020,
+        3028,
+        3110,
+        3115,
+        3118,
+        3121,
+        3125,
+        3127,
+        3130,
+        3131,
+        3133,
+        3135,
+        3147,
+        3151,
+        3155,
+        3156,
+        3160,
+        3161
+      ]
+    },
+    "2500": {
+      "anchor": {
+        "photo": {
+          "V7": 36.725540196454084,
+          "Quality": 37.17424049200835,
+          "candidate": 31.557429490266024
+        },
+        "highlights": {
+          "V7": 35.325199842453,
+          "Quality": 36.20486295223236,
+          "candidate": 28.947580575942993
+        },
+        "adc-only": {
+          "V7": 36.26844024658203,
+          "Quality": 37.169749081134796,
+          "candidate": 29.55534917116165
+        },
+        "shadows": {
+          "V7": 39.46575152873993,
+          "Quality": 39.6057323217392,
+          "candidate": 35.63231146335602
+        },
+        "iso100-prior": {
+          "V7": 39.30881568363735,
+          "Quality": 39.75009986332485,
+          "candidate": 33.52768618719919
+        },
+        "iso12800-prior": {
+          "V7": 33.43790781497955,
+          "Quality": 33.68221616744995,
+          "candidate": 29.156788289546967
+        },
+        "iso1600-prior": {
+          "V7": 37.899011731147766,
+          "Quality": 38.21883726119995,
+          "candidate": 33.103437185287476
+        },
+        "legacy-noise": {
+          "V7": 35.5495673588344,
+          "Quality": 35.72958646501814,
+          "candidate": 31.177665097372874
+        },
+        "known": {
+          "V7": 50.633612757143766,
+          "Quality": 51.91675036886464,
+          "candidate": 49.662855728812836
+        },
+        "unseen": {
+          "V7": 51.477448830237755,
+          "Quality": 52.73659309974084,
+          "candidate": 48.61385184067946
+        }
+      },
+      "original": {
+        "photo": {
+          "V7": 36.725540196454084,
+          "Quality": 37.17424049200835,
+          "candidate": 31.363468876591437
+        },
+        "highlights": {
+          "V7": 35.325199842453,
+          "Quality": 36.20486295223236,
+          "candidate": 28.944262266159058
+        },
+        "adc-only": {
+          "V7": 36.26844024658203,
+          "Quality": 37.169749081134796,
+          "candidate": 29.55534917116165
+        },
+        "shadows": {
+          "V7": 39.46575152873993,
+          "Quality": 39.6057323217392,
+          "candidate": 35.143672823905945
+        },
+        "iso100-prior": {
+          "V7": 39.30881568363735,
+          "Quality": 39.75009986332485,
+          "candidate": 33.52192456381662
+        },
+        "iso12800-prior": {
+          "V7": 33.43790781497955,
+          "Quality": 33.68221616744995,
+          "candidate": 28.70254099369049
+        },
+        "iso1600-prior": {
+          "V7": 37.899011731147766,
+          "Quality": 38.21883726119995,
+          "candidate": 32.934976041316986
+        },
+        "legacy-noise": {
+          "V7": 35.5495673588344,
+          "Quality": 35.72958646501814,
+          "candidate": 30.96106243133545
+        },
+        "known": {
+          "V7": 50.633612757143766,
+          "Quality": 51.91675036886464,
+          "candidate": 48.34687871518342
+        },
+        "unseen": {
+          "V7": 51.477448830237755,
+          "Quality": 52.73659309974084,
+          "candidate": 46.884605407714844
+        }
+      },
+      "bound": {
+        "change": "noise-anchor",
+        "architecture": "PackedSensorNAF",
+        "weight_sha256": "3217ae4cb32db9f4e08a690b9f8cd7df84c61e58430928c5a440d66bc3ecd518",
+        "evaluator": "86fe1b35e9b5cbd9da4bb5a709dba1ce52c3a253917280313600d875e87637e7",
+        "intervention_source": "22ed89573c977eb68874ab2642a19638fffacf7e3be4376bdbd9b774743d6600",
+        "anchor_source": "73cb32f1c69dbaf8e784addaef6312c29eec053a11725a8dabbff72b7d99b017"
+      },
+      "inputs": "64cacba459e09a90eb2727bf85b876f295ab21e13135585cbc501cc7738e3b09",
+      "batch_indices": [
+        20,
+        31,
+        156,
+        187,
+        198,
+        231,
+        432,
+        506,
+        568,
+        571,
+        659,
+        675,
+        689,
+        748,
+        750,
+        788,
+        791,
+        829,
+        966,
+        1129,
+        1209,
+        1299,
+        1367,
+        1370,
+        1445,
+        1456,
+        1700,
+        1717,
+        1776,
+        1783,
+        1788,
+        1859,
+        1873,
+        1976,
+        2012,
+        2200,
+        2207,
+        2239,
+        2276,
+        2301,
+        2302,
+        2338,
+        2339,
+        2440,
+        2490,
+        2491,
+        2503,
+        2551,
+        2619,
+        2688,
+        2718,
+        2926,
+        2932,
+        2961,
+        3020,
+        3028,
+        3110,
+        3115,
+        3118,
+        3121,
+        3125,
+        3127,
+        3130,
+        3131,
+        3133,
+        3135,
+        3147,
+        3151,
+        3155,
+        3156,
+        3160,
+        3161
+      ]
+    }
+  },
+  "fitted_head": {
+    "fit": {
+      "parent": "3d56e29eb1bd6201d1c907763854b81ed82c24a158f0578cc79e82b5b62b4d87",
+      "checkpoint": "6889f379e37fcdc6d32c9ba27a9496f23db6417c3ffabbdd35b86836f1fe9434",
+      "seconds": 44.60895040689502,
+      "source": "ec64808df7bf579fc66d0e9e91bd886d577ca3cddf862403cd689b9d96c8cc46",
+      "batches": 160,
+      "domains": {
+        "paired": 128,
+        "photo": 160,
+        "native": 128,
+        "optical": 96,
+        "factorial": 64,
+        "flat": 64
+      },
+      "indices": {
+        "native": "6a4e4dcee8a2d71516bd94258d0c637f2992980b3ea3f140cf8e609d8e3ddac7",
+        "paired": "4bdcf864b7f12dcd5794b92d5cf17cb019f1ed8bbe8a84d3ef7123ec654bdcfd",
+        "photo": "a6da98736319091dc767ee6da96e506869ea0c255902aa8414d7c7e15b069a1e"
+      },
+      "coefficient_change_rms": 0.006553283892571926,
+      "feature_count": 145,
+      "random_seed": 316729,
+      "pixels_per_crop": 2048
+    },
+    "subset": {
+      "photo": {
+        "V7": 36.725540196454084,
+        "Quality": 37.17424049200835,
+        "candidate": 30.366124029512758
+      },
+      "highlights": {
+        "V7": 35.325199842453,
+        "Quality": 36.20486295223236,
+        "candidate": 28.832269489765167
+      },
+      "adc-only": {
+        "V7": 36.26844024658203,
+        "Quality": 37.169749081134796,
+        "candidate": 28.855799198150635
+      },
+      "shadows": {
+        "V7": 39.46575152873993,
+        "Quality": 39.6057323217392,
+        "candidate": 33.3233260512352
+      },
+      "iso100-prior": {
+        "V7": 39.30881568363735,
+        "Quality": 39.75009986332485,
+        "candidate": 32.657369886125835
+      },
+      "iso12800-prior": {
+        "V7": 33.43790781497955,
+        "Quality": 33.68221616744995,
+        "candidate": 27.20851844549179
+      },
+      "iso1600-prior": {
+        "V7": 37.899011731147766,
+        "Quality": 38.21883726119995,
+        "candidate": 32.01441043615341
+      },
+      "legacy-noise": {
+        "V7": 35.5495673588344,
+        "Quality": 35.72958646501814,
+        "candidate": 29.89921706063407
+      },
+      "known": {
+        "V7": 50.633612757143766,
+        "Quality": 51.91675036886464,
+        "candidate": 45.22144408847975
+      },
+      "unseen": {
+        "V7": 51.477448830237755,
+        "Quality": 52.73659309974084,
+        "candidate": 42.37456204341008
+      }
+    },
+    "checkpoint": {
+      "loaded_sha256": "6889f379e37fcdc6d32c9ba27a9496f23db6417c3ffabbdd35b86836f1fe9434",
+      "step": 1000,
+      "weights": "EMA with fitted RGB head",
+      "output_fit_parent": "3d56e29eb1bd6201d1c907763854b81ed82c24a158f0578cc79e82b5b62b4d87"
+    }
+  }
+}

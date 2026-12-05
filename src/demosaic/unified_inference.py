@@ -28,6 +28,7 @@ def load_unified(path, expected_sha256, device=None):
     if metadata.get("architecture") not in (
         "UnifiedPhysicsGAT",
         "FrameUnifiedGAT",
+        "NativeFrameGAT",
         "SensorNAF",
         "PackedSensorNAF",
     ) or (metadata.get("weights") != "EMA" and not fitted_head):
@@ -35,7 +36,11 @@ def load_unified(path, expected_sha256, device=None):
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
     if metadata.get("donor") != "9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09":
         raise ValueError("Unexpected unified teacher binding")
-    if metadata["architecture"] == "PackedSensorNAF":
+    if metadata["architecture"] == "NativeFrameGAT":
+        from .unified_native_frame import NativeFrameGAT
+
+        model = NativeFrameGAT()
+    elif metadata["architecture"] == "PackedSensorNAF":
         from .unified_packed_naf import PackedSensorNAF
 
         model = PackedSensorNAF()
