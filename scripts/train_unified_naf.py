@@ -59,8 +59,28 @@ def semantic_loss(latent, projector, context, b):
     return (1 - F.cosine_similarity(projection, target, dim=1, eps=1e-6)).mean()
 
 
-def loss_for(net, head, mentors, context, b, i, budget, gen, *, registered_blind=False):
+def loss_for(
+    net,
+    head,
+    mentors,
+    context,
+    b,
+    i,
+    budget,
+    gen,
+    *,
+    registered_blind=False,
+    coupled_factorial=False,
+):
     cycle = SCHEDULE[i % len(SCHEDULE)]
+    # Alternate at the same within-cycle positions so both noise laws cover the same materials.
+    coupled = coupled_factorial and cycle == "factorial" and (i // len(SCHEDULE)) % 2 == 0
+    if coupled:
+        from coupled_sensor_training import coupled_observation
+
+        b["raw"] = coupled_observation(b["detector_expectation"], b["shot"], b["read"], gen).clamp(
+            -0.03, 1
+        )
     calibrate_adc(b, gen, states=4 if cycle == "factorial" else 1)
     paired = cycle == "paired"
     blind_pair = paired and registered_blind and (i // 5) % 2 == 1
@@ -98,6 +118,10 @@ def loss_for(net, head, mentors, context, b, i, budget, gen, *, registered_blind
         loss = objective(z, aux, b, i, 0) + 0.55 * highlight_loss(z, b)
         if cycle == "factorial":
             loss = loss + 4 * coherent_loss(z, b)
+            if coupled:
+                from coupled_sensor_training import intervention_loss
+
+                loss += 2 * intervention_loss(z, b)
         if cycle == "flat":
             loss = loss + 1.25 * flat_chroma(z, b)
     if cycle in ("paired", "photo", "optical", "factorial") and i % 3 == 0:
@@ -156,8 +180,21 @@ def main():
         action="store_true",
         help="Initialize the complete DRUNet from the packaged 64k attention checkpoint and expand its native stem",
     )
+    ap.add_argument(
+        "--spectral-step-ratio",
+        type=float,
+        default=1.0,
+        help="Relative update scale for the nine new input channels of the attention warm start",
+    )
+    ap.add_argument(
+        "--coupled-factorial",
+        action="store_true",
+        help="Match photons outside the changed material and supervise its finite response",
+    )
     a = ap.parse_args()
-    if a.warm_frame and (a.packed or a.branch_state or a.noise_anchor):
+    if not 1 <= a.spectral_step_ratio <= 64 or (a.spectral_step_ratio != 1 and not a.warm_frame):
+        ap.error("A spectral update ratio in [1,64] applies only to the native attention stem")
+    if a.warm_frame and (a.packed or a.noise_anchor):
         ap.error("--warm-frame uses the 64k attention weights and their original signed-GAT skip")
     if bool(a.branch_state) != bool(a.branch_sha256):
         ap.error("Bind --branch-state to its --branch-sha256")
@@ -227,6 +264,7 @@ def main():
             for p in (
                 Path(__file__),
                 source / "naf_sensor_training.py",
+                source / "spectral_stem_training.py",
                 model_source / "unified_naf.py",
                 model_source / "unified_packed_naf.py",
                 model_source / "frame_geometry.py",
@@ -251,6 +289,14 @@ def main():
             model_source / "unified_native_frame.py"
         )
         binding["sources"]["pretrained_rgb.py"] = sha(model_source / "pretrained_rgb.py")
+    if a.coupled_factorial:
+        binding["coupled_factorial"] = True
+        binding["sources"]["coupled_sensor_training.py"] = sha(
+            source / "coupled_sensor_training.py"
+        )
+    if a.spectral_step_ratio != 1:
+        binding["spectral_step_ratio"] = a.spectral_step_ratio
+        binding["sources"]["spectral_stem_training.py"] = sha(source / "spectral_stem_training.py")
     if a.noise_anchor:
         binding["anchor"] = "variance-conditioned-malvar"
         binding["sources"]["noise_anchor.py"] = sha(model_source / "noise_anchor.py")
@@ -291,7 +337,16 @@ def main():
         head.load_state_dict(state["head"])
         opt.load_state_dict(state["opt"])
         i0, elapsed, counts = state["step"], state["seconds"], state["counts"]
+        if not continuing and a.warm_frame:
+            from spectral_stem_training import change_coordinates
+
+            old_scale = state["binding"].get("spectral_step_ratio", 1.0)
+            change_coordinates(net, ema, opt, a.spectral_step_ratio / old_scale)
         del state
+    if a.spectral_step_ratio != 1:
+        from spectral_stem_training import condition_spectral_inputs
+
+        condition_spectral_inputs(net.stem, a.spectral_step_ratio)
     total = a.benchmark or a.until or a.steps
     if total <= i0:
         raise ValueError("Requested updates already completed")
@@ -330,10 +385,23 @@ def main():
             else:
                 b = draw(banks, i, a.microbatch, a.tile, gen, rng)
             loss = loss_for(
-                net, head, mentors, context, b, i, a.steps, gen, registered_blind=a.registered_blind
+                net,
+                head,
+                mentors,
+                context,
+                b,
+                i,
+                a.steps,
+                gen,
+                registered_blind=a.registered_blind,
+                coupled_factorial=a.coupled_factorial,
             )
             (loss / accumulation).backward()
+        if a.spectral_step_ratio != 1:
+            net.stem.weight.grad[:, 21:].div_(a.spectral_step_ratio)
         gnorm = torch.nn.utils.clip_grad_norm_(params, 2, error_if_nonfinite=True)
+        if a.spectral_step_ratio != 1:
+            net.stem.weight.grad[:, 21:].mul_(a.spectral_step_ratio)
         opt.step()
         with torch.no_grad():
             torch._foreach_lerp_(
@@ -392,14 +460,13 @@ def main():
                 ),
             )
             if step % 2500 == 0 or step in (500, 1000) or step == total:
+                from spectral_stem_training import export_weights
+
                 weight = out / f"ema-{step:06d}.safetensors"
                 atomic(
                     weight,
                     lambda path, step=step: save_file(
-                        {
-                            k: v.detach().half().cpu().contiguous()
-                            for k, v in ema.state_dict().items()
-                        },
+                        export_weights(ema, a.spectral_step_ratio),
                         str(path),
                         metadata=dict(
                             architecture=architecture,

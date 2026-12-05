@@ -1,4 +1,9 @@
+import sys
+from pathlib import Path
+
 import torch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from demosaic.cfa import color_indices, mosaic
 from demosaic.native_spectrum import measurement_features
@@ -98,3 +103,44 @@ def test_expanding_pretrained_frame_stem_preserves_restoration_and_trains_new_in
     assert aux["latent"].shape == (1, 512, 8, 8)
     out.square().mean().backward()
     assert model.stem.weight.grad[:, 21:].abs().max() > 0
+
+
+def test_nested_photons_preserve_marginals_and_unchanged_detector_values():
+    from coupled_sensor_training import coupled_observation
+
+    torch.manual_seed(28086)
+    # Each site has a different ordering of the four interventions.
+    values = torch.tensor([[0.05, 0.20], [0.02, 0.30], [0.02, 0.10], [0.07, 0.30]])
+    means = values[:, None, None, :].expand(4, 4, 5000, 2)
+    shot, read = torch.full((4,), 0.001), torch.full((4,), 0.00002)
+    sample = coupled_observation(means, shot, read, torch.Generator().manual_seed(1548))
+    torch.testing.assert_close(sample[1, ..., 0], sample[2, ..., 0], rtol=0, atol=0)
+    torch.testing.assert_close(sample[1, ..., 1], sample[3, ..., 1], rtol=0, atol=0)
+    torch.testing.assert_close(sample.mean((1, 2)), values, atol=0.00045, rtol=0)
+    torch.testing.assert_close(sample.var((1, 2)), shot[0] * values + read[0], rtol=0.04, atol=0)
+    deterministic = coupled_observation(means, 0 * shot, 0 * read, torch.Generator().manual_seed(2))
+    torch.testing.assert_close(deterministic, means)
+
+
+def test_spectral_training_coordinates_fold_back_to_one_convolution():
+    from copy import deepcopy
+    from types import SimpleNamespace
+
+    from spectral_stem_training import change_coordinates, condition_spectral_inputs, export_weights
+
+    class Model(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.stem = torch.nn.Conv2d(30, 4, 1)
+
+    torch.manual_seed(13499)
+    model = Model()
+    original = deepcopy(model)
+    ema = deepcopy(model)
+    scale = 15.0
+    change_coordinates(model, ema, SimpleNamespace(state={}), scale)
+    condition_spectral_inputs(model.stem, scale)
+    x = torch.randn(2, 30, 7, 9)
+    torch.testing.assert_close(model.stem(x), original.stem(x))
+    for name, value in export_weights(ema, scale).items():
+        torch.testing.assert_close(value, original.state_dict()[name].half())

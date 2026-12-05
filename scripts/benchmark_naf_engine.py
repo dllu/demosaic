@@ -82,7 +82,12 @@ def main():
     p.add_argument("--packed", action="store_true")
     p.add_argument("--export-only", action="store_true")
     p.add_argument("--build-only", action="store_true")
+    p.add_argument(
+        "--e4m3", type=Path, help="Bound hidden-pointwise E4M3 calibration from training data"
+    )
     a = p.parse_args()
+    if a.e4m3 and not a.checkpoint:
+        p.error("Quantized weights require a calibrated checkpoint")
     torch.manual_seed(80479)
     torch.set_num_threads(4)
     out = a.directory
@@ -98,6 +103,11 @@ def main():
         architecture=type(model).__name__,
         tile=a.tile,
     )
+    if a.e4m3:
+        from calibrate_native_e4m3 import apply_ranges
+
+        apply_ranges(model, a.e4m3, identifier["checkpoint"])
+        identifier["e4m3_calibration"] = sha(a.e4m3)
     identity = out / "graph.json"
     if identity.exists() and json.loads(identity.read_text()) != identifier:
         raise ValueError("The export directory belongs to another checkpoint or tile")
@@ -132,7 +142,7 @@ def main():
             str(onnx),
             input_names=["sites", "bands", "metadata"],
             output_names=["prediction"],
-            opset_version=17,
+            opset_version=19 if a.e4m3 else 17,
             dynamo=False,
             do_constant_folding=True,
         )
@@ -194,6 +204,8 @@ def main():
             finite=bool(pred.isfinite().all()),
             rms_error=float((pred.float() - y).square().mean().sqrt()),
         )
+        if a.e4m3:
+            rec["e4m3_calibration"] = sha(a.e4m3)
         (out / "benchmark.json").write_text(json.dumps(rec, indent=2) + "\n")
         print(rec, flush=True)
 

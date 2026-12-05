@@ -1,0 +1,718 @@
+{
+  "purpose": "Matched TensorRT engine precision and tile geometry on 37 frozen native inputs",
+  "checkpoints": {
+    "2500-fp16": {
+      "weight": "3217ae4cb32db9f4e08a690b9f8cd7df84c61e58430928c5a440d66bc3ecd518",
+      "receipt_sha256": "9d55a0485e860bc67a39357d63ab14b3ccd234f072593e38cfda9c9a24b1712b",
+      "policy": {
+        "tile": 1024,
+        "overlap": 64,
+        "batch_size": 1,
+        "device": "cuda",
+        "precision": "float16"
+      },
+      "engine": {
+        "sha256": "120c0600e69f718de728bd2887f2019e8513644f80b05e1354e0c2247730089f",
+        "tiles": 74
+      },
+      "benchmark": {
+        "checkpoint": "3217ae4cb32db9f4e08a690b9f8cd7df84c61e58430928c5a440d66bc3ecd518",
+        "architecture": "PackedSensorNAF",
+        "trt_version": "11.4.0.106",
+        "scope": "static neural trunk only",
+        "tile": 1024,
+        "device": "NVIDIA GB10",
+        "engine_sha256": "120c0600e69f718de728bd2887f2019e8513644f80b05e1354e0c2247730089f",
+        "onnx_sha256": "06de5ff95caccc99248b8aa4680898bf7d276d0e9ba70557d8ab03d4d4a711a7",
+        "finite": true,
+        "rms_error": 0.00035319695598445833
+      }
+    },
+    "2500-e4m3": {
+      "weight": "3217ae4cb32db9f4e08a690b9f8cd7df84c61e58430928c5a440d66bc3ecd518",
+      "receipt_sha256": "9138a7daa4afb4a578eeee8db8264886060d07109451d4deaaa7a0ecf1aa22a7",
+      "policy": {
+        "tile": 1024,
+        "overlap": 64,
+        "batch_size": 1,
+        "device": "cuda",
+        "precision": "float16"
+      },
+      "engine": {
+        "sha256": "77c7159997c132155c687e3ca4f3b9e358a1c00c3623feba9c43608f8dfacd77",
+        "tiles": 74
+      },
+      "benchmark": {
+        "checkpoint": "3217ae4cb32db9f4e08a690b9f8cd7df84c61e58430928c5a440d66bc3ecd518",
+        "architecture": "PackedSensorNAF",
+        "trt_version": "11.4.0.106",
+        "scope": "static neural trunk only",
+        "tile": 1024,
+        "device": "NVIDIA GB10",
+        "engine_sha256": "77c7159997c132155c687e3ca4f3b9e358a1c00c3623feba9c43608f8dfacd77",
+        "onnx_sha256": "17c45b49b40bc39f79e5b4310b03ff3fa112a5c95e1bca0bf48ae70316fe3414",
+        "finite": true,
+        "rms_error": 0.0037700452376157045,
+        "e4m3_calibration": "a7777b006690084bd06258da8c98ef1efdb31dc63fc3e11d8f05ba177ce8b69e"
+      }
+    },
+    "trained2500-t1536": {
+      "weight": "3217ae4cb32db9f4e08a690b9f8cd7df84c61e58430928c5a440d66bc3ecd518",
+      "receipt_sha256": "3930799999e93a459ed9f5601b7f95a87f88822d412da633b3e617622fc5a523",
+      "policy": {
+        "tile": 1536,
+        "overlap": 64,
+        "batch_size": 1,
+        "device": "cuda",
+        "precision": "float16"
+      },
+      "engine": {
+        "sha256": "d89be3a21b46d1d08f02fcf21c1ae10f4164c4bfa11c776ed0cd891af2683aef",
+        "tiles": 70
+      },
+      "benchmark": {
+        "checkpoint": "3217ae4cb32db9f4e08a690b9f8cd7df84c61e58430928c5a440d66bc3ecd518",
+        "architecture": "PackedSensorNAF",
+        "trt_version": "11.4.0.106",
+        "scope": "static neural trunk only",
+        "tile": 1536,
+        "device": "NVIDIA GB10",
+        "engine_sha256": "d89be3a21b46d1d08f02fcf21c1ae10f4164c4bfa11c776ed0cd891af2683aef",
+        "onnx_sha256": "52bea2155fe0ae3a18d01ccb6c2e6d32b4281747004aae3075337a89338671b1",
+        "finite": true,
+        "rms_error": 0.0003598687762860209
+      }
+    }
+  },
+  "cases": {
+    "platform/station-fit/overcast-sky": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "499eab459a42503df95a1b10fd6b804827602358f157ff4700cd7fd8cfdb83fd"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 10.508551625994516,
+        "max_dn16": 53.80557546392083,
+        "linear_sha256": "e48b5c18c5c880baba7f589e4e1d6d41ea7460646141bf4d060fe3664ae72e1b"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 20.754612423790206,
+        "max_dn16": 363.4566122107208,
+        "linear_sha256": "a72ab8d076d03be9c0c9461a57a98145d524ab21d2583f4a3104c8b3302520e7"
+      }
+    },
+    "platform/station-fit/building-detail": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "856207fa5f5eee6a05144f5957664ab95f65c2699fdd304018280179c6e518e2"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 10.3733325812909,
+        "max_dn16": 68.71672488749027,
+        "linear_sha256": "36f99389108d2f34786e6ea156aedc0ee6e37bd0f56bdbd6c5ebdcf0033640b8"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 17.718606192782705,
+        "max_dn16": 310.5260233953595,
+        "linear_sha256": "d4aa269e03371d5b389069d49f5af52b9bc1e39838d8fe7407696db2a7db9b10"
+      }
+    },
+    "platform/station-fit/foliage": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "649d23a2c59479af76ecaf84697ec974b59f39990a122e7ad8c54862e37d4d0e"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 6.6607401657670895,
+        "max_dn16": 40.74400719255209,
+        "linear_sha256": "c57a037e7422864c53d98ee101a1ba1fbbaab5a7de44cd92b024cad5e3318171"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 14.189107673741523,
+        "max_dn16": 940.9441382065415,
+        "linear_sha256": "9d5b6d32cf6ec2480774055eea591c7947ef8376e95b9886e9770e48bace7290"
+      }
+    },
+    "platform/station-fit/chain-link-fence": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "c0dd3104c54d865cdca59483972191f398f92f9fde3b1197917ac671ba588220"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 6.003934659925624,
+        "max_dn16": 39.529670253396034,
+        "linear_sha256": "238884d0b5b7d2624673b7bbbdc236f51903cd769a393845e91656a5421790ac"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 0.48838155421271034,
+        "max_dn16": 8.133664950728416,
+        "linear_sha256": "d7ce226748455de74fe8189465ba678ea15725500166623da70cbad68a638fdf"
+      }
+    },
+    "cab/iso6400/fine-green-mesh-left": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "9b577d167cbe74a4e0b37863e1adee4c540d8b073ef33edd3667da9f08a075e0"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 7.903128337179059,
+        "max_dn16": 38.01571630407125,
+        "linear_sha256": "680824ed6551f527834643484f3d6a28b1f7e87db2d10a149058ce4ed83b25fe"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 4.6750143700118025,
+        "max_dn16": 130.2488670218736,
+        "linear_sha256": "5c49fc0e1e92059d5a521d9e396683a8a724fda771ad90a6f1e32bfe03c5018e"
+      }
+    },
+    "cab/iso6400/fine-green-mesh-right": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "0e46dc9e7fad9b4f39071cbc2b51c7f4ad1a62b1d70ebd7440e043a91378cf6d"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 7.720948461748308,
+        "max_dn16": 37.02098050620407,
+        "linear_sha256": "f7cc1778bde44b7db60f7663c215c686d8adf040d35176607b126dd06e226118"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 0.4334388468286777,
+        "max_dn16": 3.8482078816741705,
+        "linear_sha256": "18baea4a47c342057d3069281d0bbdf22a0c6db481bb87a2fba2ac83d54b42a4"
+      }
+    },
+    "cab/station-fit/fine-green-mesh-left": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "927e531a7d0607913e496ce83248586b3798c115715db736d5a1513a12ba0af1"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 5.534148877138549,
+        "max_dn16": 32.790881479159,
+        "linear_sha256": "ccc822ac3c074edc68665e23acdb12866ce61a29819d83dcc85777f169d46288"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 4.1041626850275,
+        "max_dn16": 160.7123914361,
+        "linear_sha256": "9dd20a5297c60fe9c219985b575811cf5306d539ff247c4529cb7b46f45c5eb5"
+      }
+    },
+    "cab/station-fit/fine-green-mesh-right": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "aa9d61cb409d0c1b8d6b021a2b545263bf3f0e77d06aa60fcbe9369d4e63454e"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 5.611117397435003,
+        "max_dn16": 31.343058112543076,
+        "linear_sha256": "4721e08c9d56771c68e963d5332045eda3f684abfa3087e037df23847dfd008d"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 0.33339053073064534,
+        "max_dn16": 2.4341059243306518,
+        "linear_sha256": "f1671979960dec5064c0cfe08cbbac11d9455fd96a24528aba7301dfcee47066"
+      }
+    },
+    "bark/iso12800/bark": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "fe2868f46b203806ab488c099c5235c0b85e74de3e1f94aa209b0707da18e64a"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 19.056271650025725,
+        "max_dn16": 104.41246926784515,
+        "linear_sha256": "d9098abc1aab20f4f9b55e9ff26e8677127c63cba7d0839691d3e7b4f41dd588"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 2.012557997298915,
+        "max_dn16": 13.786899000406265,
+        "linear_sha256": "c2024fef9a639cf7d22fca39b15799e37825acf5bf40db2cd813c1f41f6747cb"
+      }
+    },
+    "fur/iso12800/fur": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "ba8c0826949ebab4810f0b0af6a2ebfcdc817f81b1f8ff3885d5eafc30aa1590"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 21.21463772840531,
+        "max_dn16": 168.6517234146595,
+        "linear_sha256": "14324e00f8975ed3a3c3634964d517754259798c93cfb560819266942469acf3"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 1.677062998523881,
+        "max_dn16": 14.04470756649971,
+        "linear_sha256": "2ab952d2ebe8a2fc1028d7c8c5a1b17e98c0e851b0e50730009eb466df0bdc5e"
+      }
+    },
+    "commons-sheet/iso6400/almaty-rooftops": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "26aca8fa2ad1258a650f43fd487edcb965142f94d6fa4af05b760591a48ff3d5"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 10.556890099988202,
+        "max_dn16": 66.2287257425487,
+        "linear_sha256": "bab57cfd91f25c2e83edf743d4852832ed948d8b47e8051eef3cd1f95aea1359"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 0.7412894311597047,
+        "max_dn16": 4.655202403664589,
+        "linear_sha256": "29905d94e7e752f611eaaa896245e4bedb114e73fc72a1b79f9fb9511d616dc7"
+      }
+    },
+    "commons-sheet/iso6400/handorf-facade": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "8f40bb04436771e71eb4f2aa91221a319c361857a7758c897a4bf18f9916f8fc"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 6.8321087106214025,
+        "max_dn16": 42.425378020852804,
+        "linear_sha256": "aa94aa16f3b96e683e75d41950794e5501408c459ae9af21d30484c72fb27cff"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 0.43278454137413147,
+        "max_dn16": 4.364679493010044,
+        "linear_sha256": "2e7cd35da1c8b19fb850764f85234841a72a96df8be50fef0bedad6b39413dc5"
+      }
+    },
+    "plaque/plaque-fit/celebration": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "03a27ee7921ee1ccd375c65213ac66902643933dd3fb6705d829c3316949bc6e"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 4.089027849293689,
+        "max_dn16": 34.06198024749756,
+        "linear_sha256": "383a24ce945fcefeb22e6f374f598b7d9db140777515be2d4202bb17486745cd"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 6.54214644728121,
+        "max_dn16": 613.8587971776724,
+        "linear_sha256": "3960466e247a3a4b548d426c1999015e38d5ceb675287311ba5d2c1dda0379bd"
+      }
+    },
+    "ifc/iso700/helipad": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "a453f4133b7ad1a2b211f5544fc833c12c47087134d91aad16309a2b08d08c87"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 11.33695749250119,
+        "max_dn16": 424.17321503162384,
+        "linear_sha256": "68e51a5bf01bf7bd4c9a48d85c3742e2774f3dbadbaeb615b36d767556f59d3c"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 4.863520759448562,
+        "max_dn16": 221.37357518076897,
+        "linear_sha256": "cec7018f9d082bba3ddadeef7ae758ddb1204dfd24488e16f73da70f07273877"
+      }
+    },
+    "ifc/iso700/tower-sky": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "98e03b94ccbed1c27865d997a6893235b4c4b42919f499816832a06c81e79bab"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 3.2992726965220522,
+        "max_dn16": 51.979675590991974,
+        "linear_sha256": "0d8a80ac03d6fd4745355cc3067e8ebc159dbdfcec700d9b5c00f6309fe14cbc"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 2.987373704247252,
+        "max_dn16": 160.72313345968723,
+        "linear_sha256": "415962c9ccf274e9803f4b9a1f9fcc1862d30ebccc092b349c726ec1ed0cbf0d"
+      }
+    },
+    "ifc/iso700/halo": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "21cdb9f2d1e98add6517287a7327ee566292a68646e85482edd36ebd6f4bde63"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 3.0141304241191604,
+        "max_dn16": 15.42774310335517,
+        "linear_sha256": "4b51327366e9f611617ac25473b7fd3b9d5ad743f66b4ca6baa3e54ba3d5b18a"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 3.1937604583863832,
+        "max_dn16": 35.41791658848524,
+        "linear_sha256": "024d06c17be5671dc1fec47f6e912bee0f6c040c57464b2bca460ba9278be53f"
+      }
+    },
+    "ifc/iso700/grid-shift": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "1cd4d68dedc51ede5de6058ec9d712642c60d9ef70786e7c421dedaffeac61cd"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 3.3818867509091537,
+        "max_dn16": 51.979675590991974,
+        "linear_sha256": "571cfeca1a3d2734555550053f3eda085a3adbbf2780712a76de7a51bac972cd"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 2.495772577480056,
+        "max_dn16": 160.72313345968723,
+        "linear_sha256": "31d369ac7d2a4c0876c902db2c772940b50a014ccd273f2849d30e445c2d3ff9"
+      }
+    },
+    "ifc/iso700/open-sky-west": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "7dd04a4ff69f2315c5c5e8005a3075a6a024fef25c87f3a7a6d0863d73ecadac"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 2.912701455473485,
+        "max_dn16": 16.18273646570742,
+        "linear_sha256": "57f1d03e7e4ef0d69324bb6a4cb87d7adca9c383956c881f0c5cc63d98400142"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 1.7293581843526151,
+        "max_dn16": 54.27021375973709,
+        "linear_sha256": "63b768f6ff510c4fde3b5c2877e65c3e7b1fe1b12c1f591e432c98784159e466"
+      }
+    },
+    "ifc/iso700/open-sky-midwest": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "655ac63f3f4e1b9fc0f7bae0110ac798e18fcb8b978f216b770ced753d071310"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 3.048297357776255,
+        "max_dn16": 17.863786864327267,
+        "linear_sha256": "ada9f4e0248ad507a25e0be147a5e2c964e258001e418ba01ad97ec879f15a4f"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 1.0513231583212803,
+        "max_dn16": 29.760242298943922,
+        "linear_sha256": "5d25bb11911e14aa49bff6f974ca98ac32eb9e3eba6b636dfcf2f8d567cd266d"
+      }
+    },
+    "ifc/iso700/open-sky-east": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "6a869c478dba4199c0d1c868198907387814b312d9d7f568becfef5e41b5c7d9"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 3.182395849629945,
+        "max_dn16": 17.816927838139236,
+        "linear_sha256": "33a3cc40b9c5bf3d7433dfbf0e75b9adee841aafeabdab076992bad1356181b8"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 1.8513426958970987,
+        "max_dn16": 67.51303842058405,
+        "linear_sha256": "97aa4c95cfd7bd576e8e38d8bed0d7893855c9c9f3d7c0e4e143d7f156fc31cf"
+      }
+    },
+    "ifc/iso700/open-sky-far-east": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "2d7dbe6424dc12146534b84c18c47293be520f98b1c0c455c81d6946e360d20a"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 3.4510645401671223,
+        "max_dn16": 19.63112439843826,
+        "linear_sha256": "fea863e0504c2e032d9221b8fd9d4bd9ee68435e381c299fe354f52c253b02e8"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 2.503467861434137,
+        "max_dn16": 44.66957595432177,
+        "linear_sha256": "c348914499a9894560b3cce6d71934ef5f425f00d69a76cced8effb4a58acc23"
+      }
+    },
+    "ifc/iso1600/helipad": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "d8a31752fe414aa70ff14e3320f5244cba6495a603a2456631a11423ba2b888d"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 10.780977283774778,
+        "max_dn16": 388.60344529151917,
+        "linear_sha256": "9a3d3df60dd954d8d145f2a8d7e08759a62811eb5e223d32d5060c0dbe7866f9"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 7.6341138162972335,
+        "max_dn16": 382.5019758939743,
+        "linear_sha256": "ae80b55e3342b7264339c5a430c7d4521b363a9d6dbefe3fd3d27c67a3569d78"
+      }
+    },
+    "ifc/iso1600/tower-sky": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "c571325742ce523f2896586351ec0bb4be40c01a825a28e64c9c6df530755998"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 4.204716742990459,
+        "max_dn16": 58.33895355463028,
+        "linear_sha256": "88b814601023b4f9b3bebfaac4dbafb7ad3b834a4d50f8fc65c2f84fb1c9c31f"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 3.230990242578352,
+        "max_dn16": 165.41617708280683,
+        "linear_sha256": "a2d2768e30e7b191c60ba7bc995b2b0a5927e0c81acd2c51be98478122d3a6e2"
+      }
+    },
+    "ifc/iso1600/halo": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "4b2aa9b1eb488f912dbe69b200172b654966832e6767a1c0423f6404f03652e8"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 3.947938511655133,
+        "max_dn16": 18.42974197352305,
+        "linear_sha256": "b056f5c165751a1083b2925f3c7a922d76148e21827e738be543bf435d9a80a5"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 3.4375088339407567,
+        "max_dn16": 36.7902711359784,
+        "linear_sha256": "b64ce9037a6e374ae2ebee709c2f6d61b0bdef97a8059a276f88f6ac3f5ec9c1"
+      }
+    },
+    "ifc/iso1600/grid-shift": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "b90810c366954705882d59dc3f4fdc27f028cfce87e8e38ce92bb9459c9aa036"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 4.309148869429201,
+        "max_dn16": 66.7997619509697,
+        "linear_sha256": "598456d2a26f332e53c16fe176e7701da496c9a1bb74b660696786af19d10920"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 2.7382404021085676,
+        "max_dn16": 165.41617708280683,
+        "linear_sha256": "c6c4beef0484d75e5ee684c2fbdfd4f053ff6caf2c07087c3ea219896523ecd3"
+      }
+    },
+    "ifc/iso1600/open-sky-west": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "d79a31f47cbd47f7ba4d608ec44e2cc455ebe37085b3e389f49f300f1c9a3cd9"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 3.7681318487447464,
+        "max_dn16": 21.27909424714744,
+        "linear_sha256": "9ba627e2b8f358c87d7623328b05868ba83da755facad74623cba32c5cd51f97"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 1.856604652079765,
+        "max_dn16": 59.382787571812514,
+        "linear_sha256": "f8ad3ed7812e536df91682139f76d701f597ee6cc16808f93ef7cdb331ccd4ba"
+      }
+    },
+    "ifc/iso1600/open-sky-midwest": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "c1c38af3749e378867640668afbadae7ffc503bb3b1ea6d2478c2a4b9f517c61"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 3.927224210019684,
+        "max_dn16": 21.220684493891895,
+        "linear_sha256": "aa453cd163f06f09f4aa50d87ca45d9133351325ac58f103d4c6c78e74c9b11c"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 0.9153446550518997,
+        "max_dn16": 30.96235713455826,
+        "linear_sha256": "3628272d244529991f63091fd12d5f5b9afe064441bc931c1f8eeeb654e764a5"
+      }
+    },
+    "ifc/iso1600/open-sky-east": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "9a02e7349174c8d4e0c6306f68f2ac11b7f4e2ed7ed80a6841369e4b19b1bd69"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 4.02440539590616,
+        "max_dn16": 21.096998637076467,
+        "linear_sha256": "114c37586ed4a17ec78ed09fd8fcc0de449ab306c516110a0e38cf0b3a8a4c5d"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 1.8778011494068316,
+        "max_dn16": 63.997512840433046,
+        "linear_sha256": "0f7722ad2212cfae7347234639e75102705e005896cb80e44083176599a3c9e0"
+      }
+    },
+    "ifc/iso1600/open-sky-far-east": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "3c568ea6a96f749a210f8a7451c88e1f110162978fd12eb7dc626f127c25a31e"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 4.328183261521451,
+        "max_dn16": 24.364648971240968,
+        "linear_sha256": "d11d098a9de1a8445e7429bc05b4bf040bb6a0c27141f4d58f4b5ff3985dd24a"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 2.0287109356648307,
+        "max_dn16": 42.44597707176581,
+        "linear_sha256": "0ff021400f9b672a61bebd36d765062e5044303882c0329483634bc0040daee4"
+      }
+    },
+    "ifc/iso2500/helipad": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "e847549dc79f53db3f8822f574b7dc34b8c7be6979c538db285312d209c22edd"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 11.502790735098909,
+        "max_dn16": 399.74390029907227,
+        "linear_sha256": "2b9f7900bd22fbd1ed2ad6c4cb8184bfdfd381125e4ad65a7597507e21fd0178"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 10.23295182765413,
+        "max_dn16": 562.5109478831291,
+        "linear_sha256": "de33a7a6b175f46906529426e363d49d1cca55df3ee465ef5138a7bc71dd0fe4"
+      }
+    },
+    "ifc/iso2500/tower-sky": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "70e697e2f53bad6392e5514441685977076dce9602c5e06689a28271bed6d5f9"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 4.959098728940522,
+        "max_dn16": 70.12392997741699,
+        "linear_sha256": "fcfd1b07741b492b9769cd0790c96886570b63d7ead64e77020607ed6465f7fd"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 3.703556797038576,
+        "max_dn16": 187.43171028792858,
+        "linear_sha256": "37b798078fb0ff4d414e39c846352ef0312437507381ee0ccd1410adddaf7cba"
+      }
+    },
+    "ifc/iso2500/halo": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "3f631bf7348175bda5599d5caac5a6263964e633c26f2081a396e47980ea415f"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 4.611623708590744,
+        "max_dn16": 24.052367359399796,
+        "linear_sha256": "de0d3c281a765dc36ba52e4524654dae65374449a39172cc49bf47f33b56648d"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 3.928030293913282,
+        "max_dn16": 40.3616888076067,
+        "linear_sha256": "0917af1e41a615cbcbc7e3508dceb1d7b0ab737fdbc0fd6bffd4e7541fa1486e"
+      }
+    },
+    "ifc/iso2500/grid-shift": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "8eaf34f447df7651fce4b71be964e18b559f9a0867b0d74e1fa982873de77bbb"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 5.080072357370681,
+        "max_dn16": 70.12392997741699,
+        "linear_sha256": "035f9d620b9898fe781fa7384bf91b6d2199f8241918dec005492c0aee9b0246"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 3.1447349249637013,
+        "max_dn16": 187.43171028792858,
+        "linear_sha256": "237eecb4cea2a0cf16d97d756a8590d2ddb6fe1a06d7052a83125bd1c3663a9c"
+      }
+    },
+    "ifc/iso2500/open-sky-west": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "027d7a528b3ed84212882bfb2f690b66028b50782ba91a93fd1bbac13094d4e2"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 4.526620109998968,
+        "max_dn16": 24.459648742340505,
+        "linear_sha256": "41e1c453257d076bf9195549a38149736fb471e1ad641f6d35dac7b46aa856d5"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 2.0922885976291257,
+        "max_dn16": 60.355879107664805,
+        "linear_sha256": "70b49b378e2a2055fcf926459a5a6a6ca8b062e9ea9e31e4fc5ee630d1ae97f3"
+      }
+    },
+    "ifc/iso2500/open-sky-midwest": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "6c9c7452e7a15e2cdfe95317e8e13f4fcd46b66a11b8604362f8d8100a1672fc"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 4.61637675325691,
+        "max_dn16": 23.55107801151462,
+        "linear_sha256": "e1294d1f5a9bc9dcb6333b9216ece7909e89f2f01d504f1e8c51424804bd845b"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 0.9924601067684378,
+        "max_dn16": 31.2239955982659,
+        "linear_sha256": "d01ccacd8fccd2c7e26d025224b3eb7647d3e9bb8aad317e5564a80df30ae6b0"
+      }
+    },
+    "ifc/iso2500/open-sky-east": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "1bb5aebb7dd740de4482ef740a117bb99e2e20ace02ed535dbfea7b04d0e9e54"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 4.732997004174514,
+        "max_dn16": 26.419488221872598,
+        "linear_sha256": "dfc300381f9c57d33d19fec7de7333f8799cd886dbf27d3ad2a709d63180d395"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 2.0437436193161203,
+        "max_dn16": 63.28092526411638,
+        "linear_sha256": "3b865be2b0a1215765f0085727b69b32687343c3dd52104d5c0c6bfebfe80aee"
+      }
+    },
+    "ifc/iso2500/open-sky-far-east": {
+      "2500-fp16": {
+        "rms_dn16": 0.0,
+        "max_dn16": 0.0,
+        "linear_sha256": "b1c07a42edae64423ce095fa6986234d26b8355a79cd79bc04c2545422216edd"
+      },
+      "2500-e4m3": {
+        "rms_dn16": 5.058783235080859,
+        "max_dn16": 28.18237025756389,
+        "linear_sha256": "11dc8fdefed2e38bf5b81205d08e7d4eb2485990cb066ddec8fee015ab1bfac8"
+      },
+      "trained2500-t1536": {
+        "rms_dn16": 2.228629047237783,
+        "max_dn16": 44.945710046449676,
+        "linear_sha256": "14425ea2b79c5c96cb93bebef944003f96e41cd1cc76e6b6722db4a7c8d28799"
+      }
+    }
+  }
+}
