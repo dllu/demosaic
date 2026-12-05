@@ -96,10 +96,17 @@ def main():
         help="Train with differential Bayer registration and paired optical acquisitions",
     )
     p.add_argument("--benchmark-steps", type=int, default=0)
+    p.add_argument(
+        "--repeat-supervision",
+        action="store_true",
+        help="Separate coherent detail from independent sensor noise",
+    )
     p.add_argument("--until", type=int, help="Stop after saving this optimizer step for a handoff")
     a = p.parse_args()
     if a.measured_geometry and not a.long_context:
         p.error("--measured-geometry requires --long-context")
+    if a.repeat_supervision and (not a.measured_geometry or a.batch % 4):
+        p.error("--repeat-supervision requires --measured-geometry and a batch divisible by four")
     if a.until is not None and not (1 <= a.until <= a.steps):
         p.error("--until must be within the scheduled training budget")
     out = a.out
@@ -154,9 +161,15 @@ def main():
     if a.measured_geometry:
         from fit_unified_lens import pair_loss
         from unified_wide_training import teacher_residual_loss
+    if a.repeat_supervision:
+        from unified_repeat_training import draw_repeats, repeat_loss
     tick = time.monotonic()
     for i in range(start, a.steps):
-        seed = i + (6718421 if a.measured_geometry else 109223)
+        seed = (
+            i
+            + (6718421 if a.measured_geometry else 109223)
+            + (851299 if a.repeat_supervision else 0)
+        )
         g = torch.Generator(device="cuda").manual_seed(seed)
         rng = np.random.default_rng(seed)
         kind = (
@@ -191,7 +204,10 @@ def main():
                 "flat",
             )[cycle]
         wide_photo = a.measured_geometry and cycle in (3, 9)
-        if a.long_context and (kind in ("materials", "flat", "teacher") or wide_photo):
+        repeated = a.repeat_supervision and cycle in (2, 3, 7, 8, 9, 11)
+        if repeated:
+            b = draw_repeats(pool, i, a.batch, rng, g, kind)
+        elif a.long_context and (kind in ("materials", "flat", "teacher") or wide_photo):
             kind = "native" if kind == "teacher" else kind
             b = draw_wide(pool, i, a.batch, rng, g, kind)
         elif kind == "materials":
@@ -216,6 +232,8 @@ def main():
             b["teacher"] = teach(mentors["optical" if optical else "quality"], b, optical=optical)
         z, aux = predict(model, b)
         loss = objective(z, aux, b, i, a.steps)
+        if repeated:
+            loss = loss + 1.1 * repeat_loss(z, b, materials=kind == "materials")
         if a.measured_geometry and "teacher" in b:
             loss = loss + 1.5 * teacher_residual_loss(z, b)
         if a.measured_geometry and cycle == 6:
@@ -311,6 +329,8 @@ def main():
             if a.measured_geometry:
                 experiment = "unified-physics-geometry-v5"
                 geometry = {"blind_geometry": "bayer-gradients"}
+            if a.repeat_supervision:
+                experiment = "unified-physics-repeats-v6"
             rec = dict(
                 experiment=experiment,
                 **geometry,

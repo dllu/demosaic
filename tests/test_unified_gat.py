@@ -236,3 +236,19 @@ def test_blind_bayer_registration_recovers_opposing_color_shifts_for_every_layou
     assert (truth - mean).abs().amax() < 0.45
     flat = torch.as_tensor([0.18, 0.40, 0.62]).reshape(1, 3, 1, 1).expand(4, 3, 40, 56)
     assert measured_color_flow(mosaic(flat, colors), colors, 0.01).abs().amax() < 1e-6
+
+
+def test_independent_physical_repeats_share_latent_image_but_not_sensor_noise():
+    from unified_repeat_training import repeat_loss, repeat_materials
+
+    rng = torch.Generator().manual_seed(36109)
+    scene = torch.randint(65536, (2, 96, 96, 3), generator=rng)
+    b = repeat_materials(scene, 80, rng, (0.002, 0.000001))
+    for k in ("colors", "wb", "truth_field", "sigma", "target"):
+        torch.testing.assert_close(b[k][::2], b[k][1::2], rtol=0, atol=0)
+    assert (b["raw"][::2] - b["raw"][1::2]).abs().mean() > 1e-4
+    truth = signed_gat(b["target"], b["shot"], b["read"])
+    baseline = repeat_loss(truth, b, materials=True)
+    faulty = truth.clone()
+    faulty[::2] += 0.015
+    assert baseline < 1e-8 and repeat_loss(faulty, b, materials=True) > baseline + 0.01

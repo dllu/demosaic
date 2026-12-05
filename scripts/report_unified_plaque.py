@@ -21,6 +21,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("label")
     parser.add_argument("output", type=Path)
+    parser.add_argument("--readme", action="store_true", help="Also render the native README crop")
     args = parser.parse_args()
     args.output.mkdir(exist_ok=True, parents=True)
     source = Path("docs/comparisons/celebration/metrics.json")
@@ -134,6 +135,33 @@ def main():
         "edges": edges,
         "png_sha256": sha(args.output / "plaque.png"),
     }
+    if args.readme:
+        direct = CACHE / "runs/direct-ca-v1-release"
+        direct_receipt = json.loads((direct / "receipt.json").read_text())
+        direct_case = direct_receipt["cases"][key]
+        assert (
+            direct_receipt["registry_sha256"] == sha(REGISTRY)
+            and direct_case["sensor_xywh"] == case["sensor_xywh"]
+            and direct_case["display_ev"] == case["display_ev"]
+            and direct_case["noise"] == case["noise"]
+        )
+        panels["Direct CA"] = Image.open(
+            checked(direct / key / "restored.png", direct_case["png_sha256"])
+        )
+        # Same sensor coordinates as the original README board, cropped without resampling.
+        left, top, width, height = 8944, 3567, 146, 78
+        box = (left - x, top - y, left - x + width, top - y + height)
+        names = ("Quality + EXIF CA", "Direct CA", "Unified GAT", "Camera JPEG")
+        preview = args.output / "readme-plaque.png"
+        board(
+            preview,
+            [("DSCF3689   native pixels   RAW +2 EV", [(n, panels[n].crop(box)) for n in names])],
+        )
+        record["readme"] = {
+            "sha256": sha(preview),
+            "sensor_xywh": [left, top, width, height],
+            "direct_ca_sha256": direct_receipt["checkpoint_sha256"],
+        }
     (args.output / "plaque-profiles.json").write_text(
         json.dumps(record, indent=2, allow_nan=False) + "\n"
     )

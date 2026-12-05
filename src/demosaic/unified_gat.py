@@ -117,6 +117,7 @@ class UnifiedGAT(nn.Module):
         lens_offsets=None,
         prior_present=None,
         blur_sigma=None,
+        normalization_scale=None,
         return_gat=False,
         return_aux=False,
     ):
@@ -169,6 +170,8 @@ class UnifiedGAT(nn.Module):
             else:
                 offset = torch.zeros_like(noise)
                 span = torch.ones_like(noise)
+            if normalization_scale is not None:
+                span = span * batch_value(normalization_scale)
 
             def planes(v):
                 return v.expand(-1, -1, h, w)

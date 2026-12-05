@@ -42,6 +42,7 @@ def predict(model, b):
             lens_offsets=b["field"],
             prior_present=b["available"],
             blur_sigma=b["blur_prior"],
+            normalization_scale=b.get("normalization_scale"),
             return_gat=True,
             return_aux=True,
         )
