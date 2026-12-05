@@ -73,10 +73,14 @@ def loss_for(
     coupled_factorial=False,
     sensor_tails=None,
     repeat_photos=False,
+    color_interventions=False,
+    teacher_risk=False,
+    domain_step=None,
 ):
-    cycle = SCHEDULE[i % len(SCHEDULE)]
+    slot = i if domain_step is None else domain_step
+    cycle = SCHEDULE[slot % len(SCHEDULE)]
     # Alternate at the same within-cycle positions so both noise laws cover the same materials.
-    coupled = coupled_factorial and cycle == "factorial" and (i // len(SCHEDULE)) % 2 == 0
+    coupled = coupled_factorial and cycle == "factorial" and (slot // len(SCHEDULE)) % 2 == 0
     if coupled:
         from coupled_sensor_training import coupled_observation
 
@@ -85,9 +89,14 @@ def loss_for(
         )
     if sensor_tails is not None:
         sensor_tails.apply(b, gen)
-    calibrate_adc(b, gen, repeated=repeat_photos, states=4 if cycle == "factorial" else 1)
+    calibrate_adc(
+        b,
+        gen,
+        repeated=repeat_photos,
+        states=4 if cycle == "factorial" else 2 if b.get("optical_pair") else 1,
+    )
     paired = cycle == "paired"
-    blind_pair = paired and registered_blind and (i // 5) % 2 == 1
+    blind_pair = paired and registered_blind and (slot // 5) % 2 == 1
     if paired and not blind_pair:
         # Unlabeled paired RGB sites cannot supervise optics. Condition on camera-plane
         # measurements; no learned flow or PSF correction is applied on this training call.
@@ -120,6 +129,10 @@ def loss_for(
             loss += 0.5 * F.smooth_l1_loss(aux["field"], b["truth_field"], beta=0.3)
     else:
         loss = objective(z, aux, b, i, 0) + 0.55 * highlight_loss(z, b)
+        if b.get("optical_pair"):
+            from paired_optical_training import optical_pair_risk
+
+            loss += 2 * optical_pair_risk(z, b)
         if repeat_photos:
             from training_photo_risk import repeat_risk
 
@@ -130,11 +143,22 @@ def loss_for(
                 from coupled_sensor_training import intervention_loss
 
                 loss += 2 * intervention_loss(z, b)
+                if color_interventions:
+                    from coupled_sensor_training import chromatic_transfer_loss
+
+                    loss += 2 * chromatic_transfer_loss(z, b)
         if cycle == "flat":
             loss = loss + 1.25 * flat_chroma(z, b)
-    if cycle in ("paired", "photo", "optical", "factorial") and i % 3 == 0:
+    distill = cycle in ("paired", "photo", "optical", "factorial") and i % 3 == 0
+    compare = teacher_risk and cycle in ("paired", "photo", "camera", "optical")
+    if distill or compare:
         opt = cycle in ("optical", "factorial")
         teacher = teach(mentors["optical" if opt else "quality"], b, optical=opt)
+    if compare:
+        from training_photo_risk import relative_reconstruction_risk
+
+        loss += 3 * relative_reconstruction_risk(z, teacher, b)
+    if distill:
         teacher = signed_gat(teacher, b["shot"], b["read"])
         diff = (z - teacher)[..., 8:-8, 8:-8]
         scale = 0.004 + 0.24 * b["shot"].sqrt()
@@ -148,11 +172,51 @@ def loss_for(
     return loss
 
 
+def optical_parameter_group(optimizer, model, ratio):
+    # Large physical parameter changes are measured in pixels or log optical gain.
+    # Their step size can differ from the convolution weights in the same decoder.
+    special = {id(p) for p in model.spectral_coordinates.parameters()}
+    special.update((id(model.lens.displacement_gain), id(model.lens.log_blur_gain)))
+    group = optimizer.param_groups[0]
+    base, physical = [], []
+    for param in group["params"]:
+        (physical if id(param) in special else base).append(param)
+    if len(physical) != len(special):
+        raise ValueError("Missing physical coefficients in optimizer")
+    group["params"] = base
+    optimizer.add_param_group({"params": physical, "lr": group["lr"] * ratio})
+
+
+def training_slot(step, accumulation_index, ordinary_batches):
+    """Pair the original schedule with an independent ordinary-photo or camera draw."""
+    if not ordinary_batches or accumulation_index % 2 == 0:
+        return step
+    # Use disjoint shard positions and cycle through domains independently of the main draw.
+    slots = (1, 0, 2, 6, 5, 9, 7, 13)
+    return (8191 + step // len(slots)) * len(SCHEDULE) + slots[step % len(slots)]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("out", type=Path)
     ap.add_argument("--steps", type=int, default=120000)
     ap.add_argument("--until", type=int)
+    ap.add_argument(
+        "--paired-optics",
+        action="store_true",
+        help="Expose one latent photographic crop to ideal and aberrated optics before Bayer integration",
+    )
+    ap.add_argument(
+        "--ordinary-batches",
+        action="store_true",
+        help="Use half of every effective batch for independent ordinary photo and camera risk",
+    )
+    ap.add_argument(
+        "--optics-lr-ratio",
+        type=float,
+        default=1,
+        help="Relative AdamW rate for lens calibration and measured carrier parameters",
+    )
     ap.add_argument("--benchmark", type=int)
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--microbatch", type=int, default=8)
@@ -228,6 +292,16 @@ def main():
         help="Train on independent sensor repeats of ordinary photographs with camera-linear and rendered risk",
     )
     ap.add_argument(
+        "--color-interventions",
+        action="store_true",
+        help="Train signed cross-channel responses on independently colored finite materials",
+    )
+    ap.add_argument(
+        "--teacher-risk",
+        action="store_true",
+        help="Emphasize local exact or masked CFA target error relative to the matched teacher",
+    )
+    ap.add_argument(
         "--material-context",
         type=int,
         help="Native field size of one of the two finite-material batches in each cycle",
@@ -253,6 +327,16 @@ def main():
     a = ap.parse_args()
     if a.material_context is not None and (a.material_context < a.tile or a.material_context % 16):
         ap.error("Material context must be a multiple of 16 and at least the ordinary patch size")
+    if a.color_interventions and not a.coupled_factorial:
+        ap.error("--color-interventions requires --coupled-factorial")
+    if a.ordinary_batches and (a.batch // a.microbatch) % 2:
+        ap.error("Ordinary batches require an even number of accumulation steps")
+    if not (1 <= a.optics_lr_ratio <= 200) or (
+        a.optics_lr_ratio != 1 and not (a.warm_camera and a.coherent_coordinates)
+    ):
+        ap.error("Optics LR scaling requires the camera donor with registered spectral coordinates")
+    if a.paired_optics and a.microbatch % 2:
+        ap.error("Paired optics requires an even microbatch")
     if a.repeat_photo_risk and a.microbatch % 2:
         ap.error("Independent photographic repeats require an even microbatch")
     if a.coherent_coordinates and not (a.warm_frame or a.warm_camera):
@@ -440,6 +524,24 @@ def main():
             binding["sources"][filename] = sha(model_source / filename)
     if a.material_context is not None:
         binding["material_context"] = a.material_context
+    if a.ordinary_batches:
+        binding["ordinary_batches"] = True
+    if a.optics_lr_ratio != 1:
+        binding["optics_lr_ratio"] = a.optics_lr_ratio
+    if a.paired_optics:
+        binding["paired_optics"] = True
+        for name in (
+            "paired_optical_training.py",
+            "coupled_sensor_training.py",
+            "unified_training_optics.py",
+        ):
+            binding["sources"][name] = sha(source / name)
+        binding["sources"]["ca_optics.py"] = sha(model_source / "ca_optics.py")
+    if a.teacher_risk:
+        binding["teacher_risk"] = True
+        binding["sources"]["training_photo_risk.py"] = sha(source / "training_photo_risk.py")
+    if a.color_interventions:
+        binding["color_interventions"] = True
     if a.repeat_photo_risk:
         binding["repeat_photo_risk"] = True
         binding["sources"]["training_photo_risk.py"] = sha(source / "training_photo_risk.py")
@@ -521,6 +623,12 @@ def main():
                 raise ValueError("Unexpected parent optimizer parameter ordering")
             indices.extend(range(old_count, len(params)))
         head.load_state_dict(state["head"])
+        if len(state["opt"]["param_groups"]) > 1:
+            if a.optics_lr_ratio == 1 or new_module:
+                raise ValueError(
+                    "Keep the optical parameter group when forking its optimizer state"
+                )
+            optical_parameter_group(opt, net, a.optics_lr_ratio)
         opt.load_state_dict(state["opt"])
         i0, elapsed, counts = state["step"], state["seconds"], state["counts"]
         if not continuing and (a.warm_frame or a.warm_camera):
@@ -529,6 +637,8 @@ def main():
             old_scale = state["binding"].get("spectral_step_ratio", 1.0)
             change_coordinates(net, ema, opt, a.spectral_step_ratio / old_scale)
         del state
+    if a.optics_lr_ratio != 1 and len(opt.param_groups) == 1:
+        optical_parameter_group(opt, net, a.optics_lr_ratio)
     if a.spectral_step_ratio != 1:
         from spectral_stem_training import condition_spectral_inputs
 
@@ -559,6 +669,8 @@ def main():
             * (0.01 + 0.99 * (1 + math.cos(math.pi * i / a.steps)) / 2)
         )
         opt.param_groups[0]["lr"] = lr
+        if a.optics_lr_ratio != 1:
+            opt.param_groups[1]["lr"] = lr * a.optics_lr_ratio
         opt.zero_grad(set_to_none=True)
         accumulation = a.batch // a.microbatch
         for j in range(accumulation):
@@ -567,20 +679,31 @@ def main():
             gen = torch.Generator(device="cuda").manual_seed(seed)
             rng = np.random.default_rng(seed)
             repeated = False
-            if multishot:
+            slot = training_slot(i, j, a.ordinary_batches)
+            is_pixelshift = multishot and slot == i
+            if is_pixelshift:
                 b = banks["pixelshift"].observation(a.microbatch, a.tile, gen, rng)
             else:
                 repeated = (
                     a.repeat_photo_risk
-                    and SCHEDULE[i % len(SCHEDULE)] == "photo"
-                    and (i // len(SCHEDULE)) % 2 == 0
+                    and SCHEDULE[slot % len(SCHEDULE)] == "photo"
+                    and (slot // len(SCHEDULE)) % 2 == 0
                 )
                 size = a.tile
-                if a.material_context is not None and i % len(SCHEDULE) == SCHEDULE.index(
+                if a.material_context is not None and slot % len(SCHEDULE) == SCHEDULE.index(
                     "factorial"
                 ):
                     size = a.material_context
-                b = draw(banks, i, a.microbatch // 2 if repeated else a.microbatch, size, gen, rng)
+                b = draw(
+                    banks,
+                    slot,
+                    a.microbatch // 2 if repeated else a.microbatch,
+                    size,
+                    gen,
+                    rng,
+                    separate_colors=a.color_interventions,
+                    paired_optics=a.paired_optics,
+                )
                 if repeated:
                     from training_photo_risk import repeat_photo
 
@@ -598,8 +721,13 @@ def main():
                 coupled_factorial=a.coupled_factorial,
                 sensor_tails=sensor_tails,
                 repeat_photos=repeated,
+                color_interventions=a.color_interventions,
+                teacher_risk=a.teacher_risk,
+                domain_step=slot,
             )
             (loss / accumulation).backward()
+            cycle = "pixelshift" if is_pixelshift else SCHEDULE[slot % len(SCHEDULE)]
+            counts[cycle] = counts.get(cycle, 0) + a.microbatch
         if a.spectral_step_ratio != 1:
             net.stem.weight.grad[:, 21:].div_(a.spectral_step_ratio)
         gnorm = torch.nn.utils.clip_grad_norm_(params, a.max_grad_norm, error_if_nonfinite=True)
@@ -614,7 +742,6 @@ def main():
             )
         step = i + 1
         cycle = "pixelshift" if multishot else SCHEDULE[i % len(SCHEDULE)]
-        counts[cycle] = counts.get(cycle, 0) + a.batch
         if step <= 20 or step % 50 == 0:
             print(
                 json.dumps(

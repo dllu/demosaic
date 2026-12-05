@@ -10,6 +10,40 @@ from unified_factorial_training import coherent_loss, factorial_materials
 from unified_frame_training import calibrate_adc
 
 
+def test_coupled_green_carrier_penalizes_false_signed_color_on_constant_red():
+    from coupled_sensor_training import chromatic_transfer_loss
+
+    torch.set_num_threads(2)
+    gt = torch.full((4, 3, 64, 64), 0.1)
+    signal = 0.02 * torch.cos(torch.arange(64) * 1.1)
+    gt[[1, 3], 1] += signal
+    zeros = torch.zeros(4)
+    batch = dict(target=gt, wb=torch.ones(4, 3), shot=zeros, read=zeros)
+    assert chromatic_transfer_loss(gt, batch) == 0
+    for sign in (1, -1):
+        wrong = gt.clone()
+        wrong[[1, 3], 0] += sign * signal
+        wrong.requires_grad_()
+        loss = chromatic_transfer_loss(wrong, batch)
+        assert loss > 0.1
+        loss.backward()
+        assert torch.isfinite(wrong.grad).all() and wrong.grad[:, 0].abs().max() > 0
+
+
+def test_teacher_risk_scores_only_registered_sites_on_real_pairs():
+    from training_photo_risk import relative_reconstruction_risk
+
+    truth = torch.zeros(2, 3, 64, 64)
+    valid = torch.zeros_like(truth, dtype=torch.bool)
+    valid[:, 1, ::2] = True
+    batch = dict(target=truth, mask=valid, shot=torch.zeros(2), read=torch.zeros(2))
+    wrong = torch.where(valid, 0.02, 4.0).requires_grad_()
+    loss = relative_reconstruction_risk(wrong, truth, batch)
+    assert loss > relative_reconstruction_risk(truth, truth, batch)
+    loss.backward()
+    assert wrong.grad[valid].abs().max() > 0 and wrong.grad[~valid].abs().max() == 0
+
+
 def test_factorial_detector_states_have_shared_optics_and_independent_noise():
     torch.set_num_threads(2)
     g = torch.Generator().manual_seed(8920)
@@ -41,3 +75,26 @@ def test_factorial_detector_states_have_shared_optics_and_independent_noise():
     assert loss > 0.001
     loss.backward()
     assert wrong.grad.isfinite().all() and wrong.grad.abs().max() > 0
+
+
+def test_optical_intervention_preserves_scene_and_native_ideal_measurement():
+    from demosaic.cfa import mosaic
+    from paired_optical_training import optical_pair, optical_pair_risk
+
+    torch.set_num_threads(2)
+    g = torch.Generator().manual_seed(352)
+    scene = torch.randint(0, 30000, (2, 124, 124, 3), generator=g)
+    b = optical_pair(scene, 48, g, 0.0, 0.0)
+    ideal, aberrated = b["target"].chunk(2)
+    assert torch.equal(ideal, aberrated)
+    assert torch.equal(mosaic(ideal, b["colors"][:2]).clamp_min(0), b["detector_expectation"][:2])
+    assert b["truth_field"][:2].count_nonzero() == 0 and b["sigma"][:2].count_nonzero() == 0
+    assert torch.equal(b["colors"][:2], b["colors"][2:])
+    assert optical_pair_risk(b["target"], b) == 0
+    wrong = b["target"].clone()
+    wrong[2:, 0, 20:24, 20:25] += 0.1
+    wrong.requires_grad_()
+    risk = optical_pair_risk(wrong, b)
+    risk.backward()
+    assert risk > 0 and wrong.grad[2:].abs().max() > 0
+    assert torch.isfinite(wrong.grad).all() and wrong.grad[:2].count_nonzero() == 0

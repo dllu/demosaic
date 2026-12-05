@@ -6,11 +6,11 @@ from torch.nn import functional as F
 from demosaic.unified_gat import signed_gat
 
 
-def coupled_observation(expectation, shot, read, generator):
-    """Each of the four exposures has the correct marginal and shares photons up to the lower rate."""
-    mean = expectation.reshape(4, -1, *expectation.shape[1:]).clamp_min(0)
-    shot = shot.reshape(4, -1, 1, 1, 1)[0]
-    read = read.reshape(4, -1, 1, 1, 1)[0]
+def coupled_observation(expectation, shot, read, generator, *, states=4):
+    """Each exposure has the correct marginal and shares photons up to the lower rate."""
+    mean = expectation.reshape(states, -1, *expectation.shape[1:]).clamp_min(0)
+    shot = shot.reshape(states, -1, 1, 1, 1)[0]
+    read = read.reshape(states, -1, 1, 1, 1)[0]
     rates, permutation = mean.sort(dim=0)
     increments = torch.cat((rates[:1], rates.diff(dim=0)), dim=0)
     photons = torch.poisson(increments / torch.where(shot > 0, shot, 1), generator=generator) * shot
@@ -66,3 +66,42 @@ def intervention_loss(z, batch):
             ).mean()
         )
     return torch.stack(losses).mean()
+
+
+def chromatic_transfer_loss(z, batch):
+    """Measure each output channel against the best observed carrier in its neighborhood."""
+    truth = batch["target"]
+    pred = signed_gat(z, batch["shot"], batch["read"], inverse=True)
+    wb = batch["wb"][:, :, None, None]
+    truth, pred = ((v * wb).reshape(4, -1, *v.shape[1:]) for v in (truth, pred))
+    count = len(truth[0])
+    wb = wb[:count]
+    variance = (
+        batch["shot"][:count, None, None, None] * wb * truth[0].clamp_min(0)
+        + batch["read"][:count, None, None, None] * wb.square()
+    )
+
+    def band(x):
+        return (x - F.avg_pool2d(x, 7, 1, 3, count_include_pad=False))[..., 8:-8, 8:-8]
+
+    def pool(x):
+        return F.avg_pool2d(x, 32, 16)
+
+    floor = pool(variance[..., 8:-8, 8:-8]) / 256 + (2 / 65535) ** 2
+    terms = []
+    for absent, present in ((0, 1), (2, 3), (0, 2), (1, 3)):
+        template = band(truth[present] - truth[absent])
+        error = band(pred[present] - pred[absent]) - template
+        power = pool(template.square())
+        relative_power = power / floor
+        best = relative_power.argmax(1, keepdim=True)
+        strength = relative_power.gather(1, best)
+        energy = (power + floor).gather(1, best)
+        # Select a reference per pooled cell, allowing different materials
+        # on either side of an occlusion. A constant red channel is supervised
+        # by a green or blue carrier even when its own template has zero energy.
+        cross = torch.stack([pool(error * t) for t in template.split(1, dim=1)], dim=1)
+        selected = cross.gather(1, best[:, :, None].expand(-1, -1, 3, -1, -1)).squeeze(1)
+        gain_error = selected / energy
+        terms.append((torch.log1p(4 * gain_error.square()) * strength / (1 + strength)).mean())
+    return torch.stack(terms).mean()

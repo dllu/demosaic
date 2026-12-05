@@ -1,6 +1,7 @@
-"""Build and measure the fixed-shape FP16 neural portion of the sensor NAF candidate."""
+"""Build and measure the fixed-shape FP16 neural backbone of a unified sensor restorer."""
 
 import argparse
+import copy
 import json
 import time
 from pathlib import Path
@@ -10,6 +11,7 @@ from torch import nn
 from torch.nn import functional as F
 
 from demosaic.trt_inference import Engine
+from demosaic.unified_frame import FrameUnifiedGAT, WindowAttention
 from demosaic.unified_inference import load_unified
 from demosaic.unified_naf import SensorNAF
 from fixed_qualitative import sha
@@ -74,6 +76,45 @@ class Graph(nn.Module):
         return self.model.neural(sites, bands, metadata)[0]
 
 
+class AttentionBackbone(nn.Module):
+    """Export just the hidden U-Net branch. The head, native skip and RGB tail stay FP32."""
+
+    def __init__(self, trunk, tile):
+        super().__init__()
+        self.down1, self.down2, self.down3 = trunk.m_down1, trunk.m_down2, trunk.m_down3
+        self.up1, self.up2, self.up3 = trunk.m_up1, trunk.m_up2, trunk.m_up3
+        self.residuals = nn.ModuleList(list(trunk.m_body.children())[:-1])
+        self.attention = StaticAttention(trunk.m_body.get_submodule("nonlocal"), tile // 8)
+
+    def forward(self, features):
+        x2 = self.down1(features)
+        x3 = self.down2(x2)
+        x4 = self.down3(x3).float()
+        y = x4
+        for block in self.residuals:
+            y = y + block.res(y.half()).float()
+        low = y.half()
+        y = y + (self.attention(low) - low).float()
+        return self.up1(self.up2(self.up3((y + x4).half()) + x3) + x2)
+
+
+def compare_frame_engine(trunk, engine, example):
+    rows = []
+    with torch.inference_mode(), torch.autocast("cuda", torch.float16):
+        for scale in (0.01, 0.25, 0.6):
+            x = torch.randn_like(example, device="cuda", dtype=torch.float32) * scale
+            native = trunk.hidden(x, None, None).float()
+            diff = engine(x.half())[0].float() - native
+            rms = diff.square().mean().sqrt().item()
+            signal = native.square().mean().sqrt().item()
+            if not (signal > 0 and rms / signal < 0.0035):
+                raise ValueError(f"Hidden engine failed native comparison at amplitude {scale}")
+            rows.append(
+                dict(std=scale, rms_trt=rms, native_rms=signal, max_trt=diff.abs().max().item())
+            )
+    return rows
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("directory", type=Path)
@@ -98,6 +139,12 @@ def main():
         model = load_unified(a.checkpoint, sha(a.checkpoint), device="cpu")[0]
     else:
         model = (PackedSensorNAF() if a.packed else SensorNAF()).eval()
+    frame = isinstance(model, FrameUnifiedGAT)
+    if frame and not isinstance(model.backbone.m_body._modules.get("nonlocal"), WindowAttention):
+        p.error("Only sensor-frame models with native window attention support this export")
+    if frame and a.e4m3:
+        p.error("E4M3 calibration is only supported on the sensor NAF graph")
+    stem = "hidden" if frame else "neural"
     identifier = dict(
         checkpoint=sha(a.checkpoint) if a.checkpoint else None,
         architecture=type(model).__name__,
@@ -112,36 +159,42 @@ def main():
     if identity.exists() and json.loads(identity.read_text()) != identifier:
         raise ValueError("The export directory belongs to another checkpoint or tile")
     if not identity.exists():
-        if a.checkpoint and any((out / n).exists() for n in ("neural.onnx", "neural.plan")):
+        if a.checkpoint and any((out / n).exists() for n in (stem + ".onnx", stem + ".plan")):
             raise ValueError("A preexisting unbound graph cannot be reused for trained weights")
         identity.write_text(json.dumps(identifier, indent=2) + "\n")
     t = a.tile
     if t < 128 or t % (128 if isinstance(model, PackedSensorNAF) else 64):
         p.error("Use an aligned window tile at least 128 pixels wide")
-    stride = 16 if isinstance(model, PackedSensorNAF) else 8
-    late = StaticAttention(model.attention, t // stride)
-    with torch.no_grad():
-        sample = torch.randn(1, 384, t // stride, t // stride)
-        # Compare nonzero readouts even for initialization-only compute profiles.
-        old = model.attention.project.weight.detach().clone()
-        nn.init.normal_(model.attention.project.weight, std=0.01)
-        torch.testing.assert_close(late(sample), model.attention(sample), atol=3e-6, rtol=1e-5)
-        model.attention.project.weight.copy_(old)
-    model.attention = late
-    network = Graph(model).eval().half()
-    inputs = (
-        torch.zeros(1, 39, t, t, dtype=torch.float16),
-        torch.zeros(1, 9, t, t, dtype=torch.float16),
-        torch.zeros(1, 16, dtype=torch.float16),
-    )
-    onnx = out / "neural.onnx"
+    if frame:
+        network = AttentionBackbone(copy.deepcopy(model.backbone), t).eval().half()
+        inputs = (torch.zeros(1, 64, t, t, dtype=torch.float16),)
+        names, output = ("features",), "hidden"
+    else:
+        stride = 16 if isinstance(model, PackedSensorNAF) else 8
+        late = StaticAttention(model.attention, t // stride)
+        with torch.no_grad():
+            sample = torch.randn(1, 384, t // stride, t // stride)
+            # Compare nonzero readouts even for initialization-only compute profiles.
+            old = model.attention.project.weight.detach().clone()
+            nn.init.normal_(model.attention.project.weight, std=0.01)
+            torch.testing.assert_close(late(sample), model.attention(sample), atol=3e-6, rtol=1e-5)
+            model.attention.project.weight.copy_(old)
+        model.attention = late
+        network = Graph(model).eval().half()
+        inputs = (
+            torch.zeros(1, 39, t, t, dtype=torch.float16),
+            torch.zeros(1, 9, t, t, dtype=torch.float16),
+            torch.zeros(1, 16, dtype=torch.float16),
+        )
+        names, output = ("sites", "bands", "metadata"), "prediction"
+    onnx = out / (stem + ".onnx")
     if not onnx.exists():
         torch.onnx.export(
             network,
             inputs,
             str(onnx),
-            input_names=["sites", "bands", "metadata"],
-            output_names=["prediction"],
+            input_names=list(names),
+            output_names=[output],
             opset_version=19 if a.e4m3 else 17,
             dynamo=False,
             do_constant_folding=True,
@@ -151,7 +204,7 @@ def main():
     import tensorrt as trt
 
     logger = trt.Logger(trt.Logger.WARNING)
-    plan = out / "neural.plan"
+    plan = out / (stem + ".plan")
     if not plan.exists():
         builder = trt.Builder(logger)
         flags = 1 << int(trt.NetworkDefinitionCreationFlag.STRONGLY_TYPED)
@@ -169,7 +222,6 @@ def main():
     if a.build_only:
         return
     runtime = trt.Runtime(logger)
-    names = ("sites", "bands", "metadata")
     with torch.inference_mode():
         x = tuple(torch.randn_like(i, device="cuda") * 0.25 for i in inputs)
         y = network.cuda()(*x)
@@ -180,7 +232,7 @@ def main():
             t,
             1,
             names,
-            [("prediction", torch.float16)],
+            [(output, torch.float16)],
             input_dtype=torch.float16,
         )
         pred = runner(*x)[0]
@@ -204,6 +256,8 @@ def main():
             finite=bool(pred.isfinite().all()),
             rms_error=float((pred.float() - y).square().mean().sqrt()),
         )
+        if frame:
+            rec["comparisons"] = compare_frame_engine(model.backbone.cuda(), runner, inputs[0])
         if a.e4m3:
             rec["e4m3_calibration"] = sha(a.e4m3)
         (out / "benchmark.json").write_text(json.dumps(rec, indent=2) + "\n")

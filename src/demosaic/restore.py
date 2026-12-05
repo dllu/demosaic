@@ -49,7 +49,7 @@ def parser():
         type=Path,
         help="Use a compatible trained Spectral CA checkpoint and record its SHA256",
     )
-    infer.add_argument("--unified-engine-dir", type=Path, help="Use a local checkpoint-bound sensor NAF TensorRT export")
+    infer.add_argument("--unified-engine-dir", type=Path, help="Use a local checkpoint-bound unified TensorRT export")
     infer.add_argument(
         "--spectral-engine-dir",
         type=Path,

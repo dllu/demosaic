@@ -96,7 +96,7 @@ SCHEDULE = (
 )
 
 
-def draw(banks, i, n, size, gen, rng):
+def draw(banks, i, n, size, gen, rng, *, separate_colors=False, paired_optics=False):
     kind = SCHEDULE[i % len(SCHEDULE)]
     # Condense to this domain's sequence so every domain actually traverses its shards.
     j = i // len(SCHEDULE) * SCHEDULE.count(kind) + SCHEDULE[: i % len(SCHEDULE)].count(kind)
@@ -136,10 +136,18 @@ def draw(banks, i, n, size, gen, rng):
             obs.new_full((n,), read),
             "native",
         )
+    if kind == "optical" and paired_optics:
+        from paired_optical_training import optical_pair
+
+        photo = banks["photo"].batch(i, n // 2, rng)["photo"].int()
+        photo = photo.rot90(int(rng.integers(4)), (1, 2))
+        return optical_pair(photo, size, gen, shot, read)
     photo = banks["photo"].batch(i, n // 4 if kind == "factorial" else n, rng)["photo"].int()
     photo = photo.rot90(int(rng.integers(4)), (1, 2))
     if kind == "factorial":
-        return factorial_materials(photo, size, gen, PROFILES[int(rng.integers(3, 8))])
+        return factorial_materials(
+            photo, size, gen, PROFILES[int(rng.integers(3, 8))], separate_colors=separate_colors
+        )
     if kind == "lamp":
         return night_highlight_batch(photo, gen, rng)
     warp, field, known, truth = training_lens(n, size, gen, device=photo.device, return_truth=True)

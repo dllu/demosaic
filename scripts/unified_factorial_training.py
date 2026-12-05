@@ -10,7 +10,7 @@ from demosaic.ca_optics import optical_blur
 from unified_training_optics import training_lens
 
 
-def factorial_materials(scene, size, g, noise):
+def factorial_materials(scene, size, g, noise, *, separate_colors=False):
     base, wire, first, second, wb, inv = materials(
         scene, size, g, noise, natural_reflectance=True, return_layers=True
     )
@@ -32,8 +32,23 @@ def factorial_materials(scene, size, g, noise):
         return opacity * torch.where(draw(1, 1) < 0.55, mask, 1)[:, None]
 
     first, second = opening(first), opening(second)
-    one, two = torch.lerp(base, wire, first), torch.lerp(base, wire, second)
-    images = [base, one, two, torch.lerp(one, wire, second)]
+    second_wire = wire
+    if separate_colors:
+        # Sample the second material's reflected spectrum in linear scene RGB.
+        # The camera's positive mixing matrix and WB give the actual sensor
+        # responses. Different paints can have opposite contrast in R and G.
+        patch = F.adaptive_avg_pool2d(scene.permute(0, 3, 1, 2).float(), 4)
+        locations = torch.randint(16, (n,), device=dev, generator=g)
+        reflectance = patch.flatten(2)[torch.arange(n, device=dev), :, locations]
+        reflectance = reflectance / reflectance.mean(1, keepdim=True).clamp_min(1)
+        mixing = 2 ** (4 * (draw(3) - 0.5))
+        reflectance = torch.where(draw(1) < 0.5, reflectance, mixing)
+        sensor_color = (inv @ reflectance[:, :, None]).squeeze(2) / wb
+        sensor_color = sensor_color / sensor_color.mean(1, keepdim=True).clamp_min(1e-6)
+        painted = wire.mean(1, keepdim=True) * sensor_color[:, :, None, None]
+        second_wire = torch.where(draw(1, 1, 1) < 0.5, painted, wire)
+    one, two = torch.lerp(base, wire, first), torch.lerp(base, second_wire, second)
+    images = [base, one, two, torch.lerp(one, second_wire, second)]
     warp, prior, known, truth = training_lens(n, size, g, device=dev, return_truth=True)
     sigma = (0.16 + 1.5 * draw(1)) * (0.82 + 0.36 * draw(3))
     psf = torch.where(draw(1) < 0.55, sigma * (0.8 + 0.4 * draw(1)), -1)

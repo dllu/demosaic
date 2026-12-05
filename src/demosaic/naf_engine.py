@@ -1,7 +1,8 @@
-"""Load a validated, fixed-shape sensor NAF TensorRT backbone from its export directory."""
+"""Load a validated, fixed-shape unified TensorRT backbone from its export directory."""
 
 import hashlib
 import json
+import math
 
 import torch
 
@@ -11,25 +12,44 @@ from .trt_inference import Engine
 def load_naf_engine(directory, model, state, policy):
     import tensorrt as trt
 
+    from .unified_frame import FrameUnifiedGAT, WindowAttention
     from .unified_naf import SensorNAF
 
-    if not isinstance(model, SensorNAF) or policy["device"] != "cuda":
-        raise ValueError("A CUDA sensor NAF checkpoint is required for this TensorRT engine")
+    if policy["device"] != "cuda":
+        raise ValueError("A unified TensorRT engine requires CUDA")
+    frame = isinstance(model, FrameUnifiedGAT) and isinstance(
+        model.backbone.m_body._modules.get("nonlocal"), WindowAttention
+    )
+    if not (frame or isinstance(model, SensorNAF)):
+        raise ValueError("TensorRT export requires a sensor NAF or sensor-frame attention backbone")
     report = json.loads((directory / "benchmark.json").read_text())
     runtime_device = torch.device("cuda", torch.cuda.current_device())
-    blob = (directory / "neural.plan").read_bytes()
+    tile = report["tile"]
+    if not isinstance(tile, int) or tile < 128 or tile % 64:
+        raise ValueError("Invalid tile size for the static attention engine")
+    if frame:
+        comparisons = report.get("comparisons", [])
+        # Bind the numerical check to the actual mixed-precision PyTorch trunk.
+        valid = len(comparisons) >= 3 and all(
+            math.isfinite(v["native_rms"])
+            and v["native_rms"] > 0
+            and 0 <= v["rms_trt"] / v["native_rms"] < 0.0035
+            for v in comparisons
+        )
+    else:
+        valid = report.get("finite", False)
+    blob = (directory / ("hidden.plan" if frame else "neural.plan")).read_bytes()
     if (
         report["checkpoint"] != state["loaded_sha256"]
         or report["architecture"] != type(model).__name__
         or report["engine_sha256"] != hashlib.sha256(blob).hexdigest()
         or report["device"] != torch.cuda.get_device_name(runtime_device)
         or report["trt_version"] != trt.__version__
-        or not report["finite"]
+        or not valid
     ):
         raise ValueError(
             "TensorRT export differs from its checkpoint, runtime or validation record"
         )
-    tile = report["tile"]
     rt = trt.Runtime(trt.Logger(trt.Logger.WARNING))
     model.neural_engine = Engine(
         rt,
@@ -37,10 +57,12 @@ def load_naf_engine(directory, model, state, policy):
         runtime_device,
         tile,
         1,
-        ("sites", "bands", "metadata"),
-        [("prediction", torch.float16)],
+        ("features",) if frame else ("sites", "bands", "metadata"),
+        [("hidden" if frame else "prediction", torch.float16)],
         input_dtype=torch.float16,
     )
+    if frame:
+        model.backbone.hidden_engine = model.neural_engine
     model.trt_stream = torch.cuda.Stream(device=runtime_device)
     policy.update(tile=tile, overlap=64, batch_size=1)
     return report["engine_sha256"]

@@ -69,7 +69,7 @@ def test_spectral_phase_on_independent_colored_sublattices():
 def test_noise_anchor_preserves_adc_and_suppresses_spatially_white_noise():
     from demosaic.noise_anchor import NoiseAnchor
 
-    model = NoiseAnchor()
+    model = NoiseAnchor().to(memory_format=torch.channels_last)
     generator = torch.Generator().manual_seed(9115)
     rgb = torch.randn(2, 3, 64, 64, generator=generator) * 0.02 + 0.25
     noise = torch.tensor([0.0, 0.025]).reshape(2, 1, 1, 1)

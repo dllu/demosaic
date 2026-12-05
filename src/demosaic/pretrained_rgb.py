@@ -71,6 +71,7 @@ class RgbRestorationTrunk(nn.Module):
     def __init__(self, *, hidden_autocast=False, middle_skip_fp32=False, retained_blocks=None):
         super().__init__()
         self.trt_engine = None
+        self.hidden_engine = None
         self.fast_output_rgb = None
         self.hidden_autocast = hidden_autocast
         self.middle_skip_fp32 = middle_skip_fp32
@@ -150,6 +151,14 @@ class RgbRestorationTrunk(nn.Module):
             # Keep the original FP32 head for the final native skip. Only the
             # hidden encoder branch follows the active CNN autocast dtype.
             hidden = hidden.to(torch.get_autocast_dtype(x1.device.type))
+        if (
+            self.hidden_engine is not None
+            and not self.training
+            and middle_offset is None
+            and encoder_offsets is None
+            and self.hidden_engine.accepts(hidden)
+        ):
+            return self.hidden_engine(hidden)[0]
         x2 = self.m_down1(hidden)
         if encoder_offsets is not None:
             # Keep the same hidden/skip dtype as the no-context control. In

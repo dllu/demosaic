@@ -31,7 +31,7 @@ class NoiseAnchor(nn.Module):
         variance = torch.stack(
             [(a - b).square().sum((0, 2, 3)) / 4 for a, b in zip(bands, bands[1:])]
         )
-        self.register_buffer("band_variance", variance[:, None, :, None, None], persistent=False)
+        self.register_buffer("band_variance", variance, persistent=False)
 
     def forward(self, anchor, noise):
         bands = levels(anchor)
@@ -39,7 +39,7 @@ class NoiseAnchor(nn.Module):
         for i, width in enumerate((9, 15, 27)):
             residual = bands[i] - bands[i + 1]
             energy = local_mean(residual.square(), width)
-            variance = self.band_variance[i] * noise.square()
+            variance = self.band_variance[i].view(1, 3, 1, 1) * noise.square()
             gain = (1 - variance / energy.clamp_min(1e-12)).clamp(0, 1)
             base = base + residual * gain
         # Preserve the exact deterministic anchor at zero noise.

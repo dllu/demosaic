@@ -25,7 +25,10 @@ class SensorTailCalibration:
 
     def apply(self, batch, generator):
         domain = batch["domain"]
-        if domain == "factorial":
+        if batch.get("optical_pair"):
+            mean = batch["detector_expectation"]
+            states = 2
+        elif domain == "factorial":
             mean = batch["detector_expectation"]
             states = 4
         elif domain in ("photo", "native", "flat"):

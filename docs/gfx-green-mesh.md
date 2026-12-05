@@ -9,6 +9,7 @@
 
 | Review | Relevant outcome |
 | --- | --- |
+| [Wide spectral input and learned proximal update](comparisons/unified-frame/carrier-and-proximal.md) | The 500-update spectral model reaches 60.0/54.8% of ISO 100 contrast in the right cab and 50.3/40.9% on the left. The [2.5k camera projection](results/camera-stem-2500/cab.png) leaves only 3/5% and 12/11% nominal contrast. The 7.5k proximal model retains granular color noise and dark specks. [Spectral crop](results/linear-spectrum-500/cab.png) · [Proximal crop](results/prox-only-7500/cab.png) |
 | [Coupled attention at 2.5k](comparisons/unified-frame/native-attention.md#matched-camera-noise-training) | The left cab loses both wire directions under nominal conditioning. The right shows predominantly one. [Both priors and camera JPEGs](results/native-frame-coupled-host-2500/cab.png) |
 | [Packed sensor 7.5k and learned update at 5.5k](comparisons/unified-frame/native-sensor.md#what-the-learned-detector-update-preserves) | The learned update reduces speck depth. Both forks still lose crossings under grain on both cab crops. [Both priors and camera JPEGs](results/packed-parent-7500/cab.png) |
 | [Native attention warm start, 2,500 updates](comparisons/unified-frame/native-attention.md) | Left 5.4/3.4% and right 46.3/12.1% under nominal ISO 6400. The post remains clear while most left intersections disappear. |
