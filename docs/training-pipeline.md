@@ -8,7 +8,10 @@ Both networks trained for 100,000 updates with 16 targets per update. About half
 
 The 32.95M unified model starts from transferred DRUNet weights and fits its signed-GAT sensor input and residual output to teacher observations. All layers then train together. The optical simulator warps red and blue before Bayer sampling, integrates finite pixel area, varies channel blur and applies Poisson–Gaussian noise and ADC clipping. A censored detector likelihood supervises clipped observations. Registered camera pairs use their measured-site validity masks. [Original training and comparisons](comparisons/unified-physics/README.md)
 
-The sensor-frame DRUNet takes its backbone from the wide-context endpoint and its lens encoder from the measured-geometry endpoint. All weights are trainable. Native crops traverse the shuffled source bank in order. Other updates include training photographs under a shared simulated radial lens, dark scenes with finite lights and channel-specific clipping, measured camera pairs, and independent sensor reads of finite materials. [64,000-update schedule and evaluation plan](comparisons/unified-frame/README.md)
+The sensor-frame DRUNet takes its backbone from the wide-context endpoint and its lens encoder from the measured-geometry endpoint. All weights are trainable. Native crops traverse the shuffled source bank in order. Other updates include training photographs under a shared simulated radial lens, dark scenes with finite lights and channel-specific clipping, measured camera pairs, and independent sensor reads of finite materials. [64,000-update attention training and evaluation](comparisons/unified-frame/README.md)
+
+The matched bottleneck comparison transfers shared raw parameters, EMA parameters and Adam moments at update 33,000. The remaining 31,000 updates use identical source draws, simulated lenses, noise, teacher and learning-rate schedules. A green-phase cross-spectrum projection takes the place of the stride-eight attention layer. Both endpoints have one restoration decoder. A separate 9k-to-13k control changes the training exposures to four independently read combinations of two finite materials. [Transfer and sensor-frequency comparison](comparisons/unified-frame/spectrum.md) · [Independent material control](comparisons/unified-frame/factorial.md)
+
 
 ## Other prepared research cohorts
 

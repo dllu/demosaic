@@ -41,3 +41,34 @@ Across four native IFC sky regions, the green-relative chroma RMS between 4- and
 On the canonical panels, the equal-step unmodified model scores 36.511, 53.772 and 53.068 dB on photographs, known cameras and unseen cameras. The material branch scores 36.490, 53.327 and 52.958 dB. The source-paired measurements favor the original training mixture on all three means. [Paired photographs and camera scenes](../../results/unified-frame-factorial-v8/paired-primary.json) · [PSNR history](../../performance-history.md)
 
 In the six registered sign regions, the JPEG-aligned luminance detail increases most on the date (+23.9%) and shields (+19.7%) relative to Quality with the same geometric CA prior. The gold lettering gains 13.7%, white rim 12.3% and wreath 10.8%. All methods use the same regional masks and camera transform. [Matched-detail measurements](../../results/unified-frame-factorial-v8/plaque-detail.json)
+
+## Equal-step results
+
+Across 96 synthetic wire tests, the intervention increases intact response by 10.20 percentage points against its unmodified continuation. It also increases false signal inside a gap by 1.26 points and smooth-background RMS error by 0.53 DN16. On the real cab it helps one right-hand direction more than the other. These results favor retaining the shared training baseline for broader reconstruction. All three noise evaluations below used the same GB10 sensor observations. We compared every observation hash across checkpoints, covering all 9,216 noisy exposures. The independent A100 control evaluations use the same source plan with device-specific noise draws. [Paired source results and bootstrap intervals](../../results/unified-frame-factorial-v8/matched-training.json) · [9k matched reads](../../results/unified-frame-factorial-v8/controls/parent-9000/matched-snr.json) · [13k control matched reads](../../results/unified-frame-factorial-v8/controls/continuation-13000/matched-snr.json)
+
+| Checkpoint | 427 photos / known / unseen cameras (dB) | 128 optical photos (linear dB) | Total SNR Δ vs Quality, low / middle / high (dB) | 1× / 2.5× / 6× headroom (dB) |
+|---|---|---|---|---|
+| Quality | 37.247 / 54.337 / 53.978 | 34.55 | Reference | 42.04 / 42.17 / 41.28 |
+| Parent at 9,000 | 36.442 / 53.477 / 53.250 | 36.66 | -1.23 / -0.80 / -0.58 | 40.86 / 40.57 / 39.70 |
+| Unmodified at 13,000 | 36.511 / 53.772 / 53.068 | 36.82 | -1.17 / -0.77 / -0.55 | 40.98 / 40.63 / 39.76 |
+| Finite materials at 13,000 | 36.490 / 53.327 / 52.958 | 36.87 | -1.30 / -0.82 / -0.56 | 40.93 / 40.64 / 39.71 |
+
+| Checkpoint | Nominal left (%) | Nominal right (%) | Station-fit left (%) | Station-fit right (%) |
+|---|---|---|---|---|
+| Quality | 6.0 / 7.6 | 18.8 / 12.4 | 15.0 / 16.6 | 24.3 / 19.9 |
+| Optical Joint | 76.9 / 65.5 | 68.9 / 72.5 | 69.1 / 56.6 | 68.3 / 69.6 |
+| Parent at 9,000 | 3.7 / 4.5 | 31.3 / 18.0 | 18.2 / 19.4 | 45.9 / 32.6 |
+| Unmodified at 13,000 | 1.8 / 2.4 | 22.7 / 14.7 | 11.8 / 11.3 | 47.4 / 31.5 |
+| Finite materials at 13,000 | 3.0 / 3.0 | 28.3 / 11.5 | 17.2 / 16.4 | 60.1 / 36.5 |
+
+| Measurement | Parent at 9,000 | Unmodified at 13,000 | Finite materials at 13,000 | Material minus unmodified, mean [95% interval] |
+|---|---|---|---|---|
+| Intact wire response (%) | 29.40 | 27.21 | 37.41 | +10.20 [+7.74, +12.73] |
+| Spurious wire response inside a gap (%) | 2.39 | 1.93 | 3.19 | +1.26 [+0.77, +1.78] |
+| Smooth wire backdrop RMS error (DN16) | 5.80 | 5.69 | 6.21 | +0.53 [+0.47, +0.58] |
+| Flat / smooth green highpass (DN16) | 8.43 | 7.63 | 8.23 | +0.60 [+0.35, +0.83] |
+| Flat / smooth chroma highpass (DN16) | 8.69 | 7.83 | 8.23 | +0.39 [+0.25, +0.53] |
+| Absolute exterior transfer on photographic material (%) | 1.64 | 1.82 | 1.99 | +0.17 [-0.17, +0.54] |
+| High-noise repeat SNR (dB) | 32.57 | 32.52 | 32.45 | -0.07 [-0.10, -0.04] |
+
+The endpoint, its canonical observations, native replay and two complete controls are bound to the version history. The canonical photo and camera panels and the synthetic optical controls have different targets. Each photographic ISO 100 reference retains its own aperture and exposure. [Historical registry](../../results/version-PSNR-history-corpus-v29.json) · [All registered crops and RAW profiles](../../results/unified-frame-factorial-v8/fixed-run.json) · [Repeat-exposure and registration data](../../results/unified-frame-factorial-v8/matched-native.json)

@@ -37,6 +37,8 @@ Fast and Quality protect the cores of small lights when every Bayer phase clips.
 
 Quality is the inference-only EMA export of training file SHA256 `87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760`. The chart uses that original file as its quality reference. Each release weight identifies its source checkpoint in its safetensors metadata. [Release downloads](https://github.com/dllu/demosaic/releases/tag/models-1)
 
+The 64k sensor-frame attention study improves the 6× headroom score by 3.17 dB over its wide parent. It still predicts a cyan white-light core, has stronger low-frequency chroma in dark sky, and can continue thin lines beyond their real boundaries. Changing the training material increases intact wire response and false response inside gaps. [Attention controls](comparisons/unified-frame/README.md#what-the-sensor-and-bottleneck-contribute) · [Matched training controls](comparisons/unified-frame/factorial.md#equal-step-results)
+
 ## Full-model choices
 
 [Inference guide](usage.md) · [Other camera comparisons](cross-camera-qualitative.md) · [Archived model and component comparisons](research-current-model.md)
