@@ -21,6 +21,7 @@ def main():
     parser.add_argument("jpeg", type=Path)
     parser.add_argument("cache", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--checkpoint", nargs=2, action="append", metavar=("LABEL", "FILE"))
     args = parser.parse_args()
     args.cache.mkdir(exist_ok=True, parents=True)
     args.output.mkdir(exist_ok=True, parents=True)
@@ -32,12 +33,24 @@ def main():
     jpeg = Image.open(checked(args.jpeg, reference["jpeg_sha256"])).convert("RGB")
     box = reference["screen_sensor_bounds_xywh"]
     x0, y0, width, height = box
-    filenames = {
+    default_stems = {
         "Wide-context parent": "wide",
         "Lens parent": "geometry",
         "Sensor repeats": "repeats",
         "Sensor frame": "frame",
     }
+    weight_dir = Path("src/demosaic/weights")
+    checkpoints = (
+        [(label, Path(path)) for label, path in args.checkpoint]
+        if args.checkpoint
+        else [
+            (label, weight_dir / f"unified-gat-{stem}.safetensors")
+            for label, stem in default_stems.items()
+        ]
+    )
+    labels = ["Quality", *(label for label, _ in checkpoints)]
+    if len(labels) != len(set(labels)):
+        parser.error("Each checkpoint needs a distinct label")
     prior = Path(".cache/ornament-3929")
     earlier_linear = checked(prior / "quality-fixed.tif", original["linear_tiff_sha256"])
     earlier_view = checked(prior / "quality-fixed-srgb.tif", original["srgb_tiff_sha256"])
@@ -48,8 +61,8 @@ def main():
     previews = {"Quality": region(earlier_view)}
     linear = {"Quality": region(earlier_linear)}
     receipts = {"Quality": original}
-    for label, stem in filenames.items():
-        weights = Path("src/demosaic/weights") / ("unified-gat-" + stem + ".safetensors")
+    for index, (label, weights) in enumerate(checkpoints):
+        stem = f"{index}-{weights.stem}"
         out = args.cache / (stem + ".tiff")
         preview = args.cache / (stem + "-preview.tiff")
         subprocess.run(
