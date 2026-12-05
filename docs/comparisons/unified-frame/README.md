@@ -54,3 +54,51 @@ The synthetic finite crossings expose false texture. In the continuing-wire/othe
 Across four registered 512×512-pixel regions of IFC sky, the camera-linear chroma RMS between 4- and 16-pixel Gaussian scales is 0.326, 0.501 and 1.240 DN16 at conditioning ISO 700, 1600 and 2500. Quality measures 0.090, 0.008 and 0.012. Holding the Bayer array fixed and increasing tile overlap by 16 or 32 pixels changes this component by an average of 0.044 DN16 at ISO 2500. Most of the variation persists across tilings. The test measures dependence on the reconstruction and tile policy. This single dark exposure has no clean sky reference. [All native regions, grids and checkpoint hashes](../../results/unified-frame-v7/open-sky-grid.json) · [Band definition and replay](../../../scripts/audit_spectral_tile_grid.py)
 
 On the Leica Q2 crop, the bright edge along the dark rock has less blue/yellow separation. The Sony fuselage remains smooth, and its window outlines stay close to the two reference methods. Fine concrete grain is visible in both GFX 50R crops. These photographs provide a check on different cameras, without exact radiance targets. [Six native Q2, Sony and GFX 50R crops](../../results/unified-frame-v7/three-cameras.png)
+
+## What the sensor and bottleneck contribute
+
+With the same trained weights, disabling the attention projection barely changes the cab or helipad. The largest difference across eight cab measurements is half a percentage point. The helipad rim responses at conditioning ISO 700/1600/2500 are 0.948/0.953/0.996 with attention and 0.949/0.953/0.995 without it. Much of the recovered structure comes from the rest of the model. [Same-weight native comparison](../../results/unified-frame-v7/controls/attention-native.png) · [Cab ablation](../../results/unified-frame-v7/controls/attention-cab.json) · [IFC rim and sky](../../results/unified-frame-v7/controls/ifc.json)
+
+Sharing the lens across sensor-frame locations reduces blind red/blue displacement error on 24 displaced lenses from 0.538/0.718 px to 0.491/0.664 px. On eight zero-displacement lenses it reduces error from 0.112/0.136 to 0.065/0.058 px. On the actual plaque exposure the blind fit differs from the embedded radial field by 0.784/0.183 px RMS, averaging over the visible sensor. Its red curve stays much closer to zero than the manufacturer calibration. The embedded calibration remains preferable when available. [Paired simulated geometry](../../results/unified-frame-v7/controls/paired-controls.json) · [Real blind fields against manufacturer calibration](../../results/unified-frame-v7/real-radial.png) · [Full-CLI native prior ablation](../../results/unified-frame-v7/plaque-prior-ablation.png)
+
+In the controlled lamp intervention the Bayer pixels more than 64 pixels from the added light are identical. Their reconstructed change is 1.91 DN16 RMS, compared with 20.81 for the wide-context parent and 15.95 for Quality. The 6× headroom score improves from 36.86 dB in the wide parent to 40.04 dB here. Quality still scores 41.28 dB. Removing detector clipping flags raises its mean absolute error from 0.5995 to 0.8279. On the separate real white ornament core the model renders sRGB8 (135, 201, 255), visibly cyan. Quality renders white. The unsaturated blue point is (0, 0, 231), versus Quality's (0, 0, 251). [One-sided sensor controls](../../results/unified-frame-v7/controls/paired-controls.json) · [Headroom panel](../../results/unified-frame-v7/headroom.json) · [Native ornament cores](../../results/unified-frame-v7/ornament-lights.png) · [Raw and display probes](../../results/unified-frame-v7/ornament-lights.json)
+
+## Full endpoints and costs
+
+| Model | 427 photographs / known cameras / unseen cameras (dB) | 128 photos with simulated CA (linear dB) | 512-photo total SNR Δ vs Quality, low / middle / high (dB) |
+|---|---|---|---|
+| Quality | 37.247 / 54.337 / 53.978 | 34.55 | Reference |
+| [Direct CA](../../results/direct-ca-v1/primary.json) | 33.292 / 52.774 / 51.813 | 39.57 | -3.57 / -2.43 / -1.75 |
+| [Spectral CA](../../results/spectral-ca-measured-v1/primary.json) | 37.094 / 54.194 / 53.767 | 36.33 | -0.08 / -0.02 / -0.08 |
+| [Optical Joint](../../results/ca-optical-joint-v1/primary.json) | 37.245 / 54.336 / 53.909 | 36.98 | 0.17 / 0.18 / 0.17 |
+| [Wide-context parent](../../results/unified-physics-wide-v4/primary.json) | 36.111 / 53.702 / 52.960 | 36.51 | -1.43 / -0.97 / -0.75 |
+| [Lens parent](../../results/unified-physics-geometry-v5/primary.json) | 35.540 / 53.908 / 53.256 | 36.59 | -2.02 / -1.26 / -0.80 |
+| [Sensor-repeat control](../../results/unified-physics-repeats-v6/primary.json) | 35.518 / 53.737 / 53.492 | 36.58 | -2.15 / -1.33 / -0.87 |
+| [Sensor-frame DRUNet](../../results/unified-frame-v7/primary.json) | 36.805 / 53.132 / 52.832 | 36.73 | -0.81 / -0.57 / -0.40 |
+
+| Model | Nominal left (%) | Nominal right (%) | Station-fit left (%) | Station-fit right (%) |
+|---|---|---|---|---|
+| Quality | 6.0 / 7.6 | 18.8 / 12.4 | 15.0 / 16.6 | 24.3 / 19.9 |
+| Optical Joint | 76.9 / 65.5 | 68.9 / 72.5 | 69.1 / 56.6 | 68.3 / 69.6 |
+| Wide-context parent | 22.9 / 23.9 | 54.9 / 42.5 | 23.4 / 27.2 | 53.0 / 46.8 |
+| Lens parent | 21.4 / 28.7 | 50.9 / 43.3 | 18.1 / 26.4 | 45.6 / 46.7 |
+| Sensor-repeat control | 18.2 / 17.6 | 49.4 / 49.1 | 20.5 / 26.3 | 48.8 / 60.4 |
+| Sensor-frame DRUNet | 8.6 / 7.1 | 46.1 / 29.1 | 29.6 / 40.1 | 49.8 / 50.4 |
+
+| Model | At 1× / 2.5× / 6× headroom (dB) | Colored-highlight MAE at 2.5× |
+|---|---|---|
+| Quality | 42.04 / 42.17 / 41.28 | 0.0073 |
+| Wide-context parent | 40.39 / 38.80 / 36.86 | 0.0101 |
+| Lens parent | 39.52 / 38.35 / 36.98 | 0.0106 |
+| Sensor-repeat control | 39.47 / 38.16 / 36.02 | 0.0111 |
+| Sensor-frame DRUNet | 41.31 / 41.02 / 40.04 | 0.0092 |
+
+The paired GB10 CLI measurements include decoding a 102 MP RAW, calibration, inference, blending and TIFF export. Embedded and blind orders reverse between cycles. Their small timing difference is within the variation of full exports. The separate final padding test reproduces the frozen model bit for bit on all 18 comparisons. Its short timings include competing local evaluation work. [Individual CLI timings and tile policies](../../results/unified-frame-v7/timings.json) · [Frozen-versus-optimized outputs](../../results/unified-frame-v7/padding-final.json)
+
+| Standalone CLI | 102 MP cab frame (s) | 475×244 plaque ROI (s) |
+|---|---|---|
+| Quality | 38.73 | 4.81 |
+| unified-frame-v7 | 36.60 | 3.19 |
+| unified-frame-v7 (blind) | 34.85 | 3.31 |
+
+The sensor-frame model improves detail where the Bayer measurements support it and reduces distant highlight interference. Quality retains better ordinary-photo SNR, the darkest sky is smoother, and the optical joint model retains considerably more of both cab wire families. The measured strengths support using the unified checkpoint for research on calibrated optical restoration. [Version history](../../performance-history.md) · [Linear SNR on the full 427-photo archive](../../results/unified-frame-v7/linear-427.json) · [Complete native replay receipt](../../results/unified-frame-v7/fixed-run.json) · [A100 and resumable state bindings](../../results/unified-frame-v7/compute.json) · [Parameter updates by group](../../results/unified-frame-v7/trainable-update.json)
