@@ -5,6 +5,8 @@
 **Review map updated December 4, 2026.** This page retains checkpoint-specific
 historical boards. Use these reports for the current completed comparisons:
 
+- The 13,000-update material branch retains the larger fence diamonds against a smooth overcast sky. Its foliage is softer than the separate f/5.6 ISO 100 exposure. [Matched training experiment](comparisons/unified-frame/factorial.md#registered-native-crops) · [Native platform crops](results/unified-frame-factorial-v8/platform.png)
+
 - **Standalone signed-GAT restoration.** The ordinary training and physical-material control differ visibly on smooth sky and the surface behind the platform fence. [DRUNet-scale review](comparisons/unified-physics/README.md#registered-comparisons)
 
 - **Single-pass optical readout and joint decoder.** Across the registered overcast sky both differ from Quality by less than 0.03 display code RMS at +2 EV. Both preserve coarse fence diagonals and leaf outlines. Fine bracket openings are softer than the independent ISO 100 frame. [Optical readout](results/ca-optical-inverse-v1/platform.png) · [Joint decoder](results/ca-optical-joint-v1/platform.png) · [Matched interventions and settings](comparisons/ca-optical-inverse/README.md)

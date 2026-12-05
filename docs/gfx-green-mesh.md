@@ -9,6 +9,7 @@
 
 | Review | Relevant outcome |
 | --- | --- |
+| [Sensor-frame DRUNet with independent crossing materials](comparisons/unified-frame/factorial.md#registered-native-crops) | The 13,000-update matched branches retain very little of either left-hand diagonal. On the right, the result differs by wire direction and noise conditioning. [Native comparisons with both camera JPEGs](results/unified-frame-factorial-v8/cab.png) |
 | [Standalone signed-GAT restoration](comparisons/unified-physics/README.md#registered-comparisons) | Both cab regions, conditioning profiles, directional contrasts, ISO 100 and camera JPEG references. |
 | [Single-pass optical models](comparisons/ca-optical-inverse/README.md) | Readout contrast spans 63–88% under the two priors. Joint training reaches 77/66% left and 69/72% right at nominal ISO 6400. Its weakest transferred-profile direction is 57%. Crossings become fainter and small left windows can still lose a diagonal. [Readout, two JPEGs and ISO 100](results/ca-optical-inverse-v1/cab.png) · [Joint decoder with the same references](results/ca-optical-joint-v1/cab.png) |
 | [Boundary-aware Spectral CA](comparisons/spectral-boundary/README.md) | The two wire directions reach 87/73% left and 84/87% right at nominal ISO 6400. All eight whole-crop values clear 63% across both priors. Some crossings are too round, and the right mesh carries colored variation. [Both JPEGs and the independent ISO 100 exposure](results/spectral-ca-boundary-v1/cab.png) · [Measured CFA color](results/spectral-ca-boundary-v1/cab-detector-color.json) |
