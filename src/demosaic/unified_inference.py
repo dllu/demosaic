@@ -21,14 +21,22 @@ def load_unified(path, expected_sha256, device=None):
     with safe_open(path, framework="pt") as f:
         metadata = f.metadata() or {}
     if (
-        metadata.get("architecture") not in ("UnifiedPhysicsGAT", "FrameUnifiedGAT")
+        metadata.get("architecture") not in ("UnifiedPhysicsGAT", "FrameUnifiedGAT", "SensorNAF", "PackedSensorNAF")
         or metadata.get("weights") != "EMA"
     ):
         raise ValueError("Expected a standalone UnifiedGAT EMA checkpoint")
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
     if metadata.get("donor") != "9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09":
         raise ValueError("Unexpected unified teacher binding")
-    if metadata["architecture"] == "FrameUnifiedGAT":
+    if metadata["architecture"] == "PackedSensorNAF":
+        from .unified_packed_naf import PackedSensorNAF
+
+        model = PackedSensorNAF()
+    elif metadata["architecture"] == "SensorNAF":
+        from .unified_naf import SensorNAF
+
+        model = SensorNAF()
+    elif metadata["architecture"] == "FrameUnifiedGAT":
         from .unified_frame import FrameUnifiedGAT
 
         model = FrameUnifiedGAT(metadata.get("bottleneck", "attention"))

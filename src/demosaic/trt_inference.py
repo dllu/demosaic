@@ -29,13 +29,14 @@ def output_strides(shape, strides, vector_dim, components):
 
 
 class Engine:
-    def __init__(self, runtime, serialized, device, tile, batch_size, inputs, outputs):
+    def __init__(self, runtime, serialized, device, tile, batch_size, inputs, outputs, *, input_dtype=torch.float32):
         self.runtime = runtime
         self.engine = runtime.deserialize_cuda_engine(serialized)
         if self.engine is None:
             raise RuntimeError("TensorRT could not load its local engine")
         self.device, self.tile, self.batch_size = device, tile, batch_size
         self.inputs, self.outputs = inputs, outputs
+        self.input_dtype = input_dtype
         self.contexts = {}
         self.bind_lock = threading.Lock()
         self.counts = threading.local()
@@ -48,7 +49,7 @@ class Engine:
         side = self.tile // 2 if packed_bayer else self.tile
         return (
             x.device == self.device
-            and x.dtype == torch.float32
+            and x.dtype == self.input_dtype
             and x.shape[-2:] == (side, side)
             and 1 <= len(x) <= self.batch_size
             and torch.is_inference_mode_enabled()
@@ -70,8 +71,8 @@ class Engine:
             self.contexts[stream.cuda_stream] = context
         context = self.contexts[stream.cuda_stream]
         for name, value in zip(self.inputs, inputs, strict=True):
-            if value.device != self.device or value.dtype != torch.float32:
-                raise ValueError(f"TensorRT expects FP32 CUDA input for {name}")
+            if value.device != self.device or value.dtype != self.input_dtype:
+                raise ValueError(f"TensorRT expects {self.input_dtype} CUDA input for {name}")
             if not context.set_input_shape(name, tuple(value.shape)):
                 raise ValueError(f"Unsupported shape for TensorRT input {name}")
         bound = []

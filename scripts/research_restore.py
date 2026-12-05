@@ -10,7 +10,7 @@ def candidate_mode(path):
     with safe_open(path, framework="pt") as f:
         return (
             "unified"
-            if (f.metadata() or {}).get("architecture") in ("UnifiedPhysicsGAT", "FrameUnifiedGAT")
+            if (f.metadata() or {}).get("architecture") in ("UnifiedPhysicsGAT", "FrameUnifiedGAT", "SensorNAF", "PackedSensorNAF")
             else "spectral-ca"
         )
 

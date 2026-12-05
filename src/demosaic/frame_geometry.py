@@ -30,7 +30,7 @@ def radial_field(coefficients, xy):
     return (gain[:, :, None] * xy[:, None] + translation).flatten(1, 2)
 
 
-def fit_radial(observed, xy, evidence, *, whole_frame=False):
+def fit_radial(observed, xy, evidence, *, whole_frame=False, regularize_by_evidence=False):
     """Robust weighted regression of Bayer displacement, in native pixels.
 
     Each sample is one local estimate. A whole frame shares coefficients across
@@ -53,7 +53,12 @@ def fit_radial(observed, xy, evidence, *, whole_frame=False):
             weighted = design * w[..., None, None]
             gram = torch.einsum("bcndi,bcndj->bcij", design, weighted)
             rhs = torch.einsum("bcndi,bcnd->bci", weighted, flow)
-            ridge = rank_prior * pos.shape[1] + 1e-5 * torch.eye(4, device=pos.device)
+            mass = (
+                base.sum(-1)[..., None, None].clamp_min(1)
+                if regularize_by_evidence
+                else pos.shape[1]
+            )
+            ridge = rank_prior * mass + 1e-5 * torch.eye(4, device=pos.device)
             coeff = torch.linalg.solve(gram + ridge, rhs.unsqueeze(-1)).squeeze(-1)
             residual = (design @ coeff[:, :, None, :, None]).squeeze(-1) - flow
             w = base / (1 + residual.square().sum(-1).detach() / 0.60**2)
@@ -97,4 +102,10 @@ def measure_frame(model, raw, colors, sensor_hw, origin_xy, device):
         estimates.append(F.adaptive_avg_pool2d(flow, 4))
         coords.append(F.adaptive_avg_pool2d(coordinates(frame, side, side), 4))
         weights.append(F.adaptive_avg_pool2d(evidence, 4))
-    return fit_radial(torch.cat(estimates), torch.cat(coords), torch.cat(weights), whole_frame=True)
+    return fit_radial(
+        torch.cat(estimates),
+        torch.cat(coords),
+        torch.cat(weights),
+        whole_frame=True,
+        regularize_by_evidence=getattr(model, "evidence_weighted_ridge", False),
+    )

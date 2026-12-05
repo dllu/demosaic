@@ -168,7 +168,16 @@ class FrameUnifiedGAT(nn.Module):
                     (-1, -2), keepdim=True
                 ).clamp_min(1)
             else:
-                blind = radial_field(fit_radial(local, xy, evidence, whole_frame=shared_frame), xy)
+                blind = radial_field(
+                    fit_radial(
+                        local,
+                        xy,
+                        evidence,
+                        whole_frame=shared_frame,
+                        regularize_by_evidence=getattr(self, "evidence_weighted_ridge", False),
+                    ),
+                    xy,
+                )
             flow = torch.lerp(blind, local, available)
         sigma = self.optical_sigma if blur_sigma is None else blur_sigma
         if sigma is None:
@@ -219,6 +228,34 @@ class FrameUnifiedGAT(nn.Module):
                 ),
                 1,
             )
+        restored, latent = self.restore_sensor(
+            sites, metadata, anchor, span, noise, packed, z, colors, flow, blur, cutoff, shot, read
+        )
+        result = restored if return_gat else signed_gat(restored, shot, read, inverse=True)
+        if return_aux:
+            aux = dict(field=flow, blur=inferred, anchor=anchor, span=span)
+            if latent is not None:
+                aux["latent"] = latent
+            return result, aux
+        return result
+
+    def restore_sensor(
+        self,
+        sites,
+        metadata,
+        anchor,
+        span,
+        noise,
+        packed,
+        z,
+        colors,
+        flow,
+        blur,
+        cutoff,
+        shot,
+        read,
+    ):
+        b, _, H, W = anchor.shape
         feature = self.condition(
             F.silu(self.stem(sites) + self.metadata(metadata)[:, :, None, None])
         )
@@ -238,7 +275,4 @@ class FrameUnifiedGAT(nn.Module):
             ),
         )
         restored = anchor + span * residual[..., :H, :W]
-        result = restored if return_gat else signed_gat(restored, shot, read, inverse=True)
-        if return_aux:
-            return result, dict(field=flow, blur=inferred, anchor=anchor, span=span)
-        return result
+        return restored, None

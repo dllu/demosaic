@@ -34,7 +34,11 @@ def signed_gat(value, shot, read, *, inverse=False):
             )
             return torch.where(a > 0, linear, x)
         argument = a * x + c
-        root = argument.abs().sqrt()
+        # An ADC-only channel is the identity. Do not backpropagate through an
+        # inactive sqrt(0), whose infinite derivative can turn its zero gradient into NaN.
+        magnitude = argument.abs()
+        positive = (a > 0) & (magnitude > 0)
+        root = torch.where(positive, torch.where(positive, magnitude, 1.0).sqrt(), 0.0)
         denominator = (root + baseline).clamp_min(torch.finfo(x.dtype).tiny)
         result = torch.where(
             argument >= 0, x * (white / denominator), -(root + baseline) * (white / safe_a)

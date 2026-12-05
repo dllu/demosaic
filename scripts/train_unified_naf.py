@@ -1,0 +1,307 @@
+"""Train a standalone native-spectrum sensor restorer with masked paired and semantic supervision."""
+
+import argparse
+import copy
+import json
+import math
+import os
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+from safetensors.torch import load_file, save_file
+from torch.nn import functional as F
+
+from demosaic.color import render
+from demosaic.unified_gat import signed_gat
+from demosaic.unified_naf import SensorNAF
+from fixed_qualitative import sha
+from naf_sensor_training import SCHEDULE, TrainingBank, draw, flat_chroma, measured_loss
+from train_unified_frame import DONOR
+from train_unified_gat import objective
+from unified_factorial_training import coherent_loss
+from unified_frame_training import calibrate_adc, highlight_loss
+from unified_wide_training import load_teachers, teach
+
+
+def atomic(path, writer):
+    temp = path.with_suffix(".tmp")
+    writer(temp)
+    os.replace(temp, path)
+
+
+def teacher_backbone(quality):
+    candidates = [
+        m
+        for m in quality.modules()
+        if m.__class__.__name__ in ("DinoPyramidContext", "DinoPackedContext")
+    ]
+    if len(candidates) != 1:
+        raise ValueError("Expected one frozen semantic encoder in the Quality teacher")
+    return candidates[0]
+
+
+def semantic_loss(latent, projector, context, b):
+    with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
+        target = render(b["target"], b["wb"], b["matrix"])
+        channels = context.backbone(
+            pixel_values=(target - context.mean) / context.std, output_hidden_states=True
+        ).hidden_states
+        # DINO's second ConvNeXt stage has stride eight.
+        target = channels[2].float()
+    projection = projector(latent.float())
+    if projection.shape != target.shape:
+        target = F.interpolate(
+            target, size=projection.shape[-2:], mode="bilinear", align_corners=False
+        )
+    return (1 - F.cosine_similarity(projection, target, dim=1, eps=1e-6)).mean()
+
+
+def loss_for(net, head, mentors, context, b, i, budget, gen):
+    cycle = SCHEDULE[i % len(SCHEDULE)]
+    calibrate_adc(b, gen, states=4 if cycle == "factorial" else 1)
+    paired = cycle == "paired"
+    if paired:
+        # Unlabeled paired RGB sites cannot supervise optics. Condition on camera-plane
+        # measurements; no learned flow or PSF correction is applied on this training call.
+        b["available"].fill_(1)
+        b["blur_prior"].zero_()
+    net.set_noise(b["shot"], b["read"])
+    z, aux = net(
+        b["raw"],
+        None,
+        b["colors"],
+        b["wb"],
+        b["matrix"],
+        lens_offsets=b["field"],
+        prior_present=b["available"],
+        blur_sigma=b["blur_prior"],
+        sensor_frame=b.get("sensor_frame"),
+        frame_coefficients=b["raw"].new_zeros(len(b["raw"]), 2, 4) if paired else None,
+        saturation_cutoff=b["saturation_cutoff"],
+        return_aux=True,
+        return_gat=True,
+    )
+    if paired:
+        loss = measured_loss(z, b)
+    else:
+        loss = objective(z, aux, b, i, 0) + 0.55 * highlight_loss(z, b)
+        if cycle == "factorial":
+            loss = loss + 4 * coherent_loss(z, b)
+        if cycle == "flat":
+            loss = loss + 1.25 * flat_chroma(z, b)
+    if cycle in ("paired", "photo", "optical", "factorial") and i % 3 == 0:
+        opt = cycle in ("optical", "factorial")
+        teacher = teach(mentors["optical" if opt else "quality"], b, optical=opt)
+        teacher = signed_gat(teacher, b["shot"], b["read"])
+        diff = (z - teacher)[..., 8:-8, 8:-8]
+        scale = 0.004 + 0.24 * b["shot"].sqrt()
+        loss = (
+            loss
+            + (0.4 + 0.35 * (1 - i / budget))
+            * torch.log1p(diff.square().mean((1, 2, 3)) / scale.square()).mean()
+        )
+    if cycle in ("photo", "camera") and i % 3 == 1:
+        loss = loss + 0.15 * semantic_loss(aux["latent"], head, context, b)
+    return loss
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("out", type=Path)
+    ap.add_argument("--steps", type=int, default=120000)
+    ap.add_argument("--until", type=int)
+    ap.add_argument("--benchmark", type=int)
+    ap.add_argument("--batch", type=int, default=16)
+    ap.add_argument("--microbatch", type=int, default=8)
+    ap.add_argument("--data", type=Path, default=Path(".cache/unified-v10/data"))
+    ap.add_argument("--photos", type=Path, default=Path(".cache/unified-gat-v1/compact-bank2"))
+    ap.add_argument("--tile", type=int, default=256)
+    a = ap.parse_args()
+    if (
+        a.batch % a.microbatch
+        or a.microbatch % 4
+        or not 0 < (a.benchmark or a.until or a.steps) <= a.steps
+    ):
+        ap.error("Use multiples of four for accumulation and a positive training horizon")
+    torch.manual_seed(650921)
+    torch.set_num_threads(2)
+    torch.set_float32_matmul_precision("high")
+    banks = {k: TrainingBank(a.data / k) for k in ("paired", "native")}
+    banks["photo"] = TrainingBank(a.photos, "bank.json")
+    net = SensorNAF().cuda().to(memory_format=torch.channels_last)
+    parent = Path("src/demosaic/weights/unified-gat-frame.safetensors")
+    if sha(parent) != "e5919cb653d15a893094201e0de126487fd7f6028a2a9fb12f5eca64d75c6c53":
+        raise ValueError("Unexpected geometry donor")
+    lens = {
+        k.removeprefix("lens."): v for k, v in load_file(parent).items() if k.startswith("lens.")
+    }
+    net.lens.load_state_dict(lens)
+    ema = copy.deepcopy(net).eval().requires_grad_(False)
+    mentors = load_teachers()
+    context = teacher_backbone(mentors["quality"])
+    output_width = context.backbone.config.hidden_sizes[1]
+    head = torch.nn.Conv2d(384, output_width, 1).cuda()
+    params = list(net.parameters()) + list(head.parameters())
+    opt = torch.optim.AdamW(params, lr=0.0003, weight_decay=1e-4, fused=True)
+    out = a.out
+    out.mkdir(parents=True, exist_ok=True)
+    source = Path(__file__).resolve().parent
+    model_source = source.parent / "src/demosaic"
+    binding = dict(
+        steps=a.steps,
+        batch=a.batch,
+        microbatch=a.microbatch,
+        tile=a.tile,
+        photo=banks["photo"].index_sha,
+        paired=banks["paired"].index_sha,
+        native=banks["native"].index_sha,
+        teacher=DONOR,
+        geometry=sha(parent),
+        sources={
+            p.name: sha(p)
+            for p in (
+                Path(__file__),
+                source / "naf_sensor_training.py",
+                model_source / "unified_naf.py",
+                model_source / "unified_frame.py",
+                model_source / "native_spectrum.py",
+                source / "train_unified_gat.py",
+                source / "unified_factorial_training.py",
+                source / "unified_frame_training.py",
+                source / "unified_training_data.py",
+                source / "unified_wide_training.py",
+                model_source / "sensor_optics.py",
+                source / "unified_training_optics.py",
+                model_source / "bayer_geometry.py",
+                model_source / "unified_gat.py",
+                model_source / "ca_optics.py",
+            )
+        },
+    )
+    i0, elapsed, counts = 0, 0.0, {}
+    if (out / "state.pt").exists():
+        state = torch.load(out / "state.pt", map_location="cpu", weights_only=True, mmap=True)
+        if state["binding"] != binding:
+            raise ValueError("Training source, input, or schedule changed on resume")
+        net.load_state_dict(state["model"])
+        ema.load_state_dict(state["ema"])
+        head.load_state_dict(state["head"])
+        opt.load_state_dict(state["opt"])
+        i0, elapsed, counts = state["step"], state["seconds"], state["counts"]
+        del state
+    total = a.benchmark or a.until or a.steps
+    if total <= i0:
+        raise ValueError("Requested updates already completed")
+    print(
+        json.dumps(
+            dict(
+                start=i0,
+                total=total,
+                parameters=sum(v.numel() for v in net.parameters()),
+                device=torch.cuda.get_device_name(),
+                binding=binding,
+            )
+        ),
+        flush=True,
+    )
+    tick = time.monotonic()
+    for i in range(i0, total):
+        lr = (
+            0.0003
+            * min(1, (i + 1) / 300)
+            * (0.01 + 0.99 * (1 + math.cos(math.pi * i / a.steps)) / 2)
+        )
+        opt.param_groups[0]["lr"] = lr
+        opt.zero_grad(set_to_none=True)
+        accumulation = a.batch // a.microbatch
+        for j in range(accumulation):
+            seed = 2431307 + i * a.batch + j * a.microbatch
+            torch.manual_seed(seed)
+            gen = torch.Generator(device="cuda").manual_seed(seed)
+            b = draw(banks, i, a.microbatch, a.tile, gen, np.random.default_rng(seed))
+            loss = loss_for(net, head, mentors, context, b, i, a.steps, gen)
+            (loss / accumulation).backward()
+        gnorm = torch.nn.utils.clip_grad_norm_(params, 2, error_if_nonfinite=True)
+        opt.step()
+        with torch.no_grad():
+            torch._foreach_lerp_(
+                list(ema.parameters()),
+                [v.detach() for v in net.parameters()],
+                max(0.001, 1 / min(1000, i + 1)),
+            )
+        step = i + 1
+        cycle = SCHEDULE[i % len(SCHEDULE)]
+        counts[cycle] = counts.get(cycle, 0) + a.batch
+        if step <= 20 or step % 50 == 0:
+            print(
+                json.dumps(
+                    dict(
+                        step=step,
+                        domain=cycle,
+                        loss=float(loss.detach()),
+                        grad=float(gnorm),
+                        seconds=elapsed + time.monotonic() - tick,
+                    )
+                ),
+                flush=True,
+            )
+        if a.benchmark and step == total:
+            torch.cuda.synchronize()
+            (out / "benchmark.json").write_text(
+                json.dumps(
+                    dict(
+                        updates=step - i0,
+                        seconds=time.monotonic() - tick,
+                        peak_gb=torch.cuda.max_memory_allocated() / 1e9,
+                        batch=a.batch,
+                        microbatch=a.microbatch,
+                        device=torch.cuda.get_device_name(),
+                        binding=binding,
+                    ),
+                    indent=2,
+                )
+                + "\n"
+            )
+            return
+        if not a.benchmark and (step % 500 == 0 or step == total):
+            seconds = elapsed + time.monotonic() - tick
+            rec = dict(step=step, seconds=seconds, counts=counts, binding=binding)
+            atomic(
+                out / "state.pt",
+                lambda path, rec=rec: torch.save(
+                    dict(
+                        **rec,
+                        model=net.state_dict(),
+                        ema=ema.state_dict(),
+                        head=head.state_dict(),
+                        opt=opt.state_dict(),
+                    ),
+                    path,
+                ),
+            )
+            if step % 2500 == 0 or step in (500, 1000) or step == total:
+                weight = out / f"ema-{step:06d}.safetensors"
+                atomic(
+                    weight,
+                    lambda path, step=step: save_file(
+                        {
+                            k: v.detach().half().cpu().contiguous()
+                            for k, v in ema.state_dict().items()
+                        },
+                        str(path),
+                        metadata=dict(
+                            architecture="SensorNAF", weights="EMA", step=str(step), donor=DONOR
+                        ),
+                    ),
+                )
+                rec["checkpoint_sha256"] = sha(weight)
+                atomic(
+                    out / "training.json",
+                    lambda p, rec=rec: p.write_text(json.dumps(rec, indent=2) + "\n"),
+                )
+
+
+if __name__ == "__main__":
+    main()

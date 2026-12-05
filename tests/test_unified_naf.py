@@ -1,0 +1,61 @@
+import torch
+
+from demosaic.cfa import color_indices, mosaic
+from demosaic.native_spectrum import measurement_features
+from demosaic.unified_gat import signed_gat
+from demosaic.unified_naf import SensorNAF
+
+
+def test_adc_transform_has_identity_gradient_in_mixed_batch():
+    x = torch.tensor([0.0, -0.02, 0.25]).view(3, 1, 1, 1).requires_grad_()
+    a, b = torch.tensor([0.0, 0.0, 0.001]), torch.tensor([0.0, 0.0, 2e-6])
+    y = signed_gat(x, a, b)
+    y.sum().backward()
+    torch.testing.assert_close(y[:2], x[:2])
+    torch.testing.assert_close(x.grad[:2], torch.ones_like(x[:2]))
+    assert torch.isfinite(x.grad).all()
+
+
+def test_native_spectrum_constant_and_clipped_are_null():
+    torch.set_num_threads(2)
+    z = torch.tensor([0.3, 0.4, 0.7, 0.2])[None, :, None, None].expand(4, -1, 25, 34)
+    colors = torch.stack([color_indices(p) for p in ("RGGB", "BGGR", "GBRG", "GRBG")])
+    noise = torch.full((4, 1, 1, 1), 0.001)
+    for clipped in (torch.ones_like(z, dtype=torch.bool), torch.zeros_like(z, dtype=torch.bool)):
+        f = measurement_features(z, colors, clipped, noise)
+        assert f.shape == (4, 9, 50, 68)
+        assert float(f.abs().max()) < 1e-5
+
+
+def test_native_adc_consistency_preserves_measured_sites_and_clip_inequality():
+    torch.set_num_threads(2)
+    model = SensorNAF().eval()
+    raw = torch.rand(1, 4, 23, 29) * 0.7
+    raw[:, :, 8:16, 8:16] = 1
+    colors = color_indices("GBRG")[None]
+    with torch.inference_mode():
+        y = model(
+            raw, None, colors, frame_coefficients=torch.zeros(1, 2, 4), blur_sigma=torch.zeros(1, 3)
+        )
+    measured = mosaic(y, colors)
+    torch.testing.assert_close(measured[raw < 1], raw[raw < 1], rtol=0, atol=1e-6)
+    assert torch.all(measured[raw == 1] >= 1 - 0.51 / 65535)
+    assert torch.isfinite(y).all()
+
+
+def test_spectral_phase_on_independent_colored_sublattices():
+    from demosaic.native_spectrum import spectral_bands
+
+    side = 128
+    x = torch.arange(side)
+    wave = torch.cos(2 * torch.pi * (7 * x[None] + 9 * x[:, None]) / side)
+    amplitude = torch.tensor([0.14, 0.08, -0.11])[None, :, None, None]
+    truth = 0.4 + amplitude * wave
+    colors = torch.stack([color_indices(p) for p in ("RGGB", "GBRG", "GRBG", "BGGR")])
+    raw = mosaic(truth.expand(4, -1, -1, -1), colors)
+    band = spectral_bands(
+        raw, colors, torch.zeros_like(raw, dtype=torch.bool), torch.full((4, 1, 1, 1), 0.001), 64
+    )
+    actual = band[..., 32:-32, 32:-32].flatten(2)
+    expected = (amplitude * wave)[..., 32:-32, 32:-32].flatten(2)
+    assert (torch.nn.functional.cosine_similarity(actual, expected, dim=2) > 0.995).all()
