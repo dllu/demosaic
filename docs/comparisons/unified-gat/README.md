@@ -1,0 +1,17 @@
+# Standalone joint restoration in signed GAT space
+
+Unified GAT learns camera-linear RGB from packed Bayer measurements. Every trainable parameter starts from random initialization. The network has 2,496,124 parameters and one learned RGB projection. A single encoder-decoder handles demosaicing, denoising and lateral chromatic aberration.
+
+## Sensor coordinates and radiometry
+
+The input retains the signed values of all four Bayer phases. With a supported embedded lens profile, a fixed interpolator also samples each phase at its calibrated red or blue displacement on the full visible detector grid. The original samples, interpolated samples, displacement planes, Bayer layout, noise coefficients, white balance and prior availability enter the same encoder. With a missing or withheld profile the network operates blind. Training drops the supplied field in a fraction of the optically displaced examples.
+
+For linear signal \(x\), shot coefficient \(a\) and read variance \(b\), set \(c=b+3a^2/8\). Above the square-root endpoint the transform is the centered generalized Anscombe transform divided by its value at sensor white. Below the endpoint it uses the signed square root of \(ax+c\). The implementation rationalizes the difference of roots for precision and uses the identity in the shot-free, white-normalized limit. Negative measurements, camera white and highlight headroom all have distinct representations. The training target is the transform of clean radiance. Its inverse is algebraic. [Transform and decoder](../../../src/demosaic/unified_gat.py) · [Round-trip and gradient tests](../../../tests/test_unified_gat.py)
+
+Four convolutional resolutions have 40, 64, 96 and 128 channels. Gated residual blocks learn within each resolution. An 8×8 attention window at the coarsest resolution covers 128 sensor pixels per side. The last convolution predicts four RGB phases relative to an input color baseline. Pixel shuffle and the analytic inverse produce the output. The public inference graph runs once per tile and contains no post-backbone restoration network.
+
+## Training and evaluation
+
+The starting pool comprises 90,778 training-split QI photographs, 18,156 procedural sources per canvas bank and 4,096 measured patches drawn from 32 admitted RAW-pair training scenes. Simulated examples vary lens position, color displacement, blur, pixel integration, Poisson shot noise, Gaussian read noise and Bayer layout. The sharper optical target removes up to 0.45 pixel of the simulated Gaussian floor and retains finite detector integration. Other supervised examples include antialiased finite strands, interrupted crossings, confined colored perturbations, flat surfaces and smooth slopes. The registered train captures, plaque, helipad and their siblings stay outside training. [Trainer](../../../scripts/train_unified_gat.py) · [Measured-pair preparation](../../../scripts/prepare_unified_pairs.py) · [Colab subset preparation](../../../scripts/prepare_unified_cloud_bank.py)
+
+The 90,000-update run is in progress. The first 34,000 updates ran on the GB10. The Colab L4 resumed the raw parameters, EMA and Adam moments from that snapshot and trains every layer at batch 32. The final phase returns to the full canvas banks. Early native reviews and controlled loss comparisons are developmental. The endpoint’s fixed photo and measured camera panels, 512-photo SNR scores and complete native replay are pending.

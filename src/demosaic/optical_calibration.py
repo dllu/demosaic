@@ -4,7 +4,6 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
 import numpy as np
-from scipy.ndimage import gaussian_filter, map_coordinates
 
 from .formats import bayer_phases
 from .lateral_ca import RadialCA
@@ -45,6 +44,8 @@ class DecenteredCA(RadialCA):
 
 def registration_patches(raw, pattern, nominal, shot, read):
     """Estimate two-dimensional offsets with local contrast normalization and an aperture check."""
+    from scipy.ndimage import gaussian_filter, map_coordinates
+
     h, w = raw.shape
     n = min(112, min(h, w) // 4 * 2)
     if n < 48:

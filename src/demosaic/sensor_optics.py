@@ -92,7 +92,7 @@ def stable_rectification(raw, aligned, colors, offsets, wb, shot, read, *, grid=
     """Green-guided interpolation of differences, shrunk when the green guide is noisy."""
     if offsets is None:
         return aligned
-    from .spectral_ca import rectified_phases
+    from .bayer_geometry import rectified_phases
 
     green = green_guide(raw, colors)
     guide = green / wb.clamp_min(0.05)[:, :, None, None]

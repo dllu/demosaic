@@ -58,6 +58,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--bank", type=int, required=True)
     parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument("--side", type=int, default=180, help="Linear source canvas side in pixels")
     args = parser.parse_args()
     cfg = json.loads(Path("configs/ca-corpus.json").read_text())
     manifest = Path(cfg["manifest"])
@@ -70,7 +71,9 @@ def main():
     out = args.output
     out.mkdir(parents=True, exist_ok=True)
     torch.set_num_threads(1)
-    side = 180
+    side = args.side
+    if side < 48:
+        parser.error("Optical canvases need a guard border and at least 48 pixels per side")
     recipe = {
         "bank": args.bank,
         "side": side,

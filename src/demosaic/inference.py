@@ -717,7 +717,7 @@ def restore_tiled(
                     for name in graph_tiles[key]:
                         trt_engines[name].counts.tiles = trt_engines[name].tiles + len(current)
                 elif lens_profile is not None:
-                    from .spectral_ca import tile_offsets
+                    from .bayer_geometry import tile_offsets
 
                     ox, oy = lens_grid_origin
                     tile_origins = [(y + oy, x + ox) for y, x in current]
