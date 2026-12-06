@@ -1,0 +1,24 @@
+{
+  "experiment": "cfa-rank4-static",
+  "step": 0,
+  "examples": 0,
+  "counts": {},
+  "seconds": 0,
+  "weights": "Algebraic projection of two FP16 EMAs",
+  "checkpoint_sha256": "3db13956aca2b3c83e01ccaf555423fa029520ad25dc997128cd1d5c189972a1",
+  "parent_ema_sha256": "037b600b2847bffae3ef5df0df3bc12f2a4eb6b3d67ddc0a246b2f5873c6ba4b",
+  "donor_ema_sha256": "4bb618a46aa92127e8ba4847db5fd8c14af9d79d232b77d906c072e28987ca5b",
+  "description": "Rank four randomized SVD on each large backbone convolution change. The remaining small arrays use the trained donor. Merged into the original 33.03M single network. No optimization or further gradient updates.",
+  "fork_updates": 0,
+  "fork_seconds": 0,
+  "binding": {
+    "sources": {
+      "measure.py": "02226ca94dac38dcea1bda4d645abead358a56a479b0c552ace29e17adfb0e25",
+      "pack.py": "f5443097872dc8f3a8acf448b10153ed58e08b42ed851e371df9e4954a266cc2",
+      "bind-static.py": "4e364d39538a800d0310a68bb292de5cdecc28363cb89b05d7d66e55c46ae29f"
+    },
+    "rank": 4,
+    "svd": "0f3dcb49077701d639d01f92412dadf367555b039833026c096807afe926f9b7",
+    "factor_archive": "3781d6c733ef11be4262016199a0c93c6146b7024ead90a738f1dfa0178e8c8c"
+  }
+}

@@ -1,5 +1,7 @@
 # Fine green fence beside the red train
 
+The crossed Bayer and narrow decoders retain 22.4% and 21.3% of the weak nominal left cab diagonal. Exposure conditioning reaches 29.8% and a local two-green measurement reaches 29.5%, versus 29.0% for their circular-pupil parent. The fixed rank-four transfer reaches 23.8% on that same diagonal. All five retain more wire texture than Quality. [Left and right, both camera JPEGs and noise profiles](comparisons/unified-frame/single-decoder-comparison.md) · [Local green conditioning and continued texture at crossings](comparisons/unified-frame/local-green-conditioning.md)
+
 The 32k PSF continuation recovers 33.5% / 22.9% of the nominal left cab modulation and 39.7% / 37.5% on the right. The lower crossing fades below the horizontal bar. A separate experiment that predicted withheld green samples from repeated patches also lost fine contrast. [32k native comparison](comparisons/unified-frame/optical-teacher-controls.md#psf-initialization-32k) · [Green-phase prediction and independent photographs](comparisons/unified-frame/photographic-response.md)
 
 In DSCF3842 the phase relationship of the two wire families is measurable, but adding sum- and difference-frequency observations changes independent green-site prediction error by less than 0.002 dB on either side. The measurement uses fixed frequencies and does not change rendering. [Withheld green sites and independent simulated crossings](comparisons/unified-frame/photographic-response.md#can-the-mixed-frequencies-predict-a-faint-wire)
