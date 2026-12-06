@@ -7,6 +7,7 @@ The full-sensor CA study replays the packaged unified and paired-lens 2k models 
 **Review map updated December 5, 2026.** This page retains checkpoint-specific
 historical boards. Use these reports for the current completed comparisons:
 
+- Occlusion and balanced training retain an even overcast sky and add dark diamonds inside the larger fence. The packed proximal model adds grain on the façade and foliage. [Occluded](results/occluded-transfer-2000/platform.png) · [Balanced](results/balanced-tasks-2000/platform.png) · [Green-reference](results/green-spectrum-8000/platform.png) · [Packed](results/packed-prox-7500/platform.png) · [Review](comparisons/unified-frame/training-controls.md)
 - The paired 2k and color 2.5k decoders retain building brackets and an even sky, but darken interiors of the platform fence. Packed 15k adds surface grain. [Paired](results/paired-lens-2000/platform.png) · [Color](results/color-risk-2500/platform.png) · [Packed](results/packed-sensor-15000/platform.png) · [Scores and inspection](comparisons/unified-frame/paired-optics.md)
 
 - The coupled 2,500-update attention model retains the station fence and smooth sky. The IFC rim fades under stronger conditioning. [Platform](results/native-frame-coupled-host-2500/platform.png) · [Native review](comparisons/unified-frame/native-attention.md#matched-camera-noise-training)

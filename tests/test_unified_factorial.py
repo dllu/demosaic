@@ -48,19 +48,32 @@ def test_teacher_noise_floor_respects_bayer_counts_and_display_jacobian():
     from training_photo_risk import local_mean_variance, relative_reconstruction_risk
 
     truth = torch.full((1, 3, 48, 48), 0.2)
-    batch = dict(target=truth, mask=None, shot=torch.zeros(1), read=torch.tensor([0.002]),
-                 matrix=torch.eye(3)[None], wb=torch.ones(1, 3))
+    batch = dict(
+        target=truth,
+        mask=None,
+        shot=torch.zeros(1),
+        read=torch.tensor([0.002]),
+        matrix=torch.eye(3)[None],
+        wb=torch.ones(1, 3),
+    )
     linear = local_mean_variance(batch, 24, display=False)
     torch.testing.assert_close(linear[:, 0], 2 * linear[:, 1])
     slope = (1.055 / 2.4) * truth.pow(1 / 2.4 - 1)
-    torch.testing.assert_close(local_mean_variance(batch, 24, display=True), linear * slope.square())
+    torch.testing.assert_close(
+        local_mean_variance(batch, 24, display=True), linear * slope.square()
+    )
     prediction = (truth + 0.0002).requires_grad_()
     original = relative_reconstruction_risk(prediction, truth, batch)
     regular = relative_reconstruction_risk(prediction, truth, batch, noise_floor=True)
-    assert torch.autograd.grad(regular, prediction)[0].norm() < torch.autograd.grad(original, prediction)[0].norm()
+    assert (
+        torch.autograd.grad(regular, prediction)[0].norm()
+        < torch.autograd.grad(original, prediction)[0].norm()
+    )
     batch["read"].zero_()
-    torch.testing.assert_close(relative_reconstruction_risk(prediction, truth, batch, noise_floor=True),
-                               relative_reconstruction_risk(prediction, truth, batch))
+    torch.testing.assert_close(
+        relative_reconstruction_risk(prediction, truth, batch, noise_floor=True),
+        relative_reconstruction_risk(prediction, truth, batch),
+    )
 
 
 def test_factorial_detector_states_have_shared_optics_and_independent_noise():
@@ -189,3 +202,30 @@ def test_material_shape_penalizes_false_dark_cell_interiors():
     wrong[1::2, :, :, 15::9] -= 0.006
     cost = material_shape_risk(signed_gat(wrong, b["shot"], b["read"]), b)
     assert cost > 0.01
+
+
+def test_independent_variance_risk_excludes_common_scene_detail_and_saturated_measurements():
+    from training_photo_risk import repeat_variance_risk
+
+    torch.manual_seed(3102)
+    target = torch.rand(1, 3, 64, 64).expand(2, -1, -1, -1) * 0.15
+    batch = dict(
+        target=target,
+        raw=torch.full((2, 4, 32, 32), 0.1),
+        shot=torch.zeros(2),
+        read=torch.full((2,), 1e-5),
+        saturation_cutoff=0.99,
+    )
+    model = target + torch.randn_like(target) * 0.003
+    z = signed_gat(model, batch["shot"], batch["read"]).requires_grad_()
+    teacher = target + 0.35 * (model - target)
+    risk = repeat_variance_risk(z, teacher, batch)
+    assert torch.isfinite(risk) and risk > 0
+    assert torch.isfinite(torch.autograd.grad(risk, z)[0]).all()
+    common = torch.rand_like(target[:1]) * 0.2
+    shifted = signed_gat(model + common, batch["shot"], batch["read"])
+    torch.testing.assert_close(repeat_variance_risk(shifted, teacher + common, batch), risk)
+    less = signed_gat(teacher, batch["shot"], batch["read"])
+    assert repeat_variance_risk(less, model, batch) == 0
+    batch["raw"][0].fill_(1.0)
+    assert repeat_variance_risk(z, teacher, batch) == 0

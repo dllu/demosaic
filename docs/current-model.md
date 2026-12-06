@@ -14,6 +14,8 @@ Two single-pass research checkpoints use the calibrated original detector coordi
 
 The optional full-sensor lens fit sharpens the packaged unified model’s median plaque transition from 2.67 to 2.44 native pixels with 0.025 px of residual RGB midpoint spread. In 80 additional held-out photographs it gains most on incomplete or biased tables. [Native crops, optical simulation and calibration cost](comparisons/unified-frame/full-sensor-registration.md)
 
+The occluded-material continuation reaches 37.206 dB on photos and 54.401 dB on known cameras and removes a dark pit in the cab crop. The weaker left wire still measures 36% of ISO 100. Repeat-exposure tests locate most of the remaining variance in the unified decoder. [Training controls and measured mesh contributions](comparisons/unified-frame/training-controls.md)
+
 The 2,000-update paired-lens research model scores 37.207 dB on the 427 photos, 0.041 dB below Quality. It gains sensor-radiance SNR on the 512-photo mean and restores more cab crossings than packaged Unified. The weaker left wire direction remains at 37% and the larger fence has extra texture within cells. A fitted full-frame lens field reduces the stars’ RGB midpoint spread from 0.66 to 0.10 px. [Reference-domain measurements and native crops](comparisons/unified-frame/paired-optics.md)
 
 | | Fast | Quality |

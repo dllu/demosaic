@@ -110,21 +110,33 @@ def compare_frame_engine(trunk, engine, example, optics_example=None):
     with torch.inference_mode(), torch.autocast("cuda", torch.float16):
         for scale in (0.01, 0.25, 0.6):
             x = torch.randn_like(example, device="cuda", dtype=torch.float32) * scale
-            optics = (
-                None
+            cases = (
+                {"unconditioned": None}
                 if optics_example is None
-                else torch.randn_like(optics_example, device="cuda").tanh()
+                else {
+                    "ideal": torch.zeros_like(optics_example, device="cuda"),
+                    "nonzero": torch.randn_like(optics_example, device="cuda").tanh(),
+                }
             )
-            native = trunk.hidden(x, None, None, optics).float()
-            args = (x.half(),) if optics is None else (x.half(), optics)
-            diff = engine(*args)[0].float() - native
-            rms = diff.square().mean().sqrt().item()
-            signal = native.square().mean().sqrt().item()
-            if not (signal > 0 and rms / signal < 0.0035):
-                raise ValueError(f"Hidden engine failed native comparison at amplitude {scale}")
-            rows.append(
-                dict(std=scale, rms_trt=rms, native_rms=signal, max_trt=diff.abs().max().item())
-            )
+            for prior, optics in cases.items():
+                native = trunk.hidden(x, None, None, optics).float()
+                args = (x.half(),) if optics is None else (x.half(), optics)
+                diff = engine(*args)[0].float() - native
+                rms = diff.square().mean().sqrt().item()
+                signal = native.square().mean().sqrt().item()
+                if not (signal > 0 and rms / signal < 0.0035):
+                    raise ValueError(
+                        f"Hidden engine failed native comparison at amplitude {scale} ({prior})"
+                    )
+                rows.append(
+                    dict(
+                        std=scale,
+                        optics=prior,
+                        rms_trt=rms,
+                        native_rms=signal,
+                        max_trt=diff.abs().max().item(),
+                    )
+                )
     return rows
 
 

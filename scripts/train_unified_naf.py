@@ -76,6 +76,7 @@ def loss_for(
     color_interventions=False,
     teacher_risk=False,
     noise_floor_risk=False,
+    repeat_variance=False,
     domain_step=None,
 ):
     slot = i if domain_step is None else domain_step
@@ -175,6 +176,10 @@ def loss_for(
         from training_photo_risk import relative_reconstruction_risk
 
         loss += 3 * relative_reconstruction_risk(z, teacher, b, noise_floor=noise_floor_risk)
+    if repeat_variance and repeat_photos and "exposure_ratio" not in b:
+        from training_photo_risk import repeat_variance_risk
+
+        loss += repeat_variance_risk(z, teacher, b)
     if distill:
         teacher = signed_gat(teacher, b["shot"], b["read"])
         diff = (z - teacher)[..., 8:-8, 8:-8]
@@ -341,6 +346,11 @@ def main():
         help="Train signed cross-channel responses on independently colored finite materials",
     )
     ap.add_argument(
+        "--repeat-variance",
+        action="store_true",
+        help="Constrain the independent camera-linear noise response on paired ordinary exposures",
+    )
+    ap.add_argument(
         "--noise-floor-risk", action="store_true",
         help="Use the photon and read variance of the local mean in the teacher comparison",
     )
@@ -388,6 +398,8 @@ def main():
         help="Give the ordinary and physics microbatches equal norm in Adam's metric",
     )
     a = ap.parse_args()
+    if a.repeat_variance and not (a.teacher_risk and a.repeat_photo_risk):
+        ap.error("--repeat-variance requires --teacher-risk and --repeat-photo-risk")
     if a.noise_floor_risk and not a.teacher_risk:
         ap.error("--noise-floor-risk requires --teacher-risk")
     if a.exposure_brackets and not a.repeat_photo_risk:
@@ -693,6 +705,8 @@ def main():
         )
     if a.repeat_photo_risk:
         binding["repeat_photo_risk"] = True
+        if a.repeat_variance:
+            binding["repeat_variance"] = "matched teacher, native and area-4 radiance"
         binding["sources"]["training_photo_risk.py"] = sha(source / "training_photo_risk.py")
     if a.registered_adc:
         binding["sources"]["noiseless_optics.py"] = sha(model_source / "noiseless_optics.py")
@@ -907,6 +921,7 @@ def main():
                 color_interventions=a.color_interventions,
                 teacher_risk=a.teacher_risk,
                 noise_floor_risk=a.noise_floor_risk,
+                repeat_variance=a.repeat_variance,
                 domain_step=slot,
             )
             if a.balance_tasks:

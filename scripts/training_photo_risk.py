@@ -150,3 +150,34 @@ def relative_reconstruction_risk(z, teacher, batch, *, noise_floor=False):
             else:
                 losses.append((risk * density).sum() / density.sum().clamp_min(1))
         return torch.stack(losses).mean()
+
+
+def repeat_variance_risk(z, teacher, batch):
+    """Penalize excess noise response on independent readings of the same exposure."""
+    # Conditional on the clean scene, half the squared difference of independent
+    # estimates is an unbiased estimate of their variance. Image detail cancels.
+    with torch.autocast(z.device.type, enabled=False):
+        pred = signed_gat(z, batch["shot"], batch["read"], inverse=True)
+        teacher = teacher.detach().float()
+        saturation = (batch["raw"] >= batch["saturation_cutoff"]).any(1, keepdim=True)
+        both = ~(saturation[::2] | saturation[1::2])
+        visible = F.interpolate(both.float(), scale_factor=2, mode="nearest")[..., 8:-8, 8:-8]
+        linear_floor = local_mean_variance(batch, 8, display=False)[::2, :, 8:-8, 8:-8]
+        delta = torch.cat((pred[::2] - pred[1::2], teacher[::2] - teacher[1::2]), 1)
+        delta = delta[..., 8:-8, 8:-8]
+        penalties = []
+        for scale in (1, 4):
+            # Compare both native noise and lower-frequency blotches. Neighborhoods
+            # touching clipped observations cannot constrain recovered radiance.
+            low = F.avg_pool2d(delta, scale, scale)
+            valid = -F.max_pool2d(-visible, scale, scale)
+            width = 16 // scale
+            power = 0.5 * F.avg_pool2d(low.square() * valid, width, width)
+            floor = F.avg_pool2d(F.avg_pool2d(linear_floor, scale, scale) * valid, width, width)
+            density = F.avg_pool2d(valid, width, width)
+            student, mentor = power.chunk(2, 1)
+            excess = (student - mentor).clamp_min(0) / (mentor + floor + (2 / 65535) ** 2)
+            penalties.append(
+                (torch.log1p(excess) * density).sum() / (3 * density.sum()).clamp_min(1)
+            )
+        return torch.stack(penalties).mean()
