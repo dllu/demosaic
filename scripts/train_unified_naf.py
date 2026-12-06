@@ -93,12 +93,14 @@ def loss_for(
         b["raw"] = coupled_observation(b["detector_expectation"], b["shot"], b["read"], gen).clamp(
             -0.03, 1
         )
-    if sensor_tails is not None:
+    differential = b.get("differential_photo", False)
+    if sensor_tails is not None and not differential:
         sensor_tails.apply(b, gen)
     calibrate_adc(
         b,
         gen,
-        repeated=repeat_photos,
+        repeated=repeat_photos and not differential,
+        repeats_per_scene=4 if differential else 1,
         states=4 if cycle == "factorial" else 2 if b.get("optical_pair") else 1,
     )
     paired = cycle == "paired"
@@ -222,7 +224,11 @@ def loss_for(
         from training_photo_risk import repeat_variance_risk
 
         loss += repeat_variance_risk(z, teacher, b)
-    if b.get("paired_read"):
+    if differential:
+        from differential_photo_training import photographed_contrast_risk
+
+        loss += 2 * photographed_contrast_risk(z, b)
+    if b.get("paired_read") or differential:
         from training_photo_risk import read_response_risk
 
         loss += 2 * read_response_risk(z, teacher, b)
@@ -279,6 +285,16 @@ def main():
         "--exposure-brackets",
         action="store_true",
         help="Train on calibrated exposure ratios on half the ordinary repeat batches",
+    )
+    ap.add_argument(
+        "--differential-photos",
+        action="store_true",
+        help="Cross two signed changes in photographed detail with two reads of shared photons",
+    )
+    ap.add_argument(
+        "--woven-materials",
+        action="store_true",
+        help="Render shaded, interleaved cylinders on half the generated mesh draws",
     )
     ap.add_argument(
         "--material-shape",
@@ -537,6 +553,10 @@ def main():
     a = ap.parse_args()
     if a.repeat_variance and not (a.teacher_risk and a.repeat_photo_risk):
         ap.error("--repeat-variance requires --teacher-risk and --repeat-photo-risk")
+    if a.differential_photos and (
+        not a.teacher_risk or not a.repeat_photo_risk or a.microbatch % 4
+    ):
+        ap.error("--differential-photos needs teacher risk, repeat photos and complete quartets")
     if a.paired_read and not (a.teacher_risk and a.repeat_photo_risk):
         ap.error("--paired-read requires --teacher-risk and --repeat-photo-risk")
     if a.block_color_risk and not a.teacher_risk:
@@ -845,6 +865,12 @@ def main():
         binding["sources"]["train_spectral_ca.py"] = sha(source / "train_spectral_ca.py")
     if a.exposure_brackets:
         binding["exposure_brackets"] = True
+    if a.differential_photos:
+        binding["differential_photos"] = "paired signed photographic contrast and electronic read"
+        binding["sources"]["differential_photo_training.py"] = sha(source / "differential_photo_training.py")
+    if a.woven_materials:
+        binding["woven_materials"] = "four-times-sampled round strands with independent occlusions"
+        binding["sources"]["woven_material_training.py"] = sha(source / "woven_material_training.py")
     if a.material_shape:
         binding["material_shape"] = True
     if a.phase_exposures:
@@ -1163,6 +1189,7 @@ def main():
                         and (slot // len(SCHEDULE)) % 8 == 1
                     )
                 )
+                differential = a.differential_photos and repeated and (slot // len(SCHEDULE)) % 4 == 0
                 size = a.tile
                 if a.material_context is not None and slot % len(SCHEDULE) == SCHEDULE.index(
                     "factorial"
@@ -1171,7 +1198,7 @@ def main():
                 b = draw(
                     banks,
                     slot,
-                    a.microbatch // 2 if repeated else a.microbatch,
+                    a.microbatch // (4 if differential else 2) if repeated else a.microbatch,
                     size,
                     gen,
                     rng,
@@ -1182,6 +1209,7 @@ def main():
                     shared_psf=a.shared_psf,
                     continuous_noise=a.continuous_noise,
                     phase_exposures=a.phase_exposures,
+                    woven_materials=a.woven_materials,
                 )
                 if a.shaded_optics and b.get("optical_pair"):
                     b["optical_envelope"] = True
@@ -1189,7 +1217,11 @@ def main():
                     b["optical_profiles"] = True
                 if a.material_shape and b["domain"] == "factorial":
                     b["material_shape"] = True
-                if repeated:
+                if differential:
+                    from differential_photo_training import differential_exposures
+
+                    b = differential_exposures(b, gen)
+                elif repeated:
                     from training_photo_risk import repeat_photo
 
                     b = repeat_photo(

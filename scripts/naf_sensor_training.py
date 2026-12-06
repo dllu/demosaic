@@ -134,6 +134,7 @@ def draw(
     shared_psf=False,
     continuous_noise=False,
     phase_exposures=False,
+    woven_materials=False,
 ):
     kind = SCHEDULE[i % len(SCHEDULE)]
     # Condense to this domain's sequence so every domain actually traverses its shards.
@@ -212,6 +213,10 @@ def draw(
     photo = banks["photo"].batch(i, n // 4 if kind == "factorial" else n, rng)["photo"].int()
     photo = photo.rot90(int(rng.integers(4)), (1, 2))
     if kind == "factorial":
+        if woven_materials and j % 4 in (1, 2):
+            from woven_material_training import woven_materials as render_wires
+
+            return render_wires(photo, size, gen, PROFILES[int(rng.integers(3, 8))])
         return factorial_materials(
             photo,
             size,

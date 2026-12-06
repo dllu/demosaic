@@ -7,18 +7,19 @@ Quality reaches 37.247 dB on 427 photos and 54.337 / 53.978 dB on the known and 
 | [Continuous noise 16k](../../results/continuous-long-16000/checkpoint.json) | 37.261 | 54.283 / 53.607 | −0.188 / −0.234 / −0.236 |
 | [Projected teacher 12k](../../results/projected-teacher-12000/checkpoint.json) | 37.256 | 54.303 / 53.571 | −0.201 / −0.255 / −0.255 |
 | [Measured PSF kernel 8k](../../results/measured-output-8000/checkpoint.json) | 37.243 | 54.342 / 53.606 | −0.206 / −0.247 / −0.225 |
-| [PSF initialization 12k](../../results/psf-initialized-12000/checkpoint.json) | Pending | Pending | −0.179 / −0.242 / −0.236 |
-| [Weight average](../../results/camera-fusion-16000/checkpoint.json) | Pending | Pending | −0.188 / −0.242 / −0.227 |
+| [PSF initialization 12k](../../results/psf-initialized-12000/checkpoint.json) | 37.255 | 54.300 / 53.786 | −0.179 / −0.242 / −0.236 |
+| [Weight average](../../results/camera-fusion-16000/checkpoint.json) | 37.268 | 54.291 / 53.649 | −0.188 / −0.242 / −0.227 |
 
 ## Native detail and noise
 
-The station/cab ISO 100 RAWs and independently processed JPEGs are photographic references. In the four inspected continuations, the larger station fence has dark patches inside openings, and the weak diagonal in the cab fades under the horizontal bar. The overcast station sky stays smooth. The IFC helipad struts at +4 EV remain clearer at ISO 700 than at 2500. The 16k, projected-teacher and PSF-initialized ISO 700 western sky have faint low-frequency variation. Bark fissures, fur outlines and the Handorf beams persist, while the finer Almaty rooftop facets and brick joints merge. [Main station](../../gfx-qualitative.md) · [Cab reference exposures](../../gfx-green-mesh.md)
+The station/cab ISO 100 RAWs and independently processed JPEGs are photographic references. In the inspected continuations, the larger station fence has dark patches inside openings, and the weak diagonal in the cab fades under the horizontal bar. The overcast station sky stays smooth. The IFC helipad struts at +4 EV remain clearer at ISO 700 than at 2500. The two 16k models, projected-teacher and PSF-initialized models have faint low-frequency variation in the western ISO 700 sky. The weight average retains round dark fence openings. With the embedded lens profile its star tips and date remain softer than V7. Bark fissures, fur outlines and the Handorf beams persist, while the finer Almaty rooftop facets and brick joints merge. [Main station](../../gfx-qualitative.md) · [Cab reference exposures](../../gfx-green-mesh.md)
 
 | Endpoint | Nominal left · right | Station fit, left · right | Star width / RGB spread, px | Bright overshoot |
 | --- | --- | --- | --- | --- |
-| [Continuous noise 16k](../../results/continuous-long-16000/cab-contrast.json) | 37%/23% · 42%/40% | 35%/31% · 41%/40% | Pending | Pending |
+| [Continuous noise 16k](../../results/continuous-long-16000/cab-contrast.json) | 37%/23% · 42%/40% | 35%/31% · 41%/40% | 3.83 / 0.64 | 0.64% |
 | [Projected teacher 12k](../../results/projected-teacher-12000/cab-contrast.json) | 39%/25% · 44%/39% | 38%/32% · 45%/41% | 3.86 / 0.66 | 0.60% |
 | [Measured PSF kernel 8k](../../results/measured-output-8000/cab-contrast.json) | 42%/27% · 46%/41% | 39%/31% · 44%/40% | Pending | Pending |
+| [PSF initialization 12k](../../results/psf-initialized-12000/cab-contrast.json) | 39%/26% · 43%/41% | 40%/36% · 46%/44% | Pending | Pending |
 
 The star statistics in this table use the fixed embedded lens profile. The independent full-sensor fit and diffraction-width experiment on DSCF3689 is reported separately. [Stars, text, shields and the matched camera JPEG](optical-response.md#calibrated-psf-response-at-supported-detector-sites)
 
@@ -54,7 +55,7 @@ The totals include 384 coefficient-fit samples and 284.74 seconds on an A100 aft
 
 Photo PSNR differs from Quality by −0.004 dB (paired 95% interval −0.012 to +0.004). Relative to continuous-sensor-8000, the three primary differences are +0.000 / +0.000 / +0.000 dB. [Quality and V7 comparisons](../../results/measured-output-8000/paired-primary.json) · [Matched photo and camera observations](../../results/measured-output-8000/matched-sensor-training.json)
 
-Inspected all 37 fixed cases, both station scenes, all three IFC priors and the exact native targets. The separate six-crop Q2, Sony and GFX 50R visual review remains pending. [Registered crops and hashes](../../results/measured-output-8000/fixed-run.json) · [Wire leakage](../../results/measured-output-8000/crossing-leakage.json) · [Six-repeat SNR](../../results/measured-output-8000/confirm-snr.json) · [Exact crop provenance](../../results/measured-output-8000/triplets.json)
+Inspected all 37 fixed cases, both station scenes, all three IFC priors and the exact native targets. The separate six-crop Q2, Sony and GFX 50R visual review remains pending. [Registered crops and hashes](../../results/measured-output-8000/fixed-run.json) · [Cab and JPEGs](../../results/measured-output-8000/cab.png) · [Foliage, sky and fence](../../results/measured-output-8000/platform.png) · [Plaque](../../results/measured-output-8000/plaque.png) · [IFC 700](../../results/measured-output-8000/ifc-iso700.png) · [1600](../../results/measured-output-8000/ifc-iso1600.png) · [2500](../../results/measured-output-8000/ifc-iso2500.png) · [Four exact targets](../../results/measured-output-8000/exact-targets.png) · [Wire leakage](../../results/measured-output-8000/crossing-leakage.json) · [Six-repeat SNR](../../results/measured-output-8000/confirm-snr.json) · [Exact crop provenance](../../results/measured-output-8000/triplets.json)
 
 ![Measured PSF kernel 8k, native noisy Bayer preview, geometric Quality, candidate and exact sunflower target](../../results/measured-output-8000/target-1.png)
 
@@ -65,6 +66,8 @@ Inspected all 37 fixed cases, both station scenes, all three IFC priors and the 
 The encoder optics channels start at the fitted PSF calibration and participate in subsequent end-to-end training. Checkpoint SHA256 `13eaf59c747ea932dc2ed98e47c746f1f89369a63c06e61695ed78e2079299a7`. 12,000 reference-trajectory updates, 96,000 examples and 13,491.1 measured seconds. [Training data, weights, time and parent](../../results/psf-initialized-12000/training.json) · [Archive and source binding](../../results/psf-initialized-12000/checkpoint.json)
 
 The independent PSF initialization used 800 additional calibration updates on 3,200 examples. Its measured time is itemized in the training receipt.
+
+Photo PSNR differs from Quality by +0.008 dB (paired 95% interval −0.002 to +0.018). Relative to identifiable-psf-12000, the three primary differences are +0.000 / −0.001 / +0.198 dB. [Quality and V7 comparisons](../../results/psf-initialized-12000/paired-primary.json) · [Matched photo and camera observations](../../results/psf-initialized-12000/matched-sensor-training.json)
 
 Inspected all 37 fixed cases, both station scenes, all three IFC priors and the exact native targets. The separate six-crop Q2, Sony and GFX 50R visual review remains pending. [Registered crops and hashes](../../results/psf-initialized-12000/fixed-run.json) · [Six-repeat SNR](../../results/psf-initialized-12000/confirm-snr.json) · [Exact crop provenance](../../results/psf-initialized-12000/triplets.json)
 
@@ -78,7 +81,9 @@ One decoder uses a convex average of four related EMA weight sets. The coefficie
 
 The reference trajectory is the continuous 16k parent. The time includes a further 164.83 seconds to fit the combination. Individual parent histories overlap. The camera-source 20k, continuous 16k, projected-teacher 12k and identifiable-PSF 12k weights contribute 57.13%, 32.43%, approximately zero and 10.44%. [Full constituent identity and cost](../../results/camera-fusion-16000/training.json) · [Fresh-draw comparisons](../../results/camera-fusion-16000/fusion-study.json)
 
-Native visual inspection remains pending. The separate six-crop Q2, Sony and GFX 50R visual review remains pending. [Six-repeat SNR](../../results/camera-fusion-16000/confirm-snr.json) · [Exact crop provenance](../../results/camera-fusion-16000/triplets.json)
+Photo PSNR differs from Quality by +0.021 dB (paired 95% interval +0.010 to +0.032). Relative to source-radiance-16000, the three primary differences are +0.009 / −0.026 / +0.109 dB. [Quality and V7 comparisons](../../results/camera-fusion-16000/paired-primary.json) · [Matched photo and camera observations](../../results/camera-fusion-16000/matched-sensor-training.json)
+
+Inspected all 37 fixed cases, both station scenes, all three IFC priors and the exact native targets. The separate six-crop Q2, Sony and GFX 50R visual review remains pending. [Registered crops and hashes](../../results/camera-fusion-16000/fixed-run.json) · [Six-repeat SNR](../../results/camera-fusion-16000/confirm-snr.json) · [Exact crop provenance](../../results/camera-fusion-16000/triplets.json)
 
 ![Weight average, native noisy Bayer preview, geometric Quality, candidate and exact sunflower target](../../results/camera-fusion-16000/target-1.png)
 

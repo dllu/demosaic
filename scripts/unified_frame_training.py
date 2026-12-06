@@ -217,11 +217,13 @@ def draw_frame_batch(pool, epoch, step, batch, rng, g):
     return draw_wide(pool, step + 77343, batch, rng, g, "native"), "wide photo"
 
 
-def calibrate_adc(b, g, *, repeat_material=False, repeated=False, states=1):
+def calibrate_adc(b, g, *, repeat_material=False, repeated=False, states=1, repeats_per_scene=1):
     """Vary the clipping code of individual Bayer phases, keeping the optical target intact."""
     raw = b["raw"]
     n = len(raw)
-    count = n // 4 if repeat_material else n // 2 if repeated else n // states
+    if repeats_per_scene > 1 and (repeated or repeat_material or states != 1 or n % repeats_per_scene):
+        raise ValueError("Interleaved ADC groups require complete independent scenes")
+    count = n // 4 if repeat_material else n // 2 if repeated else n // (states * repeats_per_scene)
     shape = (count, 1, 1, 1)
     device = raw.device
     levels = 2.0 ** torch.randint(12, 17, shape, device=device, generator=g) - 1
@@ -231,6 +233,8 @@ def calibrate_adc(b, g, *, repeat_material=False, repeated=False, states=1):
     )
     if states > 1:
         span, limits = (torch.cat([t] * states) for t in (span, limits))
+    if repeats_per_scene > 1:
+        span, limits = (t.repeat_interleave(repeats_per_scene, 0) for t in (span, limits))
     if repeated:
         span, limits = (t.repeat_interleave(2, 0) for t in (span, limits))
     if repeat_material:
