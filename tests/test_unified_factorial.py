@@ -276,3 +276,47 @@ def test_optical_teacher_gets_each_exposures_psf_even_if_student_prior_is_missin
     assert list(mentor.call_args.kwargs) == ["lens_offsets"]
     teach(mentor, batch, optical=False, calibrated_psf=True)
     assert not mentor.call_args.kwargs
+
+
+def test_continuous_noise_separates_read_electrons_from_sensor_gain_and_retains_anchors():
+    from naf_sensor_training import continuous_sensor_profile
+    from unified_training_data import PROFILES
+    import numpy as np
+
+    assert continuous_sensor_profile(0, 71) == (0.0, 0.0)
+    for index in range(1, len(PROFILES)):
+        rows = [continuous_sensor_profile(index, s) for s in range(256)]
+        assert 50 < rows.count(PROFILES[index]) < 120
+        assert rows == [continuous_sensor_profile(index, s) for s in range(256)]
+        shot, read = np.array([v for v in rows if v != PROFILES[index]]).T
+        electrons = np.sqrt(read) / shot
+        assert shot.min() < PROFILES[index][0] < shot.max()
+        assert 0.7 <= electrons.min() < 0.95 and 4.75 < electrons.max() <= 5.0
+        assert abs(np.corrcoef(shot, electrons)[0, 1]) < 0.25
+
+
+def test_four_translated_exposures_preserve_signed_direction_and_flat_null():
+    from phase_exposure_training import phase_response, translated_exposures, translation_differences
+    from demosaic.unified_gat import signed_gat
+
+    torch.set_num_threads(2)
+    generator = torch.Generator().manual_seed(78139)
+    y, x = torch.meshgrid(torch.arange(148), torch.arange(156), indexing="ij")
+    texture = 0.4 + 0.15 * torch.cos(0.7 * x + 0.31 * y) + 0.10 * torch.sin(0.46 * y)
+    sources = (texture[None, ..., None].expand(2, -1, -1, 3) * 65535).int().clone()
+    sources[1] = 18000
+    batch = translated_exposures(sources, 72, generator, (0.0003, 1e-7))
+    assert batch["translated_exposures"] and batch["raw"].shape == (8, 4, 36, 36)
+    batch["saturation_cutoff"] = torch.ones(8, 4, 1, 1)
+    truth = batch["target"]
+    shot, read = batch["shot"], batch["read"]
+    x_shift, y_shift = translation_differences(truth)
+    assert x_shift[0].abs().max() > 1e-5 and y_shift[0].abs().max() > 1e-5
+    assert torch.count_nonzero(x_shift[1]) == torch.count_nonzero(y_shift[1]) == 0
+    exact = phase_response(signed_gat(truth, shot, read), batch)
+    assert exact < 1e-7
+    reversed_truth = torch.cat(truth.chunk(4)[::-1]).requires_grad_()
+    loss = phase_response(signed_gat(reversed_truth, shot, read), batch)
+    assert loss > 0.1
+    loss.backward()
+    assert torch.isfinite(reversed_truth.grad).all()

@@ -521,3 +521,27 @@ def test_exposure_bracket_constrains_same_physical_scene_in_both_readings():
     assert loss > 0.01
     loss.backward()
     assert torch.isfinite(estimate.grad).all()
+
+
+def test_electron_origin_transports_centered_gat_on_batched_detector_profiles():
+    from demosaic.unified_camera_stem import CameraStemGAT
+    from demosaic.unified_gat import signed_gat
+
+    m = CameraStemGAT()
+    m.set_radiometry([[0.0, -0.03, 0.61], [0.1, -0.14, 1.0]])
+    profiles = [[0.0002, 4e-8], [0.002, 16e-6]]
+    m.set_electron_anchors(profiles)
+    shot = torch.tensor([0.0, 0.0, 0.0002, 0.002, 0.002]).reshape(-1, 1, 1, 1)
+    read = torch.tensor([0.0, 0.0003, 4e-8, 16e-6, 81e-6]).reshape_as(shot)
+    noise = m.noise_scale(shot, read)
+    black, span = m.exposure_coordinates(shot, read, noise)
+    old_black, old_span = m.photometric_coordinates(noise)
+    torch.testing.assert_close(black[:4], old_black[:4])
+    torch.testing.assert_close(span[:4], old_span[:4])
+    # Adding a read pedestal to both signal and reference leaves the same
+    # dimensionless uncentered square root, including its negative branch.
+    a, b, b0 = shot[-1:], read[-1:], read[-2:-1]
+    linear = torch.tensor([-.09, -.004, 0., .025, .7]).reshape(1, 1, 1, -1)
+    z = signed_gat(linear, a, b)
+    z0 = signed_gat(linear + (b - b0) / a, a, b0)
+    torch.testing.assert_close((z - black[-1:]) / span[-1:], (z0 - black[-2:-1]) / span[-2:-1])

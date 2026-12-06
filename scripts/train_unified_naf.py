@@ -148,7 +148,11 @@ def loss_for(
                 from training_photo_risk import bracket_risk
 
                 loss += bracket_risk(z, b)
-        if cycle == "factorial":
+        if b.get("translated_exposures"):
+            from phase_exposure_training import phase_response
+
+            loss += 4 * phase_response(z, b)
+        elif cycle == "factorial":
             loss = loss + 4 * coherent_loss(z, b)
             if coupled:
                 from coupled_sensor_training import intervention_loss
@@ -372,6 +376,16 @@ def main():
         help="Use the photon and read variance of the local mean in the teacher comparison",
     )
     ap.add_argument(
+        "--phase-exposures",
+        action="store_true",
+        help="Translate the same photographed surface by half a sensor pixel along each axis",
+    )
+    ap.add_argument(
+        "--continuous-noise",
+        action="store_true",
+        help="Independently sample sensor gain and read electrons on simulated photo, native and flat exposures",
+    )
+    ap.add_argument(
         "--calibrated-teacher-psf",
         action="store_true",
         help="Give the optical teacher the simulated per-channel excess blur in native pixels",
@@ -393,6 +407,11 @@ def main():
         type=int,
         default=2500,
         help="Save intermediate EMA measurements at this multiple of 500 updates",
+    )
+    ap.add_argument(
+        "--electron-origin",
+        action="store_true",
+        help="Transport the calibrated signed-GAT coordinates across electronic read-noise levels",
     )
     ap.add_argument(
         "--sensor-radiometry",
@@ -466,6 +485,8 @@ def main():
         ap.error("Registered ADC projection requires a native DRUNet stem")
     if a.sensor_radiometry and not a.warm_camera:
         ap.error("Use the camera-initialized sensor stem with a radiometry calibration")
+    if a.electron_origin and not a.sensor_radiometry:
+        ap.error("The electronic pedestal calibration requires --sensor-radiometry")
     if a.snapshot_every < 500 or a.snapshot_every % 500:
         ap.error("The EMA snapshot interval must be a positive multiple of 500")
     if a.peak_lr is None:
@@ -538,6 +559,11 @@ def main():
             "sensor_radiometry": json.dumps(knots),
             "sensor_radiometry_sha256": sha(a.sensor_radiometry),
         }
+        if a.electron_origin:
+            from train_spectral_ca import PROFILES
+
+            net.set_electron_anchors(PROFILES[1:])
+            radiometry["electron_anchors"] = json.dumps(PROFILES[1:])
     if a.read_likelihood:
         from dataclasses import asdict
 
@@ -659,10 +685,18 @@ def main():
     if a.sensor_tails:
         binding["sensor_tail_calibration"] = sha(a.sensor_tails)
         binding["sources"]["sensor_tail_training.py"] = sha(source / "sensor_tail_training.py")
+    if a.continuous_noise:
+        binding["continuous_noise"] = "log-stratified shot and independent 0.7–5 read electrons"
+        binding["sources"]["train_spectral_ca.py"] = sha(source / "train_spectral_ca.py")
     if a.exposure_brackets:
         binding["exposure_brackets"] = True
     if a.material_shape:
         binding["material_shape"] = True
+    if a.phase_exposures:
+        if not a.photographic_materials:
+            raise ValueError("Subpixel exposure training requires photographed surfaces")
+        binding["phase_exposures"] = "four half-pixel translations, shared detector grid"
+        binding["sources"]["phase_exposure_training.py"] = sha(source / "phase_exposure_training.py")
     if a.photographic_materials:
         selection = json.loads((a.photographic_materials / "index.json").read_text())
         if (
@@ -938,6 +972,8 @@ def main():
                     paired_optics=a.paired_optics,
                     independent_occlusions=a.independent_occlusions,
                     shaded_optics=a.shaded_optics,
+                    continuous_noise=a.continuous_noise,
+                    phase_exposures=a.phase_exposures,
                 )
                 if a.shaded_optics and b.get("optical_pair"):
                     b["optical_envelope"] = True

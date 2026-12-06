@@ -114,6 +114,10 @@ def load_unified(path, expected_sha256, device=None):
         if metadata["architecture"] != "CameraStemGAT":
             raise ValueError("The radiometric table requires the calibrated sensor projection")
         model.set_radiometry(json.loads(metadata["sensor_radiometry"]))
+    if "electron_anchors" in metadata:
+        if "sensor_radiometry" not in metadata:
+            raise ValueError("The electronic pedestal calibration requires sensor radiometry")
+        model.set_electron_anchors(json.loads(metadata["electron_anchors"]))
     if metadata.get("detector") == "learned-prox":
         if metadata["architecture"] not in ("SensorNAF", "PackedSensorNAF"):
             raise ValueError("The learned detector update requires a sensor proposal")

@@ -1,0 +1,41 @@
+# Electronic read noise in the unified camera model
+
+On five unseen Canon scenes the 8k paired-lens model gains **0.309 dB** by accounting for the camera's electronic read pedestal in the coordinates supplied to its decoder. Every scene improves. Its score rises from 53.456 to **53.765 dB**. Quality still leads at 53.978 dB. On the four known-camera scenes the same change reaches **54.431 dB**, 0.094 dB above Quality. Both comparisons use identical learned tensors and noisy inputs. [Measured scenes and paired intervals](../../results/unified-electronic-read-noise/comparison.json) · [Weight and policy binding](../../results/unified-electronic-read-noise/weight-policy.json)
+
+| Model and coordinates | Known CFA PSNR | Unseen CFA PSNR | Unseen change, paired 95% interval |
+| --- | ---: | ---: | --- |
+| Paired lens 8k, training calibration | 54.399 | 53.456 | Reference |
+| Paired lens 8k, electronic pedestal | 54.431 | 53.765 | +0.309 [+0.074, +0.613] |
+| Source radiance 6k, training calibration | 54.402 | 53.581 | Reference |
+| Source radiance 6k, electronic pedestal | 54.442 | 53.847 | +0.266 [+0.067, +0.509] |
+| Quality | 54.337 | 53.978 | |
+
+The intervals resample whole scenes. The original 54 input groups yield 72 known and 90 unseen camera crop scores. Each scene contributes equal weight to its panel. On the 8k model, transporting fixed linear-light endpoints instead lowers unseen PSNR to 53.311 dB. Scaling the black endpoint by read standard deviation reaches 53.563 dB. [All four interventions on the 8k weights](../../results/unified-electronic-read-noise/paired8k-measured.json.gz) · [6k replication](../../results/unified-electronic-read-noise/source6k-measured.json.gz)
+
+## Why gain and read noise matter separately
+
+The earlier synthetic schedule couples seven nonzero shot gains to seven read variances. At its largest gain, the paired read noise is only 1.25 electrons RMS. In an independent test we held shot gain and the Poisson draws fixed, then varied the read noise on the same 48 validation photographs. Increasing read noise from 0.8 to 4.5 electrons at gain 0.0035 widens the 8k model's rendered-PSNR deficit from 0.242 to 2.056 dB. Correcting the pedestal recovers **0.756 dB** [0.503, 1.027]. At 8 electrons, outside the original Quality sampler's 0.7–5 range, it recovers 0.858 dB and still trails Quality by 3.203 dB. At gain 0.00005 the same change can reduce PSNR. [Source IDs, crop coordinates, transforms and exclusions](../../results/unified-electronic-read-noise/plan.json) · [All 576 observations and variants](../../results/unified-electronic-read-noise/transport-rows.json.gz)
+
+![Rendered PSNR relative to Quality at three fixed gains and four read-noise levels, with source-paired 95% intervals](../../results/unified-electronic-read-noise/gain-read-grid.png)
+
+For shot gain (a) and read variance (b), input-referred read noise is (
+ho=sqrt{b}/a) electrons. The centered signed GAT subtracts (2sqrt{
+ho^2+3/8}) in units of stabilized noise. The new option interpolates the training read pedestal in log gain, then transports the existing black and span to the actual exposure's pedestal and noise scale. This is one affine coordinate change before the trained trunk, undone on return to physical radiance. The Bayer samples and the exact signed-GAT inverse use the measured gain and read variance throughout. The operation has no trained weights and uses no tile extrema. The ADC-only and pure Gaussian coordinates retain their existing definitions. [Camera stem](../../../src/demosaic/unified_camera_stem.py) · [Numerical controls and source](../../results/unified-electronic-read-noise/study-source.tar.xz)
+
+The trainer also supports continuously sampling shot gain within log strata and independently drawing 0.7–5 read electrons on ordinary photographic, native-camera-simulation and flat exposures. One third of nonzero draws retain the original profiles. A matched continuation of the 6k optimizer is in progress. Its evaluation includes the original noise anchors and the independent gain grid. The image comparisons here use the completed paired-lens 8k weights. [Training sampler](../../../scripts/naf_sensor_training.py)
+
+## Native photographs with exact integrated targets
+
+Each column uses the same native 96 × 96 sensor pixels, 0 EV display exposure, white balance, color matrix and sRGB transform. Each row changes only the simulated read noise. Source 4 and source 28 have the largest average absolute luminance gradient among the first crops of each batch in their respective halves of the random selection. The blue and green smooth crops are the first selections in the two halves. The clean targets come from the simulated camera irradiance. [Native coordinates, checkpoint hashes, conditioning and observation hashes](../../results/unified-electronic-read-noise/native.json)
+
+![An array of contacts and wires, with noisy Bayer, Quality, original unified, transported unified and exact target](../../results/unified-electronic-read-noise/source-4.png)
+
+![Camera lens engraving and dark barrel, with the same methods and exact target](../../results/unified-electronic-read-noise/source-28.png)
+
+At high read noise, the lower barrel acquires a broad purple cast in the 8k model. Pedestal transport reduces it. Both reconstructions lose the faint engraved lettering visible in the target. The contacts retain their positions, but both methods soften their fine rings. The smooth blue and green crops retain broad gradients at both read levels. [Blue crop](../../results/unified-electronic-read-noise/source-0.png) · [Green crop](../../results/unified-electronic-read-noise/source-24.png)
+
+## Local variance in signed GAT space
+
+A separate experiment tabulated the transformed standard deviation for compound Poisson and Gaussian noise over 96 photon levels and 64 read-noise levels. On 96 independent settings with 200,000 draws each, the mean absolute standard-deviation error was 0.0016 stabilized-noise units. We supplied the interpolated variance to the 2k decoder using a local seven-by-seven same-phase Bayer mean, keeping its other inputs fixed. The observations match the A100 six-repeat panel for all 128 sampled photographs and three noise settings. [Quadrature and Monte Carlo check](../../results/unified-electronic-read-noise/moment-check.json) · [Repeat observations and brightness partitions](../../results/unified-electronic-read-noise/photon-rows.json.gz)
+
+At high noise, excess repeat variance is 1.56% of Quality's MSE. The local map removes only 0.034 percentage points. Integrated-radiance SNR changes by −0.063 dB [−0.187, +0.014] across all 128 photos and −0.156 dB [−0.345, −0.015] on smooth regions. Below one expected photon it loses 0.482 dB across 52 contributing images. This intervention changes the noise channel of a frozen decoder. The new training branch keeps the original noise channel and varies the detector exposures themselves. [All brightness and texture partitions](../../results/unified-electronic-read-noise/photon-summary.json)

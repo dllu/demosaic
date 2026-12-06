@@ -16,6 +16,8 @@ The optional full-sensor lens fit sharpens the packaged unified model’s median
 
 An experimental pre-backbone input improves supplied-CA photo PSNR by 0.265 dB at identical paired-model weights. Native cab contrast is unchanged and the plaque remains soft. [Held-out optics and clipped lamp comparison](comparisons/unified-frame/signed-interpolation.md)
 
+Accounting for the electronic read pedestal raises unseen-camera CFA PSNR from 53.456 to 53.765 dB at identical 8k weights. Quality scores 53.978 dB. The fixed-gain stress test shows where high read noise still introduces shadow color error. [Electronic read noise and native crops](comparisons/unified-frame/electronic-read-noise.md)
+
 The occluded-material continuation reaches 37.206 dB on photos and 54.401 dB on known cameras and removes a dark pit in the cab crop. The weaker left wire still measures 36% of ISO 100. Repeat-exposure tests locate most of the remaining variance in the unified decoder. [Training controls and measured mesh contributions](comparisons/unified-frame/training-controls.md)
 
 The 2,000-update paired-lens research model scores 37.207 dB on the 427 photos, 0.041 dB below Quality. It gains sensor-radiance SNR on the 512-photo mean and restores more cab crossings than packaged Unified. The weaker left wire direction remains at 37% and the larger fence has extra texture within cells. A fitted full-frame lens field reduces the stars’ RGB midpoint spread from 0.66 to 0.10 px. [Reference-domain measurements and native crops](comparisons/unified-frame/paired-optics.md)

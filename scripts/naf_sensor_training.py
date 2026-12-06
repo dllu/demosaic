@@ -96,6 +96,29 @@ SCHEDULE = (
 )
 
 
+# Midpoints in log gain divide the measured operating range into contiguous strata.
+_LOG_SHOT = np.log([shot for shot, _ in PROFILES[1:]])
+_LOG_SHOT_EDGES = np.r_[
+    _LOG_SHOT[0] - 0.5 * (_LOG_SHOT[1] - _LOG_SHOT[0]),
+    0.5 * (_LOG_SHOT[:-1] + _LOG_SHOT[1:]),
+    _LOG_SHOT[-1] + 0.5 * (_LOG_SHOT[-1] - _LOG_SHOT[-2]),
+]
+
+
+def continuous_sensor_profile(index, seed):
+    """Sample gain within its log stratum and independent input-referred read noise."""
+    # The zero-noise draws and one third of ordinary noisy draws retain the
+    # original calibration. Keep the scene and geometry RNG streams independent.
+    rng = np.random.default_rng(seed ^ 0x47774B)
+    if index == 0 or rng.random() < 1 / 3:
+        return PROFILES[index]
+    lo, hi = _LOG_SHOT_EDGES[index - 1 : index + 1]
+    shot = float(np.exp(rng.uniform(lo, hi)))
+    # Same 0.7–5 electron read-noise range as the original physical sensor sampler.
+    read_e = rng.uniform(0.7, 5.0)
+    return shot, float((shot * read_e) ** 2)
+
+
 def draw(
     banks,
     i,
@@ -108,6 +131,8 @@ def draw(
     paired_optics=False,
     independent_occlusions=False,
     shaded_optics=False,
+    continuous_noise=False,
+    phase_exposures=False,
 ):
     kind = SCHEDULE[i % len(SCHEDULE)]
     # Condense to this domain's sequence so every domain actually traverses its shards.
@@ -126,7 +151,12 @@ def draw(
         )
         b.update(mask=p["sensor_mask"], coarse=p["coarse"])
         return b
-    shot, read = PROFILES[int(rng.integers(len(PROFILES)))]
+    profile = int(rng.integers(len(PROFILES)))
+    shot, read = (
+        continuous_sensor_profile(profile, gen.initial_seed())
+        if continuous_noise and kind in ("photo", "camera", "flat")
+        else PROFILES[profile]
+    )
     if kind == "camera":
         p = banks["native"].batch(j, n, rng)
         scene = p["camera_rgb"] * torch.exp2(
@@ -164,7 +194,12 @@ def draw(
         # Visit a different shuffled shard at each wide-field material slot.
         scenes = banks["surfaces"].batch(32 * (i // len(SCHEDULE)), n // 2, rng)["photo"]
         scenes = scenes.rot90(int(rng.integers(4)), (1, 2))
-        return photographic_materials(scenes, size, gen, PROFILES[int(rng.integers(3, 8))])
+        material_noise = PROFILES[int(rng.integers(3, 8))]
+        if phase_exposures:
+            from phase_exposure_training import translated_exposures
+
+            return translated_exposures(scenes[: n // 4], size, gen, material_noise)
+        return photographic_materials(scenes, size, gen, material_noise)
     photo = banks["photo"].batch(i, n // 4 if kind == "factorial" else n, rng)["photo"].int()
     photo = photo.rot90(int(rng.integers(4)), (1, 2))
     if kind == "factorial":
