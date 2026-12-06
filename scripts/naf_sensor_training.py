@@ -132,6 +132,7 @@ def draw(
     shaded_optics=False,
     shared_psf=False,
     circular_pupil=False,
+    crossed_cfa=False,
     continuous_noise=False,
     wide_read=False,
     phase_exposures=False,
@@ -160,6 +161,15 @@ def draw(
         if continuous_noise and kind in ("photo", "camera", "flat")
         else PROFILES[profile]
     )
+    if crossed_cfa:
+        from cfa_repeat_training import crossed_optical_batch
+
+        photos = banks["photo"].batch(i, n // 8, rng)["photo"].int()
+        photos = photos.rot90(int(rng.integers(4)), (1, 2))
+        pupil = None
+        if kind == "optical":
+            pupil = "circular" if j % 3 else "matched-gaussian"
+        return crossed_optical_batch(photos, size, gen, shot, read, pupil=pupil)
     if kind == "camera":
         p = banks["native"].batch(j, n, rng)
         scene = p["camera_rgb"] * torch.exp2(

@@ -5,11 +5,122 @@
     "unseen": 53.97826241387261
   },
   "registry": "64cacba459e09a90eb2727bf85b876f295ab21e13135585cbc501cc7738e3b09",
-  "rows_sha256": "2c7fc82399c047c73ef1cbbb0949aad727068656fbc01d25e98ad455cc43737c",
+  "rows_sha256": "9ae7df1468911ecf116b8a60d8438811d03c11f8771985e73c64720f5aa8dba5",
   "program_sha256": "ce8ebf3ced00a503dc2db855409df74d844def3f5c996d27cd8866eb07adcb21",
   "precision": "GB10 IEEE FP32, blind single raw exposure",
   "grouping": "Scene-wise paired means; uncertainty resamples the 4 known or 5 unseen scenes, not individual pixels.",
   "models": {
+    "woven-frame-16000": {
+      "checkpoint": "b7ed8837cbd7631144f87f4c1f9cee24a2a63c5bae084c6149a7b420300f26a1",
+      "means": {
+        "known": 54.255939642588295,
+        "unseen": 53.66094974941677
+      },
+      "by_stage": {
+        "known": {
+          "per_scene": {
+            "2pilesofplates": 0.10020722283257379,
+            "7D-1": -0.06941625807020399,
+            "MuseeL-CopteArch-C500D": -0.05952114529079861,
+            "D60-2": -0.29581790500217015
+          },
+          "mean": -0.08113702138264973,
+          "scene_interval": [
+            -0.2367437150743273,
+            0.05780135260687934
+          ]
+        },
+        "unseen": {
+          "per_scene": {
+            "LucieB_3apples": -0.1403749254014757,
+            "LucieB_Coulicoco": -0.4754759470621745,
+            "LucieB_bedroom_tapestry": -0.2647690243191189,
+            "LucieB_stick_figurine": -0.14121309916178384,
+            "LucieB_top_of_Expedit": -0.5647303263346354
+          },
+          "mean": -0.3173126644558377,
+          "scene_interval": [
+            -0.4690363142225477,
+            -0.1655890146891276
+          ]
+        }
+      },
+      "agreement_with_full_primary": null
+    },
+    "physical-camera-20000": {
+      "checkpoint": "16dd625b31db2cd743604816cd8e124cd810f98b758da14f1c61ecc60c302d8a",
+      "means": {
+        "known": 54.30110518137614,
+        "unseen": 53.67336548699273
+      },
+      "by_stage": {
+        "known": {
+          "per_scene": {
+            "2pilesofplates": 0.1138644748263889,
+            "7D-1": -0.0602510240342882,
+            "MuseeL-CopteArch-C500D": 0.010576248168945312,
+            "D60-2": -0.2080756293402778
+          },
+          "mean": -0.035971482594807945,
+          "scene_interval": [
+            -0.15341265996297201,
+            0.07033560011121961
+          ]
+        },
+        "unseen": {
+          "per_scene": {
+            "LucieB_3apples": -0.05830277336968316,
+            "LucieB_Coulicoco": -0.6933036380343967,
+            "LucieB_bedroom_tapestry": -0.13445727030436197,
+            "LucieB_stick_figurine": -0.04278988308376736,
+            "LucieB_top_of_Expedit": -0.5956310696072049
+          },
+          "mean": -0.3048969268798828,
+          "scene_interval": [
+            -0.5467689514160157,
+            -0.0673285166422526
+          ]
+        }
+      },
+      "agreement_with_full_primary": null
+    },
+    "circular-pupil-576": {
+      "checkpoint": "037b600b2847bffae3ef5df0df3bc12f2a4eb6b3d67ddc0a246b2f5873c6ba4b",
+      "means": {
+        "known": 54.2947358555264,
+        "unseen": 53.89253298441569
+      },
+      "by_stage": {
+        "known": {
+          "per_scene": {
+            "2pilesofplates": 0.020737965901692707,
+            "7D-1": -0.06225289238823785,
+            "MuseeL-CopteArch-C500D": -0.021792941623263888,
+            "D60-2": -0.10605536566840278
+          },
+          "mean": -0.04234080844455296,
+          "scene_interval": [
+            -0.08498975965711805,
+            -9.748670789931808e-06
+          ]
+        },
+        "unseen": {
+          "per_scene": {
+            "LucieB_3apples": -0.04375584920247396,
+            "LucieB_Coulicoco": 0.043126424153645836,
+            "LucieB_bedroom_tapestry": -0.2512393527560764,
+            "LucieB_stick_figurine": 0.030018912421332464,
+            "LucieB_top_of_Expedit": -0.20679728190104166
+          },
+          "mean": -0.08572942945692275,
+          "scene_interval": [
+            -0.191965823703342,
+            0.020506964789496526
+          ]
+        }
+      },
+      "agreement_with_full_primary": null
+    },
     "partition-control-384": {
       "checkpoint": "b75b55479e1a1eab9d4d5b81ccd7389be60bcd34caca5ee9f1034f56da6b552f",
       "means": {
@@ -85,7 +196,10 @@
           ]
         }
       },
-      "agreement_with_full_primary": null
+      "agreement_with_full_primary": {
+        "known": 2.6490953786151294e-07,
+        "unseen": 4.2385536858091655e-08
+      }
     },
     "physical-camera-19000": {
       "checkpoint": "495a3493a7ed40630e9f897a5a937f14a2b44cb0a0f5a70b093dbd4d4bc647d5",
@@ -196,6 +310,43 @@
           "scene_interval": [
             -0.191965823703342,
             0.020506964789496526
+          ]
+        }
+      },
+      "agreement_with_full_primary": null
+    },
+    "photographic-phase-1152": {
+      "checkpoint": "1d62dbf6fe178d2a8fdb32b9863a00b0f9a05023fff75e48c7c2a79b48f16b18",
+      "means": {
+        "known": 54.23081498675876,
+        "unseen": 54.08257933722602
+      },
+      "by_stage": {
+        "known": {
+          "per_scene": {
+            "2pilesofplates": -0.02807829115125868,
+            "7D-1": -0.15525902642144096,
+            "MuseeL-CopteArch-C500D": -0.011752870347764757,
+            "D60-2": -0.2299565209282769
+          },
+          "mean": -0.10626167721218532,
+          "scene_interval": [
+            -0.19260777367485893,
+            -0.01991558074951172
+          ]
+        },
+        "unseen": {
+          "per_scene": {
+            "LucieB_3apples": -0.0117950439453125,
+            "LucieB_Coulicoco": 0.5001343621148003,
+            "LucieB_bedroom_tapestry": -0.0043646494547526045,
+            "LucieB_stick_figurine": -0.0655704074435764,
+            "LucieB_top_of_Expedit": 0.10318035549587673
+          },
+          "mean": 0.1043169233534071,
+          "scene_interval": [
+            -0.03181911044650608,
+            0.30760260687934027
           ]
         }
       },

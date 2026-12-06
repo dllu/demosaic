@@ -1,5 +1,7 @@
 # GFX100S qualitative comparisons
 
+The photograph-trained model, woven 16k and physical-camera 20k retain smooth station sky and dark dimpled fence openings. The distant structural braces remain soft. [Photographic fit](comparisons/unified-frame/cfa-and-photographic-readouts.md) · [Woven and physical-camera continuations](comparisons/unified-frame/optical-teacher-controls.md)
+
 The circular-aperture fit, independent-teacher 12k and differential-photo 16k retain smooth overcast sky. Dark dimpled openings remain visible in the larger platform fence. [Optical fit](comparisons/unified-frame/shared-decoder.md#training-the-decoder-on-circular-pupil-images) · [Independent-read endpoints](comparisons/unified-frame/optical-teacher-controls.md)
 
 The layerwise mixture and the 2,500-update full continuation keep the overcast platform sky smooth. Both leave dark spots in the larger chain-link openings and merge fine foliage tips. [Shared decoder study and fixed native targets](comparisons/unified-frame/shared-decoder.md)

@@ -1,5 +1,7 @@
 # Fine green fence beside the red train
 
+Photographic phase fitting strengthens denoising but loses 4.5 points on the weak nominal left diagonal relative to its parent. Woven 16k and physical-camera 20k reach 22.6% and 23.6% in this direction. [Photographic fit](comparisons/unified-frame/cfa-and-photographic-readouts.md) · [Woven and physical-camera continuations](comparisons/unified-frame/optical-teacher-controls.md)
+
 The circular-aperture decoder preserves both mesh profiles of the layerwise fit. Independent-teacher 12k and differential-photo 16k have weaker left and right crossings. [Calibrated optical fit](comparisons/unified-frame/shared-decoder.md#training-the-decoder-on-circular-pupil-images) · [Two independent-read trajectories](comparisons/unified-frame/optical-teacher-controls.md)
 
 The trained layerwise mixture preserves the matched control’s real mesh. The 2,500-update full continuation loses contrast on both cab directions. [Shared decoder study and fixed native targets](comparisons/unified-frame/shared-decoder.md)

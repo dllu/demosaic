@@ -42,7 +42,8 @@ def shaded_boundary(rgb, generator):
     return torch.lerp(rgb * (1 - shadow), surface * (1 + rim), alpha)
 
 
-def optical_pair(photo, requested_size, generator, shot, read, *, shaded=False, shared_psf=False, pupil_model=None):
+def optical_pair(photo, requested_size, generator, shot, read, *, shaded=False,
+                 shared_psf=False, pupil_model=None, retain_detector_rgb=False):
     """Integrate the two optical images before sampling either Bayer exposure."""
     n, h, w, _ = photo.shape
     size = min(requested_size, (min(h, w) // 16) * 8)
@@ -112,7 +113,7 @@ def optical_pair(photo, requested_size, generator, shot, read, *, shaded=False, 
     shot, read = (truth.new_full((2 * n,), v) for v in (shot, read))
     raw = coupled_observation(expectation, shot, read, generator, states=2)
     widths = torch.cat((torch.zeros_like(relative_sigma), relative_sigma))
-    return dict(
+    batch = dict(
         domain="optical",
         mask=None,
         target=target,
@@ -133,6 +134,9 @@ def optical_pair(photo, requested_size, generator, shot, read, *, shaded=False, 
         sigma=widths,
         blur_prior=widths if shared_psf else torch.where(twice(draw(1) < 0.4), widths, -1),
     )
+    if retain_detector_rgb:
+        batch["detector_rgb"] = views
+    return batch
 
 
 def calibrated_psf_response(z, batch):

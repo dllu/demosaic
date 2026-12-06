@@ -1,0 +1,9 @@
+# Photo readouts improve unseen-camera mean and reveal a mesh tradeoff
+
+Recorded: 2026-12-06T03:57:54-08:00 (America/Los_Angeles).
+
+The photograph-trained decoder gained 0.104 dB over Quality on the five unseen camera scenes. It lost 0.106 dB on the four known scenes and reduced left cab weak-direction contrast from 28.9% to 24.4% of the ISO 100 reference. Across 86 withheld photograph shards we separated systematic Bayer-phase error from repeat variance using independent exposures. Phase accounts for 18% of the focused decoder's sensor MSE. A four-sigma green measurement cap retained 99.3% of the nominal weak cab response. [Photographic training and readout diagnostics](../docs/comparisons/unified-frame/cfa-and-photographic-readouts.md) · [Cab](../docs/gfx-green-mesh.md) · [Platform, sky and foliage](../docs/gfx-qualitative.md)
+
+The calibrated circular-pupil fit reached a 3.12 px median star transition, with a 0.10 px median RGB midpoint spread and 1.48% peak bright overshoot. The full joint spatial/optical continuation lost 0.041 dB to Quality on the 427 photos. Both results have native crops and exact-target triplets. [Decoder study and real RGB row](../docs/comparisons/unified-frame/shared-decoder.md) · [Optical training controls](../docs/comparisons/unified-frame/optical-teacher-controls.md) · [PSNR history](../docs/performance-history.md) · [Registry v52](../docs/results/version-PSNR-history-corpus-v52.json)
+
+A new full-network continuation from the circular-pupil EMA makes two independent acquisitions through each Bayer pattern for selected training crops. The exact incident image and lens geometry are shared. The objective measures repeat variance and systematic pattern-dependent error separately. Training retains the other photographic and measured-camera domains. The L4 completed 24 benchmark updates in 62.14 seconds with a 256-pixel crop and an effective batch of 16. The protected real scenes remain exclusively for evaluation.

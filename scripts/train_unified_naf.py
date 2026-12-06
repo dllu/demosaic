@@ -104,7 +104,7 @@ def loss_for(
         gen,
         repeated=repeat_photos and not differential,
         repeats_per_scene=4 if differential else 1,
-        states=4 if cycle == "factorial" else 2 if b.get("optical_pair") else 1,
+        states=8 if b.get("crossed_cfa") else 4 if cycle == "factorial" else 2 if b.get("optical_pair") else 1,
     )
     paired = cycle == "paired"
     partition = coupled and b.get("material_partition", False) and not b.get("translated_exposures")
@@ -142,6 +142,11 @@ def loss_for(
             loss += 0.5 * F.smooth_l1_loss(aux["field"], b["truth_field"], beta=0.3)
     else:
         loss = objective(z, aux, b, i, 0) + 0.55 * highlight_loss(z, b)
+        if b.get("crossed_cfa"):
+            from cfa_repeat_training import phase_and_repeat_loss
+
+            prediction = signed_gat(z, b["shot"], b["read"], inverse=True)
+            return loss + phase_and_repeat_loss(prediction, b)
         if b.get("optical_pair"):
             from paired_optical_training import calibrated_psf_response, optical_pair_risk
 
@@ -341,6 +346,11 @@ def main():
         "--shared-psf",
         action="store_true",
         help="Pair identical detector measurements with two physically compatible supplied PSFs",
+    )
+    ap.add_argument(
+        "--crossed-cfa",
+        action="store_true",
+        help="Measure phase-dependent demosaic bias on two independent readouts of all four CFA patterns",
     )
     ap.add_argument(
         "--circular-pupil",
@@ -648,6 +658,8 @@ def main():
         ap.error("--shared-psf requires --paired-optics")
     if a.circular_pupil and not a.shared_psf:
         ap.error("--circular-pupil requires --shared-psf")
+    if a.crossed_cfa and (a.microbatch % 8 or not a.circular_pupil):
+        ap.error("--crossed-cfa requires a multiple of eight observations per microbatch and --circular-pupil")
     if a.shaded_optics and not a.paired_optics:
         ap.error("Shaded material training requires the paired optical simulator")
     if a.optical_conditioning and not (
@@ -979,6 +991,9 @@ def main():
     if a.differential_photos:
         binding["differential_photos"] = "paired signed photographic contrast and electronic read"
         binding["sources"]["differential_photo_training.py"] = sha(source / "differential_photo_training.py")
+    if a.crossed_cfa:
+        binding["crossed_cfa"] = "four physical Bayer patterns with two independent readouts"
+        binding["sources"]["cfa_repeat_training.py"] = sha(source / "cfa_repeat_training.py")
     if a.woven_materials:
         binding["woven_materials"] = "four-times-sampled round strands with independent occlusions"
         binding["sources"]["woven_material_training.py"] = sha(source / "woven_material_training.py")
@@ -1310,8 +1325,11 @@ def main():
             if is_pixelshift:
                 b = banks["pixelshift"].observation(a.microbatch, a.tile, gen, rng)
             else:
+                crossed = (a.crossed_cfa and SCHEDULE[slot % len(SCHEDULE)] in ("photo", "optical")
+                           and (slot // len(SCHEDULE)) % 3 == 1)
                 repeated = (
                     a.repeat_photo_risk
+                    and not crossed
                     and SCHEDULE[slot % len(SCHEDULE)] == "photo"
                     and (
                         (slot // len(SCHEDULE)) % 2 == 0
@@ -1338,6 +1356,7 @@ def main():
                     shaded_optics=a.shaded_optics,
                     shared_psf=a.shared_psf,
                     circular_pupil=a.circular_pupil,
+                    crossed_cfa=crossed,
                     continuous_noise=a.continuous_noise,
                     wide_read=a.wide_read,
                     phase_exposures=a.phase_exposures,
@@ -1401,6 +1420,8 @@ def main():
             else:
                 (loss / accumulation).backward()
             cycle = "pixelshift" if is_pixelshift else SCHEDULE[slot % len(SCHEDULE)]
+            if b.get("crossed_cfa"):
+                cycle = "crossed_cfa_" + cycle
             counts[cycle] = counts.get(cycle, 0) + a.microbatch
         if a.spectral_step_ratio != 1:
             net.stem.weight.grad[:, 21:].div_(a.spectral_step_ratio)
