@@ -8,10 +8,10 @@ from torch.nn import functional as F
 class OpticalDecoder(nn.Module):
     """Let supported PSF variance change the inputs to the native decoder's ReLUs."""
 
-    def __init__(self):
+    def __init__(self, *, half_channels=128, full_channels=64):
         super().__init__()
-        self.half_scale = nn.Conv2d(3, 4 * 128, 1, bias=False)
-        self.full_scale = nn.Conv2d(3, 4 * 64, 1, bias=False)
+        self.half_scale = nn.Conv2d(3, 4 * half_channels, 1, bias=False)
+        self.full_scale = nn.Conv2d(3, 4 * full_channels, 1, bias=False)
         for layer in (self.half_scale, self.full_scale):
             nn.init.zeros_(layer.weight)
 

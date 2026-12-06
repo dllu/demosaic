@@ -136,6 +136,25 @@ def load_unified(path, expected_sha256, device=None):
         from .read_likelihood import ReadLikelihood
 
         model.read_likelihood = ReadLikelihood(**json.loads(metadata["read_likelihood"]))
+    widths = {}
+    if "residual_widths" in metadata:
+        from .pretrained_rgb import ResidualBlock
+
+        widths = json.loads(metadata["residual_widths"])
+        channels = {"m_down1": 64, "m_up1": 64, "m_down2": 128, "m_up2": 128}
+        if (
+            metadata["architecture"] != "CameraStemGAT"
+            or not isinstance(widths, dict)
+            or not widths
+            or any(k not in channels or type(w) is not int or not 0 < w <= channels[k]
+                   for k, w in widths.items())
+        ):
+            raise ValueError("Invalid residual channel widths for the sensor-frame decoder")
+        for stage_name, width in widths.items():
+            stage = getattr(model.backbone, stage_name)
+            for index, block in stage.named_children():
+                if isinstance(block, ResidualBlock):
+                    setattr(stage, index, ResidualBlock(channels[stage_name], width))
     if "optical_conditioning" in metadata:
         if (
             metadata["architecture"] != "CameraStemGAT"
@@ -150,7 +169,9 @@ def load_unified(path, expected_sha256, device=None):
             raise ValueError("Unknown PSF-conditioned decoder")
         from .optical_decoder import OpticalDecoder
 
-        model.backbone.optical_decoder = OpticalDecoder()
+        model.backbone.optical_decoder = OpticalDecoder(
+            half_channels=widths.get("m_up2", 128), full_channels=widths.get("m_up1", 64)
+        )
     if "optical_output" in metadata:
         if metadata["architecture"] != "CameraStemGAT":
             raise ValueError("Optical output kernels require the camera RGB stem")

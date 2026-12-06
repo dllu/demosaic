@@ -29,12 +29,13 @@ from .vst import GeneralizedAnscombe
 
 
 class ResidualBlock(nn.Module):
-    def __init__(self, channels):
+    def __init__(self, channels, hidden_channels=None):
         super().__init__()
+        hidden_channels = channels if hidden_channels is None else hidden_channels
         self.res = nn.Sequential(
-            nn.Conv2d(channels, channels, 3, padding=1, bias=False),
+            nn.Conv2d(channels, hidden_channels, 3, padding=1, bias=False),
             nn.ReLU(inplace=True),
-            nn.Conv2d(channels, channels, 3, padding=1, bias=False),
+            nn.Conv2d(hidden_channels, channels, 3, padding=1, bias=False),
         )
 
     def forward(self, x):
