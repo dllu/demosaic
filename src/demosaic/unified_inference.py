@@ -110,6 +110,12 @@ def load_unified(path, expected_sha256, device=None):
         from .optical_conditioning import OpticalConditioning
 
         model.backbone.optical_conditioning = OpticalConditioning()
+    if "optical_decoder" in metadata:
+        if metadata["architecture"] != "CameraStemGAT" or metadata["optical_decoder"] != "preactivation":
+            raise ValueError("Unknown PSF-conditioned decoder")
+        from .optical_decoder import OpticalDecoder
+
+        model.backbone.optical_decoder = OpticalDecoder()
     if "optical_output" in metadata:
         if metadata["architecture"] != "CameraStemGAT":
             raise ValueError("Optical output kernels require the camera RGB stem")

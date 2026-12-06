@@ -130,29 +130,34 @@ class RgbRestorationTrunk(nn.Module):
                     x1 = x1 + head_offset.float()
         elif head_offset is not None:
             raise ValueError("A prepared DRUNet head already includes its measurement offset")
+        decoder_psf = output_psf if hasattr(self, "optical_decoder") else None
         if (
             self.trt_engine is not None
             and not self.training
             and encoder_offsets is not None
             and middle_offset is not None
             and optical_coordinates is None
+            and decoder_psf is None
             and self.trt_engine.accepts(x1)
         ):
             (x,) = self.trt_engine(x1, *encoder_offsets, middle_offset)
             if self.fast_output_rgb is not None and not return_features and output_psf is None:
                 return self.fast_output_rgb(x, x1, self.m_tail.weight)
         else:
-            x = self.hidden(x1, middle_offset, encoder_offsets, optical_coordinates)
+            if decoder_psf is None:
+                x = self.hidden(x1, middle_offset, encoder_offsets, optical_coordinates)
+            else:
+                x = self.hidden(x1, middle_offset, encoder_offsets, optical_coordinates, decoder_psf)
         with torch.autocast(rgb.device.type, enabled=False), ieee_fp32():
             features = x.float() + x1
             prediction = (
                 self.m_tail(features)
-                if output_psf is None
+                if output_psf is None or not hasattr(self, "optical_output")
                 else self.optical_output(features, self.m_tail.weight, output_psf)
             )
             return (prediction, features) if return_features else prediction
 
-    def hidden(self, x1, middle_offset, encoder_offsets, optical_coordinates=None):
+    def hidden(self, x1, middle_offset, encoder_offsets, optical_coordinates=None, decoder_psf=None):
         hidden = x1
         if self.hidden_autocast and torch.is_autocast_enabled(x1.device.type):
             # Keep the original FP32 head for the final native skip. Only the
@@ -163,6 +168,7 @@ class RgbRestorationTrunk(nn.Module):
             and not self.training
             and middle_offset is None
             and encoder_offsets is None
+            and decoder_psf is None
             and self.hidden_engine.accepts(hidden)
         ):
             return (
@@ -192,6 +198,8 @@ class RgbRestorationTrunk(nn.Module):
         if middle_offset is not None:
             x4 = x4 + middle_offset
         x = self.m_up3(self.m_body(x4) + x4)
+        if decoder_psf is not None:
+            return self.optical_decoder(self, x, x3, x2, decoder_psf)
         x = self.m_up2(x + x3)
         x = self.m_up1(x + x2)
         return x

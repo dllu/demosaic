@@ -105,7 +105,7 @@ _LOG_SHOT_EDGES = np.r_[
 ]
 
 
-def continuous_sensor_profile(index, seed):
+def continuous_sensor_profile(index, seed, *, wide_read=False):
     """Sample gain within its log stratum and independent input-referred read noise."""
     # The zero-noise draws and one third of ordinary noisy draws retain the
     # original calibration. Keep the scene and geometry RNG streams independent.
@@ -114,8 +114,7 @@ def continuous_sensor_profile(index, seed):
         return PROFILES[index]
     lo, hi = _LOG_SHOT_EDGES[index - 1 : index + 1]
     shot = float(np.exp(rng.uniform(lo, hi)))
-    # Same 0.7–5 electron read-noise range as the original physical sensor sampler.
-    read_e = rng.uniform(0.7, 5.0)
+    read_e = np.exp(rng.uniform(np.log(0.5), np.log(12.0))) if wide_read else rng.uniform(0.7, 5.0)
     return shot, float((shot * read_e) ** 2)
 
 
@@ -133,6 +132,7 @@ def draw(
     shaded_optics=False,
     shared_psf=False,
     continuous_noise=False,
+    wide_read=False,
     phase_exposures=False,
     woven_materials=False,
 ):
@@ -155,7 +155,7 @@ def draw(
         return b
     profile = int(rng.integers(len(PROFILES)))
     shot, read = (
-        continuous_sensor_profile(profile, gen.initial_seed())
+        continuous_sensor_profile(profile, gen.initial_seed(), wide_read=wide_read)
         if continuous_noise and kind in ("photo", "camera", "flat")
         else PROFILES[profile]
     )

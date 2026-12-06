@@ -300,7 +300,8 @@ class FrameUnifiedGAT(nn.Module):
         support_gain = getattr(self, "psf_support_gain", None)
         native_strength = getattr(self, "native_psf_strength", None) if sigma is not None else None
         output_kernel = getattr(getattr(self, "backbone", None), "optical_output", None) if sigma is not None else None
-        measured_output = output_kernel is not None and output_kernel.mode == "measured"
+        decoder_optics = sigma is not None and hasattr(getattr(self, "backbone", None), "optical_decoder")
+        measured_output = decoder_optics or (output_kernel is not None and output_kernel.mode == "measured")
         support = None
         if support_gain is not None or native_strength is not None or measured_output:
             from .optical_conditioning import measured_psf_support, visible_psf_gain
@@ -312,7 +313,7 @@ class FrameUnifiedGAT(nn.Module):
                 conditioning["native_psf_gain"] = visible_psf_gain(
                     observed, observed_cutoff, shot, read, blur * known, support, native_strength
                 )
-        if output_kernel is not None:
+        if output_kernel is not None or decoder_optics:
             from .optical_output import output_factor
 
             conditioning["output_psf"] = output_factor(

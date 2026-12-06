@@ -83,6 +83,7 @@ def loss_for(
     calibrated_teacher_psf=False,
     physical_radiance_risk=False,
     independent_teacher=False,
+    quality_fade=None,
     domain_step=None,
 ):
     slot = i if domain_step is None else domain_step
@@ -191,6 +192,13 @@ def loss_for(
 
         loss += camera_mean_loss(z, b)
     distill = cycle in ("paired", "photo", "optical", "factorial") and i % 3 == 0
+    fading = quality_fade is not None and cycle in ("paired", "photo")
+    imitation = 1.0
+    if fading:
+        from radiance_distillation import imitation_weight
+
+        imitation = imitation_weight(i, quality_fade)
+        distill = distill and imitation > 0
     compare = teacher_risk and cycle in ("paired", "photo", "camera", "optical")
     if b.get("shared_psf"):
         # Both exact optical targets are available. A teacher lacking the correct
@@ -206,6 +214,7 @@ def loss_for(
 
         frame = frame_target(mentors["frame"], teacher_view)
         loss += (0.4 + 0.35 * (1 - i / budget)) * frame_teacher_loss(z, frame, b)
+
     def predict_teacher(view):
         opt = cycle in ("optical", "factorial")
         if orientation_distillation and distill:
@@ -247,15 +256,23 @@ def loss_for(
         if teacher_view is not b:
             teacher = predict_teacher(teacher_view)
         teacher = signed_gat(teacher, b["shot"], b["read"])
+        scale = 0.004 + 0.24 * b["shot"].sqrt()
+        if fading:
+            from radiance_distillation import supported_teacher_sites
+
+            valid = supported_teacher_sites(b)
         if projected_distillation:
             from projected_distillation import projected_teacher_loss
 
-            penalty = projected_teacher_loss(z, teacher, b)
+            penalty = projected_teacher_loss(z, teacher, dict(b, mask=valid) if fading else b)
+        elif fading:
+            from radiance_distillation import masked_imitation
+
+            penalty = masked_imitation(z, teacher, valid, scale)
         else:
             diff = (z - teacher)[..., 8:-8, 8:-8]
-            scale = 0.004 + 0.24 * b["shot"].sqrt()
             penalty = torch.log1p(diff.square().mean((1, 2, 3)) / scale.square()).mean()
-        loss += (0.4 + 0.35 * (1 - i / budget)) * penalty
+        loss += imitation * (0.4 + 0.35 * (1 - i / budget)) * penalty
     if cycle in ("photo", "camera") and i % 3 == 1:
         loss = loss + 0.15 * semantic_loss(aux["latent"], head, context, b)
     return loss
@@ -501,6 +518,14 @@ def main():
         help="Give the optical teacher the simulated per-channel excess blur in native pixels",
     )
     ap.add_argument(
+        "--wide-read", action="store_true",
+        help="Sample 0.5–12 input-referred read electrons log-uniformly on continuous noise draws",
+    )
+    ap.add_argument(
+        "--quality-fade", nargs=2, type=int, metavar=("START", "END"),
+        help="Exclude clipped or out-of-gamut blocks and anneal direct Quality imitation to zero",
+    )
+    ap.add_argument(
         "--frame-optical-teacher",
         action="store_true",
         help="Distill calibrated native detail and paired PSF response on optical training data",
@@ -578,6 +603,10 @@ def main():
         help="Use a fresh same-exposure photon and ADC readout for synthetic distillation targets",
     )
     a = ap.parse_args()
+    if a.wide_read and not a.continuous_noise:
+        ap.error("--wide-read requires --continuous-noise")
+    if a.quality_fade and not 0 <= a.quality_fade[0] < a.quality_fade[1]:
+        ap.error("--quality-fade needs two increasing nonnegative update numbers")
     if a.decoder_hint and not (a.frame_optical_teacher and a.teacher_risk and (a.packed or a.warm_camera or a.warm_frame)):
         ap.error("--decoder-hint requires a half-resolution decoder, teacher risk and the calibrated frame teacher")
     if a.repeat_variance and not (a.teacher_risk and a.repeat_photo_risk):
@@ -895,8 +924,14 @@ def main():
         binding["sensor_tail_calibration"] = sha(a.sensor_tails)
         binding["sources"]["sensor_tail_training.py"] = sha(source / "sensor_tail_training.py")
     if a.continuous_noise:
-        binding["continuous_noise"] = "log-stratified shot and independent 0.7–5 read electrons"
+        binding["continuous_noise"] = (
+            "log-stratified shot and log-uniform 0.5–12 read electrons" if a.wide_read
+            else "log-stratified shot and independent 0.7–5 read electrons"
+        )
         binding["sources"]["train_spectral_ca.py"] = sha(source / "train_spectral_ca.py")
+    if a.quality_fade:
+        binding["quality_imitation_fade"] = a.quality_fade
+        binding["sources"]["radiance_distillation.py"] = sha(source / "radiance_distillation.py")
     if a.exposure_brackets:
         binding["exposure_brackets"] = True
     if a.differential_photos:
@@ -1251,6 +1286,7 @@ def main():
                     shaded_optics=a.shaded_optics,
                     shared_psf=a.shared_psf,
                     continuous_noise=a.continuous_noise,
+                    wide_read=a.wide_read,
                     phase_exposures=a.phase_exposures,
                     woven_materials=a.woven_materials,
                 )
@@ -1296,6 +1332,7 @@ def main():
                 calibrated_teacher_psf=a.calibrated_teacher_psf,
                 physical_radiance_risk=a.physical_radiance_risk,
                 independent_teacher=a.independent_teacher,
+                quality_fade=a.quality_fade,
                 domain_step=slot,
             )
             if a.balance_tasks:
