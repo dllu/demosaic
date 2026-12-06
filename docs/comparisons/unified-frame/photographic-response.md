@@ -133,6 +133,8 @@ Each number measures coherent modulation relative to the corresponding direction
 
 ![Native noisy observation, parent, directional decoder and exact shadow target](../../results/orientation-decoder-16480/support/target-24.png)
 
+Across 72 photographed surfaces at two gains, adding local quadrature phase at fixed optical gain changed the largest group mean response by under 0.01 percentage point relative to the same gain alone. Both gave approximately 124% intact transfer and 29% exterior transfer on controlled crossings. The matched and phase-closed amplitude controls also carried 22–23% outside the active strand. [All interventions, original crops and 144 photo observations per arm](../../results/unified-photographic-response/crossing-phase-controls/crossing-support.json) · [Native cab comparison](../../results/unified-photographic-response/crossing-phase-controls/crossing-support-cab.png)
+
 ### Signed contributions to the two cab diagonals
 
 With the directional decoder, we recorded the green output at three points in the model and blended the actual contributions on the registered 512-pixel tile grid. Reassembling the output reproduced the stored green channel at every pixel of all four cases. The RGB decoder's residual has negative projected contrast in both diagonals on both sides. On the nominal right cab it subtracts roughly 16 and 14 percentage points of the independent ISO 100 contrast. The signal for the weaker nominal left diagonal is present in the measured sectors. Its transfer rises to 57% if their gains are set to two. [Per-sector projections, frozen registration, weights and ROI](../../results/orientation-decoder-16480/support/green-contributions.json)

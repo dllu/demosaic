@@ -1,5 +1,7 @@
 # GFX100S qualitative comparisons
 
+The layerwise mixture and the 2,500-update full continuation keep the overcast platform sky smooth. Both leave dark spots in the larger chain-link openings and merge fine foliage tips. [Shared decoder study and fixed native targets](comparisons/unified-frame/shared-decoder.md)
+
 Both 384-update output fits keep the overcast sky smooth. Dark diamonds remain inside the chain-link fence. The new 12k radiance-mean model and the 16k repeat-fitted convolution also preserve the structural edge and soften narrow foliage tips. [Two-arm station, sky and actual wire comparisons](comparisons/unified-frame/material-partition.md) · [Radiance and repeat controls](comparisons/unified-frame/optical-teacher-controls.md)
 
 The calibrated 16.8k decoder's two TensorRT Fourier implementations give the same displayed overcast sky. I checked both native cab and station crops, the IFC sky and its bright lettering at all three conditioning levels. The largest display difference is at an ISO 700 helipad stroke. [Fixed-set numerical and visual comparison](comparisons/unified-frame/optical-response.md#fourier-synthesis-on-the-registered-102-mp-export)

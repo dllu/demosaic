@@ -298,3 +298,22 @@ def test_batched_bayer_registration_matches_reference_with_lateral_shift():
     for c in ("red", "blue"):
         np.testing.assert_allclose(getattr(a, c), getattr(b, c), atol=1e-6)
         assert abs(getattr(b, c)[-1] - getattr(true, c)[-1]) < 0.002
+
+
+def test_fitted_decoder_metadata_binds_convex_rows_and_the_training_parent():
+    import json
+
+    from demosaic.unified_inference import _fitted_stage_weights
+
+    donors = {"first": "1" * 64, "second": "2" * 64}
+    metadata = dict(
+        architecture="CameraStemGAT",
+        weights="EMA with fitted stage mixture",
+        stage_fit_parent=donors["first"],
+        stage_fit_sources=json.dumps(donors),
+        stage_fit_coefficients=json.dumps([[0.25, 0.75]] * 9),
+    )
+    assert _fitted_stage_weights(metadata)
+    assert not _fitted_stage_weights(dict(metadata, stage_fit_parent="3" * 64))
+    for rows in ([[0.25, 0.75]] * 8, [[-0.2, 1.2]] * 9, [[0.1, 0.5]] * 9):
+        assert not _fitted_stage_weights(dict(metadata, stage_fit_coefficients=json.dumps(rows)))

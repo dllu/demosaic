@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import math
 import subprocess
 from pathlib import Path
 
@@ -10,6 +11,35 @@ from safetensors import safe_open
 from safetensors.torch import load_file
 
 from .unified_gat import UnifiedGAT
+
+
+def _fitted_stage_weights(metadata):
+    if metadata.get("weights") != "EMA with fitted stage mixture":
+        return False
+    try:
+        donors = json.loads(metadata["stage_fit_sources"])
+        coefficients = json.loads(metadata["stage_fit_coefficients"])
+        return (
+            metadata["architecture"] == "CameraStemGAT"
+            and isinstance(donors, dict)
+            and len(donors) >= 2
+            and metadata["stage_fit_parent"] in donors.values()
+            and all(
+                isinstance(digest, str)
+                and len(digest) == 64
+                and all(c in "0123456789abcdef" for c in digest)
+                for digest in donors.values()
+            )
+            and len(coefficients) == 9
+            and all(
+                len(row) == len(donors)
+                and all(0 <= x <= 1 for x in row)
+                and math.isclose(sum(row), 1.0, abs_tol=1e-6)
+                for row in coefficients
+            )
+        )
+    except (KeyError, TypeError, ValueError):
+        return False
 
 
 def load_unified(path, expected_sha256, device=None):
@@ -37,7 +67,12 @@ def load_unified(path, expected_sha256, device=None):
         "CameraStemGAT",
         "SensorNAF",
         "PackedSensorNAF",
-    ) or (metadata.get("weights") != "EMA" and not fitted_head and not donor_initialization):
+    ) or not (
+        metadata.get("weights") == "EMA"
+        or fitted_head
+        or donor_initialization
+        or _fitted_stage_weights(metadata)
+    ):
         raise ValueError("Expected a standalone UnifiedGAT EMA checkpoint")
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
     if metadata.get("donor") != "9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09":

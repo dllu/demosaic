@@ -42,7 +42,7 @@ def shaded_boundary(rgb, generator):
     return torch.lerp(rgb * (1 - shadow), surface * (1 + rim), alpha)
 
 
-def optical_pair(photo, requested_size, generator, shot, read, *, shaded=False, shared_psf=False):
+def optical_pair(photo, requested_size, generator, shot, read, *, shaded=False, shared_psf=False, pupil_model=None):
     """Integrate the two optical images before sampling either Bayer exposure."""
     n, h, w, _ = photo.shape
     size = min(requested_size, (min(h, w) // 16) * 8)
@@ -79,7 +79,18 @@ def optical_pair(photo, requested_size, generator, shot, read, *, shaded=False, 
     sigma = (floor.square() + extra.square()).sqrt()
     latent = optical_blur(radiance, target_sigma.expand(-1, 3))
     truth = F.avg_pool2d(latent, 2)
-    image = optical_blur(latent if shared_psf else radiance, sigma)
+    if pupil_model is not None:
+        if not shared_psf or pupil_model not in ("circular", "matched-gaussian"):
+            raise ValueError("Expected circular or matched-gaussian optics on shared detector codes")
+        from diffraction_training import circular_pupil_blur
+
+        # A common aperture and pixel pitch set the optical scale for all colors.
+        # The labels use the same effective channel wavelengths as RAW deployment.
+        color_scale = sigma.new_tensor([0.62 / 0.54, 1.0, 0.46 / 0.54])
+        sigma = sigma[:, 1:2].clamp_min(0.12) * color_scale
+        image = circular_pupil_blur(latent, sigma) if pupil_model == "circular" else optical_blur(latent, sigma)
+    else:
+        image = optical_blur(latent if shared_psf else radiance, sigma)
     blurred = F.avg_pool2d(warp(image), 2)
     colors = torch.stack([color_indices(p, device=device) for p in PATTERNS])[
         torch.randint(4, (n,), generator=generator, device=device)

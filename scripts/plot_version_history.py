@@ -13,8 +13,10 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 MODEL_SELECTION = REPO / "configs/current-model.json"
-CORPUS_REGISTRY_VERSION = 49
+CORPUS_REGISTRY_VERSION = 50
 NATIVE_SENSOR_ENDPOINTS = {
+    "partition-control-384": ("Photographic material control", "comparisons/unified-frame/material-partition.md"),
+    "woven-frame-12000": ("Woven surfaces 12k", "comparisons/unified-frame/optical-teacher-controls.md"),
     "source-radiance-28000": ("Camera source 28k", "comparisons/unified-frame/optical-teacher-controls.md"),
     "decoder-rate-12000": ("Higher decoder rate 12k", "comparisons/unified-frame/optical-teacher-controls.md"),
     "differential-photo-12000": ("Crossed photo exposures 12k", "comparisons/unified-frame/optical-teacher-controls.md"),
@@ -66,7 +68,7 @@ NATIVE_SENSOR_ENDPOINTS = {
 }
 NATIVE_CORPUS_STEPS = (1000, 5000, 18_000, 50_000, 100_000)
 COVERAGE_NOTE = (
-    "**Coverage reviewed December 6, 2026.** The higher decoder learning rate, crossed photographic exposures and 28k camera-source continuation have full 427-photo and known/unseen camera scores. [Joint PSF output, orientation and V7 teachers, camera weight averaging and camera continuations](comparisons/unified-frame/optical-teacher-controls.md) have independently measured full-photo and camera panels. [Paired sharp targets, calibrated blind lens presence and 16k camera-source training](comparisons/unified-frame/sensor-training-controls.md) have completed the 427-photo and known/unseen-camera panels. [Independent readouts, block color, blind optics, the packed camera anchor and the 12k sensor continuation](comparisons/unified-frame/sensor-training-controls.md) have measured photo and known/unseen camera scores. [Continuous sensor noise and calibrated optical teaching](comparisons/unified-frame/sensor-training-controls.md) cover the two 8k controls, their 10k continuation and the explicit 8.8k edge-profile fit. [Repeat exposures, subpixel translations and fitted optical conditioning](comparisons/unified-frame/photo-variance-phase.md) include all three primary panels, 512-photo SNR and both native fence comparisons. [Noise-normalized risk, camera-source sampling and photographed materials](comparisons/unified-frame/source-sampling.md) include all three primary panels, independent SNR and both native fence comparisons. [Longer paired-optics training, read likelihood and optical conditioning](comparisons/unified-frame/camera-trajectory.md) have full photo, camera, six-repeat SNR and fixed native comparisons. The [green-reference, occluded-material, balanced-gradient and packed proximal endpoints](comparisons/unified-frame/training-controls.md) have the full photo and camera panels, six-repeat SNR and both native fence reviews. The [paired lens, color-risk and 15k packed sensor models](comparisons/unified-frame/paired-optics.md) have complete photo and known/unseen camera panels, independent SNR and fixed native reviews. The [7k calibrated camera projection](comparisons/unified-frame/read-likelihood.md) has full photo and camera panels. The [wide spectral input, learned detector update and camera-projection endpoints](comparisons/unified-frame/carrier-and-proximal.md) have full photo and measured-camera panels, independent SNR and native image comparisons. The [native attention warm start](comparisons/unified-frame/native-attention.md) and its matched camera-noise trajectory both have full photo and measured-camera panels. The [7,500-update packed sensor control](comparisons/unified-frame/native-sensor.md) has full photo and measured-camera panels from training its restoration trunk from scratch. Both 64,000-update sensor-frame networks have photo and camera panels, independent SNR and native controls. The [window-attention model](comparisons/unified-frame/README.md) and [green cross-spectrum model](comparisons/unified-frame/spectrum.md) share training through update 33,000. The [finite-material training comparison](comparisons/unified-frame/factorial.md) includes the fixed photo and camera panels for the trained endpoint and both matched trajectory controls. Six preceding [DRUNet-scale signed-GAT endpoints](comparisons/unified-physics/README.md) have fixed photo and measured camera panels with internally estimated CA and blur. The separate [paired lens fit](results/unified-lens-pairs-v1/README.md) has optical and native evaluations only. Both [single-view optical inverse endpoints](comparisons/ca-optical-inverse/README.md) have all three primary panels. They compare a trained optical readout and a jointly tuned photographic decoder. Four trained [texture-support models](comparisons/spectral-support/README.md) and their [boundary-aware composition](comparisons/spectral-boundary/README.md) include fixed photo and camera scores, repeat-exposure SNR and texture-boundary controls. The four earlier trained [Spectral CA endpoints and their measured-color inference comparison](comparisons/spectral-ca/README.md) have all three standard panels and separate calibrated optics and wire measurements. The [standalone Direct CA model](comparisons/direct-ca/README.md) "
+    "**Coverage reviewed December 6, 2026.** The matched material control, 12k woven training, higher decoder learning rate, crossed photographic exposures and 28k camera-source continuation have full 427-photo and known/unseen camera scores. [Joint PSF output, orientation and V7 teachers, camera weight averaging and camera continuations](comparisons/unified-frame/optical-teacher-controls.md) have independently measured full-photo and camera panels. [Paired sharp targets, calibrated blind lens presence and 16k camera-source training](comparisons/unified-frame/sensor-training-controls.md) have completed the 427-photo and known/unseen-camera panels. [Independent readouts, block color, blind optics, the packed camera anchor and the 12k sensor continuation](comparisons/unified-frame/sensor-training-controls.md) have measured photo and known/unseen camera scores. [Continuous sensor noise and calibrated optical teaching](comparisons/unified-frame/sensor-training-controls.md) cover the two 8k controls, their 10k continuation and the explicit 8.8k edge-profile fit. [Repeat exposures, subpixel translations and fitted optical conditioning](comparisons/unified-frame/photo-variance-phase.md) include all three primary panels, 512-photo SNR and both native fence comparisons. [Noise-normalized risk, camera-source sampling and photographed materials](comparisons/unified-frame/source-sampling.md) include all three primary panels, independent SNR and both native fence comparisons. [Longer paired-optics training, read likelihood and optical conditioning](comparisons/unified-frame/camera-trajectory.md) have full photo, camera, six-repeat SNR and fixed native comparisons. The [green-reference, occluded-material, balanced-gradient and packed proximal endpoints](comparisons/unified-frame/training-controls.md) have the full photo and camera panels, six-repeat SNR and both native fence reviews. The [paired lens, color-risk and 15k packed sensor models](comparisons/unified-frame/paired-optics.md) have complete photo and known/unseen camera panels, independent SNR and fixed native reviews. The [7k calibrated camera projection](comparisons/unified-frame/read-likelihood.md) has full photo and camera panels. The [wide spectral input, learned detector update and camera-projection endpoints](comparisons/unified-frame/carrier-and-proximal.md) have full photo and measured-camera panels, independent SNR and native image comparisons. The [native attention warm start](comparisons/unified-frame/native-attention.md) and its matched camera-noise trajectory both have full photo and measured-camera panels. The [7,500-update packed sensor control](comparisons/unified-frame/native-sensor.md) has full photo and measured-camera panels from training its restoration trunk from scratch. Both 64,000-update sensor-frame networks have photo and camera panels, independent SNR and native controls. The [window-attention model](comparisons/unified-frame/README.md) and [green cross-spectrum model](comparisons/unified-frame/spectrum.md) share training through update 33,000. The [finite-material training comparison](comparisons/unified-frame/factorial.md) includes the fixed photo and camera panels for the trained endpoint and both matched trajectory controls. Six preceding [DRUNet-scale signed-GAT endpoints](comparisons/unified-physics/README.md) have fixed photo and measured camera panels with internally estimated CA and blur. The separate [paired lens fit](results/unified-lens-pairs-v1/README.md) has optical and native evaluations only. Both [single-view optical inverse endpoints](comparisons/ca-optical-inverse/README.md) have all three primary panels. They compare a trained optical readout and a jointly tuned photographic decoder. Four trained [texture-support models](comparisons/spectral-support/README.md) and their [boundary-aware composition](comparisons/spectral-boundary/README.md) include fixed photo and camera scores, repeat-exposure SNR and texture-boundary controls. The four earlier trained [Spectral CA endpoints and their measured-color inference comparison](comparisons/spectral-ca/README.md) have all three standard panels and separate calibrated optics and wire measurements. The [standalone Direct CA model](comparisons/direct-ca/README.md) "
     "has all three standard panels at zero supplied CA, alongside separate calibrated optical tests. Corpus 20k and Corpus 100k have "
     "completed the fixed photo and both camera panels. The [packed-Bayer research models](packed-unfolded-review.md) also have all three panels. "
     "The [native nine-block Corpus checkpoints](native-corpus-100k.md) have fixed photo and camera measurements at 1,000, 5,000, 18,000, 50,000 and 100,000 updates. "
@@ -1347,20 +1349,43 @@ def collect_native_sensor(endpoint, *, original_weights=False):
     assert inspected == run["checkpoint_sha256"] == native["checkpoint_sha256"]
     assert result["checkpoint"]["sha256"] == inspected
     assert int(bound["metadata"]["step"]) == run["step"] == result["checkpoint"]["step"]
-    assert bound["metadata"]["weights"] == result["checkpoint"]["weights"] == "EMA"
+    metadata = bound["metadata"]
+    kind = metadata["weights"]
+    assert kind == result["checkpoint"]["weights"]
+    policy = "Standalone signed-GAT EMA, blind optics, CUDA IEEE FP32"
+    if "partition_parent" in metadata and run["binding"].get("initial") == metadata["partition_parent"]:
+        assert metadata["partition_parent"] == run["parent_ema_sha256"]
+        policy = "Standalone signed-GAT with EMA-fitted output convolution, blind optics, CUDA IEEE FP32"
+    if kind == "EMA with fitted RGB head":
+        assert metadata["output_fit_parent"] == run["parent_ema_sha256"]
+        assert len(metadata["output_fit_coefficients"]) == 64
+        policy = "Standalone signed-GAT with fitted RGB head, blind optics, CUDA IEEE FP32"
+    elif kind == "EMA with fitted stage mixture":
+        assert metadata["stage_fit_parent"] == run["parent_ema_sha256"]
+        assert json.loads(metadata["stage_fit_sources"]) == run["binding"]["donors"]
+        assert json.loads(metadata["stage_fit_coefficients"]) == run["coefficients"]
+        policy = "Standalone signed-GAT with fitted decoder weights, blind optics, CUDA IEEE FP32"
+    else:
+        assert kind == "EMA"
     assert len(native["cases"]) == 37 and run["examples"] == sum(run["counts"].values())
     assert digest(training) == bound["training_receipt_sha256"]
     assert digest(sources) == bound["training_source_sha256"]
     with tarfile.open(sources) as file:
-        code = {Path(name).name: hashlib.sha256(file.extractfile(name).read()).hexdigest()
-                for name in file.getnames()}
+        expected = run["binding"]["sources"]
+        code = {}
+        for member in file.getmembers():
+            if not member.isfile():
+                continue
+            name = member.name if member.name in expected else Path(member.name).name
+            assert name not in code
+            code[name] = hashlib.sha256(file.extractfile(member).read()).hexdigest()
     assert code == run["binding"]["sources"]
     if original_weights:
         assert digest(Path(bound["archive"])) == inspected
     point = {
         "version": None, "endpoint": endpoint, "label": label, "step": run["step"],
         "checkpoint_sha256": inspected, "source": str(primary.relative_to(directory.parent)),
-        "report": report, "inference_policy": "Standalone signed-GAT EMA, blind optics, CUDA IEEE FP32",
+        "report": report, "inference_policy": policy,
         "photo_srgb_PSNR": result["means"]["photo"], "known_CFA_PSNR": result["means"]["known"],
         "unseen_CFA_PSNR": result["means"]["unseen"],
         "evaluation_metadata": {
