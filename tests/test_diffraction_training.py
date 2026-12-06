@@ -4,6 +4,7 @@ import pytest
 import torch
 
 from diffraction_training import circular_pupil_blur
+from paired_optical_training import optical_pair
 
 
 def test_diffraction_preserves_flux_position_color_and_unblurred_channel():
@@ -40,3 +41,18 @@ def test_diffraction_matches_circular_pupil_transfer_at_a_native_frequency():
 def test_diffraction_rejects_invalid_width():
     with pytest.raises(ValueError):
         circular_pupil_blur(torch.zeros(1, 3, 48, 48), torch.tensor([[-1., 0., 0.]]))
+
+
+def test_matched_pupil_families_share_the_scene_but_change_detector_contrast():
+    photo = torch.randint(65536, (1, 112, 128, 3), generator=torch.Generator().manual_seed(32))
+    def simulate(kind):
+        return optical_pair(photo, 48, torch.Generator().manual_seed(43), 0., 0.,
+                            shared_psf=True, pupil_model=kind)
+
+    circular, gaussian = simulate("circular"), simulate("matched-gaussian")
+    for key in ("sigma", "truth_field", "field", "wb", "matrix", "colors", "sensor_frame"):
+        assert torch.equal(circular[key], gaussian[key])
+    assert torch.equal(circular["target"][1:], gaussian["target"][1:])
+    assert not torch.allclose(circular["detector_expectation"], gaussian["detector_expectation"])
+    for batch in (circular, gaussian):
+        assert torch.equal(batch["raw"][0], batch["raw"][1])

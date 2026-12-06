@@ -131,6 +131,7 @@ def draw(
     independent_occlusions=False,
     shaded_optics=False,
     shared_psf=False,
+    circular_pupil=False,
     continuous_noise=False,
     wide_read=False,
     phase_exposures=False,
@@ -185,6 +186,10 @@ def draw(
 
         photo = banks["photo"].batch(i, n // 2, rng)["photo"].int()
         photo = photo.rot90(int(rng.integers(4)), (1, 2))
+        shared = shared_psf and j % 2 == 0
+        pupil_model = None
+        if circular_pupil and shared:
+            pupil_model = "matched-gaussian" if (j // 2) % 3 == 1 else "circular"
         return optical_pair(
             photo,
             size,
@@ -192,7 +197,8 @@ def draw(
             shot,
             read,
             shaded=shaded_optics and j % 3 == 1,
-            shared_psf=shared_psf and j % 2 == 0,
+            shared_psf=shared,
+            pupil_model=pupil_model,
         )
     if (
         kind == "factorial"

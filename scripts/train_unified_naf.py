@@ -343,6 +343,11 @@ def main():
         help="Pair identical detector measurements with two physically compatible supplied PSFs",
     )
     ap.add_argument(
+        "--circular-pupil",
+        action="store_true",
+        help="Use wavelength-scaled circular apertures on two thirds of shared PSF pairs and FWHM-matched Gaussians on the rest",
+    )
+    ap.add_argument(
         "--shaded-optics",
         action="store_true",
         help="Include shaded boundaries in the paired optical exposures and supervise their shoulders",
@@ -641,6 +646,8 @@ def main():
         ap.error("Material partition supervision requires coupled finite material exposures")
     if a.shared_psf and not a.paired_optics:
         ap.error("--shared-psf requires --paired-optics")
+    if a.circular_pupil and not a.shared_psf:
+        ap.error("--circular-pupil requires --shared-psf")
     if a.shaded_optics and not a.paired_optics:
         ap.error("Shaded material training requires the paired optical simulator")
     if a.optical_conditioning and not (
@@ -1053,6 +1060,9 @@ def main():
             )
             if a.optical_profiles:
                 binding["optical_profiles"] = "target-relative backtracking and PSF-null loss"
+            if a.circular_pupil:
+                binding["circular_pupil"] = "2:1 circular aperture and FWHM-matched Gaussian"
+                binding["sources"]["diffraction_training.py"] = sha(source / "diffraction_training.py")
         if a.shaded_optics:
             binding["shaded_optics"] = True
         for name in (
@@ -1327,6 +1337,7 @@ def main():
                     independent_occlusions=a.independent_occlusions,
                     shaded_optics=a.shaded_optics,
                     shared_psf=a.shared_psf,
+                    circular_pupil=a.circular_pupil,
                     continuous_noise=a.continuous_noise,
                     wide_read=a.wide_read,
                     phase_exposures=a.phase_exposures,

@@ -1,5 +1,7 @@
 # GFX100S qualitative comparisons
 
+The circular-aperture fit, independent-teacher 12k and differential-photo 16k retain smooth overcast sky. Dark dimpled openings remain visible in the larger platform fence. [Optical fit](comparisons/unified-frame/shared-decoder.md#training-the-decoder-on-circular-pupil-images) · [Independent-read endpoints](comparisons/unified-frame/optical-teacher-controls.md)
+
 The layerwise mixture and the 2,500-update full continuation keep the overcast platform sky smooth. Both leave dark spots in the larger chain-link openings and merge fine foliage tips. [Shared decoder study and fixed native targets](comparisons/unified-frame/shared-decoder.md)
 
 Both 384-update output fits keep the overcast sky smooth. Dark diamonds remain inside the chain-link fence. The new 12k radiance-mean model and the 16k repeat-fitted convolution also preserve the structural edge and soften narrow foliage tips. [Two-arm station, sky and actual wire comparisons](comparisons/unified-frame/material-partition.md) · [Radiance and repeat controls](comparisons/unified-frame/optical-teacher-controls.md)

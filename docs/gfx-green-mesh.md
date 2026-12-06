@@ -1,5 +1,7 @@
 # Fine green fence beside the red train
 
+The circular-aperture decoder preserves both mesh profiles of the layerwise fit. Independent-teacher 12k and differential-photo 16k have weaker left and right crossings. [Calibrated optical fit](comparisons/unified-frame/shared-decoder.md#training-the-decoder-on-circular-pupil-images) · [Two independent-read trajectories](comparisons/unified-frame/optical-teacher-controls.md)
+
 The trained layerwise mixture preserves the matched control’s real mesh. The 2,500-update full continuation loses contrast on both cab directions. [Shared decoder study and fixed native targets](comparisons/unified-frame/shared-decoder.md)
 
 The matched material control reaches 49.7/28.9% on the nominal left and 58.8/49.8% on the right. Separately suppressing exterior texture reduces all eight wire measurements. The control also leaks more into simulated occlusions. [Independent ISO 100 images, both JPEGs and the ablation](comparisons/unified-frame/material-partition.md)
