@@ -215,6 +215,7 @@ class RawCleanDataset(Dataset):
         seed=42,
         augmentation_downsample=1,
         optical_blur_probability=0.25,
+        content_cache=None,
     ):
         from .data import validate_probability
 
@@ -222,6 +223,7 @@ class RawCleanDataset(Dataset):
             optical_blur_probability, "Native optical blur probability"
         )
         self.path = Path(manifest)
+        self.content_cache = Path(content_cache) if content_cache is not None else None
         self.payload = self.path.read_bytes()
         data = json.loads(self.payload)
         if data["split"] != "train":
@@ -266,7 +268,7 @@ class RawCleanDataset(Dataset):
                 or row["color_space"] != "linear-camera-RGB"
             ):
                 raise ValueError("RAW clean manifest includes a protected/non-camera source")
-            path = self.path.parent / row["cache"]
+            path = self.cache_path(row)
             if hashlib.sha256(path.read_bytes()).hexdigest() != row["cache_sha256"]:
                 raise ValueError("RAW clean cache checksum mismatch")
             if augmentation_downsample == 2 and row.get("bin_factor") != 4:
@@ -278,13 +280,18 @@ class RawCleanDataset(Dataset):
         if not self.names:
             raise ValueError("No native training sources")
 
+    def cache_path(self, row):
+        if self.content_cache is None:
+            return self.path.parent / row["cache"]
+        return self.content_cache / (row["cache_sha256"] + ".npy")
+
     def __len__(self):
         return len(self.names)
 
     def __getitem__(self, index):
         rng = random.Random(self.seed + index)
         row = rng.choice(self.scenes[rng.choice(self.names)])
-        array = np.load(self.path.parent / row["cache"], mmap_mode="r", allow_pickle=False)
+        array = np.load(self.cache_path(row), mmap_mode="r", allow_pickle=False)
         h, w = array.shape[:2]
         size = self.size * self.augmentation_downsample
         ch, cw = (rng.randint(size, min(n, int(size * 1.4))) for n in (h, w))

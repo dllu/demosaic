@@ -203,3 +203,29 @@ def test_public_tiler_fits_one_lens_for_a_full_export_and_native_roi():
     crop, local = restore_tiled(model, raw, color_indices("RGGB"), roi=box, **options)
     torch.testing.assert_close(crop, full[:, 13:37, 18:47], rtol=0, atol=2e-7)
     assert entire["blind_radial_coefficients"] == local["blind_radial_coefficients"]
+
+
+def test_encoder_optics_preserves_dc_and_ideal_lens():
+    import torch
+    from torch.nn import functional as F
+    from demosaic.optical_conditioning import OpticalConditioning, optical_coordinates
+
+    flow = torch.zeros(2, 4, 48, 40)
+    flow[1, 0] = torch.linspace(-3, 3, 40)
+    sigma = torch.tensor([[0, 0, 0], [0.5, 1.0, 0.7]])[:, :, None, None]
+    coordinates = F.avg_pool2d(optical_coordinates(flow, sigma), 2)
+    model = OpticalConditioning()
+    features = torch.randn(2, 128, 24, 20)
+    gain = model.half_scale(coordinates)
+    result = model.modulate(features, gain)
+    torch.testing.assert_close(result, features, rtol=0, atol=0)
+    (result * torch.randn_like(result)).sum().backward()
+    assert model.half_scale.weight.grad.abs().sum() > 0
+    with torch.no_grad():
+        model.half_scale.weight.fill_(0.15)
+    gain = model.half_scale(coordinates)
+    modeled = model.modulate(features, gain)
+    torch.testing.assert_close(modeled[0], features[0], rtol=0, atol=0)
+    assert (modeled[1] - features[1]).abs().mean() > 0.01
+    dc = torch.full_like(features, 0.25)
+    torch.testing.assert_close(model.modulate(dc, gain), dc, rtol=0, atol=0)

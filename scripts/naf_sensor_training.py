@@ -107,6 +107,7 @@ def draw(
     separate_colors=False,
     paired_optics=False,
     independent_occlusions=False,
+    shaded_optics=False,
 ):
     kind = SCHEDULE[i % len(SCHEDULE)]
     # Condense to this domain's sequence so every domain actually traverses its shards.
@@ -152,7 +153,7 @@ def draw(
 
         photo = banks["photo"].batch(i, n // 2, rng)["photo"].int()
         photo = photo.rot90(int(rng.integers(4)), (1, 2))
-        return optical_pair(photo, size, gen, shot, read)
+        return optical_pair(photo, size, gen, shot, read, shaded=shaded_optics and j % 3 == 1)
     photo = banks["photo"].batch(i, n // 4 if kind == "factorial" else n, rng)["photo"].int()
     photo = photo.rot90(int(rng.integers(4)), (1, 2))
     if kind == "factorial":

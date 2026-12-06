@@ -75,6 +75,7 @@ def loss_for(
     repeat_photos=False,
     color_interventions=False,
     teacher_risk=False,
+    noise_floor_risk=False,
     domain_step=None,
 ):
     slot = i if domain_step is None else domain_step
@@ -133,10 +134,18 @@ def loss_for(
             from paired_optical_training import optical_pair_risk
 
             loss += 2 * optical_pair_risk(z, b)
+            if b.get("optical_envelope"):
+                from paired_optical_training import optical_envelope_risk
+
+                loss += 2 * optical_envelope_risk(z, b)
         if repeat_photos:
             from training_photo_risk import repeat_risk
 
             loss = loss + 1.5 * repeat_risk(z, b)
+            if "exposure_ratio" in b:
+                from training_photo_risk import bracket_risk
+
+                loss += bracket_risk(z, b)
         if cycle == "factorial":
             loss = loss + 4 * coherent_loss(z, b)
             if coupled:
@@ -151,6 +160,10 @@ def loss_for(
                     from coupled_sensor_training import occluded_transfer_loss
 
                     loss += 2 * occluded_transfer_loss(z, b)
+                if b.get("material_shape"):
+                    from coupled_sensor_training import material_shape_risk
+
+                    loss += 2 * material_shape_risk(z, b)
         if cycle == "flat":
             loss = loss + 1.25 * flat_chroma(z, b)
     distill = cycle in ("paired", "photo", "optical", "factorial") and i % 3 == 0
@@ -161,7 +174,7 @@ def loss_for(
     if compare:
         from training_photo_risk import relative_reconstruction_risk
 
-        loss += 3 * relative_reconstruction_risk(z, teacher, b)
+        loss += 3 * relative_reconstruction_risk(z, teacher, b, noise_floor=noise_floor_risk)
     if distill:
         teacher = signed_gat(teacher, b["shot"], b["read"])
         diff = (z - teacher)[..., 8:-8, 8:-8]
@@ -181,6 +194,8 @@ def optical_parameter_group(optimizer, model, ratio):
     # Their step size can differ from the convolution weights in the same decoder.
     special = {id(p) for p in model.spectral_coordinates.parameters()}
     special.update((id(model.lens.displacement_gain), id(model.lens.log_blur_gain)))
+    if hasattr(model.backbone, "optical_conditioning"):
+        special.update(id(p) for p in model.backbone.optical_conditioning.parameters())
     group = optimizer.param_groups[0]
     base, physical = [], []
     for param in group["params"]:
@@ -206,6 +221,26 @@ def main():
     ap.add_argument("--steps", type=int, default=120000)
     ap.add_argument("--until", type=int)
     ap.add_argument(
+        "--exposure-brackets",
+        action="store_true",
+        help="Train on calibrated exposure ratios on half the ordinary repeat batches",
+    )
+    ap.add_argument(
+        "--material-shape",
+        action="store_true",
+        help="Fit signed radiance across wire crests and cell interiors on coupled material observations",
+    )
+    ap.add_argument(
+        "--shaded-optics",
+        action="store_true",
+        help="Include shaded boundaries in the paired optical exposures and supervise their shoulders",
+    )
+    ap.add_argument(
+        "--optical-conditioning",
+        action="store_true",
+        help="Condition the encoder detail at two scales on native lens displacement and PSF",
+    )
+    ap.add_argument(
         "--paired-optics",
         action="store_true",
         help="Expose one latent photographic crop to ideal and aberrated optics before Bayer integration",
@@ -225,6 +260,11 @@ def main():
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--microbatch", type=int, default=8)
     ap.add_argument("--data", type=Path, default=Path(".cache/unified-v10/data"))
+    ap.add_argument(
+        "--camera-sources",
+        type=Path,
+        help="Draw fresh patches from reviewed source arrays and camera metadata",
+    )
     ap.add_argument("--photos", type=Path, default=Path(".cache/unified-gat-v1/compact-bank2"))
     ap.add_argument("--tile", type=int, default=256)
     ap.add_argument(
@@ -301,6 +341,10 @@ def main():
         help="Train signed cross-channel responses on independently colored finite materials",
     )
     ap.add_argument(
+        "--noise-floor-risk", action="store_true",
+        help="Use the photon and read variance of the local mean in the teacher comparison",
+    )
+    ap.add_argument(
         "--teacher-risk",
         action="store_true",
         help="Emphasize local exact or masked CFA target error relative to the matched teacher",
@@ -344,6 +388,20 @@ def main():
         help="Give the ordinary and physics microbatches equal norm in Adam's metric",
     )
     a = ap.parse_args()
+    if a.noise_floor_risk and not a.teacher_risk:
+        ap.error("--noise-floor-risk requires --teacher-risk")
+    if a.exposure_brackets and not a.repeat_photo_risk:
+        ap.error("Exposure bracketing requires independent repeat-photo supervision")
+    if a.material_shape and not a.coupled_factorial:
+        ap.error("Material shape supervision needs coupled detector observations")
+    if a.shaded_optics and not a.paired_optics:
+        ap.error("Shaded material training requires the paired optical simulator")
+    if a.optical_conditioning and not (
+        a.warm_camera and a.paired_optics and a.optics_lr_ratio != 1
+    ):
+        ap.error(
+            "Encoder conditioning uses the camera donor, paired optics and a physical LR group"
+        )
     if a.balance_tasks and (not a.ordinary_batches or a.batch != 2 * a.microbatch):
         ap.error("Task balancing requires one ordinary and one physics microbatch per update")
     if a.independent_occlusions and not a.coupled_factorial:
@@ -491,6 +549,13 @@ def main():
             net.spectral_coordinates.parameters_raw[:2].zero_()
         radiometry["spectral_coordinates"] = "green-reference"
         radiometry["spectral_donor"] = sha(spectral_donor)
+    if a.optical_conditioning:
+        from demosaic.optical_conditioning import OpticalConditioning
+
+        net.backbone.optical_conditioning = (
+            OpticalConditioning().cuda().to(memory_format=torch.channels_last)
+        )
+        radiometry["optical_conditioning"] = "encoder-detail"
     ema = copy.deepcopy(net).eval().requires_grad_(False)
     mentors = load_teachers()
     context = teacher_backbone(mentors["quality"])
@@ -498,13 +563,15 @@ def main():
     head = torch.nn.Conv2d(512 if a.warm_frame or a.warm_camera else 384, output_width, 1).cuda()
     # Legacy Adam slots end with the training-only semantic head. Append new
     # proximal slots after it so each inherited moment keeps its original owner.
-    additions = ("detector_prox.", "spectral_coordinates.")
+    additions = ("detector_prox.", "spectral_coordinates.", "backbone.optical_conditioning.")
     params = [v for key, v in net.named_parameters() if not key.startswith(additions)]
     params.extend(head.parameters())
     if a.detector_prox:
         params.extend(net.detector_prox.parameters())
     if a.coherent_coordinates:
         params.extend(net.spectral_coordinates.parameters())
+    if a.optical_conditioning:
+        params.extend(net.backbone.optical_conditioning.parameters())
     opt = torch.optim.AdamW(params, lr=0.0003, weight_decay=1e-4, fused=True)
     out = a.out
     out.mkdir(parents=True, exist_ok=True)
@@ -553,8 +620,37 @@ def main():
     if a.sensor_tails:
         binding["sensor_tail_calibration"] = sha(a.sensor_tails)
         binding["sources"]["sensor_tail_training.py"] = sha(source / "sensor_tail_training.py")
+    if a.exposure_brackets:
+        binding["exposure_brackets"] = True
+    if a.material_shape:
+        binding["material_shape"] = True
+    if a.camera_sources:
+        from unified_camera_sampling import camera_sources
+
+        active, sampling = camera_sources(a.camera_sources, a.tile)
+        binding["camera_sampling"] = sampling
+        binding["calibration_banks"] = {k: banks[k].index_sha for k in ("paired", "native")}
+        banks.update(active)
+        for k in active:
+            binding[k] = active[k].index_sha
+        binding["sources"]["unified_camera_sampling.py"] = sha(
+            source / "unified_camera_sampling.py"
+        )
+        for name in (
+            "paired_training.py",
+            "raw_clean.py",
+            "paired_admission.py",
+            "raw_admission.py",
+            "personal_admission.py",
+            "data.py",
+        ):
+            binding["sources"][name] = sha(model_source / name)
     if a.read_likelihood:
         binding["sources"]["read_likelihood.py"] = sha(model_source / "read_likelihood.py")
+    if a.optical_conditioning:
+        binding["sources"]["optical_conditioning.py"] = sha(
+            model_source / "optical_conditioning.py"
+        )
     if a.coherent_coordinates:
         for filename in ("spectral_coordinates.py", "spectral_ca.py"):
             binding["sources"][filename] = sha(model_source / filename)
@@ -574,6 +670,8 @@ def main():
         binding["optics_lr_ratio"] = a.optics_lr_ratio
     if a.paired_optics:
         binding["paired_optics"] = True
+        if a.shaded_optics:
+            binding["shaded_optics"] = True
         for name in (
             "paired_optical_training.py",
             "coupled_sensor_training.py",
@@ -583,6 +681,8 @@ def main():
         binding["sources"]["ca_optics.py"] = sha(model_source / "ca_optics.py")
     if a.teacher_risk:
         binding["teacher_risk"] = True
+        if a.noise_floor_risk:
+            binding["teacher_noise_floor"] = "variance of local constant CFA patch"
         binding["sources"]["training_photo_risk.py"] = sha(source / "training_photo_risk.py")
     if a.color_interventions:
         binding["color_interventions"] = True
@@ -647,14 +747,32 @@ def main():
             "teacher",
             "geometry",
         ):
-            if binding[key] != state["binding"][key]:
+            inherited = state["binding"][key]
+            if (
+                a.camera_sources
+                and not continuing
+                and key in ("paired", "native")
+                and "camera_sampling" not in state["binding"]
+            ):
+                if inherited == binding["calibration_banks"][key]:
+                    continue
+            if binding[key] != inherited:
                 raise ValueError(f"Branch would change the bound {key}")
         if continuing and state["binding"] != binding:
             raise ValueError("Training source, input, or schedule changed on resume")
         add_prox = a.detector_prox and state["binding"].get("detector") != "learned-prox"
         add_spectrum = a.coherent_coordinates and "spectral_coordinates" not in state["binding"]
+        add_encoder = a.optical_conditioning and "optical_conditioning" not in state["binding"]
+        if add_encoder and (add_prox or add_spectrum):
+            raise ValueError("Fork the encoder from its matched spectral-coordinate parent")
         new_module = (
-            "detector_prox" if add_prox else "spectral_coordinates" if add_spectrum else None
+            "backbone.optical_conditioning"
+            if add_encoder
+            else "detector_prox"
+            if add_prox
+            else "spectral_coordinates"
+            if add_spectrum
+            else None
         )
         for model, weights in ((net, "model"), (ema, "ema")):
             inherited = state[weights]
@@ -665,7 +783,7 @@ def main():
                 }
                 inherited = {**inherited, **extra}
             model.load_state_dict(inherited)
-        if new_module:
+        if new_module and not (add_encoder and len(state["opt"]["param_groups"]) == 2):
             indices = state["opt"]["param_groups"][0]["params"]
             old_count = len(params) - len(list(net.get_submodule(new_module).parameters()))
             if indices != list(range(old_count)):
@@ -673,11 +791,19 @@ def main():
             indices.extend(range(old_count, len(params)))
         head.load_state_dict(state["head"])
         if len(state["opt"]["param_groups"]) > 1:
-            if a.optics_lr_ratio == 1 or new_module:
+            if a.optics_lr_ratio == 1 or (new_module and not add_encoder):
                 raise ValueError(
                     "Keep the optical parameter group when forking its optimizer state"
                 )
             optical_parameter_group(opt, net, a.optics_lr_ratio)
+            if add_encoder:
+                # torch assigns serialized parameter IDs in *group order*. The
+                # new encoder parameters are appended after all old physical slots.
+                groups = state["opt"]["param_groups"]
+                start = sum(len(g["params"]) for g in groups)
+                if [p for g in groups for p in g["params"]] != list(range(start)):
+                    raise ValueError("Unexpected parent optimizer parameter identifiers")
+                groups[1]["params"].extend(range(start, len(params)))
         opt.load_state_dict(state["opt"])
         i0, elapsed, counts = state["step"], state["seconds"], state["counts"]
         if not continuing and (a.warm_frame or a.warm_camera):
@@ -753,11 +879,18 @@ def main():
                     separate_colors=a.color_interventions,
                     paired_optics=a.paired_optics,
                     independent_occlusions=a.independent_occlusions,
+                    shaded_optics=a.shaded_optics,
                 )
+                if a.shaded_optics and b.get("optical_pair"):
+                    b["optical_envelope"] = True
+                if a.material_shape and b["domain"] == "factorial":
+                    b["material_shape"] = True
                 if repeated:
                     from training_photo_risk import repeat_photo
 
-                    b = repeat_photo(b, gen)
+                    b = repeat_photo(
+                        b, gen, bracket=a.exposure_brackets and (slot // len(SCHEDULE)) % 4 == 2
+                    )
             loss = loss_for(
                 net,
                 head,
@@ -773,6 +906,7 @@ def main():
                 repeat_photos=repeated,
                 color_interventions=a.color_interventions,
                 teacher_risk=a.teacher_risk,
+                noise_floor_risk=a.noise_floor_risk,
                 domain_step=slot,
             )
             if a.balance_tasks:

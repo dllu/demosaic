@@ -11,7 +11,38 @@ from coupled_sensor_training import coupled_observation
 from unified_training_optics import training_lens
 
 
-def optical_pair(photo, requested_size, generator, shot, read):
+def shaded_boundary(rgb, generator):
+    """Composite two shaded photographic surfaces with a subpixel curved boundary."""
+    n, _, h, w = rgb.shape
+
+    def draw(channels=1):
+        return torch.rand(n, channels, 1, 1, device=rgb.device, generator=generator)
+
+    # Four quadrature samples per source pixel, before lens convolution and Bayer integration.
+    y, x = torch.meshgrid(
+        (torch.arange(2 * h, device=rgb.device) + 0.5) / 4 - h / 4,
+        (torch.arange(2 * w, device=rgb.device) + 0.5) / 4 - w / 4,
+        indexing="ij",
+    )
+    angle = 2 * torch.pi * draw()
+    along = x * angle.cos() + y * angle.sin()
+    normal = y * angle.cos() - x * angle.sin()
+    distance = normal - (draw() - 0.5) * h / 3 - (draw() - 0.5) * along.square() / h
+    softness = 0.04 + 1.2 * draw().square()
+    alpha = F.avg_pool2d(torch.sigmoid(distance / softness), 2)
+    distance = F.avg_pool2d(distance, 2)
+    level = torch.exp2(-5.5 + 5.2 * draw())
+    tint = torch.exp2(1.6 * (draw(3) - 0.5))
+    surface = rgb.flip((-1, -2))
+    texture = surface / surface.mean((-2, -1), keepdim=True).clamp_min(0.006)
+    surface = level * tint * torch.lerp(torch.ones_like(texture), texture, draw().square())
+    # Relief and cast shadows have independent widths and amplitudes on either side.
+    rim = (0.6 * draw() - 0.25) * torch.exp(-distance.clamp_min(0) / (0.5 + 4 * draw()))
+    shadow = draw() * 0.65 * torch.exp(distance.clamp_max(0) / (0.7 + 6 * draw()))
+    return torch.lerp(rgb * (1 - shadow), surface * (1 + rim), alpha)
+
+
+def optical_pair(photo, requested_size, generator, shot, read, *, shaded=False):
     """Integrate the two optical images before sampling either Bayer exposure."""
     n, h, w, _ = photo.shape
     size = min(requested_size, (min(h, w) // 16) * 8)
@@ -29,6 +60,8 @@ def optical_pair(photo, requested_size, generator, shot, read):
         int(torch.randint(v - 2 * size + 1, (), generator=generator, device=device)) for v in (h, w)
     )
     rgb = photo[:, y : y + 2 * size, x : x + 2 * size].permute(0, 3, 1, 2).float() / 65535
+    if shaded:
+        rgb = shaded_boundary(rgb, generator)
     wb = torch.exp2(-0.55 + 2.45 * draw(3))
     wb[:, 1] = 1
     inverse = draw(3, 3) * (0.1 + 0.22 * draw(1, 1))
@@ -66,6 +99,7 @@ def optical_pair(photo, requested_size, generator, shot, read):
         raw=raw.clamp(-0.03, 1),
         detector_expectation=expectation,
         optical_pair=True,
+        shaded_boundary=shaded,
         field=torch.cat((torch.zeros_like(prior), prior)),
         truth_field=torch.cat((torch.zeros_like(true_field), true_field)),
         sensor_frame=twice(warp.sensor_frame),
@@ -103,3 +137,27 @@ def optical_pair_risk(z, batch):
         )
         total.append(torch.log1p(energy(optical_error) / floor).mean())
     return torch.stack(total).mean()
+
+
+def optical_envelope_risk(z, batch):
+    """Supervise local extrema and slope on the exact, pre-optics integrated RGB target."""
+    truth = signed_gat(batch["target"], batch["shot"], batch["read"])
+    z, truth = (x[..., 8:-8, 8:-8] for x in (z, truth))
+    high = F.max_pool2d(truth, 3, 1, 1)
+    low = -F.max_pool2d(-truth, 3, 1, 1)
+    extent = F.max_pool2d(truth, 9, 1, 4) + F.max_pool2d(-truth, 9, 1, 4)
+    noise = 0.0025 + 0.20 * batch["shot"].sqrt()[:, None, None, None]
+    scale = noise + 0.04 * extent
+    # Near a sharp contour the 9-pixel footprint spans both surfaces. At the
+    # shoulders the 3-pixel envelope still follows the shading of just one.
+    weight = extent / (extent + 4 * noise)
+    excursion = ((z - high).relu() + (low - z).relu()) / scale
+    loss = (weight * F.smooth_l1_loss(excursion, torch.zeros_like(z), reduction="none")).mean()
+    for axis in (-2, -1):
+        slope = truth.diff(dim=axis)
+        predicted = z.diff(dim=axis)
+        unit = scale.narrow(axis, 0, slope.size(axis))
+        direction = slope / (slope.abs() + unit)
+        backwards = (-predicted * direction / unit).relu()
+        loss = loss + 0.5 * F.smooth_l1_loss(backwards, torch.zeros_like(backwards))
+    return loss

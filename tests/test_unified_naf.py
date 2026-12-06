@@ -488,3 +488,36 @@ def test_paired_gradient_balance_preserves_descent_and_missing_branches():
     assert first_grad @ direction > 0 and second_grad @ direction > 0
     torch.testing.assert_close(head.grad, torch.tensor([1000.0]) * w)
     assert inactive.grad is None
+
+
+def test_exposure_bracket_constrains_same_physical_scene_in_both_readings():
+    from training_photo_risk import bracket_risk, repeat_photo
+
+    gen = torch.Generator().manual_seed(610)
+    x = torch.rand(2, 3, 48, 48, generator=gen) * 0.3
+    colors = torch.stack([color_indices("GBRG"), color_indices("GRBG")])
+    b = repeat_photo(
+        dict(
+            domain="photo",
+            mask=None,
+            target=x,
+            raw=mosaic(x, colors),
+            colors=colors,
+            shot=torch.full((2,), 0.001),
+            read=torch.full((2,), 1e-5),
+        ),
+        gen,
+        bracket=True,
+    )
+    b["saturation_cutoff"] = 1 - 0.5 / 65535
+    ratio = b["exposure_ratio"][1::2, None, None, None]
+    torch.testing.assert_close(b["target"][::2] * ratio, b["target"][1::2])
+    truth = signed_gat(b["target"], b["shot"], b["read"])
+    assert bracket_risk(truth, b) < 1e-8
+    estimate = truth.clone()
+    estimate[1::2] += 0.03
+    estimate.requires_grad_()
+    loss = bracket_risk(estimate, b)
+    assert loss > 0.01
+    loss.backward()
+    assert torch.isfinite(estimate.grad).all()

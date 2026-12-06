@@ -154,3 +154,30 @@ def occluded_transfer_loss(z, batch):
             / weight.sum().clamp_min(1)
         )
     return torch.stack(terms).mean()
+
+
+def material_shape_risk(z, batch):
+    """Recover measured wire shape and the radiance inside the cells between wires."""
+    pred = signed_gat(z, batch["shot"], batch["read"], inverse=True)
+    target = batch["target"]
+    pred, target = [v.reshape(4, -1, *v.shape[1:]) for v in (pred, target)]
+    n = len(pred[0])
+    shot, read = [batch[k][:n, None, None, None] for k in ("shot", "read")]
+    terms = []
+    for absent, present in ((0, 1), (2, 3), (0, 2), (1, 3)):
+        actual = (target[present] - target[absent])[..., 8:-8, 8:-8]
+        error = (pred[present] - pred[absent])[..., 8:-8, 8:-8] - actual
+        # Use the true, integrated radiance intervention, including translucent
+        # material and color-dependent shadows. Each neighborhood sets its own scale.
+        strength = F.max_pool2d(actual.abs().amax(1, keepdim=True), 31, 1, 15)
+        variance = shot * target[absent][..., 8:-8, 8:-8].clamp_min(0) + read
+        floor = variance / 96 + (2 / 65535) ** 2
+        confidence = strength.square() / (strength.square() + 12 * floor)
+        opacity = (actual.abs() / (strength + floor.sqrt())).clamp(0, 1)
+        loss = F.smooth_l1_loss(
+            error / (0.12 * strength + floor.sqrt()), torch.zeros_like(error), reduction="none"
+        )
+        for region in (opacity.square(), (1 - opacity).pow(4)):
+            weight = confidence * region
+            terms.append((weight * loss).sum() / weight.sum().clamp_min(1))
+    return torch.stack(terms).mean()

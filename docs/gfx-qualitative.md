@@ -5,6 +5,8 @@
 **Review map updated December 5, 2026.** This page retains checkpoint-specific
 historical boards. Use these reports for the current completed comparisons:
 
+- The paired 2k and color 2.5k decoders retain building brackets and an even sky, but darken interiors of the platform fence. Packed 15k adds surface grain. [Paired](results/paired-lens-2000/platform.png) · [Color](results/color-risk-2500/platform.png) · [Packed](results/packed-sensor-15000/platform.png) · [Scores and inspection](comparisons/unified-frame/paired-optics.md)
+
 - The coupled 2,500-update attention model retains the station fence and smooth sky. The IFC rim fades under stronger conditioning. [Platform](results/native-frame-coupled-host-2500/platform.png) · [Native review](comparisons/unified-frame/native-attention.md#matched-camera-noise-training)
 - The packed 7,500-update control leaves dark specks in the sky, grain on the fence and soft leaf interiors. [Station crops](results/packed-parent-7500/platform.png) · [Evaluation](comparisons/unified-frame/native-sensor.md#complete-panels-for-the-matched-packed-control)
 - The 2,500-update native attention warm start retains the main platform fence and smooth overcast sky. Small truss openings and leaf interiors stay soft. [Platform comparison](results/native-frame-warm-2500/platform.png) · [Full native review](comparisons/unified-frame/native-attention.md)

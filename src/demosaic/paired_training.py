@@ -56,9 +56,11 @@ def normalized_camera_weights(value):
 
 
 class PairedDataset(Dataset):
-    def __init__(self, manifest, *, patch_size=256, seed=42, camera_sampling_weights=None):
+    def __init__(self, manifest, *, patch_size=256, seed=42, camera_sampling_weights=None,
+                 content_cache=None):
         self.camera_sampling_weights = normalized_camera_weights(camera_sampling_weights)
         self.path = Path(manifest)
+        self.content_cache = Path(content_cache) if content_cache is not None else None
         self.payload = self.path.read_bytes()
         self.sha256 = hashlib.sha256(self.payload).hexdigest()
         data = json.loads(self.payload)
@@ -84,7 +86,7 @@ class PairedDataset(Dataset):
             if not case["crops"]:
                 continue
             for crop in case["crops"]:
-                path = self.path.parent / crop["path"]
+                path = self.crop_path(crop)
                 with path.open("rb") as handle:
                     digest = hashlib.file_digest(handle, "sha256").hexdigest()
                 if digest != crop["sha256"]:
@@ -112,6 +114,11 @@ class PairedDataset(Dataset):
             self.camera_names = sorted(self.camera_scenes)
             self.camera_probabilities = [self.camera_sampling_weights[c] for c in self.camera_names]
 
+    def crop_path(self, crop):
+        if self.content_cache is None:
+            return self.path.parent / crop["path"]
+        return self.content_cache / (crop["sha256"] + ".npz")
+
     def _sample_scene(self, rng):
         if self.camera_sampling_weights is None:
             return self.names[rng.randrange(len(self.names))]
@@ -127,7 +134,7 @@ class PairedDataset(Dataset):
         scene = self._sample_scene(rng)
         case = rng.choice(self.scenes[scene])
         crop = rng.choice(case["crops"])
-        with np.load(self.path.parent / crop["path"], allow_pickle=False) as arrays:
+        with np.load(self.crop_path(crop), allow_pickle=False) as arrays:
             raw = arrays["raw"]
             h, w = raw.shape
             if min(h, w) < self.size:

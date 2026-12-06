@@ -299,6 +299,18 @@ def run(registry, paths, refs, args, output):
             files += ("unified_native_frame.py", "native_spectrum.py")
         if type(model).__name__ == "PackedSensorNAF":
             files += ("unified_packed_naf.py",)
+        if getattr(model, "spectral_coordinates", None) is not None:
+            files += ("spectral_coordinates.py",)
+        if getattr(model, "read_likelihood", None) is not None:
+            files += ("read_likelihood.py",)
+        if getattr(model, "project_noiseless", False):
+            files += ("noiseless_optics.py",)
+        if getattr(getattr(model, "backbone", None), "optical_conditioning", None) is not None:
+            files += ("optical_conditioning.py",)
+        if getattr(args, "ca_prior", "auto") == "refined":
+            from demosaic.ca_direct import capture_field
+
+            files += ("ca_direct.py", "ca_edges.py")
     if spectral:
         from demosaic.ca_direct import capture_field
 
@@ -358,12 +370,22 @@ def run(registry, paths, refs, args, output):
                 optics = {"profile": field, "component": component, "calibrate_residual": False}
             if unified:
                 sensor_path = paths[scene["input"]]
+                requested = getattr(args, "ca_prior", "auto")
                 field, calibration = camera_prior(
                     sensor_path,
                     raw.shape,
-                    getattr(args, "ca_prior", "auto"),
+                    "auto" if requested == "refined" else requested,
                     camera=sensor_path.suffix.lower() in (".raf", ".dng", ".arw"),
                 )
+                if requested == "refined" and sensor_path.suffix.lower() == ".raf":
+                    pattern = "".join("RGB"[c] for c in colors.tolist())
+                    field, fit = capture_field(sensor_path, raw, pattern, **noise, camera=True)
+                    calibration = {
+                        **fit,
+                        "prior": "full-frame CFA fit",
+                        "exif_profile": calibration["profile"],
+                        "profile": vars(field),
+                    }
                 model.optical_sigma, calibration["blur"] = camera_blur(
                     sensor_path, camera=sensor_path.suffix.lower() in (".raf", ".dng", ".arw")
                 )
@@ -482,7 +504,10 @@ def main():
     parser.add_argument(
         "--mode", choices=(*MODES, "direct-ca", "spectral-ca", "unified"), default="fast"
     )
-    parser.add_argument("--ca-prior", choices=("auto", "blind", "embedded"), default="auto")
+    parser.add_argument(
+        "--ca-prior", choices=("auto", "blind", "embedded", "refined"), default="auto",
+        help="Use refined to compare unified weights with the full-frame geometric baseline's RAF calibration",
+    )
     parser.add_argument("--joint-ca", action="store_true")
     parser.add_argument("--calibrated-optics", action="store_true")
     parser.add_argument("--ca-weights", type=Path)
@@ -495,6 +520,8 @@ def main():
     parser.add_argument("--no-native-spectrum", action="store_true", help="Run a fixed-weight intervention on native spectral inputs")
     parser.add_argument("--label", help="Unique run directory in the cache")
     args = parser.parse_args()
+    if args.ca_prior == "refined" and args.mode != "unified":
+        parser.error("--ca-prior refined requires --mode unified")
     if args.calibrated_optics and args.mode != "spectral-ca":
         parser.error("--calibrated-optics requires --mode spectral-ca")
     if args.spectral_engine_dir and args.mode != "spectral-ca":

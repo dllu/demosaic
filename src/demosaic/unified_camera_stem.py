@@ -159,6 +159,11 @@ class CameraStemGAT(FrameUnifiedGAT):
             else None
         )
         try:
+            optics = None
+            if hasattr(self.backbone, "optical_conditioning"):
+                from .optical_conditioning import optical_coordinates
+
+                optics = F.avg_pool2d(padded(optical_coordinates(flow, blur)), 2)
             with torch.autocast(z.device.type, enabled=False):
                 head = self.stem(features.float())
             with (
@@ -170,6 +175,7 @@ class CameraStemGAT(FrameUnifiedGAT):
                     padded(anchor / span),
                     padded((noise / span).expand(-1, 1, h, w)),
                     head_offset=padded(head),
+                    optical_coordinates=optics,
                 )
         finally:
             if handle is not None:

@@ -57,7 +57,13 @@ def load_naf_engine(directory, model, state, policy):
         runtime_device,
         tile,
         1,
-        ("features",) if frame else ("sites", "bands", "metadata"),
+        (
+            ("features", "optics")
+            if hasattr(model.backbone, "optical_conditioning")
+            else ("features",)
+        )
+        if frame
+        else ("sites", "bands", "metadata"),
         [("hidden" if frame else "prediction", torch.float16)],
         input_dtype=torch.float16,
     )

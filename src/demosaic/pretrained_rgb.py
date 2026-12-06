@@ -117,6 +117,7 @@ class RgbRestorationTrunk(nn.Module):
         encoder_offsets=None,
         return_features=False,
         prepared_head=None,
+        optical_coordinates=None,
     ):
         # Preserve weak native RGB variations through the first skip even when
         # deep features use BF16/FP16. Absolute RGB is projected in IEEE FP32.
@@ -133,19 +134,20 @@ class RgbRestorationTrunk(nn.Module):
             and not self.training
             and encoder_offsets is not None
             and middle_offset is not None
+            and optical_coordinates is None
             and self.trt_engine.accepts(x1)
         ):
             (x,) = self.trt_engine(x1, *encoder_offsets, middle_offset)
             if self.fast_output_rgb is not None and not return_features:
                 return self.fast_output_rgb(x, x1, self.m_tail.weight)
         else:
-            x = self.hidden(x1, middle_offset, encoder_offsets)
+            x = self.hidden(x1, middle_offset, encoder_offsets, optical_coordinates)
         with torch.autocast(rgb.device.type, enabled=False), ieee_fp32():
             features = x.float() + x1
             prediction = self.m_tail(features)
             return (prediction, features) if return_features else prediction
 
-    def hidden(self, x1, middle_offset, encoder_offsets):
+    def hidden(self, x1, middle_offset, encoder_offsets, optical_coordinates=None):
         hidden = x1
         if self.hidden_autocast and torch.is_autocast_enabled(x1.device.type):
             # Keep the original FP32 head for the final native skip. Only the
@@ -158,13 +160,23 @@ class RgbRestorationTrunk(nn.Module):
             and encoder_offsets is None
             and self.hidden_engine.accepts(hidden)
         ):
-            return self.hidden_engine(hidden)[0]
+            return (
+                self.hidden_engine(hidden)[0]
+                if optical_coordinates is None
+                else self.hidden_engine(hidden, optical_coordinates.to(hidden.dtype))[0]
+            )
         x2 = self.m_down1(hidden)
+        if optical_coordinates is not None:
+            conditioner = self.optical_conditioning
+            x2 = conditioner.modulate(x2, conditioner.half_scale(optical_coordinates))
         if encoder_offsets is not None:
             # Keep the same hidden/skip dtype as the no-context control. In
             # particular, zero feature gates must not introduce FP32 promotion.
             x2 = x2 + encoder_offsets[0].to(x2.dtype)
         x3 = self.m_down2(x2)
+        if optical_coordinates is not None:
+            low = F.avg_pool2d(optical_coordinates, 2)
+            x3 = conditioner.modulate(x3, conditioner.quarter_scale(low))
         if encoder_offsets is not None:
             x3 = x3 + encoder_offsets[1].to(x3.dtype)
         x4 = self.m_down3(x3)

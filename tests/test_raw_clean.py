@@ -103,6 +103,11 @@ def test_raw_clean_preparation_is_readonly_resumable_and_protected_split_checked
     second = prepare_raw_clean(manifest, output, min_size=32)
     assert first == second and cache.stat().st_mtime_ns == stamp
     dataset = RawCleanDataset(output / "manifest.json", patch_size=32)
+    content = tmp_path / "objects"
+    content.mkdir()
+    (content / (first["rows"][0]["cache_sha256"] + ".npy")).write_bytes(cache.read_bytes())
+    relocated = RawCleanDataset(output / "manifest.json", patch_size=32, content_cache=content)
+    torch.testing.assert_close(dataset[3]["camera_rgb"], relocated[3]["camera_rgb"], atol=0, rtol=0)
     torch.testing.assert_close(dataset[3]["camera_rgb"], dataset[3]["camera_rgb"], atol=0, rtol=0)
     with cache.open("r+b") as handle:
         handle.seek(-1, 2)

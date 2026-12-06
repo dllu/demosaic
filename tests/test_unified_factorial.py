@@ -44,6 +44,25 @@ def test_teacher_risk_scores_only_registered_sites_on_real_pairs():
     assert wrong.grad[valid].abs().max() > 0 and wrong.grad[~valid].abs().max() == 0
 
 
+def test_teacher_noise_floor_respects_bayer_counts_and_display_jacobian():
+    from training_photo_risk import local_mean_variance, relative_reconstruction_risk
+
+    truth = torch.full((1, 3, 48, 48), 0.2)
+    batch = dict(target=truth, mask=None, shot=torch.zeros(1), read=torch.tensor([0.002]),
+                 matrix=torch.eye(3)[None], wb=torch.ones(1, 3))
+    linear = local_mean_variance(batch, 24, display=False)
+    torch.testing.assert_close(linear[:, 0], 2 * linear[:, 1])
+    slope = (1.055 / 2.4) * truth.pow(1 / 2.4 - 1)
+    torch.testing.assert_close(local_mean_variance(batch, 24, display=True), linear * slope.square())
+    prediction = (truth + 0.0002).requires_grad_()
+    original = relative_reconstruction_risk(prediction, truth, batch)
+    regular = relative_reconstruction_risk(prediction, truth, batch, noise_floor=True)
+    assert torch.autograd.grad(regular, prediction)[0].norm() < torch.autograd.grad(original, prediction)[0].norm()
+    batch["read"].zero_()
+    torch.testing.assert_close(relative_reconstruction_risk(prediction, truth, batch, noise_floor=True),
+                               relative_reconstruction_risk(prediction, truth, batch))
+
+
 def test_factorial_detector_states_have_shared_optics_and_independent_noise():
     torch.set_num_threads(2)
     g = torch.Generator().manual_seed(8920)
@@ -131,3 +150,42 @@ def test_optical_intervention_preserves_scene_and_native_ideal_measurement():
     risk.backward()
     assert risk > 0 and wrong.grad[2:].abs().max() > 0
     assert torch.isfinite(wrong.grad).all() and wrong.grad[:2].count_nonzero() == 0
+
+
+def test_shaded_synthetic_edge_penalizes_false_shoulders_but_preserves_true_relief():
+    import torch
+    from paired_optical_training import optical_envelope_risk, optical_pair
+    from demosaic.unified_gat import signed_gat
+
+    gen = torch.Generator().manual_seed(6104)
+    src = torch.randint(400, 35000, (1, 132, 132, 3), generator=gen)
+    batch = optical_pair(src, 64, gen, 0.0002, 1e-6, shaded=True)
+    assert batch["shaded_boundary"] and batch["raw"].shape == (2, 4, 32, 32)
+    truth = signed_gat(batch["target"], batch["shot"], batch["read"])
+    assert torch.equal(truth[0], truth[1])
+    assert optical_envelope_risk(truth, batch) == 0
+    estimate = truth.clone()
+    estimate[..., 21:24, 16:49] += 0.4
+    estimate[..., 27:29, 16:49] -= 0.2
+    estimate.requires_grad_()
+    loss = optical_envelope_risk(estimate, batch)
+    assert loss > 0
+    loss.backward()
+    assert estimate.grad[..., 21:24, 16:49].mean() > 0
+
+
+def test_material_shape_penalizes_false_dark_cell_interiors():
+    from coupled_sensor_training import material_shape_risk
+    from demosaic.unified_gat import signed_gat
+    import torch
+
+    edge = torch.zeros(1, 3, 64, 64)
+    edge[..., 12::9] = 0.015
+    latent = torch.cat((torch.zeros_like(edge), edge, torch.zeros_like(edge), edge)) + 0.035
+    b = dict(target=latent, shot=torch.full((4,), 0.001), read=torch.full((4,), 1e-5))
+    z = signed_gat(latent, b["shot"], b["read"])
+    assert material_shape_risk(z, b) < 1e-8
+    wrong = latent.clone()
+    wrong[1::2, :, :, 15::9] -= 0.006
+    cost = material_shape_risk(signed_gat(wrong, b["shot"], b["read"]), b)
+    assert cost > 0.01

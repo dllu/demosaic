@@ -120,7 +120,7 @@ def main():
     matrix = np.array(meta["raw_metadata"]["camera_to_srgb"])
     for name, cal in [
         ("Quality + refined CA", historical["joint_receipt"]["joint_ca"]["profile"]),
-        ("Quality + EXIF CA", case["joint_ca"]["profile"]),
+        ("Quality + EXIF CA", case["joint_ca"].get("exif_profile", case["joint_ca"]["profile"])),
     ]:
         curves[name] = geometric(
             raw, (x - pad, y - pad), (x, y, w, h), canvas.shape[:2], RadialCA(**cal)

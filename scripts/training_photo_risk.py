@@ -8,7 +8,7 @@ from demosaic.color import render
 from demosaic.unified_gat import signed_gat
 
 
-def repeat_photo(batch, generator):
+def repeat_photo(batch, generator, *, bracket=False):
     """Draw two independent exposures from each admitted clean camera target."""
     if batch["domain"] != "photo" or batch["mask"] is not None:
         raise ValueError("Repeat supervision requires exact ordinary camera radiance")
@@ -16,6 +16,18 @@ def repeat_photo(batch, generator):
         key: value.repeat_interleave(2, dim=0) if torch.is_tensor(value) else value
         for key, value in batch.items()
     }
+    if bracket:
+        # Alternate an independently exposed reading of the same underlying
+        # scene with the original. Exposure is supervision, not a model input.
+        n = len(batch["raw"]) // 2
+        gain = torch.rand(n, device=batch["raw"].device, generator=generator)
+        gain = torch.exp2(
+            (0.6 + 2.4 * gain)
+            * torch.where(torch.rand(n, device=gain.device, generator=generator) < 0.5, -1, 1)
+        )
+        relative = torch.stack((torch.ones_like(gain), gain), 1).flatten()
+        batch["target"] = relative[:, None, None, None] * batch["target"]
+        batch["exposure_ratio"] = relative
     irradiance = mosaic(batch["target"], batch["colors"]).clamp_min(0)
     shot, read = (batch[key][:, None, None, None] for key in ("shot", "read"))
     photons = torch.poisson(irradiance / shot.clamp_min(1e-8), generator=generator) * shot
@@ -23,6 +35,38 @@ def repeat_photo(batch, generator):
     noise = torch.randn(signal.shape, device=signal.device, generator=generator) * read.sqrt()
     batch["raw"] = (signal + noise).clamp(-0.025, 1)
     return batch
+
+
+def bracket_risk(z, batch):
+    """Measure bias across photon exposures where both views constrain the same radiance."""
+    pred = signed_gat(z, batch["shot"], batch["read"], inverse=True)
+    truth = batch["target"]
+    gain = batch["exposure_ratio"][:, None, None, None]
+    err = (pred - truth) / gain
+    # Only one long reading may clip. Compare the two recovered scene colors
+    # where each has an uncensored measurement in the local Bayer neighborhood.
+    valid = (batch["raw"] < batch["saturation_cutoff"]).float()
+    visible = F.interpolate(valid.mean(1, keepdim=True), scale_factor=2, mode="nearest")
+    visible = F.avg_pool2d(visible, 7, 1, 3, count_include_pad=False)
+    variance = (
+        truth.clamp_min(0) * batch["shot"][:, None, None, None] + batch["read"][:, None, None, None]
+    ) / gain.square()
+    precision = visible / (variance + (2 / 65535) ** 2)
+    p, q = precision[::2], precision[1::2]
+    total = (p + q).clamp_min(1e-8)
+    combined = (err[::2] * p + err[1::2] * q) / total
+    disagreement = err[::2] - err[1::2]
+    common = torch.minimum(visible[::2], visible[1::2])
+
+    def local_risk(error, weight, floor):
+        cut = (..., slice(8, -8), slice(8, -8))
+        power = F.avg_pool2d((error.square() * weight)[cut], 16, 12)
+        unit = F.avg_pool2d((floor * weight)[cut], 16, 12) + (2 / 65535) ** 2
+        return torch.log1p(power / unit).mean()
+
+    pooled = local_risk(combined, torch.maximum(visible[::2], visible[1::2]), 0.08 / total)
+    repeat = local_risk(disagreement, common, 0.08 * (variance[::2] + variance[1::2]))
+    return pooled + 0.35 * repeat
 
 
 def repeat_risk(z, batch):
@@ -48,7 +92,27 @@ def repeat_risk(z, batch):
         return 0.5 * (per_source[0] + per_source[1])
 
 
-def relative_reconstruction_risk(z, teacher, batch):
+def local_mean_variance(batch, width, *, display):
+    """Propagate photon and read noise of a constant Bayer patch through its color transform."""
+    truth = batch["target"].float()
+    a, b = (batch[k].reshape(-1, 1, 1, 1) for k in ("shot", "read"))
+    # A Bayer patch has twice as many green observations as either red or blue.
+    samples = truth.new_tensor([0.25, 0.5, 0.25])[None, :, None, None] * width**2
+    variance = (a * truth.clamp_min(0) + b) / samples
+    if not display:
+        return variance
+    transform = batch["matrix"] * batch["wb"][:, None]
+    linear = torch.einsum("bij,bjhw->bihw", transform, truth)
+    propagated = torch.einsum("bij,bjhw->bihw", transform.square(), variance)
+    # Use the one-sided slope at display black and white. A neighboring
+    # reconstruction can still cross into the viewable interval at either end.
+    slope = torch.where(
+        linear <= 0.0031308, 12.92, (1.055 / 2.4) * linear.clamp(0.0031308, 1).pow(1 / 2.4 - 1)
+    )
+    return propagated * slope.square()
+
+
+def relative_reconstruction_risk(z, teacher, batch, *, noise_floor=False):
     """Upweight regions where the teacher has lower error against the same target."""
     with torch.autocast(z.device.type, enabled=False):
         rgb = signed_gat(z, batch["shot"], batch["read"], inverse=True)
@@ -61,7 +125,7 @@ def relative_reconstruction_risk(z, teacher, batch):
             ]
             domains.append((*display, None))
         losses = []
-        for value, reference, target, mask in domains:
+        for domain, (value, reference, target, mask) in enumerate(domains):
             cut = (..., slice(8, -8), slice(8, -8))
             error = torch.cat([(x - target)[cut].square() for x in (value, reference)], dim=1)
             if mask is not None:
@@ -74,6 +138,11 @@ def relative_reconstruction_risk(z, teacher, batch):
             mse = F.avg_pool2d(error, 24, 16)
             student, mentor = (v.mean(1, keepdim=True) for v in mse.chunk(2, 1))
             floor = (2 / 65535) ** 2 * density + 1e-12
+            if noise_floor:
+                variance = local_mean_variance(batch, 24, display=domain == 1)[cut]
+                if mask is not None:
+                    variance = variance * mask[cut]
+                floor = floor + F.avg_pool2d(variance.mean(1, keepdim=True), 24, 16)
             excess = torch.log((student + floor) / (mentor + floor))
             risk = F.softplus(excess + 0.15, beta=2)
             if mask is None:

@@ -83,7 +83,13 @@ def test_paired_loader_is_deterministic_and_rejects_protected_data(tmp_path):
     path = make_manifest(tmp_path)
     data = PairedDataset(path, patch_size=32)
     first, repeated = data[100], data[100]
+    crop = json.loads(path.read_text())["cases"][0]["crops"][0]
+    content = tmp_path / "objects"
+    content.mkdir()
+    (content / (crop["sha256"] + ".npz")).write_bytes((path.parent / crop["path"]).read_bytes())
+    relocated = PairedDataset(path, patch_size=32, content_cache=content)[100]
     for key in first:
+        torch.testing.assert_close(first[key], relocated[key], atol=0, rtol=0)
         assert torch.equal(first[key], repeated[key])
     torch.testing.assert_close(mosaic(first["target"][None], first["colors"])[0], first["packed"])
     batch = {k: v[None] for k, v in first.items()}

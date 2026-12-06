@@ -68,10 +68,9 @@ def load_unified(path, expected_sha256, device=None):
             measured_flow=metadata.get("blind_geometry") == "bayer-gradients",
         )
     if "spectral_coordinates" in metadata:
-        if (
-            metadata["architecture"] not in ("NativeFrameGAT", "CameraStemGAT")
-            or metadata["spectral_coordinates"] not in ("linear-complement", "green-reference")
-        ):
+        if metadata["architecture"] not in ("NativeFrameGAT", "CameraStemGAT") or metadata[
+            "spectral_coordinates"
+        ] not in ("linear-complement", "green-reference"):
             raise ValueError("Unknown unified spectral coordinates")
         from .spectral_coordinates import LinearSpectrumCoordinates
 
@@ -91,6 +90,15 @@ def load_unified(path, expected_sha256, device=None):
         from .read_likelihood import ReadLikelihood
 
         model.read_likelihood = ReadLikelihood(**json.loads(metadata["read_likelihood"]))
+    if "optical_conditioning" in metadata:
+        if (
+            metadata["architecture"] != "CameraStemGAT"
+            or metadata["optical_conditioning"] != "encoder-detail"
+        ):
+            raise ValueError("Unknown encoder optics conditioning")
+        from .optical_conditioning import OpticalConditioning
+
+        model.backbone.optical_conditioning = OpticalConditioning()
     if "sensor_radiometry" in metadata:
         if metadata["architecture"] != "CameraStemGAT":
             raise ValueError("The radiometric table requires the calibrated sensor projection")
