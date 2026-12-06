@@ -21,7 +21,17 @@ from unified_training_data import PhysicsBatches, PROFILES, spectral_error
 from unified_training_optics import training_lens
 
 
-def materials(scene, size, g, noise, *, natural_reflectance=False, return_expectation=False, return_layers=False):
+def materials(
+    scene,
+    size,
+    g,
+    noise,
+    *,
+    natural_reflectance=False,
+    return_expectation=False,
+    return_layers=False,
+    independent_occlusions=False,
+):
     """Registered pairs with one finite wire family inserted before optics, CFA and noise."""
     n = len(scene)
     dev = scene.device
@@ -91,13 +101,35 @@ def materials(scene, size, g, noise, *, natural_reflectance=False, return_expect
         )
     # Both families reflect the same foreground radiance. At intersections opacity saturates.
     alpha = 0.18 + 0.82 * draw(1, 1, 1)
-    common = o2 * alpha * (draw(1, 1, 1) > 0.30) * window
-    changed = o1 * alpha * window * (draw(1, 1, 1) > 0.12)
+    common = o2 * alpha * (draw(1, 1, 1) > 0.30)
+    changed = o1 * alpha * (draw(1, 1, 1) > 0.12)
     if natural_reflectance:
         present = draw(1, 1, 1) >= 0.14
         common, changed = common * present, changed * present
     if return_layers:
-        return base, wire, common, changed, wb, inv
+        if independent_occlusions:
+
+            def visibility():
+                tilt = torch.pi * draw(1, 1)
+                edge = x * tilt.cos() + y * tilt.sin()
+                edge += 0.09 * size * (y / (0.13 * size) + 6 * draw(1, 1)).sin()
+                distance = edge + size * (draw(1, 1) - 0.5)
+                own = (0.5 + distance / (0.25 + 2 * draw(1, 1))).clamp(0, 1)[:, None]
+                kind = draw(1, 1, 1)
+                return torch.where(kind < 0.3, 1, torch.where(kind < 0.55, window, own))
+
+            return (
+                base,
+                wire,
+                common * visibility(),
+                changed * visibility(),
+                wb,
+                inv,
+                common,
+                changed,
+            )
+        return base, wire, common * window, changed * window, wb, inv
+    common, changed = common * window, changed * window
     before = torch.lerp(base, wire, common)
     after = torch.lerp(before, wire, changed)
     fine = torch.cat((before, after))

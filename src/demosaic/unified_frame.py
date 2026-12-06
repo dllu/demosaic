@@ -52,6 +52,8 @@ class WindowAttention(nn.Module):
 
 
 class FrameUnifiedGAT(nn.Module):
+    read_likelihood = None
+
     def __init__(self, bottleneck="attention"):
         super().__init__()
         self.backbone = RgbRestorationTrunk(hidden_autocast=True, middle_skip_fp32=True)
@@ -101,7 +103,10 @@ class FrameUnifiedGAT(nn.Module):
         return visible * self.evidence(z, noise, colors)
 
     def calibration_samples(self, packed, colors):
-        z = signed_gat(packed, self.shot, self.read)
+        measured = (
+            self.read_likelihood.marginalize(packed, self.read) if self.read_likelihood else packed
+        )
+        z = signed_gat(measured, self.shot, self.read)
         shot, read = [
             torch.as_tensor(v, device=z.device).reshape(-1, 1, 1, 1) for v in (self.shot, self.read)
         ]
@@ -142,6 +147,9 @@ class FrameUnifiedGAT(nn.Module):
             )
 
         shot, read = scalar(self.shot), scalar(self.read)
+        observed = packed
+        if self.read_likelihood:
+            packed = self.read_likelihood.marginalize(observed, read)
         z = signed_gat(packed, shot, read)
         noise = self.noise_scale(shot, read)
         available = scalar(
@@ -155,6 +163,9 @@ class FrameUnifiedGAT(nn.Module):
         cutoff = torch.as_tensor(cutoff, device=z.device, dtype=z.dtype)
         if cutoff.ndim == 1:
             cutoff = cutoff.reshape(1, 4, 1, 1)
+        if self.read_likelihood:
+            # Carry the original detector's saturation decision through the input change.
+            cutoff = cutoff + (packed - observed)
         if frame_coefficients is not None:
             flow = radial_field(frame_coefficients, xy)
             _, inferred = self.lens(z, colors, flow, torch.ones_like(available), noise)

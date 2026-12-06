@@ -96,7 +96,18 @@ SCHEDULE = (
 )
 
 
-def draw(banks, i, n, size, gen, rng, *, separate_colors=False, paired_optics=False):
+def draw(
+    banks,
+    i,
+    n,
+    size,
+    gen,
+    rng,
+    *,
+    separate_colors=False,
+    paired_optics=False,
+    independent_occlusions=False,
+):
     kind = SCHEDULE[i % len(SCHEDULE)]
     # Condense to this domain's sequence so every domain actually traverses its shards.
     j = i // len(SCHEDULE) * SCHEDULE.count(kind) + SCHEDULE[: i % len(SCHEDULE)].count(kind)
@@ -146,7 +157,12 @@ def draw(banks, i, n, size, gen, rng, *, separate_colors=False, paired_optics=Fa
     photo = photo.rot90(int(rng.integers(4)), (1, 2))
     if kind == "factorial":
         return factorial_materials(
-            photo, size, gen, PROFILES[int(rng.integers(3, 8))], separate_colors=separate_colors
+            photo,
+            size,
+            gen,
+            PROFILES[int(rng.integers(3, 8))],
+            separate_colors=separate_colors,
+            independent_occlusions=independent_occlusions,
         )
     if kind == "lamp":
         return night_highlight_batch(photo, gen, rng)

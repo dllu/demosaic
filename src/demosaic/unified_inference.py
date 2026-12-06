@@ -85,6 +85,12 @@ def load_unified(path, expected_sha256, device=None):
         ):
             raise ValueError("Unknown unified noiseless projection")
         model.project_noiseless = True
+    if "read_likelihood" in metadata:
+        if metadata["architecture"] not in ("NativeFrameGAT", "CameraStemGAT"):
+            raise ValueError("The sub-black likelihood requires the native sensor-frame input")
+        from .read_likelihood import ReadLikelihood
+
+        model.read_likelihood = ReadLikelihood(**json.loads(metadata["read_likelihood"]))
     if "sensor_radiometry" in metadata:
         if metadata["architecture"] != "CameraStemGAT":
             raise ValueError("The radiometric table requires the calibrated sensor projection")

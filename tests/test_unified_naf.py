@@ -465,3 +465,26 @@ def test_green_carrier_is_subtracted_at_displaced_detector_sites():
     torch.testing.assert_close(residual, base)
     assert torch.equal(raw >= cutoff, residual >= new_cutoff)
     assert (grid.project(band) - mosaic(band, colors)).abs().max() > 0.01
+
+
+def test_paired_gradient_balance_preserves_descent_and_missing_branches():
+    from paired_gradient_training import balance_accumulation
+
+    shared = torch.nn.Parameter(torch.zeros(2))
+    inactive = torch.nn.Parameter(torch.zeros(1))
+    head = torch.nn.Parameter(torch.zeros(1))
+    optimizer = torch.optim.AdamW([shared, inactive, head], lr=0.01, betas=(0.9, 0.5), eps=1e-8)
+    optimizer.state[shared].update(step=torch.tensor(1.0), exp_avg_sq=torch.tensor([0.5, 4.5]))
+    first_grad = torch.tensor([8.0, -3.0])
+    second_grad = torch.tensor([-2.0, 7.0])
+    first = {shared: first_grad.clone(), inactive: None, head: torch.tensor([1000.0])}
+    shared.grad = second_grad.clone()
+    norms, w = balance_accumulation(optimizer, first, {head})
+    metric = torch.tensor([1.0, 1 / 3])
+    torch.testing.assert_close(
+        norms, torch.stack([(g.square() * metric).sum().sqrt() for g in (first_grad, second_grad)])
+    )
+    direction = shared.grad * metric
+    assert first_grad @ direction > 0 and second_grad @ direction > 0
+    torch.testing.assert_close(head.grad, torch.tensor([1000.0]) * w)
+    assert inactive.grad is None

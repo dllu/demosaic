@@ -5,6 +5,20 @@ import torch
 from demosaic.cfa import mosaic
 
 
+def fit_read_likelihood(calibration):
+    """Fit the scale and prior to the measured negative tail of the training bank."""
+    from scipy.optimize import brentq
+    from scipy.special import ndtr
+
+    from demosaic.read_likelihood import ReadLikelihood
+
+    side = calibration["negative"]
+    quantiles = side["quantiles"]
+    level, median = quantiles[0], quantiles[len(quantiles) // 2]
+    scale = brentq(lambda s: ndtr(-median / s) / ndtr(-level / s) - 0.5, 1, 100)
+    return ReadLikelihood(prior=float(side["probability"] / ndtr(-level / scale)), scale=scale)
+
+
 class SensorTailCalibration:
     def __init__(self, calibration, device):
         sides = [calibration[k] for k in ("negative", "positive")]

@@ -105,3 +105,52 @@ def chromatic_transfer_loss(z, batch):
         gain_error = selected / energy
         terms.append((torch.log1p(4 * gain_error.square()) * strength / (1 + strength)).mean())
     return torch.stack(terms).mean()
+
+
+def occluded_transfer_loss(z, batch):
+    """Measure continuation in the phase of a wire hidden behind an independent occluder."""
+    linear = signed_gat(z, batch["shot"], batch["read"], inverse=True)
+    pred, truth, detector = [
+        v.reshape(4, -1, *v.shape[1:])
+        for v in (linear, batch["target"], batch["detector_expectation"])
+    ]
+    n = len(pred[0])
+    shot, read = (batch[k][:n, None, None, None] for k in ("shot", "read"))
+    templates = batch["unobstructed_opacity"].split(1, 1)
+
+    def pooled(x):
+        return F.avg_pool2d(x[..., 8:-8, 8:-8], 32, 8)
+
+    terms = []
+    for family, absent, present in ((0, 0, 1), (0, 2, 3), (1, 0, 2), (1, 1, 3)):
+        delta = truth[present] - truth[absent]
+        response = pred[present] - pred[absent]
+        # Remove the complete PSF support and four additional native photosites.
+        # The remaining paired measurements share the exact same photon and read draws.
+        observed = (detector[present] != detector[absent]).any(1, keepdim=True)
+        changed = F.interpolate(observed.float(), scale_factor=2, mode="nearest")
+        changed = torch.maximum(changed, (delta.abs().amax(1, keepdim=True) > 1e-8).float())
+        outside = 1 - F.max_pool2d(changed, 9, 1, 4)
+        fraction = pooled(outside)
+        density = fraction.clamp_min(1 / 1024)
+        t = templates[family]
+        # Weighted centering on the uncontaminated exterior prevents a bright
+        # background or a broad exposure offset from registering as periodic texture.
+        tmean = pooled(outside * t) / density
+        energy = (pooled(outside * t.square()) / density - tmean.square()).clamp_min(0)
+        cov = (
+            pooled(outside * t * response) / density - tmean * pooled(outside * response) / density
+        )
+        signal = cov.square() / (energy + 1e-8)
+        variance = pooled(shot * truth[absent].clamp_min(0) + read) / (256 * density)
+        # Only windows straddling a real material termination have an observable
+        # interior amplitude and a physically absent continuation of that phase.
+        inside = pooled(changed)
+        contrast = pooled(delta.square()) / inside.clamp_min(1 / 1024)
+        floor = variance + (2 / 65535) ** 2
+        weight = (inside * fraction * 4) * contrast / (contrast + floor)
+        terms.append(
+            (weight * torch.log1p(signal / (0.01 * contrast + floor))).sum()
+            / weight.sum().clamp_min(1)
+        )
+    return torch.stack(terms).mean()

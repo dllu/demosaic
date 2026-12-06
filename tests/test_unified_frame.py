@@ -10,6 +10,53 @@ from demosaic.unified_gat import signed_gat
 from demosaic.unified_inference import detector_cutoffs
 
 
+def test_one_sided_read_likelihood_uses_only_same_phase_and_preserves_exact_codes():
+    from scipy.special import ndtr, ndtri
+
+    from sensor_tail_training import fit_read_likelihood
+
+    expected_scale, expected_prior = 3.0, 0.00075
+    tail = ndtr(-5 / expected_scale)
+    median = -expected_scale * ndtri(0.5 * tail)
+    fitted = fit_read_likelihood(
+        {"negative": {"probability": expected_prior * tail, "quantiles": [5, median, 9]}}
+    )
+    assert fitted.scale == pytest.approx(expected_scale)
+    assert fitted.prior == pytest.approx(expected_prior)
+    phase = torch.tensor([0.01, 0.03, 0.07, 0.14])
+    packed = phase[None, :, None, None].expand(2, 4, 7, 9).clone()
+    packed[..., 3, 4] = -0.016
+    packed[..., 2, 4] = 1.0
+    packed[..., 4, 4] = -0.02
+    out = fitted.marginalize(packed, torch.tensor([4e-6, 0.0]))
+    torch.testing.assert_close(out[0, :, 3, 4], phase, rtol=1e-6, atol=1e-8)
+    assert torch.equal(out[1], packed[1])
+    high_precision = packed.double() + 1e-12
+    assert torch.equal(fitted.marginalize(high_precision, 0), high_precision)
+    assert torch.equal(out[packed >= 0], packed[packed >= 0])
+    single = packed[..., 3:4, 4:5]
+    assert torch.equal(fitted.marginalize(single, 4e-6), single)
+
+
+def test_read_likelihood_keeps_clipping_bits_when_replacing_a_deep_negative():
+    from demosaic.read_likelihood import ReadLikelihood
+
+    model = FrameUnifiedGAT().eval()
+    model.set_noise(0.001, 4e-6)
+    model.read_likelihood = ReadLikelihood(0.00075, 3.0)
+    # Four saturated neighbors can yield a saturated replacement value but the
+    # sensor never clipped the replaced sample.
+    packed = torch.ones(1, 4, 12, 14)
+    packed[0, 0, 5, 5] = -0.02
+    capture = []
+    model.stem.register_forward_pre_hook(lambda _, args: capture.append(args[0]))
+    with torch.no_grad():
+        model(packed, None, color_indices("RGGB"))
+    bits = capture[0][:, 9:12].sum(1)
+    assert bits.sum() == packed.numel() - 1
+    assert bits[0, 10, 10] == 0
+
+
 def test_global_radial_fit_recovers_axes_and_agrees_in_overlapping_tiles():
     torch.manual_seed(8217)
     origins = torch.cartesian_prod(torch.arange(50, 1150, 150), torch.arange(40, 900, 140))

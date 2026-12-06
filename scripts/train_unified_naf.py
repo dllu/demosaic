@@ -147,6 +147,10 @@ def loss_for(
                     from coupled_sensor_training import chromatic_transfer_loss
 
                     loss += 2 * chromatic_transfer_loss(z, b)
+                if "unobstructed_opacity" in b:
+                    from coupled_sensor_training import occluded_transfer_loss
+
+                    loss += 2 * occluded_transfer_loss(z, b)
         if cycle == "flat":
             loss = loss + 1.25 * flat_chroma(z, b)
     distill = cycle in ("paired", "photo", "optical", "factorial") and i % 3 == 0
@@ -324,7 +328,30 @@ def main():
         type=Path,
         help="Signed dark-site tail calibration fitted on the paired training bank",
     )
+    ap.add_argument(
+        "--read-likelihood",
+        action="store_true",
+        help="Marginalize sub-black outliers at the detector input",
+    )
+    ap.add_argument(
+        "--independent-occlusions",
+        action="store_true",
+        help="Train independent material endpoints and penalize their directional continuation",
+    )
+    ap.add_argument(
+        "--balance-tasks",
+        action="store_true",
+        help="Give the ordinary and physics microbatches equal norm in Adam's metric",
+    )
     a = ap.parse_args()
+    if a.balance_tasks and (not a.ordinary_batches or a.batch != 2 * a.microbatch):
+        ap.error("Task balancing requires one ordinary and one physics microbatch per update")
+    if a.independent_occlusions and not a.coupled_factorial:
+        ap.error("Occlusion transfer requires matched photon draws (--coupled-factorial)")
+    if a.read_likelihood and not (a.sensor_tails and (a.warm_camera or a.warm_frame)):
+        ap.error(
+            "--read-likelihood requires the training-bank sensor tails and a native sensor-frame stem"
+        )
     if a.material_context is not None and (a.material_context < a.tile or a.material_context % 16):
         ap.error("Material context must be a multiple of 16 and at least the ordinary patch size")
     if a.color_interventions and not a.coupled_factorial:
@@ -417,6 +444,13 @@ def main():
             "sensor_radiometry": json.dumps(knots),
             "sensor_radiometry_sha256": sha(a.sensor_radiometry),
         }
+    if a.read_likelihood:
+        from dataclasses import asdict
+
+        from sensor_tail_training import fit_read_likelihood
+
+        net.read_likelihood = fit_read_likelihood(tail_fit)
+        radiometry["read_likelihood"] = json.dumps(asdict(net.read_likelihood), sort_keys=True)
     if a.registered_adc:
         net.project_noiseless = True
         radiometry["adc_projection"] = "registered"
@@ -519,6 +553,8 @@ def main():
     if a.sensor_tails:
         binding["sensor_tail_calibration"] = sha(a.sensor_tails)
         binding["sources"]["sensor_tail_training.py"] = sha(source / "sensor_tail_training.py")
+    if a.read_likelihood:
+        binding["sources"]["read_likelihood.py"] = sha(model_source / "read_likelihood.py")
     if a.coherent_coordinates:
         for filename in ("spectral_coordinates.py", "spectral_ca.py"):
             binding["sources"][filename] = sha(model_source / filename)
@@ -526,6 +562,14 @@ def main():
         binding["material_context"] = a.material_context
     if a.ordinary_batches:
         binding["ordinary_batches"] = True
+    if a.balance_tasks:
+        from paired_gradient_training import balance_accumulation
+
+        binding["balanced_gradients"] = "previous-adam-metric"
+        binding["sources"]["paired_gradient_training.py"] = sha(
+            source / "paired_gradient_training.py"
+        )
+        training_only = set(head.parameters())
     if a.optics_lr_ratio != 1:
         binding["optics_lr_ratio"] = a.optics_lr_ratio
     if a.paired_optics:
@@ -542,6 +586,11 @@ def main():
         binding["sources"]["training_photo_risk.py"] = sha(source / "training_photo_risk.py")
     if a.color_interventions:
         binding["color_interventions"] = True
+    if a.independent_occlusions:
+        binding["independent_occlusions"] = True
+        binding["sources"]["train_unified_materials.py"] = sha(
+            source / "train_unified_materials.py"
+        )
     if a.repeat_photo_risk:
         binding["repeat_photo_risk"] = True
         binding["sources"]["training_photo_risk.py"] = sha(source / "training_photo_risk.py")
@@ -703,6 +752,7 @@ def main():
                     rng,
                     separate_colors=a.color_interventions,
                     paired_optics=a.paired_optics,
+                    independent_occlusions=a.independent_occlusions,
                 )
                 if repeated:
                     from training_photo_risk import repeat_photo
@@ -725,7 +775,16 @@ def main():
                 teacher_risk=a.teacher_risk,
                 domain_step=slot,
             )
-            (loss / accumulation).backward()
+            if a.balance_tasks:
+                loss.backward()
+                if j == 0:
+                    first = {p: p.grad for p in params}
+                    opt.zero_grad(set_to_none=True)
+                else:
+                    task_norms, task_weight = balance_accumulation(opt, first, training_only)
+                    del first
+            else:
+                (loss / accumulation).backward()
             cycle = "pixelshift" if is_pixelshift else SCHEDULE[slot % len(SCHEDULE)]
             counts[cycle] = counts.get(cycle, 0) + a.microbatch
         if a.spectral_step_ratio != 1:
@@ -753,6 +812,14 @@ def main():
                         lr=lr,
                         clipping_multiplier=min(1.0, a.max_grad_norm / max(float(gnorm), 1e-12)),
                         seconds=elapsed + time.monotonic() - tick,
+                        **(
+                            {
+                                "task_norms": task_norms.tolist(),
+                                "first_task_weight": float(task_weight),
+                            }
+                            if a.balance_tasks
+                            else {}
+                        ),
                     )
                 ),
                 flush=True,

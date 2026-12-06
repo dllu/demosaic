@@ -10,9 +10,17 @@ from demosaic.ca_optics import optical_blur
 from unified_training_optics import training_lens
 
 
-def factorial_materials(scene, size, g, noise, *, separate_colors=False):
-    base, wire, first, second, wb, inv = materials(
-        scene, size, g, noise, natural_reflectance=True, return_layers=True
+def factorial_materials(
+    scene, size, g, noise, *, separate_colors=False, independent_occlusions=False
+):
+    base, wire, first, second, wb, inv, *unobstructed = materials(
+        scene,
+        size,
+        g,
+        noise,
+        natural_reflectance=True,
+        return_layers=True,
+        independent_occlusions=independent_occlusions,
     )
     dev = scene.device
     n = len(scene)
@@ -83,6 +91,11 @@ def factorial_materials(scene, size, g, noise, *, separate_colors=False):
         sensor_frame=four(warp.sensor_frame),
         domain="factorial",
         detector_expectation=means,
+        **(
+            {"unobstructed_opacity": F.avg_pool2d(torch.cat(unobstructed, 1), 2)}
+            if unobstructed
+            else {}
+        ),
     )
 
 

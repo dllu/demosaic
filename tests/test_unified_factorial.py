@@ -77,6 +77,39 @@ def test_factorial_detector_states_have_shared_optics_and_independent_noise():
     assert wrong.grad.isfinite().all() and wrong.grad.abs().max() > 0
 
 
+def test_occluded_transfer_penalizes_phase_extension_on_byte_identical_exterior():
+    from coupled_sensor_training import occluded_transfer_loss
+    from demosaic.cfa import mosaic
+
+    y, x = torch.meshgrid(torch.arange(128), torch.arange(128), indexing="ij")
+    first, second = [(1 + (t * (torch.pi / 4)).cos())[None, None] / 2 for t in (y, x)]
+    blank = torch.full((1, 3, 128, 128), 0.018)
+    tint = torch.tensor([-0.002, 0.003, 0.0])[None, :, None, None]
+    active = first * (x < 64) * tint
+    continuing = second * 0.002
+    truth = torch.cat((blank, blank + active, blank + continuing, blank + active + continuing))
+    cols = torch.tensor([[0, 1, 1, 2]]).expand(4, -1)
+    b = dict(
+        target=truth,
+        detector_expectation=mosaic(truth, cols),
+        unobstructed_opacity=torch.cat((first, second), 1),
+        shot=torch.zeros(4),
+        read=torch.full((4,), 3e-6),
+    )
+    assert occluded_transfer_loss(truth, b) < 1e-8
+    bad = truth.clone()
+    bad[[1, 3]] += first * tint * (x >= 64)
+    bad.requires_grad_(True)
+    cost = occluded_transfer_loss(bad, b)
+    assert cost > 0.05
+    cost.backward()
+    assert bad.grad.isfinite().all() and bad.grad[..., 70:76].abs().max() > 0
+    # An equal DC offset in the exact exterior has zero covariance with the wire.
+    drift = truth.clone()
+    drift[[1, 3]] += tint * (x >= 64)
+    assert occluded_transfer_loss(drift, b) < 1e-7
+
+
 def test_optical_intervention_preserves_scene_and_native_ideal_measurement():
     from demosaic.cfa import mosaic
     from paired_optical_training import optical_pair, optical_pair_risk
