@@ -1,6 +1,6 @@
 # Training the optical teacher and the sensor noise model
 
-Supplying the correct blur to the training teacher and sampling a continuous range of detector noise both bring the 427-photo score close to Quality. The held-out camera scenes and six-repeat SNR panel still favor Quality overall. The median width of the stars depends strongly on the supplied lens calibration. All main benchmark results below use a single blind forward pass. [Full-frame fitted lens experiment](optical-response.md) · [Independent read-noise transfer](photographic-response.md#how-much-electronic-noise-passes-through-the-trained-model)
+Supplying the correct blur to the training teacher and sampling a continuous range of detector noise both bring the 427-photo score close to Quality. The held-out camera scenes and six-repeat SNR panel still favor Quality overall. The median width of the stars depends strongly on the supplied lens calibration. All main benchmark results below use a single blind forward pass. [Longer training and optical teacher comparisons](optical-teacher-controls.md) [Full-frame fitted lens experiment](optical-response.md) · [Independent read-noise transfer](photographic-response.md#how-much-electronic-noise-passes-through-the-trained-model)
 
 ## Fixed panels
 

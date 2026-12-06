@@ -299,7 +299,10 @@ class FrameUnifiedGAT(nn.Module):
         conditioning = {} if spectral_cues is None else {"spectral_cues": spectral_cues}
         support_gain = getattr(self, "psf_support_gain", None)
         native_strength = getattr(self, "native_psf_strength", None) if sigma is not None else None
-        if support_gain is not None or native_strength is not None:
+        output_kernel = getattr(getattr(self, "backbone", None), "optical_output", None) if sigma is not None else None
+        measured_output = output_kernel is not None and output_kernel.mode == "measured"
+        support = None
+        if support_gain is not None or native_strength is not None or measured_output:
             from .optical_conditioning import measured_psf_support, visible_psf_gain
 
             support = measured_psf_support(observed, shot, read)
@@ -309,6 +312,14 @@ class FrameUnifiedGAT(nn.Module):
                 conditioning["native_psf_gain"] = visible_psf_gain(
                     observed, observed_cutoff, shot, read, blur * known, support, native_strength
                 )
+        if output_kernel is not None:
+            from .optical_output import output_factor
+
+            conditioning["output_psf"] = output_factor(
+                sigma.clamp_min(0), (sigma >= 0).all(1, keepdim=True),
+                support=support if measured_output else None,
+                raw=observed, cutoff=observed_cutoff, shot=shot, read=read,
+            )
         restored, latent = self.restore_sensor(*inputs, **conditioning)
         if getattr(self, "project_noiseless", False):
             # Ordinary RAW inference supplies scalar camera noise. Avoid both a

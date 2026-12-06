@@ -20,14 +20,18 @@ def optical_coordinates(flow, sigma, psf_support=None):
     return torch.cat((offsets, magnitude / (1 + magnitude), blur), 1)
 
 
-def measured_psf_support(packed, shot, read):
+def measured_psf_support(packed, shot, read, *, window=9):
     """Estimate which neighborhoods contain optical detail above detector noise."""
-    n = 81
-    mu = F.pad(packed.float(), (4, 4, 4, 4), mode="replicate")
+    if window not in (3, 9):
+        raise ValueError("PSF support uses 3 or 9 sensor samples per axis")
+    shot = torch.as_tensor(shot, dtype=packed.dtype, device=packed.device)
+    n = window**2
+    mu = F.pad(packed.float(), (window // 2,) * 4, mode="replicate")
     variance = None
     # Merge three equally sized groups by their central moments. This keeps
     # a constant bright patch exactly flat even when its ADC noise is zero.
-    for axis, spacing in ((-1, 1), (-1, 3), (-2, 1), (-2, 3)):
+    groups = ((-1, 1), (-1, 3), (-2, 1), (-2, 3)) if window == 9 else ((-1, 1), (-2, 1))
+    for axis, spacing in groups:
         length = mu.size(axis) - 2 * spacing
         left, center, right = (mu.narrow(axis, i * spacing, length) for i in range(3))
         dl, dr = left - center, right - center
@@ -48,7 +52,7 @@ def measured_psf_support(packed, shot, read):
         (2 / (n - 1) + shot.square() * photon / (n * noise.square())).sum(1, keepdim=True).sqrt()
     )
     excess = (excess / uncertainty - 2).clamp_min(0)
-    return excess / (excess + 3)
+    return excess / (excess + (3 if window == 9 else 2))
 
 
 def visible_psf_gain(raw, cutoff, shot, read, width, support, strength):

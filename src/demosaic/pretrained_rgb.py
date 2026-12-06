@@ -118,6 +118,7 @@ class RgbRestorationTrunk(nn.Module):
         return_features=False,
         prepared_head=None,
         optical_coordinates=None,
+        output_psf=None,
     ):
         # Preserve weak native RGB variations through the first skip even when
         # deep features use BF16/FP16. Absolute RGB is projected in IEEE FP32.
@@ -138,13 +139,17 @@ class RgbRestorationTrunk(nn.Module):
             and self.trt_engine.accepts(x1)
         ):
             (x,) = self.trt_engine(x1, *encoder_offsets, middle_offset)
-            if self.fast_output_rgb is not None and not return_features:
+            if self.fast_output_rgb is not None and not return_features and output_psf is None:
                 return self.fast_output_rgb(x, x1, self.m_tail.weight)
         else:
             x = self.hidden(x1, middle_offset, encoder_offsets, optical_coordinates)
         with torch.autocast(rgb.device.type, enabled=False), ieee_fp32():
             features = x.float() + x1
-            prediction = self.m_tail(features)
+            prediction = (
+                self.m_tail(features)
+                if output_psf is None
+                else self.optical_output(features, self.m_tail.weight, output_psf)
+            )
             return (prediction, features) if return_features else prediction
 
     def hidden(self, x1, middle_offset, encoder_offsets, optical_coordinates=None):

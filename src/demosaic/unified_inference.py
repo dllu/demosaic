@@ -110,6 +110,14 @@ def load_unified(path, expected_sha256, device=None):
         from .optical_conditioning import OpticalConditioning
 
         model.backbone.optical_conditioning = OpticalConditioning()
+    if "optical_output" in metadata:
+        if metadata["architecture"] != "CameraStemGAT":
+            raise ValueError("Optical output kernels require the camera RGB stem")
+        from .optical_output import OpticalOutputKernel
+
+        model.backbone.optical_output = OpticalOutputKernel(
+            model.backbone.m_tail.in_channels, metadata["optical_output"]
+        )
     if "optical_presence" in metadata:
         if metadata["architecture"] != "CameraStemGAT":
             raise ValueError("Blind optical presence requires the calibrated camera lens encoder")

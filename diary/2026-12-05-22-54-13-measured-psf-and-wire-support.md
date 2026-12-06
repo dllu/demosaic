@@ -1,0 +1,7 @@
+# Measured optical detail and wire continuation at boundaries
+
+Recorded: 2026-12-05T22:54:13-08:00 (America/Los_Angeles).
+
+The measured PSF term shares the decoder’s existing RGB convolution. At the supplied diffraction estimate it improved sharp-target PSNR and the plaque while leaving the flat-field response close to its parent. The natural-edge shoulder and thin gold letters still favor V7. The blind benchmark and six-repeat SNR for the fitted 8k policy are bound to its own checkpoint. The 12k joint training branch restores the parent’s raw weights, EMA and Adam moments. [Native plaque, matched JPEG and two exact target strips](../docs/comparisons/unified-frame/optical-response.md#calibrated-psf-response-at-supported-detector-sites) · [Fixed panels](../docs/results/measured-output-8000/primary.json) · [Repeat SNR](../docs/results/measured-output-8000/confirm-snr.json)
+
+On both Ochanomizu references we isolated the benefit and cost of the donor carrier gain. Three of four crop/conditioning combinations exceeded 50% in both directions, but the model overshot true wire modulation and continued wires across boundaries. The fit using four independent neighborhoods suppressed many true crossings too. [Independent photographs, causal crossing controls and standing cab crops](../docs/comparisons/unified-frame/photographic-response.md#how-much-of-the-mesh-contrast-has-local-sensor-support) · [Platform](../docs/gfx-qualitative.md) · [Cab](../docs/gfx-green-mesh.md) · [Score history](../docs/performance-history.md)

@@ -247,8 +247,10 @@ def optical_parameter_group(optimizer, model, ratio):
     # Their step size can differ from the convolution weights in the same decoder.
     special = {id(p) for p in model.spectral_coordinates.parameters()}
     special.update((id(model.lens.displacement_gain), id(model.lens.log_blur_gain)))
-    if hasattr(model.backbone, "optical_conditioning"):
-        special.update(id(p) for p in model.backbone.optical_conditioning.parameters())
+    for name in ("optical_conditioning", "optical_output"):
+        module = getattr(model.backbone, name, None)
+        if module is not None:
+            special.update(id(p) for p in module.parameters())
     group = optimizer.param_groups[0]
     base, physical = [], []
     for param in group["params"]:
@@ -314,6 +316,11 @@ def main():
         default=1,
         help="Relative AdamW rate for lens calibration and measured carrier parameters",
     )
+    ap.add_argument(
+        "--optical-output", choices=("uniform", "measured"),
+        help="Condition the existing RGB convolution on supplied lens blur",
+    )
+    ap.add_argument("--optical-output-init", type=Path, help="Parent-bound fitted output kernel")
     ap.add_argument("--benchmark", type=int)
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--microbatch", type=int, default=8)
@@ -608,6 +615,10 @@ def main():
         a.warm_camera and 0 < a.native_psf_strength < float("inf")
     ):
         ap.error("Native PSF conditioning requires the camera stem and a positive finite strength")
+    if a.optical_output and not a.warm_camera:
+        ap.error("The PSF output kernel uses the RGB camera stem")
+    if a.optical_output_init and not (a.optical_output and a.branch_state):
+        ap.error("A fitted PSF output kernel needs its mode and parent optimizer state")
     if a.optical_profiles and not a.shared_psf:
         ap.error("--optical-profiles requires --shared-psf")
     if bool(a.psf_channel_init) != bool(a.psf_channel_sha256) or (
@@ -736,6 +747,26 @@ def main():
     if a.guided_rectification:
         net.guided_rectification = "signed-green-censored"
         radiometry["phase_interpolation"] = net.guided_rectification
+    if a.optical_output:
+        from demosaic.optical_output import OpticalOutputKernel
+
+        net.backbone.optical_output = OpticalOutputKernel(
+            net.backbone.m_tail.in_channels, a.optical_output
+        ).cuda()
+        radiometry["optical_output"] = a.optical_output
+        if a.optical_output_init:
+            from safetensors import safe_open
+
+            with safe_open(a.optical_output_init, framework="pt") as f:
+                meta = f.metadata() or {}
+                if meta.get("parent_state_sha256") != a.branch_sha256 or meta.get("mode") != a.optical_output:
+                    raise ValueError("Fitted PSF kernel belongs to another parent or conditioning mode")
+                coefficients = f.get_tensor("coefficients")
+            parameter = net.backbone.optical_output.coefficients
+            if coefficients.shape != parameter.shape or not coefficients.isfinite().all():
+                raise ValueError("Invalid fitted output coefficients")
+            with torch.no_grad():
+                parameter.copy_(coefficients)
     ema = copy.deepcopy(net).eval().requires_grad_(False)
     mentors = load_teachers()
     if a.frame_optical_teacher:
@@ -747,7 +778,10 @@ def main():
     head = torch.nn.Conv2d(512 if a.warm_frame or a.warm_camera else 384, output_width, 1).cuda()
     # Legacy Adam slots end with the training-only semantic head. Append new
     # proximal slots after it so each inherited moment keeps its original owner.
-    additions = ("detector_prox.", "spectral_coordinates.", "backbone.optical_conditioning.")
+    additions = (
+        "detector_prox.", "spectral_coordinates.", "backbone.optical_conditioning.",
+        "backbone.optical_output.",
+    )
     params = [v for key, v in net.named_parameters() if not key.startswith(additions)]
     params.extend(head.parameters())
     if a.detector_prox:
@@ -756,6 +790,8 @@ def main():
         params.extend(net.spectral_coordinates.parameters())
     if a.optical_conditioning:
         params.extend(net.backbone.optical_conditioning.parameters())
+    if a.optical_output:
+        params.extend(net.backbone.optical_output.parameters())
     opt = torch.optim.AdamW(params, lr=0.0003, weight_decay=1e-4, fused=True)
     out = a.out
     out.mkdir(parents=True, exist_ok=True)
@@ -968,6 +1004,11 @@ def main():
         if sha(a.branch_state) != a.branch_sha256:
             raise ValueError("Forked state digest differs")
         binding["branch_state"] = a.branch_sha256
+    if a.optical_output:
+        binding["sources"]["optical_output.py"] = sha(model_source / "optical_output.py")
+        binding["sources"]["optical_conditioning.py"] = sha(model_source / "optical_conditioning.py")
+        if a.optical_output_init:
+            binding["optical_output_init"] = sha(a.optical_output_init)
     if a.psf_channel_init:
         if sha(a.psf_channel_init) != a.psf_channel_sha256:
             raise ValueError("PSF initialization checksum mismatch")
@@ -1008,10 +1049,15 @@ def main():
         add_prox = a.detector_prox and state["binding"].get("detector") != "learned-prox"
         add_spectrum = a.coherent_coordinates and "spectral_coordinates" not in state["binding"]
         add_encoder = a.optical_conditioning and "optical_conditioning" not in state["binding"]
-        if add_encoder and (add_prox or add_spectrum):
-            raise ValueError("Fork the encoder from its matched spectral-coordinate parent")
+        add_output = a.optical_output and "optical_output" not in state["binding"]
+        if a.optical_output_init and not (continuing or add_output):
+            raise ValueError("The parent already has a trained PSF output kernel")
+        if (add_encoder or add_output) and sum(map(bool, (add_encoder, add_output, add_prox, add_spectrum))) > 1:
+            raise ValueError("Add one optical module per matched optimizer fork")
         new_module = (
-            "backbone.optical_conditioning"
+            "backbone.optical_output"
+            if add_output
+            else "backbone.optical_conditioning"
             if add_encoder
             else "detector_prox"
             if add_prox
@@ -1028,7 +1074,7 @@ def main():
                 }
                 inherited = {**inherited, **extra}
             model.load_state_dict(inherited)
-        if new_module and not (add_encoder and len(state["opt"]["param_groups"]) == 2):
+        if new_module and not ((add_encoder or add_output) and len(state["opt"]["param_groups"]) == 2):
             indices = state["opt"]["param_groups"][0]["params"]
             old_count = len(params) - len(list(net.get_submodule(new_module).parameters()))
             if indices != list(range(old_count)):
@@ -1036,12 +1082,12 @@ def main():
             indices.extend(range(old_count, len(params)))
         head.load_state_dict(state["head"])
         if len(state["opt"]["param_groups"]) > 1:
-            if a.optics_lr_ratio == 1 or (new_module and not add_encoder):
+            if a.optics_lr_ratio == 1 or (new_module and not (add_encoder or add_output)):
                 raise ValueError(
                     "Keep the optical parameter group when forking its optimizer state"
                 )
             optical_parameter_group(opt, net, a.optics_lr_ratio)
-            if add_encoder:
+            if add_encoder or add_output:
                 # torch assigns serialized parameter IDs in *group order*. The
                 # new encoder parameters are appended after all old physical slots.
                 groups = state["opt"]["param_groups"]

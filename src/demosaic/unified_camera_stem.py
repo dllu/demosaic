@@ -157,6 +157,7 @@ class CameraStemGAT(FrameUnifiedGAT):
         spectral_cues=None,
         psf_support=None,
         native_psf_gain=None,
+        output_psf=None,
     ):
         b, _, h, w = sites.shape
         family = torch.where(
@@ -238,6 +239,11 @@ class CameraStemGAT(FrameUnifiedGAT):
                     head_offset=head,
                     prepared_head=prepared,
                     optical_coordinates=optics,
+                    output_psf=(
+                        padded(output_psf)
+                        if output_psf is not None and output_psf.shape[-2:] == (h, w)
+                        else output_psf
+                    ),
                 )
         finally:
             if handle is not None:
