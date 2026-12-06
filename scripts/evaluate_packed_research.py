@@ -31,11 +31,11 @@ def sha(path):
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
-def _primary_batch(model, record):
+def _primary_batch(model, record, *, device="cuda"):
     stage, context = record["stage"], record["context"]
     source = record["arrays"]
     with np.load(source["path"]) as items:
-        batch = {k: torch.from_numpy(items[k]).cuda() for k in items.files}
+        batch = {k: torch.from_numpy(items[k]).to(device) for k in items.files}
     noise = context["condition" if stage == "photo" else "noise"]
     model.set_noise(noise["shot"], noise["read"])
     value = model(*[batch[k] for k in ARGUMENTS])

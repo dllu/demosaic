@@ -382,7 +382,7 @@ def main():
                     sources.append(package / "unified_packed_naf.py")
                 if architecture == "NativeSensorBackbone":
                     sources.extend(package / n for n in (
-                        "unified_backbone.py", "backbones/restormer.py", "backbones/native_nafnet.py",
+                        "unified_backbone.py", "backbones/restormer.py", "backbones/native_nafnet.py", "backbones/native_nafx.py",
                         "unified_radiometry.py", "unified_frame.py", "noiseless_optics.py",
                     ))
                 if architecture == "CameraStemGAT":

@@ -13,7 +13,7 @@
 | [Crossed Bayer training and channel distillation](comparisons/unified-frame/single-decoder-comparison.md) | Optical response, camera generalization, RGB profiles and native artifact checks |
 | [Noise and local green conditioning inside the decoder](comparisons/unified-frame/local-green-conditioning.md) | Both cab directions, flat-field noise and texture beyond a wire ending |
 | [Photographic detail and texture beyond wire endings](comparisons/unified-frame/photographic-transfer.md) | Noise-matched filter control, true sensor radiance and matched native images |
-| [Local native-backbone trials](comparisons/unified-frame/native-backbones.md) | X-Restormer and native NAFNet training against the circular-pupil research baseline |
+| [Local native-backbone trials](comparisons/unified-frame/native-backbones.md) | X-Restormer, native NAFNet and NAF-X training against circular-pupil |
 | [Shared decoder training](comparisons/unified-frame/shared-decoder.md) | Stagewise calibration, end-to-end update and native photo targets |
 | [Finite wire response](comparisons/unified-frame/material-partition.md) | Matched directional fits, fine mesh, open sky and exterior texture and the three-window detector |
 | Reproduce the README and night-sky crops | [Fixed inputs, references and replay commands](fixed-qualitative.md) |

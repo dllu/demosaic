@@ -12,6 +12,7 @@ from benchmark_sensor_backbones import CALIBRATION, digest
 from evaluate_packed_research import CANONICAL, INDEX_SHA, _primary_batch
 
 from demosaic.precision import ieee_fp32
+from demosaic.unified_backbone import NativeSensorBackbone
 from demosaic.unified_inference import load_unified
 
 
@@ -43,6 +44,12 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("checkpoint", type=Path)
     p.add_argument("output", type=Path)
+    p.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
+    p.add_argument(
+        "--zero-head",
+        action="store_true",
+        help="Measure the common signed-GAT Malvar starting prediction on the same observations",
+    )
     a = p.parse_args()
     if digest(CANONICAL) != INDEX_SHA:
         raise ValueError("Canonical observation manifest changed")
@@ -56,14 +63,21 @@ def main():
         raise ValueError("Circular-pupil reference mismatch")
     with gzip.open(rows, "rt") as f:
         ref = {(r["input_sha256"], r["id"]): r for r in map(json.loads, f)}
-    model, binding, _ = load_unified(a.checkpoint, digest(a.checkpoint))
+    model, binding, _ = load_unified(a.checkpoint, digest(a.checkpoint), device=a.device)
+    if a.zero_head:
+        if not isinstance(model, NativeSensorBackbone):
+            p.error("The zero-head control requires a native sensor backbone")
+        tail = model.backbone.ending if hasattr(model.backbone, "ending") else model.backbone.output
+        torch.nn.init.zeros_(tail.weight)
+        if tail.bias is not None:
+            torch.nn.init.zeros_(tail.bias)
     scores = defaultdict(list)
     observations = []
     with torch.inference_mode(), ieee_fp32():
         for r in selected_records(json.loads(CANONICAL.read_text())["records"]):
             if digest(r["arrays"]["path"]) != r["arrays"]["sha256"]:
                 raise ValueError("Changed observation")
-            for row in _primary_batch(model, r):
+            for row in _primary_batch(model, r, device=a.device):
                 stage = row["stage"]
                 metric = "srgb_psnr" if stage == "photo" else "sensor_psnr"
                 ours = row["metrics"][metric]
@@ -99,7 +113,9 @@ def main():
         "reference": circular["checkpoint"],
         "canonical": INDEX_SHA,
         "scope": "16-photo learning-curve subset; one acquisition per known/unseen scene",
-        "precision": "CUDA IEEE FP32",
+        "precision": f"{a.device.upper()} IEEE FP32",
+        "intervention": "zero RGB residual head" if a.zero_head else None,
+        "evaluator_sha256": digest(__file__),
         "summary": summary,
         "rows": observations,
     }

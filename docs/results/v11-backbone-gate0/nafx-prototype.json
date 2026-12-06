@@ -1,0 +1,81 @@
+{
+  "architecture": "NAF-X preflight",
+  "high_resolution_widths": [
+    32,
+    64,
+    96
+  ],
+  "attention_widths": [
+    192,
+    384
+  ],
+  "attention_native_levels": [
+    8,
+    16
+  ],
+  "parameters": 20259731,
+  "sources": {
+    "/home/dllu/proj/demosaic/.cache/unified-v11/hybrid-probe.py": "ad6e7b8aab90065251f5fad78c74b171f3f076dcdc6466b83fd5484753f9f6ef",
+    "src/demosaic/unified_backbone.py": "de5650c49963ba3da9a12721ff1ad4a176156b516e38049061e87323d6a40b09",
+    "src/demosaic/backbones/restormer.py": "96f6197af24237c7ab6a4d340e8ef9fe03b96424ba930042420e55efaf34a8a1",
+    "src/demosaic/backbones/native_nafnet.py": "3e4fc9fff3c9cdb100d5ad588562de4a3748949001b6a4538f356138468f1aca"
+  },
+  "gpu": "NVIDIA GB10",
+  "torch": "2.14.1+cu130",
+  "measurements": [
+    {
+      "side": 384,
+      "prediction": "eager FP16 at nonzero donor initialization",
+      "warm_seconds": [
+        0.024413471925072372,
+        0.024379311013035476,
+        0.02379790402483195
+      ],
+      "finite": true
+    },
+    {
+      "side": 512,
+      "prediction": "eager FP16 at nonzero donor initialization",
+      "warm_seconds": [
+        0.06799757899716496,
+        0.06931481196079403,
+        0.06626154494006187
+      ],
+      "finite": true
+    },
+    {
+      "side": 1024,
+      "prediction": "eager FP16 at nonzero donor initialization",
+      "warm_seconds": [
+        0.3055467060767114,
+        0.3052287680329755,
+        0.307767907041125
+      ],
+      "finite": true
+    },
+    {
+      "lamp_far_max_dn16": 0.0,
+      "lamp_far_rms_dn16": 0.0
+    },
+    {
+      "side": 192,
+      "training_microbatch": 4,
+      "forward_backward_warm_seconds": [
+        0.37121085508260876,
+        0.40788498893380165,
+        0.37228877400048077
+      ],
+      "max_gb": 1.768746496
+    },
+    {
+      "side": 256,
+      "training_microbatch": 4,
+      "forward_backward_warm_seconds": [
+        0.12802902306430042,
+        0.12807691097259521,
+        0.12796423898544163
+      ],
+      "max_gb": 2.605577216
+    }
+  ]
+}

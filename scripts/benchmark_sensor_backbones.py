@@ -13,6 +13,7 @@ from demosaic.precision import ieee_fp32
 from demosaic.unified_backbone import DONORS, NativeSensorBackbone
 
 WEIGHTS = {
+    "nafx": "xrestormer-denoise.pth",
     "nafnet": "nafnet-sidd.pth",
     "restormer": "restormer-blind.pth",
     "xrestormer": "xrestormer-denoise.pth",
@@ -32,10 +33,17 @@ def initialize(family, device="cuda"):
         raise ValueError(f"Wrong pretrained RGB donor {p}")
     if digest(CALIBRATION) != "037b600b2847bffae3ef5df0df3bc12f2a4eb6b3d67ddc0a246b2f5873c6ba4b":
         raise ValueError("Unexpected radiometry calibration")
-    model = NativeSensorBackbone(family)
-    model.backbone.load_state_dict(
-        torch.load(p, weights_only=True, map_location="cpu")["params"], strict=True
-    )
+    weights = torch.load(p, weights_only=True, map_location="cpu")["params"]
+    if family == "nafx":
+        # New shallow layers and skip projections have one frozen initialization
+        # in the hardware benchmarks, both ONNX/eager comparisons, and training.
+        with torch.random.fork_rng(devices=[]):
+            torch.default_generator.manual_seed(68154329)
+            model = NativeSensorBackbone(family)
+        model.backbone.load_attention_donor(weights)
+    else:
+        model = NativeSensorBackbone(family)
+        model.backbone.load_state_dict(weights, strict=True)
     with safe_open(CALIBRATION, framework="pt") as f:
         meta = {k: f.metadata()[k] for k in ("sensor_radiometry", "electron_anchors")}
     model.set_radiometry(json.loads(meta["sensor_radiometry"]))
@@ -65,6 +73,7 @@ def main():
                 Path("src/demosaic/unified_backbone.py"),
                 Path("src/demosaic/backbones/restormer.py"),
                 Path("src/demosaic/backbones/native_nafnet.py"),
+                Path("src/demosaic/backbones/native_nafx.py"),
             )
         },
         "timing": "single image, complete physical model, warmed eager, minimum of two repetitions",

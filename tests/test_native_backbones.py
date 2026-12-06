@@ -50,7 +50,7 @@ def test_composed_dark_region_is_independent_of_distant_lamp():
     assert changed[..., 512:768, 512:768].count_nonzero() == 0
 
 
-@pytest.mark.parametrize("family", ["restormer", "xrestormer"])
+@pytest.mark.parametrize("family", ["restormer", "xrestormer", "nafx"])
 def test_registered_adc_sites_and_odd_attention_padding(family):
     model = NativeSensorBackbone(family)
     model.set_radiometry([[0, -0.02, 0.68], [0.1, -0.1, 1.0]])

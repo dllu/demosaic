@@ -1,4 +1,4 @@
-"""Run the two matched 80k schedules and their reviews serially on the local GB10."""
+"""Run matched 80k backbone schedules and their reviews serially on the local GB10."""
 
 import fcntl
 import json
@@ -13,9 +13,9 @@ from benchmark_sensor_backbones import ROOT, digest
 from demosaic.unified_backbone import DONORS
 
 
-def run(argv, log):
+def run(argv, log, *, gpu_required=True):
     with log.open("a", buffering=1) as stream, (ROOT / "training.lock").open("a") as gpu:
-        if argv[0] != "scripts/train_native_backbone.py":
+        if gpu_required and argv[0] != "scripts/train_native_backbone.py":
             fcntl.flock(gpu, fcntl.LOCK_EX)
         print(datetime.now(UTC).isoformat(), argv, file=stream)
         subprocess.run(
@@ -54,6 +54,8 @@ def evaluate_panel(family, step, ck):
         raise ValueError("Training receipt mismatch")
     record = {
         **receipt,
+        "archive": str(ck.resolve()),
+        "checkpoint_sha256": receipt["sha256"],
         "training_recipe": json.loads(recipe.read_text()),
         "training_log_sha256_at_review": digest(ck.parent / "updates.jsonl"),
         "weights": "EMA",
@@ -199,6 +201,8 @@ def evaluate_panel(family, step, ck):
         )
     if not (out / "plaque-profiles.json").exists():
         run(["scripts/report_unified_plaque.py", label, out, "--display-profiles"], log)
+    if not (out / "calibrated-plaque.json").exists():
+        run(["scripts/replay_native_backbone_plaque.py", ck, out], log)
     if not (out / "flat-nulls.json").exists():
         run(["scripts/audit_spectral_nulls.py", out / "flat-nulls.json", ck], log)
     for junction, file in ((False, "boundary-leakage.json"), (True, "crossing-leakage.json")):
@@ -239,9 +243,9 @@ def main():
     # Let a manually started initial segment checkpoint before taking ownership.
     with (ROOT / "training.lock").open("a") as initial:
         fcntl.flock(initial, fcntl.LOCK_EX)
-    families = ("xrestormer", "nafnet")
+    families = ("xrestormer", "nafnet", "nafx")
     failures = []
-    steps = [50, 500, *range(2000, 80001, 2000)]
+    steps = [50, 150, 500, *range(2000, 80001, 2000)]
     for step in steps:
         for family in families:
             if step == 500:
@@ -268,8 +272,38 @@ def main():
                     )
                 if json.loads(out.read_text())["checkpoint"]["loaded_sha256"] != digest(ck):
                     raise ValueError(f"Preview binding mismatch {out}")
+                run(
+                    [
+                        "scripts/report_native_learning_curves.py",
+                        "docs/results/v11-backbone-gate0/development.json",
+                    ],
+                    ROOT / "learning-curves.log",
+                    gpu_required=False,
+                )
+                previews = Path("docs/results/v11-backbone-gate0")
+                if (
+                    family == families[-1]
+                    and not (previews / f"photo-crops-with-nafx-{step:06d}.json").exists()
+                ):
+                    run(
+                        [
+                            "scripts/review_native_learning_crops.py",
+                            step,
+                            previews,
+                            "--include-nafx",
+                        ],
+                        ROOT / "learning-curves.log",
+                        gpu_required=False,
+                    )
                 if step in (10000, 80000):
                     evaluate_panel(family, step, ck)
+                if step in (150, 2000):
+                    panel = previews / f"{family}-{step:06d}"
+                    if not (panel / "calibrated-plaque.json").is_file():
+                        run(
+                            ["scripts/replay_native_backbone_plaque.py", ck, panel],
+                            ROOT / "plaque.log",
+                        )
             except (ValueError, subprocess.CalledProcessError) as err:
                 # Preserve the failed review and let the other architecture train.
                 failures.append((family, step, str(err)))

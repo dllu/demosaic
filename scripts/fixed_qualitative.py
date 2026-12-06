@@ -294,7 +294,7 @@ def run(registry, paths, refs, args, output):
         if getattr(model, "noise_anchor", None) is not None:
             files += ("noise_anchor.py",)
         if type(model).__name__ == "NativeSensorBackbone":
-            files += ("unified_backbone.py", "backbones/restormer.py", "backbones/native_nafnet.py",
+            files += ("unified_backbone.py", "backbones/restormer.py", "backbones/native_nafnet.py", "backbones/native_nafx.py",
                       "unified_radiometry.py", "unified_frame.py", "noiseless_optics.py", "cfa.py")
         if type(model).__name__ == "CameraStemGAT":
             files += ("unified_camera_stem.py", "native_spectrum.py", "unified_radiometry.py")

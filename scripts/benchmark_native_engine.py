@@ -6,25 +6,18 @@ from pathlib import Path
 from time import perf_counter
 
 import torch
-from benchmark_sensor_backbones import ROOT, WEIGHTS, digest, initialize
+from benchmark_sensor_backbones import WEIGHTS, digest, initialize
+from export_native_trunk import graph_path
 
 from demosaic.precision import ieee_fp32
 from demosaic.trt_inference import Engine
 from demosaic.unified_backbone import DONORS
 
 
-def main():
-    import tensorrt as trt
-
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("family", choices=WEIGHTS)
-    parser.add_argument("output", type=Path)
-    parser.add_argument("--size", type=int, default=384)
-    a = parser.parse_args()
-    size = a.size
-    onnx = ROOT / "trt" / f"{a.family}-{size}.onnx"
+def load_engine(trt, family, height, width):
+    onnx = graph_path(family, height, width)
     graph_hash = digest(onnx)
-    plan = onnx.parent / f"{a.family}-{graph_hash[:16]}-{trt.__version__}.plan"
+    plan = onnx.parent / f"{family}-{graph_hash[:16]}-{trt.__version__}.plan"
     logger = trt.Logger(trt.Logger.WARNING)
     if not plan.exists():
         builder = trt.Builder(logger)
@@ -47,12 +40,33 @@ def main():
         trt.Runtime(logger),
         plan.read_bytes(),
         torch.device("cuda:0"),
-        size,
+        height,
         1,
         ("features",),
         [("decoded", torch.float16)],
         input_dtype=torch.float16,
     )
+    return runner, {"graph_sha256": graph_hash, "engine_sha256": digest(plan)}
+
+
+def main():
+    import tensorrt as trt
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("family", choices=WEIGHTS)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--size", type=int, default=384)
+    a = parser.parse_args()
+    size = a.size
+    engines, bindings = {}, {}
+
+    def decoded(x):
+        h, w = x.shape[-2:]
+        shape = f"{h}x{w}"
+        if shape not in engines:
+            engines[shape], bindings[shape] = load_engine(trt, a.family, h, w)
+        return engines[shape](x.contiguous())[0]
+
     model, _ = initialize(a.family)
     model.eval()
     original = model.backbone.forward
@@ -70,7 +84,7 @@ def main():
             measures = {}
             for kind in ("eager", "engine"):
                 if kind == "engine":
-                    model.backbone.forward = lambda x: runner(x.contiguous())[0]
+                    model.backbone.forward = decoded
                 times = []
                 for _ in range(4):
                     torch.cuda.synchronize()
@@ -98,8 +112,8 @@ def main():
                 "torch": torch.__version__,
                 "trt": trt.__version__,
                 "device": torch.cuda.get_device_name(),
-                "graph_sha256": graph_hash,
-                "engine_sha256": digest(plan),
+                "patch_engines": bindings,
+                **(next(iter(bindings.values())) if len(bindings) == 1 else {}),
                 "benchmark_sha256": digest(__file__),
                 "policy": "FP32 sensor stem, registered ADC, FP16 hidden trunk, FP32 RGB skip and inverse",
                 "rows": rows,

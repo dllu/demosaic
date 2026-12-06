@@ -5,6 +5,7 @@ from torch import nn
 from torch.nn import functional as F
 
 from .backbones.native_nafnet import NativeNAFTrunk
+from .backbones.native_nafx import NativeNAFXTrunk
 from .backbones.restormer import RestormerTrunk
 from .bayer_geometry import rectified_phases
 from .cfa import malvar, unpack
@@ -14,6 +15,7 @@ from .unified_gat import signed_gat
 from .unified_radiometry import SensorRadiometry
 
 DONORS = {
+    "nafx": "0e29639ef455cd0630af5191d1c11fc571ab66fd21944a118a64bee1d9b67a7d",
     "nafnet": "cd685efaae01f7c4e9951f2deab05780079c8eb1e49ed664b72f6db04dabb445",
     "restormer": "4e2314dae77bb907184da6e2ac625b921491d6b33de26a52512eff1c6bb37fbd",
     "xrestormer": "0e29639ef455cd0630af5191d1c11fc571ab66fd21944a118a64bee1d9b67a7d",
@@ -30,12 +32,12 @@ class NativeSensorBackbone(SensorRadiometry, nn.Module):
         super().__init__()
         if family not in DONORS:
             raise ValueError(f"Unknown transformer donor {family!r}")
-        self.backbone = (
-            NativeNAFTrunk()
-            if family == "nafnet"
-            else RestormerTrunk(spatial=family == "xrestormer")
-        )
-        width = 64 if family == "nafnet" else 48
+        if family == "nafx":
+            self.backbone, width = NativeNAFXTrunk(), 32
+        elif family == "nafnet":
+            self.backbone, width = NativeNAFTrunk(), 64
+        else:
+            self.backbone, width = RestormerTrunk(spatial=family == "xrestormer"), 48
         self.stem = nn.Conv2d(12, width, 1)
         self.metadata = nn.Linear(15, width, bias=False)
         for parameter in (*self.stem.parameters(), *self.metadata.parameters()):

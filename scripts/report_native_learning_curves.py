@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import shutil
 from collections import defaultdict
 from pathlib import Path
 
@@ -38,13 +39,65 @@ def quality_scores():
     return scores, digest(publication)
 
 
+def plot(checkpoints, anchor, destination):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    fig, axes = plt.subplots(1, 2, figsize=(9.2, 3.6), sharey=True, layout="constrained")
+    fig.suptitle("Ordinary noisy photos · 16 held-out images, five conditions")
+    family_names = {"nafnet": "NAFNet", "xrestormer": "X-Restormer", "nafx": "NAF-X"}
+    for ax, field, scale, xlabel in zip(
+        axes,
+        ("step", "active_seconds"),
+        (1, 3600),
+        ("Optimizer updates", "Active training hours"),
+        strict=True,
+    ):
+        for family, title in family_names.items():
+            rows = sorted(
+                (r for r in checkpoints if r["family"] == family), key=lambda r: r["step"]
+            )
+            if not rows:
+                continue
+            x = [r[field] / scale for r in rows]
+            y = [r["summary"]["ordinary"]["candidate"] for r in rows]
+            if anchor is not None:
+                x.insert(0, 0)
+                y.insert(0, anchor["summary"]["ordinary"]["candidate"])
+            ax.plot(x, y, "o-", markersize=3.5, label=title)
+        reference = checkpoints[0]["summary"]["ordinary"]
+        ax.axhline(
+            reference["circular_pupil"], color="#873358", linewidth=1.2, label="Circular-pupil"
+        )
+        ax.axhline(
+            reference["quality"], color="#555555", linewidth=1.2, linestyle="--", label="Quality"
+        )
+        ax.set_xlabel(xlabel)
+        ax.grid(alpha=0.22)
+    axes[0].set_ylabel("sRGB PSNR (dB)")
+    axes[0].legend(frameon=False, fontsize=8)
+    tmp = destination.with_suffix(".tmp")
+    fig.savefig(tmp, format="png", dpi=145)
+    plt.close(fig)
+    tmp.replace(destination)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("output", type=Path)
     a = p.parse_args()
     quality, quality_receipt = quality_scores()
     results = []
-    for family in ("nafnet", "xrestormer"):
+    a.output.parent.mkdir(parents=True, exist_ok=True)
+    control = a.output.parent / "zero-head-control.json"
+    anchor = json.loads(control.read_text()) if control.is_file() else None
+    if anchor is not None and (
+        anchor["canonical"] != INDEX_SHA or anchor["intervention"] != "zero RGB residual head"
+    ):
+        raise ValueError("Anchor is not the common starting prediction")
+    for family in ("nafnet", "xrestormer", "nafx"):
         for path in sorted((ROOT / family).glob("preview-*.json")):
             preview = json.loads(path.read_text())
             step = preview["checkpoint"]["step"]
@@ -53,8 +106,23 @@ def main():
             if (
                 receipt["sha256"] != preview["checkpoint"]["loaded_sha256"]
                 or digest(path.parent / receipt["checkpoint"]) != receipt["sha256"]
+                or preview["canonical"] != INDEX_SHA
+                or preview.get("intervention") is not None
             ):
                 raise ValueError(f"Checkpoint mismatch: {path}")
+            if anchor is not None and (
+                [(r["input_sha256"], r["id"]) for r in anchor["rows"]]
+                != [(r["input_sha256"], r["id"]) for r in preview["rows"]]
+            ):
+                raise ValueError("Anchor and candidate observations differ")
+            publication = a.output.parent / f"{family}-{path.name}"
+            if publication.exists():
+                if digest(publication) != digest(path):
+                    raise ValueError(f"Published development observations changed: {publication}")
+            else:
+                tmp = publication.with_suffix(".tmp")
+                shutil.copyfile(path, tmp)
+                tmp.replace(publication)
             buckets = defaultdict(list)
             for row in preview["rows"]:
                 key = row["stage"]
@@ -90,10 +158,12 @@ def main():
                     "active_seconds": receipt["active_seconds"],
                     "checkpoint": receipt["sha256"],
                     "preview_sha256": digest(path),
+                    "observations": publication.name,
                     "summary": grouped,
                 }
             )
-    a.output.parent.mkdir(parents=True, exist_ok=True)
+    if not results:
+        p.error("No verified native-backbone checkpoints")
     tmp = a.output.with_suffix(".tmp")
     tmp.write_text(
         json.dumps(
@@ -102,6 +172,7 @@ def main():
                 "canonical": INDEX_SHA,
                 "quality_publication": quality_receipt,
                 "source": digest(__file__),
+                "zero_head_control_sha256": digest(control) if anchor is not None else None,
                 "checkpoints": results,
             },
             indent=2,
@@ -109,6 +180,7 @@ def main():
         + "\n"
     )
     tmp.replace(a.output)
+    plot(results, anchor, a.output.with_suffix(".png"))
 
 
 if __name__ == "__main__":

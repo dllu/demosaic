@@ -20,9 +20,58 @@ from naf_sensor_training import measured_loss
 from safetensors.torch import save_file
 from unified_frame_training import highlight_loss
 
+from demosaic.backbones.native_nafnet import NAFBlock
+from demosaic.backbones.restormer import Block
 from demosaic.color import render
 from demosaic.unified_backbone import DONORS
 from demosaic.unified_gat import signed_gat
+
+
+def compile_blocks(model, *, strict_casts=False):
+    # Keep generated code local. Module.compile preserves parameter identities and state keys.
+    for name, directory in (
+        ("TRITON_CACHE_DIR", "triton"),
+        ("TORCHINDUCTOR_CACHE_DIR", "inductor"),
+        ("TMPDIR", "tmp"),
+    ):
+        target = (ROOT / directory).resolve()
+        target.mkdir(parents=True, exist_ok=True)
+        os.environ.setdefault(name, str(target))
+    os.environ.setdefault("TORCHINDUCTOR_COMPILE_THREADS", "3")
+    torch._dynamo.config.recompile_limit = 40
+    if strict_casts:
+        from torch._inductor import config
+
+        config.emulate_precision_casts = True
+        config.eager_numerics.division_rounding = True
+    for layer in model.backbone.modules():
+        if isinstance(layer, (Block, NAFBlock)):
+            layer.compile(fullgraph=True, dynamic=False)
+
+
+def kernel_policy(family):
+    folder = Path("docs/results/v11-backbone-gate0")
+    evidence = []
+    for policy in ("strict", "default"):
+        suffix = "-strict" if policy == "strict" else ""
+        path = folder / f"{family}-training-kernels{suffix}.json"
+        if not path.is_file():
+            continue
+        binding = json.loads(path.read_text())
+        if "use_compiled" not in binding:
+            continue
+        evidence.append({"benchmark": str(path), "sha256": digest(path)})
+        if (
+            binding.get("use_compiled") is True
+            and binding["family"] == family
+            and bool(binding.get("strict_casts")) == (policy == "strict")
+            and binding["donor"] == DONORS[family]
+            and binding["torch"] == str(torch.__version__)
+            and binding["gpu"] == torch.cuda.get_device_name()
+            and all(digest(src) == value for src, value in binding["block_implementation"].items())
+        ):
+            return {"compiled": True, "strict_casts": policy == "strict", "evidence": evidence}
+    return {"compiled": False, "evidence": evidence}
 
 
 def atomic(path, write):
@@ -117,7 +166,7 @@ def main():
     out = ROOT / a.family
     out.mkdir(parents=True, exist_ok=True)
     lock = (ROOT / "training.lock").open("a")
-    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    fcntl.flock(lock, fcntl.LOCK_EX)
     torch.set_num_threads(3)
     torch.manual_seed(SEED)
     torch.cuda.manual_seed_all(SEED)
@@ -144,7 +193,11 @@ def main():
         "micro": a.micro,
         "calibration": calibration,
         "ema_decay": 0.9995,
-        "initialization": "strict RGB donor; zero sensor adapter and RGB residual head",
+        "initialization": (
+            "X-Restormer deep encoder, decoder and latent blocks; seeded shallow NAF weights; zero sensor adapter and RGB residual head"
+            if a.family == "nafx"
+            else "strict RGB donor; zero sensor adapter and RGB residual head"
+        ),
         "curriculum": "native patches 192, 256, 320 at 0%, 40%, 80%; camera banks at native size",
         "learning_rate": [1e-4, 5e-6],
         "warmup": warmup,
@@ -167,6 +220,9 @@ def main():
         del s
     if step > until:
         raise ValueError("Requested an older boundary than the saved optimizer")
+    kernels = kernel_policy(a.family)
+    if kernels["compiled"]:
+        compile_blocks(model, strict_casts=kernels["strict_casts"])
     implementation = freeze_sources()
     recover_log(out / "updates.jsonl", step)
     with (out / "segments.jsonl").open("a") as segments:
@@ -176,6 +232,7 @@ def main():
                     "from": step,
                     "until": until,
                     "implementation": implementation,
+                    "training_kernels": kernels,
                     "torch": str(torch.__version__),
                     "gpu": torch.cuda.get_device_name(),
                 }
