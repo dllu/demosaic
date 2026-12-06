@@ -16,7 +16,7 @@ The optional full-sensor lens fit sharpens the packaged unified model’s median
 
 An experimental pre-backbone input improves supplied-CA photo PSNR by 0.265 dB at identical paired-model weights. Native cab contrast is unchanged and the plaque remains soft. [Held-out optics and clipped lamp comparison](comparisons/unified-frame/signed-interpolation.md)
 
-The continuous-noise 12k EMA reaches 37.256 dB on photos, 54.314 dB on known cameras and 53.607 dB on unseen cameras. Its photo advantage over Quality has a paired 95% interval of −0.002 to +0.019 dB. Six-repeat SNR and the weaker cab diagonal still fall short. [Native comparisons and panel differences](comparisons/unified-frame/sensor-training-controls.md)
+The camera-source 16k EMA gains 0.011 dB over Quality on 427 photographs (paired 95% interval +0.0004 to +0.0220). Its known and unseen scores are 54.317 and 53.540 dB. It recovers 37/25% of the low-ISO wire contrast on the nominal left cab and still trails Quality on total SNR. [Native comparisons and panel differences](comparisons/unified-frame/sensor-training-controls.md)
 
 Repeat-exposure training at 4k reaches 54.424 dB on known cameras. The 6k subpixel-translation run scores 53.639 dB on unseen cameras. Both lose repeat-exposure SNR to Quality. [Paired primary results, actual wire crossings and sky](comparisons/unified-frame/photo-variance-phase.md)
 

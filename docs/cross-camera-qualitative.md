@@ -2,6 +2,8 @@
 
 **Reviewed November 30, 2026.** V120 Small and Corpus 100k keep the narrow concrete joint and finer surface variation on the GFX50R. Both released RawNIND outputs show a wider, softer joint and coarser shading on that wall. The Leica’s dark rock contours and the Sony’s window edges remain soft across methods. The six fixed regions have no clean reference. Differences in visible texture cannot establish how much of it is true detail.
 
+The [16k camera-source](results/source-radiance-16000/three-cameras.png), [12k paired sharp-target](results/identifiable-psf-12000/three-cameras.png) and [calibrated blind-lens](results/blind-presence-12000/three-cameras.png) outputs preserve the diagonal concrete seam and broad Leica rock shading. Fine Sony detail remains soft. The [packed camera anchor](results/packed-camera-anchor-7500/three-cameras.png) leaves colored speckles in the GFX concrete. [Training and matched panels](comparisons/unified-frame/sensor-training-controls.md)
+
 [The continuous 12k, independent readout 4k, block-color 10k and ungated blind-optics 12k panels](comparisons/unified-frame/sensor-training-controls.md) preserve the GFX wall seam while softening the Q2 rock highlight and Sony window rims. [Continuous 12k native board](results/continuous-long-12000/three-cameras.png) · [Independent readouts](results/paired-read-4000/three-cameras.png)
 
 [Continuous sensor and optical teaching](comparisons/unified-frame/sensor-training-controls.md) also include both positions for each of these three cameras. The 10k model retains the GFX seam, softens the Q2 rock highlights and leaves the Sony window rims diffuse. [10k native comparisons](results/continuous-long-10000/three-cameras.png)
