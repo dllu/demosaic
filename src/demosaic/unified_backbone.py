@@ -32,6 +32,7 @@ class NativeSensorBackbone(SensorRadiometry, nn.Module):
         super().__init__()
         if family not in DONORS:
             raise ValueError(f"Unknown transformer donor {family!r}")
+        self.family = family
         if family == "nafx":
             self.backbone, width = NativeNAFXTrunk(), 32
         elif family == "nafnet":
@@ -170,6 +171,12 @@ class NativeSensorBackbone(SensorRadiometry, nn.Module):
             if torch.is_autocast_enabled(device)
             else features.dtype
         )
-        hidden = self.backbone(features.to(dtype).contiguous(memory_format=torch.channels_last))
+        features = features.to(dtype).contiguous(memory_format=torch.channels_last)
+        engine = getattr(self, "neural_engine", None)
+        hidden = (
+            engine(features)
+            if engine is not None and engine.accepts(features)
+            else self.backbone(features)
+        )
         with torch.autocast(device, enabled=False):
             return self.backbone.residual(hidden.float())[..., :h, :w]

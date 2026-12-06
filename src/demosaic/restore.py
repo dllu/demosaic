@@ -409,6 +409,8 @@ def restore(args):
         stats["joint_ca"] = {"method": "unified-gat", **metadata}
     if naf_dir:
         stats["unified_neural_engine"] = dict(sha256=naf_digest, tiles=model.neural_engine.tiles)
+        if getattr(model.neural_engine, "plans", None):
+            stats["unified_neural_engine"]["unit"] = "hidden patches within sensor tiles"
     if engine_dir:
         stats["spectral_backbone_engine"] = spectral_engine_receipt(model)
     if spectral:

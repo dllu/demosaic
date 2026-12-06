@@ -1,5 +1,7 @@
 # GFX100S qualitative comparisons
 
+At 150 updates, the three local native backbones show colored noise in the platform sky, fence and foliage. Circular-pupil produces the cleaner standing comparison. [Native station board and training progress](comparisons/unified-frame/native-backbones.md#ochanomizu-at-150-updates)
+
 The 6,000-update crossed Bayer decoder keeps the overcast sky smooth and leaves dark points inside the platform fence. Distilling narrower channels sharpens the plaque but introduces chroma mottling on the exact Handorf façade. The fixed rank-four transfer retains a smooth sky and dark points inside the station fence. The two local conditioning fits make only small changes to the station and sky. [Native station, plaque, other cameras and exact targets](comparisons/unified-frame/single-decoder-comparison.md) · [Exposure and green conditioning](comparisons/unified-frame/local-green-conditioning.md)
 
 The 32k PSF continuation preserves the smooth overcast station sky. Fine foliage and thin braces remain soft, and dark points persist inside chain-link openings. [Registered station, both cab profiles and exact photographic targets](comparisons/unified-frame/optical-teacher-controls.md#psf-initialization-32k)

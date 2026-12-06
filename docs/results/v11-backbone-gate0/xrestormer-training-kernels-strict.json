@@ -1,0 +1,132 @@
+{
+  "gated_only": false,
+  "strict_casts": true,
+  "family": "xrestormer",
+  "torch": "2.14.1+cu130",
+  "gpu": "NVIDIA GB10",
+  "checkpoint": "a10a5a06c430356097f6425abd1d783229028683a36efd405b9b74a1c04dfd2d",
+  "donor": "0e29639ef455cd0630af5191d1c11fc571ab66fd21944a118a64bee1d9b67a7d",
+  "training_inventories": {
+    "photo": "73bb83775dbd586037af779c4acf39319fd95ac5851bd4ef4c3facb1d3c73c63",
+    "paired": "4bdcf864b7f12dcd5794b92d5cf17cb019f1ed8bbe8a84d3ef7123ec654bdcfd",
+    "native": "6a4e4dcee8a2d71516bd94258d0c637f2992980b3ea3f140cf8e609d8e3ddac7",
+    "pixelshift": "6fddddc34c0895df592734c2de31d13cb8ce5043e264422c3b0e8651ede2d8d9"
+  },
+  "block_implementation": {
+    "src/demosaic/backbones/restormer.py": "96f6197af24237c7ab6a4d340e8ef9fe03b96424ba930042420e55efaf34a8a1",
+    "src/demosaic/backbones/native_nafnet.py": "3e4fc9fff3c9cdb100d5ad588562de4a3748949001b6a4538f356138468f1aca",
+    "src/demosaic/backbones/native_nafx.py": "1d4557ff369db4577d4b30b178729291097d94b37c85063abd7bdf7908678858"
+  },
+  "benchmark": "14a6a59f2b96fd5ab7633bb36ec73216588b5836685c679636a94068be2b4a1e",
+  "objective_source": "a8f32e16143c806c03a012357ada6c47535bccf64ba84be02ba5d9914a0daa60",
+  "runs": [
+    {
+      "compiled": false,
+      "case": "photo192",
+      "domain": "photo",
+      "step": 52,
+      "native_size": [
+        192,
+        192
+      ],
+      "microbatch": 4,
+      "first_seconds": 9.076117328950204,
+      "warm_seconds": [
+        1.1586904880823568,
+        1.163105654064566,
+        1.1652155299670994
+      ],
+      "peak_gb": 21.011220992,
+      "objective": 0.8457885980606079
+    },
+    {
+      "compiled": false,
+      "case": "paired256",
+      "domain": "paired",
+      "step": 51,
+      "native_size": [
+        256,
+        256
+      ],
+      "microbatch": 4,
+      "first_seconds": 1.7525277480017394,
+      "warm_seconds": [
+        1.745528146973811,
+        1.7481317329220474,
+        1.7434972459450364
+      ],
+      "peak_gb": 32.96918016,
+      "objective": 0.7382676005363464
+    },
+    {
+      "compiled": false,
+      "case": "photo320",
+      "domain": "photo",
+      "step": 52,
+      "native_size": [
+        320,
+        320
+      ],
+      "microbatch": 4,
+      "first_seconds": 5.132614559028298,
+      "warm_seconds": [
+        3.198500926955603,
+        3.197909638984129,
+        3.191469863988459
+      ],
+      "peak_gb": 54.95912448,
+      "objective": 0.862558126449585
+    },
+    {
+      "compiled": true,
+      "case": "photo192",
+      "domain": "photo",
+      "step": 52,
+      "native_size": [
+        192,
+        192
+      ],
+      "microbatch": 4,
+      "first_seconds": 92.96955419296864,
+      "warm_seconds": [
+        0.75060539401602,
+        0.7557340039638802,
+        0.7485309850890189
+      ],
+      "peak_gb": 16.347252736,
+      "objective": 0.8457714319229126,
+      "relative_gradient_l2": 0.11467500659695219,
+      "signed_gat_output_rms": 5.081012204755098e-06,
+      "speedup": 1.5495567489083912,
+      "relative_loss_change": 2.029601455336999e-05
+    },
+    {
+      "compiled": true,
+      "case": "paired256",
+      "domain": "paired",
+      "step": 51,
+      "native_size": [
+        256,
+        256
+      ],
+      "microbatch": 4,
+      "first_seconds": 89.09115915105212,
+      "warm_seconds": [
+        1.280586673063226,
+        1.2803962860489264,
+        1.2760491010267287
+      ],
+      "peak_gb": 26.034997248,
+      "objective": 0.7383272051811218,
+      "relative_gradient_l2": 0.14512899404306384,
+      "signed_gat_output_rms": 1.9986997358500957e-05,
+      "speedup": 1.3632717979526465,
+      "relative_loss_change": 8.073582632109042e-05
+    }
+  ],
+  "use_compiled": false,
+  "unmeasured_compiled_cases": [
+    "photo320"
+  ],
+  "selection_rule": "All three real-loss cases: >10% speedup, <3% relative gradient L2, <0.5% relative objective change and <0.001 signed-GAT RMS."
+}

@@ -1,10 +1,92 @@
+import json
+import os
+from hashlib import sha256
+from types import SimpleNamespace
+from unittest.mock import patch
+
 import pytest
 import torch
+from backbone_training_data import VerifiedPhotos, digest
 from torch import nn
 
 from demosaic.backbones.restormer import RelativePosition
-from demosaic.cfa import mosaic
-from demosaic.unified_backbone import NativeSensorBackbone
+from demosaic.bayer_geometry import rectified_phases
+from demosaic.cfa import malvar, mosaic
+from demosaic.naf_engine import load_native_patch_engines, native_trunk_sources
+from demosaic.unified_backbone import DONORS, NativeSensorBackbone
+from demosaic.unified_gat import signed_gat
+
+
+def test_photo_digest_reuse_across_resumes_and_same_size_edits(tmp_path):
+    source = tmp_path / "photo"
+    source.write_bytes(b"original")
+    expected = digest(source)
+    stamp = source.stat()
+    database = tmp_path / "verified.sqlite3"
+    with patch("backbone_training_data.digest", wraps=digest) as read:
+        VerifiedPhotos(database).check(source, expected)
+        reopened = VerifiedPhotos(database)
+        reopened.check(source, expected)
+        assert read.call_count == 1
+        source.write_bytes(b"modified")
+        os.utime(source, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+        with pytest.raises(ValueError, match="Photo changed"):
+            reopened.check(source, expected)
+        assert read.call_count == 2
+
+
+def test_native_engine_binds_precision_weights_and_all_four_patch_shapes(tmp_path, monkeypatch):
+    monkeypatch.setattr(torch.cuda, "current_device", lambda: 0)
+    monkeypatch.setattr(torch.cuda, "get_device_name", lambda _: "test")
+    trt = SimpleNamespace(__version__="11", Logger=SimpleNamespace(WARNING=0))
+    model = SimpleNamespace(family="nafx")
+    state = {"loaded_sha256": "1" * 64}
+    patches = {}
+    for h in (320, 384):
+        for w in (320, 384):
+            blob = f"{h}x{w}".encode()
+            graph = sha256(blob).hexdigest()
+            (tmp_path / f"nafx-{graph[:16]}-11.plan").write_bytes(blob)
+            patches[blob.decode()] = {
+                "graph_sha256": graph,
+                "engine_sha256": sha256(blob).hexdigest(),
+            }
+    report = {
+        "size": 1024,
+        "checkpoint_sha256": state["loaded_sha256"],
+        "family": "nafx",
+        "donor": DONORS["nafx"],
+        "device": "test",
+        "trt": "11",
+        "torch": str(torch.__version__),
+        "trunk_sources": native_trunk_sources(),
+        "patch_engines": patches,
+        "rows": [{"input_std": std, "engine": {"rms": 1e-4}} for std in (0.01, 0.25, 0.6)],
+    }
+    report["rows"][0]["engine"]["rms"] = 0.0011
+    bound = tmp_path / "benchmark.json"
+    bound.write_text(json.dumps(report))
+    with pytest.raises(ValueError, match="precision"):
+        load_native_patch_engines(tmp_path, model, state, {}, trt)
+    report["rows"][0]["engine"]["rms"] = 0.0001
+    bound.write_text(json.dumps(report))
+
+    class Logger:
+        WARNING = 0
+
+        def __init__(self, level):
+            pass
+
+    trt.Logger = Logger
+    trt.Runtime = lambda logger: object()
+    monkeypatch.setattr(torch.cuda, "Stream", lambda **kw: object())
+    monkeypatch.setattr("demosaic.naf_engine.Engine", lambda *a, **kw: SimpleNamespace(tiles=1))
+    policy = {}
+    assert load_native_patch_engines(tmp_path, model, state, policy, trt) == digest(bound)
+    assert model.neural_engine.tiles == 4 and policy["tile"] == 1024
+    (tmp_path / f"nafx-{graph[:16]}-11.plan").write_bytes(b"changed")
+    with pytest.raises(ValueError, match="engine changed"):
+        load_native_patch_engines(tmp_path, model, state, policy, trt)
 
 
 def test_separable_attention_matches_dense_relative_logits_and_gradients():
@@ -62,3 +144,30 @@ def test_registered_adc_sites_and_odd_attention_padding(family):
         out = model(raw, None, colors)
     assert out.shape == (1, 3, 38, 46)
     torch.testing.assert_close(mosaic(out, colors), raw, atol=1e-5, rtol=1e-5)
+
+
+def test_native_raw_stem_respects_spatial_lens_fields_and_per_image_presence():
+    model = NativeSensorBackbone("nafx").eval()
+    model.set_radiometry([[0, -0.02, 0.68], [0.1, -0.1, 1.0]])
+    shot, read = 0.00045, 4e-7
+    model.set_noise(shot, read)
+    gen = torch.Generator().manual_seed(83765)
+    raw = torch.rand(2, 4, 24, 32, generator=gen) * 0.6
+    colors = torch.tensor([[1, 0, 2, 1], [2, 1, 1, 0]])
+    y, x = torch.meshgrid(torch.linspace(-1, 1, 48), torch.linspace(-1, 1, 64), indexing="ij")
+    radius2 = x.square() + y.square()
+    lens = torch.stack((x * radius2, y * radius2, -0.7 * x * radius2, -0.7 * y * radius2))
+    lens = lens[None].expand(2, -1, -1, -1)
+    present = torch.tensor([True, False])
+    with torch.no_grad():
+        model.backbone.output.weight.zero_()
+        model.backbone.output.bias.zero_()
+        got = model(raw, None, colors, lens_offsets=lens, prior_present=present, return_gat=True)
+        z = signed_gat(raw, shot, read)
+        direct = malvar(z, colors, torch.ones(2, 3))
+        expected = malvar(
+            rectified_phases(z[:1], colors[:1], lens[:1]), colors[:1], torch.ones(1, 3)
+        )
+    torch.testing.assert_close(got[:1], expected)
+    torch.testing.assert_close(got[1:], direct[1:])
+    assert (got[:1] - direct[:1]).abs().mean() > 0.001

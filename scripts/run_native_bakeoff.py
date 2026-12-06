@@ -8,12 +8,13 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-from benchmark_sensor_backbones import ROOT, digest
+from benchmark_sensor_backbones import CALIBRATION, ROOT, digest
+from bind_native_backbone_endpoint import bind, copy_verified, publish
 
 from demosaic.unified_backbone import DONORS
 
 
-def run(argv, log, *, gpu_required=True):
+def run(argv, log, *, gpu_required=True, extra_pythonpath=None):
     with log.open("a", buffering=1) as stream, (ROOT / "training.lock").open("a") as gpu:
         if gpu_required and argv[0] != "scripts/train_native_backbone.py":
             fcntl.flock(gpu, fcntl.LOCK_EX)
@@ -21,7 +22,11 @@ def run(argv, log, *, gpu_required=True):
         subprocess.run(
             [sys.executable, "-u", *map(str, argv)],
             check=True,
-            env={**os.environ, "PYTHONPATH": "src:scripts"},
+            env={
+                **os.environ,
+                "PYTHONPATH": "src:scripts"
+                + (os.pathsep + str(extra_pythonpath) if extra_pythonpath else ""),
+            },
             stdout=stream,
             stderr=subprocess.STDOUT,
         )
@@ -47,25 +52,7 @@ def evaluate_panel(family, step, ck):
     work = ROOT / family / "evaluation" / str(step)
     work.mkdir(parents=True, exist_ok=True)
     log = work / "evaluation.log"
-    source = ck.with_suffix(".json")
-    receipt = json.loads(source.read_text())
-    recipe = ck.parent / "recipe.json"
-    if receipt["sha256"] != digest(ck) or receipt["recipe"] != digest(recipe):
-        raise ValueError("Training receipt mismatch")
-    record = {
-        **receipt,
-        "archive": str(ck.resolve()),
-        "checkpoint_sha256": receipt["sha256"],
-        "training_recipe": json.loads(recipe.read_text()),
-        "training_log_sha256_at_review": digest(ck.parent / "updates.jsonl"),
-        "weights": "EMA",
-        "inference_policy": {
-            "primary": "CUDA IEEE FP32",
-            "fixed": "FP16, 512/128, batch 2, auto CA prior",
-        },
-        "reference_checkpoint": "037b600b2847bffae3ef5df0df3bc12f2a4eb6b3d67ddc0a246b2f5873c6ba4b",
-    }
-    (out / "checkpoint.json").write_text(json.dumps(record, indent=2) + "\n")
+    publish(out / "checkpoint.json", bind(ck, out, label))
     if not (out / "primary.json").is_file():
         run(
             [
@@ -137,8 +124,10 @@ def evaluate_panel(family, step, ck):
             ],
             log,
         )
-    if json.loads(native.read_text())["checkpoint_sha256"] != digest(ck):
+    native_record = json.loads(native.read_text())
+    if native_record["checkpoint_sha256"] != digest(ck) or len(native_record["cases"]) != 37:
         raise ValueError("Native review checkpoint mismatch")
+    copy_verified(native, out / "fixed-run.json", digest(native))
     if not (out / "fixed.json").exists():
         run(
             [
@@ -196,6 +185,8 @@ def evaluate_panel(family, step, ck):
                 out,
                 "--candidate-label",
                 label,
+                "--contrast",
+                out / "cab-contrast.json",
             ],
             log,
         )
@@ -205,6 +196,20 @@ def evaluate_panel(family, step, ck):
         run(["scripts/replay_native_backbone_plaque.py", ck, out], log)
     if not (out / "flat-nulls.json").exists():
         run(["scripts/audit_spectral_nulls.py", out / "flat-nulls.json", ck], log)
+    if not (out / "real-sky-transfer.json").exists():
+        run(
+            [
+                "scripts/audit_spectral_sky_transfers.py",
+                out / "real-sky-transfer.json",
+                "circular-pupil-576",
+                label,
+                "--checkpoint",
+                CALIBRATION,
+                "--checkpoint",
+                ck,
+            ],
+            log,
+        )
     for junction, file in ((False, "boundary-leakage.json"), (True, "crossing-leakage.json")):
         if not (out / file).exists():
             run(
@@ -236,6 +241,85 @@ def benchmark(family):
         run(["scripts/benchmark_native_engine.py", family, engine], ROOT / f"engine-{family}.log")
 
 
+def benchmark_ema(family, step, ck, directory):
+    result = directory / f"{family}-{step:06d}-engine-1024.json"
+    log = ROOT / f"trained-engine-{step:06d}.log"
+    engine_binding = ROOT / "trt" / digest(ck) / "benchmark.json"
+    if not result.exists() or not engine_binding.exists():
+        local_onnx = Path(".cache/unified-v10/onnx-py")
+        run(
+            [
+                "scripts/benchmark_native_engine.py",
+                family,
+                result,
+                "--checkpoint",
+                ck,
+                "--size",
+                1024,
+                "--export-missing",
+            ],
+            log,
+            extra_pythonpath=local_onnx if local_onnx.is_dir() else None,
+        )
+    if digest(result) != digest(engine_binding):
+        raise ValueError("Whole-tile benchmark differs from its local engine binding")
+    timing = directory / f"{family}-{step:06d}-raw-timing.json"
+    if not timing.exists():
+        run(["scripts/time_native_raw_export.py", ck, timing], log)
+
+
+def review_fences(families, step, directory):
+    """Use both real train scenes to separate denoising from apparent mesh response."""
+    scenes = ["--scene", "cab", "--scene", "platform"]
+    log = ROOT / "early-fences.log"
+    names = {"xrestormer": "X-Restormer", "nafnet": "NAFNet", "nafx": "NAF-X"}
+    runs = {"Quality": "plaque-v1-quality", "Circular-pupil": "circular-pupil-576"}
+    for family in families:
+        ck = verified_endpoint(family, step)
+        label = f"native-{family}-fences-{step:06d}"
+        receipt = Path(".cache/fixed-qualitative/runs") / label / "receipt.json"
+        if not receipt.is_file():
+            run(
+                [
+                    "scripts/fixed_qualitative.py",
+                    "render",
+                    "--mode",
+                    "unified",
+                    "--checkpoint",
+                    ck,
+                    "--label",
+                    label,
+                    *scenes,
+                ],
+                log,
+            )
+        data = json.loads(receipt.read_text())
+        if data["checkpoint_sha256"] != digest(ck) or len(data["cases"]) != 8:
+            raise ValueError(f"Incomplete Ochanomizu replay: {label}")
+        runs[names[family]] = label
+    directory.mkdir(parents=True, exist_ok=True)
+    if not (directory / "fixed.json").exists():
+        panels = [arg for name, label in runs.items() for arg in ("--compare", name, label)]
+        run(
+            ["scripts/report_ca_fixed.py", "--output", directory, *scenes, *panels],
+            log,
+            gpu_required=False,
+        )
+    if not (directory / "cab-contrast.json").exists():
+        choices = [arg for label in runs.values() for arg in ("--run", label)]
+        run(
+            [
+                "scripts/score_cab_contrast.py",
+                "--spatial-checks",
+                "--output",
+                directory / "cab-contrast.json",
+                *choices,
+            ],
+            log,
+            gpu_required=False,
+        )
+
+
 def main():
     ROOT.mkdir(exist_ok=True, parents=True)
     lock = (ROOT / "queue.lock").open("a")
@@ -247,7 +331,10 @@ def main():
     failures = []
     steps = [50, 150, 500, *range(2000, 80001, 2000)]
     for step in steps:
-        for family in families:
+        # Review the cheaper candidates first after warmup. Every architecture
+        # still reaches exactly the same boundaries before the next round.
+        order = ("nafx", "nafnet", "xrestormer") if step >= 500 else families
+        for family in order:
             if step == 500:
                 try:
                     benchmark(family)
@@ -282,7 +369,7 @@ def main():
                 )
                 previews = Path("docs/results/v11-backbone-gate0")
                 if (
-                    family == families[-1]
+                    family == order[-1]
                     and not (previews / f"photo-crops-with-nafx-{step:06d}.json").exists()
                 ):
                     run(
@@ -304,6 +391,10 @@ def main():
                             ["scripts/replay_native_backbone_plaque.py", ck, panel],
                             ROOT / "plaque.log",
                         )
+                if step in (150, 500, 2000) and family == order[-1]:
+                    review_fences(families, step, previews / f"ochanomizu-{step:06d}")
+                if family == "nafx" and step in (500, 10000, 80000):
+                    benchmark_ema(family, step, ck, previews)
             except (ValueError, subprocess.CalledProcessError) as err:
                 # Preserve the failed review and let the other architecture train.
                 failures.append((family, step, str(err)))

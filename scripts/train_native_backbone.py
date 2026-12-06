@@ -21,13 +21,13 @@ from safetensors.torch import save_file
 from unified_frame_training import highlight_loss
 
 from demosaic.backbones.native_nafnet import NAFBlock
-from demosaic.backbones.restormer import Block
+from demosaic.backbones.restormer import Block, FeedForward
 from demosaic.color import render
 from demosaic.unified_backbone import DONORS
 from demosaic.unified_gat import signed_gat
 
 
-def compile_blocks(model, *, strict_casts=False):
+def compile_blocks(model, *, strict_casts=False, gated_only=False, ffn_only=False):
     # Keep generated code local. Module.compile preserves parameter identities and state keys.
     for name, directory in (
         ("TRITON_CACHE_DIR", "triton"),
@@ -44,16 +44,21 @@ def compile_blocks(model, *, strict_casts=False):
 
         config.emulate_precision_casts = True
         config.eager_numerics.division_rounding = True
+    selected = (NAFBlock, Block)
+    if ffn_only:
+        selected = (FeedForward,)
+    elif gated_only:
+        selected = (NAFBlock,)
     for layer in model.backbone.modules():
-        if isinstance(layer, (Block, NAFBlock)):
+        if isinstance(layer, selected):
             layer.compile(fullgraph=True, dynamic=False)
 
 
 def kernel_policy(family):
     folder = Path("docs/results/v11-backbone-gate0")
     evidence = []
-    for policy in ("strict", "default"):
-        suffix = "-strict" if policy == "strict" else ""
+    for policy in ("gated", "ffn", "strict", "default"):
+        suffix = "" if policy == "default" else f"-{policy}"
         path = folder / f"{family}-training-kernels{suffix}.json"
         if not path.is_file():
             continue
@@ -65,12 +70,20 @@ def kernel_policy(family):
             binding.get("use_compiled") is True
             and binding["family"] == family
             and bool(binding.get("strict_casts")) == (policy == "strict")
+            and bool(binding.get("gated_only")) == (policy == "gated")
+            and bool(binding.get("ffn_only")) == (policy == "ffn")
             and binding["donor"] == DONORS[family]
             and binding["torch"] == str(torch.__version__)
             and binding["gpu"] == torch.cuda.get_device_name()
             and all(digest(src) == value for src, value in binding["block_implementation"].items())
         ):
-            return {"compiled": True, "strict_casts": policy == "strict", "evidence": evidence}
+            return {
+                "compiled": True,
+                "strict_casts": policy == "strict",
+                "gated_only": policy == "gated",
+                "ffn_only": policy == "ffn",
+                "evidence": evidence,
+            }
     return {"compiled": False, "evidence": evidence}
 
 
@@ -222,7 +235,12 @@ def main():
         raise ValueError("Requested an older boundary than the saved optimizer")
     kernels = kernel_policy(a.family)
     if kernels["compiled"]:
-        compile_blocks(model, strict_casts=kernels["strict_casts"])
+        compile_blocks(
+            model,
+            strict_casts=kernels["strict_casts"],
+            gated_only=kernels["gated_only"],
+            ffn_only=kernels["ffn_only"],
+        )
     implementation = freeze_sources()
     recover_log(out / "updates.jsonl", step)
     with (out / "segments.jsonl").open("a") as segments:

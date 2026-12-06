@@ -2,12 +2,13 @@
 
 import json
 import math
+import sqlite3
 from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 import torch
-from benchmark_sensor_backbones import digest
+from benchmark_sensor_backbones import ROOT, digest
 from naf_sensor_training import TrainingBank, native_labels
 from pixelshift_training import PixelShiftBank
 from unified_frame_training import calibrate_adc
@@ -30,6 +31,39 @@ def source_order(epoch, total):
     return np.random.default_rng(SEED + 23 * epoch).permutation(total)
 
 
+class VerifiedPhotos:
+    """Share digest checks across optimizer resumes on this machine's local filesystem."""
+
+    def __init__(self, database):
+        database.parent.mkdir(parents=True, exist_ok=True)
+        self.connection = sqlite3.connect(database, timeout=30)
+        self.connection.execute("PRAGMA journal_mode=WAL")
+        self.connection.execute("PRAGMA synchronous=NORMAL")
+        self.connection.execute(
+            "CREATE TABLE IF NOT EXISTS verified (sha TEXT, device INTEGER, inode INTEGER, "
+            "bytes INTEGER, modified INTEGER, changed INTEGER, "
+            "PRIMARY KEY (sha, device, inode, bytes, modified, changed)) WITHOUT ROWID"
+        )
+
+    @staticmethod
+    def identity(path):
+        s = path.stat()
+        return (s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
+
+    def check(self, path, expected):
+        identity = self.identity(path)
+        key = (expected, *identity)
+        row = self.connection.execute(
+            "SELECT 1 FROM verified WHERE (sha,device,inode,bytes,modified,changed) = (?,?,?,?,?,?)",
+            key,
+        ).fetchone()
+        if row is None:
+            if digest(path) != expected or self.identity(path) != identity:
+                raise ValueError(f"Photo changed: {path}")
+            with self.connection:
+                self.connection.execute("INSERT OR IGNORE INTO verified VALUES (?,?,?,?,?,?)", key)
+
+
 class StageOne:
     def __init__(self):
         cfg = json.loads(Path("configs/ca-corpus.json").read_text())
@@ -42,7 +76,7 @@ class StageOne:
             self.rows
         ):
             raise ValueError("Unexpected QI source membership")
-        self.verified = set()
+        self.verified = VerifiedPhotos(ROOT / "verified-photos.sqlite3")
         root = Path(".cache/unified-v10/data")
         self.paired = TrainingBank(root / "paired")
         self.native = TrainingBank(root / "native")
@@ -68,10 +102,7 @@ class StageOne:
             epoch, offset = divmod(pos, len(self.rows))
             row = self.rows[source_order(epoch, len(self.rows))[offset]]
             path = self.manifest.parent / row["cache"]
-            if row["id"] not in self.verified:
-                if digest(path) != row["cache_sha256"]:
-                    raise ValueError(f"Photo changed: {path}")
-                self.verified.add(row["id"])
+            self.verified.check(path, row["cache_sha256"])
             img = np.load(path, mmap_mode="r")
             y, x = (int(rng.integers(max(1, d - size + 1))) for d in img.shape[:2])
             img = img[y : y + size, x : x + size]

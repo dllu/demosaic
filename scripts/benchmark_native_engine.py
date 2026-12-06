@@ -2,20 +2,23 @@
 
 import argparse
 import json
+import subprocess
+import sys
 from pathlib import Path
 from time import perf_counter
 
 import torch
-from benchmark_sensor_backbones import WEIGHTS, digest, initialize
-from export_native_trunk import graph_path
+from benchmark_sensor_backbones import WEIGHTS, digest
+from export_native_trunk import graph_path, model_for_export
 
+from demosaic.naf_engine import native_trunk_sources
 from demosaic.precision import ieee_fp32
 from demosaic.trt_inference import Engine
 from demosaic.unified_backbone import DONORS
 
 
-def load_engine(trt, family, height, width):
-    onnx = graph_path(family, height, width)
+def load_engine(trt, family, height, width, checkpoint_sha):
+    onnx = graph_path(family, height, width, checkpoint_sha)
     graph_hash = digest(onnx)
     plan = onnx.parent / f"{family}-{graph_hash[:16]}-{trt.__version__}.plan"
     logger = trt.Logger(trt.Logger.WARNING)
@@ -54,6 +57,12 @@ def main():
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("family", choices=WEIGHTS)
+    parser.add_argument("--checkpoint", type=Path)
+    parser.add_argument(
+        "--export-missing",
+        action="store_true",
+        help="Export each static hidden patch on CPU as its shape is encountered",
+    )
     parser.add_argument("output", type=Path)
     parser.add_argument("--size", type=int, default=384)
     a = parser.parse_args()
@@ -64,10 +73,24 @@ def main():
         h, w = x.shape[-2:]
         shape = f"{h}x{w}"
         if shape not in engines:
-            engines[shape], bindings[shape] = load_engine(trt, a.family, h, w)
+            if a.export_missing and not graph_path(a.family, h, w, checkpoint_sha).is_file():
+                subprocess.run(
+                    [
+                        sys.executable,
+                        "scripts/export_native_trunk.py",
+                        a.family,
+                        "--size",
+                        str(h),
+                        "--width",
+                        str(w),
+                        *(["--checkpoint", str(a.checkpoint)] if a.checkpoint else []),
+                    ],
+                    check=True,
+                )
+            engines[shape], bindings[shape] = load_engine(trt, a.family, h, w, checkpoint_sha)
         return engines[shape](x.contiguous())[0]
 
-    model, _ = initialize(a.family)
+    model, checkpoint_sha = model_for_export(a.family, a.checkpoint, "cuda")
     model.eval()
     original = model.backbone.forward
     colors = torch.tensor([[0, 1, 1, 2]], device="cuda")
@@ -103,15 +126,17 @@ def main():
                 }
             rows.append(dict(input_std=std, **measures))
     a.output.parent.mkdir(parents=True, exist_ok=True)
-    a.output.write_text(
+    record = (
         json.dumps(
             {
                 "family": a.family,
                 "size": size,
                 "donor": DONORS[a.family],
+                "checkpoint_sha256": checkpoint_sha,
                 "torch": torch.__version__,
                 "trt": trt.__version__,
                 "device": torch.cuda.get_device_name(),
+                "trunk_sources": native_trunk_sources(),
                 "patch_engines": bindings,
                 **(next(iter(bindings.values())) if len(bindings) == 1 else {}),
                 "benchmark_sha256": digest(__file__),
@@ -122,6 +147,15 @@ def main():
         )
         + "\n"
     )
+    destinations = [a.output]
+    if a.checkpoint and size == 1024:
+        destinations.append(
+            graph_path(a.family, 384, 384, checkpoint_sha).parent / "benchmark.json"
+        )
+    for destination in destinations:
+        tmp = destination.with_suffix(".tmp")
+        tmp.write_text(record)
+        tmp.replace(destination)
 
 
 if __name__ == "__main__":

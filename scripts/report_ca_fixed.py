@@ -11,8 +11,19 @@ from report_fixed_qualitative import board
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for role in ("fast", "quality", "joint", "output"):
-        parser.add_argument("--" + role, required=True, type=Path if role == "output" else str)
+    parser.add_argument("--output", required=True, type=Path)
+    for role in ("fast", "quality", "joint"):
+        parser.add_argument("--" + role)
+    parser.add_argument(
+        "--compare",
+        action="append",
+        nargs=2,
+        metavar=("LABEL", "RUN"),
+        help="Add a caption and the corresponding fixed replay label",
+    )
+    parser.add_argument(
+        "--scene", action="append", help="Include all registered profiles and regions of this scene"
+    )
     parser.add_argument(
         "--direct", help="Native standalone CA run to compare with the previous joint fit"
     )
@@ -24,12 +35,15 @@ def main():
     output = args.output
     output.mkdir(parents=True, exist_ok=True)
     registry = load_json(REGISTRY)
+    if args.scene and set(args.scene) - registry["scenes"].keys():
+        parser.error("Unknown standing scene")
     digest = sha(REGISTRY)
     refs = CACHE / "references" / digest
     ref_hashes = load_json(refs / "hashes.json")
     runs = {
         name: CACHE / "runs" / key
         for name, key in (("Fast", args.fast), ("Quality", args.quality), ("Joint CFA", args.joint))
+        if key
     }
     if args.direct:
         runs["Direct CA"] = CACHE / "runs" / args.direct
@@ -37,6 +51,12 @@ def main():
         runs[args.reference_label] = CACHE / "runs" / args.previous_spectral
     if args.spectral:
         runs[args.candidate_label] = CACHE / "runs" / args.spectral
+    for name, key in args.compare or []:
+        if name in runs:
+            parser.error(f"Duplicate panel label: {name}")
+        runs[name] = CACHE / "runs" / key
+    if not runs:
+        parser.error("Select at least one fixed replay")
     receipts = {name: load_json(path / "receipt.json") for name, path in runs.items()}
     for receipt in receipts.values():
         assert receipt["registry_sha256"] == digest and receipt["references_sha256"] == sha(
@@ -64,6 +84,8 @@ def main():
 
     groups = {}
     for scene_name, scene in registry["scenes"].items():
+        if args.scene and scene_name not in args.scene:
+            continue
         for profile in scene["profiles"]:
             for name, reg in scene["regions"].items():
                 key = f"{scene_name}/{profile}/{name}"

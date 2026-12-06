@@ -2,19 +2,41 @@
 
 import argparse
 import copy
+from pathlib import Path
 
 import torch
-from benchmark_sensor_backbones import ROOT, WEIGHTS, initialize
+from benchmark_sensor_backbones import ROOT, WEIGHTS, digest, initialize
+from safetensors import safe_open
+
+from demosaic.unified_inference import load_unified
 
 
-def graph_path(family, height, width):
+def graph_path(family, height, width, checkpoint_sha=None):
     shape = str(height) if height == width else f"{height}x{width}"
-    return ROOT / "trt" / f"{family}-{shape}.onnx"
+    directory = ROOT / "trt"
+    if checkpoint_sha:
+        directory /= checkpoint_sha
+    return directory / f"{family}-{shape}.onnx"
+
+
+def model_for_export(family, checkpoint, device):
+    if checkpoint is None:
+        return initialize(family, device=device)[0], None
+    with safe_open(checkpoint, framework="pt") as handle:
+        if handle.metadata().get("backbone") != family:
+            raise ValueError("Checkpoint and requested backbone differ")
+    sha = digest(checkpoint)
+    return load_unified(checkpoint, sha, device=device)[0], sha
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("family", choices=WEIGHTS)
+    p.add_argument(
+        "--checkpoint",
+        type=Path,
+        help="Export this trained EMA in its own content-addressed directory",
+    )
     p.add_argument("--size", type=int, default=384)
     p.add_argument(
         "--width", type=int, help="Rectangular hidden patch width, default equal to height"
@@ -24,11 +46,11 @@ def main():
     if any(v % 64 or v <= 0 for v in (args.size, width)):
         p.error("Use a positive multiple of 64")
     torch.set_num_threads(2)
-    model, _ = initialize(args.family, device="cpu")
+    model, checkpoint_sha = model_for_export(args.family, args.checkpoint, "cpu")
     # FP32 measurement embed / RGB projection sit outside this engine.
     trunk = copy.deepcopy(model.backbone).eval().half()
     channels = model.stem.out_channels
-    path = graph_path(args.family, args.size, width)
+    path = graph_path(args.family, args.size, width, checkpoint_sha)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
     with torch.no_grad():

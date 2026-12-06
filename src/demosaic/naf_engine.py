@@ -4,20 +4,110 @@ import hashlib
 import importlib.util
 import json
 import math
+from pathlib import Path
 
 import torch
 
 from .trt_inference import Engine
 
 
+def native_trunk_sources():
+    root = Path(__file__).parent
+    names = (
+        "unified_backbone.py",
+        "backbones/restormer.py",
+        "backbones/native_nafnet.py",
+        "backbones/native_nafx.py",
+    )
+    return {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in names}
+
+
+class NativePatchEngines:
+    """Dispatch the four native patch shapes used by a 1024-pixel sensor tile."""
+
+    tile, batch_size = 1024, 1
+
+    def __init__(self, plans, device):
+        self.plans, self.device = plans, device
+
+    @property
+    def tiles(self):
+        return sum(plan.tiles for plan in self.plans.values())
+
+    def accepts(self, x):
+        return (
+            x.shape[-2:] in self.plans
+            and len(x) == 1
+            and x.device == self.device
+            and x.dtype == torch.float16
+            and torch.is_inference_mode_enabled()
+            and torch.is_autocast_enabled("cuda")
+            and torch.get_autocast_dtype("cuda") == torch.float16
+        )
+
+    def __call__(self, x):
+        return self.plans[x.shape[-2:]](x)[0]
+
+
+def load_native_patch_engines(directory, model, state, policy, trt):
+    from .unified_backbone import DONORS
+
+    record = (directory / "benchmark.json").read_bytes()
+    report = json.loads(record)
+    device = torch.device("cuda", torch.cuda.current_device())
+    shapes = [(h, w) for h in (320, 384) for w in (320, 384)]
+    if not (
+        report["size"] == 1024
+        and report["checkpoint_sha256"] == state["loaded_sha256"]
+        and report["family"] == model.family
+        and report["donor"] == DONORS[model.family]
+        and report["device"] == torch.cuda.get_device_name(device)
+        and report["trt"] == trt.__version__
+        and report["torch"] == str(torch.__version__)
+        and report["trunk_sources"] == native_trunk_sources()
+        and set(report["patch_engines"]) == {f"{h}x{w}" for h, w in shapes}
+        and sorted(row["input_std"] for row in report["rows"]) == [0.01, 0.25, 0.6]
+        and all(0 <= row["engine"]["rms"] <= 0.001 for row in report["rows"])
+    ):
+        raise ValueError("Native TensorRT plans differ from the checked EMA, precision or runtime")
+    rt = trt.Runtime(trt.Logger(trt.Logger.WARNING))
+    plans = {}
+    for h, w in shapes:
+        binding = report["patch_engines"][f"{h}x{w}"]
+        graph_hash = binding["graph_sha256"]
+        if len(graph_hash) != 64 or any(c not in "0123456789abcdef" for c in graph_hash):
+            raise ValueError("Invalid native ONNX digest")
+        filename = f"{model.family}-{graph_hash[:16]}-{trt.__version__}.plan"
+        blob = (directory / filename).read_bytes()
+        if hashlib.sha256(blob).hexdigest() != binding["engine_sha256"]:
+            raise ValueError(f"Native engine changed: {filename}")
+        plans[h, w] = Engine(
+            rt,
+            blob,
+            device,
+            h,
+            1,
+            ("features",),
+            [("decoded", torch.float16)],
+            input_dtype=torch.float16,
+        )
+    model.neural_engine = NativePatchEngines(plans, device)
+    model.trt_stream = torch.cuda.Stream(device=device)
+    policy.update(tile=1024, overlap=64, batch_size=1)
+    return hashlib.sha256(record).hexdigest()
+
+
 def load_naf_engine(directory, model, state, policy):
     import tensorrt as trt
 
+    from .unified_backbone import NativeSensorBackbone
     from .unified_frame import FrameUnifiedGAT, WindowAttention
     from .unified_naf import SensorNAF
 
     if policy["device"] != "cuda":
         raise ValueError("A unified TensorRT engine requires CUDA")
+    if isinstance(model, NativeSensorBackbone):
+        return load_native_patch_engines(directory, model, state, policy, trt)
     frame = isinstance(model, FrameUnifiedGAT) and isinstance(
         model.backbone.m_body._modules.get("nonlocal"), WindowAttention
     )

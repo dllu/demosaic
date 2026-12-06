@@ -489,6 +489,8 @@ def run(registry, paths, refs, args, output):
         report["color_gate"] = gate
     if naf_engine:
         report["unified_neural_engine"] = {"sha256": naf_digest, "tiles": model.neural_engine.tiles}
+        if getattr(model.neural_engine, "plans", None):
+            report["unified_neural_engine"]["unit"] = "hidden patches within sensor tiles"
     write_json(output / "receipt.json", report)
 
 
@@ -510,6 +512,9 @@ def main():
     parser.add_argument("--ca-weights", type=Path)
     parser.add_argument("--checkpoint", type=Path, help="Evaluate another compatible endpoint")
     parser.add_argument(
+        "--scene", action="append", help="Render each named standing scene at every registered profile and ROI"
+    )
+    parser.add_argument(
         "--spectral-engine-dir", type=Path, help="Cache for a Spectral CA TensorRT replay"
     )
     parser.add_argument("--unified-engine-dir", type=Path, help="Checkpoint-bound native sensor TensorRT engine")
@@ -527,6 +532,8 @@ def main():
         parser.error("Use --mode quality --joint-ca with a CA component")
     torch.set_num_threads(4)
     registry = load_json(REGISTRY)
+    if args.scene and (args.action != "render" or set(args.scene) - registry["scenes"].keys()):
+        parser.error("--scene requires render and registered scene names")
     paths = sources(registry, args.source_dir)
     refs = fixed_references(registry, paths)
     print(f"Verified {len(paths)} inputs. Reference crops: {refs}", flush=True)
@@ -540,6 +547,8 @@ def main():
         with tempfile.TemporaryDirectory(dir=directory.parent) as staging, torch.inference_mode():
             output = Path(staging) / "run"
             output.mkdir()
+            if args.scene:
+                registry = {**registry, "scenes": {k: registry["scenes"][k] for k in dict.fromkeys(args.scene)}}
             run(registry, paths, refs, args, output)
             os.rename(output, directory)
         print(directory)

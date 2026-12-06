@@ -22,12 +22,27 @@ def main():
     ap.add_argument("family", choices=("xrestormer", "nafnet", "nafx"))
     ap.add_argument("output", type=Path)
     ap.add_argument("--step", type=int, default=50)
-    ap.add_argument(
+    policies = ap.add_mutually_exclusive_group()
+    policies.add_argument(
+        "--gated-only",
+        action="store_true",
+        help="Compile only the hybrid's native gated-convolution stages",
+    )
+    policies.add_argument(
+        "--ffn-only",
+        action="store_true",
+        help="Compile only the X-Restormer convolutional feed-forward networks",
+    )
+    policies.add_argument(
         "--strict-casts",
         action="store_true",
         help="Preserve eager BF16 truncation between fused operations",
     )
     a = ap.parse_args()
+    if a.gated_only and (a.family != "nafx" or a.strict_casts):
+        ap.error("--gated-only measures the NAF-X shallow blocks with default compiler arithmetic")
+    if a.ffn_only and a.family != "xrestormer":
+        ap.error("--ffn-only measures the X-Restormer feed-forward networks")
     ck = ROOT / a.family / f"{a.family}-{a.step:06d}.safetensors"
     receipt = json.loads(ck.with_suffix(".json").read_text())
     model = load_unified(ck, receipt["sha256"])[0].train()
@@ -42,6 +57,8 @@ def main():
         step = next(i for i in range(51, 151) if DOMAINS[(i - 1) % len(DOMAINS)] == domain)
         cases[label] = (step, bank.batch(step, 0, 4, size, 32))
     report = {
+        "ffn_only": a.ffn_only,
+        "gated_only": a.gated_only,
         "strict_casts": a.strict_casts,
         "family": a.family,
         "torch": str(torch.__version__),
@@ -65,7 +82,9 @@ def main():
     saved = {}
     for compiled in (False, True):
         if compiled:
-            compile_blocks(model, strict_casts=a.strict_casts)
+            compile_blocks(
+                model, strict_casts=a.strict_casts, gated_only=a.gated_only, ffn_only=a.ffn_only
+            )
         for label, (step, b) in cases.items():
             times = []
             model.set_noise(b["shot"], b["read"])
