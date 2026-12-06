@@ -1,5 +1,7 @@
 # GFX100S qualitative comparisons
 
+Both internal-threshold fits retain smooth overcast sky and the existing dark pits in the chain-link fence. Fine leaves remain softer than the ISO 100 capture. [Both profiles, native images and independent references](comparisons/unified-frame/cfa-and-photographic-readouts.md#can-internal-activation-thresholds-separate-noise-from-detail)
+
 The photograph-trained model, woven 16k and physical-camera 20k retain smooth station sky and dark dimpled fence openings. The distant structural braces remain soft. [Photographic fit](comparisons/unified-frame/cfa-and-photographic-readouts.md) · [Woven and physical-camera continuations](comparisons/unified-frame/optical-teacher-controls.md)
 
 The circular-aperture fit, independent-teacher 12k and differential-photo 16k retain smooth overcast sky. Dark dimpled openings remain visible in the larger platform fence. [Optical fit](comparisons/unified-frame/shared-decoder.md#training-the-decoder-on-circular-pupil-images) · [Independent-read endpoints](comparisons/unified-frame/optical-teacher-controls.md)

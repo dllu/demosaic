@@ -1,0 +1,9 @@
+# Circular aperture retains full photo gain and internal thresholds trade contrast for denoising
+
+Recorded: 2026-12-06T04:23:47-08:00 (America/Los_Angeles).
+
+The independently evaluated circular-pupil and stage-mixture decoders have the same values in all 12,118 canonical rows. They score 37.26797 / 54.29474 / 53.89253 dB across the photo, known-camera and unseen-camera panels. The 427-photo advantage over Quality is 0.02049 dB, with whole-photo interval +0.00937 to +0.03123. The circular fit improves the registered plaque transition to 3.12 px and preserves the 29.0% weak nominal left wire. [Measured parents, rendered native crops and plaque profiles](../docs/comparisons/unified-frame/shared-decoder.md) · [Version history](../docs/performance-history.md) · [Registry v53](../docs/results/version-PSNR-history-corpus-v53.json)
+
+Two internal threshold calibrations took 1,406 seconds jointly, 480 updates and 2,820 exposures per arm. The noise-conditioned table reached 54.044 dB unseen, 54.249 dB known, and 26.6% weak left cab contrast. Fresh photographic repeat SNR improved, but real fine crossings softened. In a separate reversible test, the photograph-trained input layers produced most of that earlier model's unseen-camera gain and cab contrast loss. The fitted output convolution alone moved the result little. [Component controls, data and actual native comparisons](../docs/comparisons/unified-frame/cfa-and-photographic-readouts.md) · [Cab comparisons](../docs/gfx-green-mesh.md) · [Platform comparisons](../docs/gfx-qualitative.md)
+
+The first 500-update checkpoint of the full crossed-CFA continuation and its resumable Adam state were verified on the host. A second fit tests whether independently estimated complex contrast bias at longer photographic scales improves detail transfer. Neither ongoing trajectory contributed a score to this version of the chart.

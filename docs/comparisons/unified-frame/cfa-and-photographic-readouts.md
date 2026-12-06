@@ -16,6 +16,20 @@ Each image contains a 112 × 112 native window, from a single noisy observation 
 
 The four registered cab ratios are 47.9% / 24.4% left and 55.9% / 42.1% right at nominal ISO 6400. At the station-fit conditioning they are 42.5% / 28.7% and 51.0% / 40.3%. Below the rail, the weak left crossings are faint against the cab. The overcast sky remains smooth. Dark depressions remain in the station fence. The IFC +4 EV truss fades as conditioning rises from ISO 700 to 2500. The calibrated plaque gives 3.23 px transitions and a 0.083 px channel spread. In the other-camera review the blue Q2 shadow, partly clipped aircraft and GFX stone seam resemble their parent crops. [Cab and two JPEGs](../../results/photographic-phase-1152/cab.png) · [Platform](../../results/photographic-phase-1152/platform.png) · [IFC](../../results/photographic-phase-1152/ifc-iso700.png) · [Plaque](../../results/photographic-phase-1152/calibrated-plaque-camera.png) · [Q2, Sony and GFX 50R](../../results/photographic-phase-1152/three-cameras.png)
 
+## Which trained weights changed the cab
+
+Restoring the original six output convolution rows recovered less than 0.1 percentage point of the weak left diagonal. Applying only the trained stem and first encoder scale to the original model captured most of the unseen-camera gain and most of the loss on that diagonal. The decoder scales contributed a smaller change in the same direction. Each row uses identical RAW inputs, lens geometry, exposure and noise conditioning. These are diagnostic weight substitutions with the original deployment architecture. [Exact layer masks, checkpoint hashes and 162 camera observations for each substitution](../../results/photographic-phase-1152/layer-attribution/summary.json)
+
+| Trained weights present | Known cameras, dB | Unseen cameras, dB | Weak left cab, nominal ISO 6400 |
+| --- | ---: | ---: | ---: |
+| Starting model | 54.319 | 53.941 | 28.9% |
+| Stem, input convolution and first encoder scale | 54.235 | 54.068 | 25.5% |
+| Upper two decoder scales | 54.317 | 53.974 | 26.9% |
+| Output convolution alone | 54.318 | 53.946 | 28.9% |
+| All fitted weights | 54.231 | 54.083 | 24.4% |
+
+Below the horizontal rail in the left crop, the input-layer changes weaken fine crossings while preserving the upright green rail. The output-only crop closely resembles the starting model. [Nominal ISO 6400, native crops](../../results/photographic-phase-1152/layer-attribution/iso6400.png) · [Station noise fit, native crops](../../results/photographic-phase-1152/layer-attribution/station-fit.png)
+
 ## Separating pattern-dependent bias from repeat noise
 
 We simulated six hundred eighty-eight single RAW exposures from 86 withheld source shards. Each scene was acquired twice through all four Bayer patterns, with the same incident optical image, registration, exposure and ADC. Comparing independent readouts yields three contributions to the mean squared single-exposure error. They are the systematic error common to all patterns, the additional systematic error associated with the Bayer pattern, and the variance across photon and read noise. Their signed estimates sum to the ordinary single-exposure MSE for each scene. [Simulator and decomposition](../../../scripts/cfa_repeat_training.py) · [Independent-noise and registration tests](../../../tests/test_cfa_repeat_training.py)
@@ -31,3 +45,28 @@ These rows compare the circular-pupil decoder to Quality plus geometric CA at th
 On the actual left cab, clipping the green high-pass measurements at four estimated noise standard deviations retains 99.3% of the weak-direction sinusoidal amplitude at nominal ISO 6400. The corresponding station-fit value is 98.7%. The measurement uses the two green lattices with their native phase offsets over the same 160 × 160 patch. This attenuation accounts for little of the weak diagonal. [Native crop, frequencies and noise profiles](../../results/unified-cfa-readouts/cab-censoring.json)
 
 The [camera and optical endpoint comparison](optical-teacher-controls.md) tracks the fixed 427-photo and six-repeat scores separately from this source-controlled study.
+
+## Can internal activation thresholds separate noise from detail?
+
+Two fits change the thresholds of 768 channels in eight existing decoder activations. The first learns one shift per channel. The second also uses the read standard deviation at black and total noise at 18% sensor exposure. Both start from the circular-pupil decoder. Each takes 480 updates and 2,820 training exposures. Together they took 1,406 seconds on GB10. Inference uses the frozen parent and the FP32 moving average of its fitted table. [Paired training and source hashes](../../results/unified-threshold-controls/fit.json) · [Constant table and composed checkpoint](../../results/constant-threshold-480/checkpoint.json) · [Noise-conditioned table and composed checkpoint](../../results/noise-threshold-480/checkpoint.json) · [Inference implementation](../../results/unified-threshold-controls/replay.py)
+
+| Model | Known cameras, dB | Unseen cameras, dB | Nominal left cab, two diagonals | Nominal right cab, two diagonals |
+| --- | ---: | ---: | ---: | ---: |
+| Quality | 54.337 | 53.978 | 6.0% / 7.6% | 18.8% / 12.4% |
+| Circular-pupil parent | 54.295 | 53.893 | 49.6% / 29.0% | 58.8% / 49.8% |
+| Constant thresholds | 54.288 | 54.017 | 47.8% / 26.5% | 56.1% / 45.5% |
+| Noise-conditioned thresholds | 54.249 | 54.044 | 48.2% / 26.6% | 56.6% / 45.9% |
+
+At the measured station noise profile the conditioned model reaches 43.6% / 33.1% on the left and 52.4% / 44.5% on the right. The lower left crossings stay faint. The platform sky stays smooth, with muted fine leaves and dark pits in the larger fence. At +4 EV the IFC truss loses contrast at conditioning ISO 2500. The tower boundary remains continuous through the inspected crop. The plaque retains the date and star outlines, with weaker relief than the camera JPEG. The Q2 shadow has little chroma variation, the Sony fuselage highlight remains clipped, and the GFX 50R masonry seam is visible. [Constant thresholds, camera scores](../../results/constant-threshold-480/camera-panels.json) · [Conditioned thresholds, camera scores](../../results/noise-threshold-480/camera-panels.json) · [Cab and both independent JPEGs](../../results/noise-threshold-480/cab.png) · [Platform](../../results/noise-threshold-480/platform.png) · [IFC at 2500](../../results/noise-threshold-480/ifc-iso2500.png) · [Plaque](../../results/noise-threshold-480/plaque.png) · [Three additional cameras](../../results/noise-threshold-480/three-cameras.png)
+
+Across 42 fresh multiple-texture acquisitions the conditioned table gains 0.075 dB in sensor PSNR and 0.940 dB in repeat-only SNR over its parent. On 14 native camera draws it loses 0.164 dB sensor PSNR. Both threshold fits increase the signed photographic phase penalty. The 168-acquisition component study and both complete measured-camera panels cover these two tables. The full 427-photo panel is outside this component study. [Per-domain comparisons and underlying observations](../../results/unified-threshold-controls/summary.json)
+
+![Constant thresholds, Almaty at native scale](../../results/constant-threshold-480/fixed-triplet-1.png)
+
+![Constant thresholds, Handorf at native scale](../../results/constant-threshold-480/fixed-triplet-2.png)
+
+![Noise-conditioned thresholds, Almaty at native scale](../../results/noise-threshold-480/fixed-triplet-1.png)
+
+![Noise-conditioned thresholds, Handorf at native scale](../../results/noise-threshold-480/fixed-triplet-2.png)
+
+Both sets use matched 128 × 128 native crops, ISO 6400 conditioning and +3 EV display. The noisy previews, camera matrices, exact target and sensor coordinates are shared. Brick edges and roof facets remain softer than the exact targets. [Constant-threshold crop sources](../../results/constant-threshold-480/fixed-triplets.json) · [Conditioned-threshold crop sources](../../results/noise-threshold-480/fixed-triplets.json)

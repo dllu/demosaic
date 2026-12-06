@@ -12,7 +12,7 @@ def _window_spectra(images, width):
     return torch.fft.rfft2(centered * window, norm="forward"), window
 
 
-def photographed_phase_risk(readings, truth, variance, width=32):
+def _texture_peaks(readings, truth, variance, width):
     """Score texture changes on real photos, with and without an occluding foreground.
 
     Inputs are two independent sets of four coupled observations in camera-linear units.
@@ -51,7 +51,34 @@ def photographed_phase_risk(readings, truth, variance, width=32):
         denominator = reference.abs().square() + floor
         confidence = reference.abs().square() / denominator
     estimate = current.flatten(-2).gather(-1, peaks[None].expand(2, *peaks.shape))
+    return estimate, reference, denominator, confidence
+
+
+def photographed_phase_risk(readings, truth, variance, width=32):
+    """Confidence-weighted phase error of the mean reconstructed intervention."""
+    estimate, reference, denominator, confidence = _texture_peaks(readings, truth, variance, width)
     response = (estimate.mean(0) - reference) * reference.conj() / denominator
     # The quadrature residual penalizes displaced detail, including a sign reversal.
     match = (confidence * response.abs().square()).sum() / confidence.sum().clamp_min(1.0)
     return match
+
+
+def independent_texture_risk(readings, truth, variance, width):
+    """Separate systematic complex transfer error from stochastic error at both orientations.
+
+    Independent exposures share the latent material and phase. Their complex error
+    cross-product measures squared bias in expectation. The denominator uses the
+    noise of single exposures to weight locally visible texture. A separate term
+    measures the stochastic variation of the response to the material intervention.
+    """
+    estimate, reference, denominator, confidence = _texture_peaks(readings, truth, variance, width)
+    error_a, error_b = (estimate - reference).unbind(0)
+    # p/(p+v) weights the squared relative error once. A zero target gets zero
+    # weight while supported faint peaks retain a gradient in both quadratures.
+    power = reference.abs().square()
+    visible = power / power.clamp_min((2 / 65535) ** 2)
+    weight = visible / denominator
+    normalization = (visible * confidence).sum().clamp_min(1)
+    bias = ((error_a * error_b.conj()).real * weight).sum() / normalization
+    repeat = (0.5 * (error_a - error_b).abs().square() * weight).sum() / normalization
+    return bias, repeat
