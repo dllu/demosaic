@@ -1,5 +1,7 @@
 # Fine green fence beside the red train
 
+The matched material control reaches 49.7/28.9% on the nominal left and 58.8/49.8% on the right. Separately suppressing exterior texture reduces all eight wire measurements. The control also leaks more into simulated occlusions. [Independent ISO 100 images, both JPEGs and the ablation](comparisons/unified-frame/material-partition.md)
+
 Recording the native green components showed that the RGB residual subtracts contrast from both wire families. [Signed measurements on the registered grid](comparisons/unified-frame/photographic-response.md#signed-contributions-to-the-two-cab-diagonals)
 
 The learned spatial orientation output improves both sides yet leaves the weak nominal left diagonal at 27%, with measurable texture spill at wire boundaries. [Two profiles, both JPEGs and independent leakage tests](comparisons/unified-frame/photographic-response.md#spatial-support-predicted-by-the-rgb-decoder)
