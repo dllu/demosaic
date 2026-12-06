@@ -42,7 +42,7 @@ def shaded_boundary(rgb, generator):
     return torch.lerp(rgb * (1 - shadow), surface * (1 + rim), alpha)
 
 
-def optical_pair(photo, requested_size, generator, shot, read, *, shaded=False):
+def optical_pair(photo, requested_size, generator, shot, read, *, shaded=False, shared_psf=False):
     """Integrate the two optical images before sampling either Bayer exposure."""
     n, h, w, _ = photo.shape
     size = min(requested_size, (min(h, w) // 16) * 8)
@@ -77,20 +77,34 @@ def optical_pair(photo, requested_size, generator, shot, read, *, shaded=False):
     target_sigma = (floor - 0.35).clamp_min(0)
     extra = (0.2 + 1.35 * draw(3)) * draw(1)
     sigma = (floor.square() + extra.square()).sqrt()
-    truth = F.avg_pool2d(optical_blur(radiance, target_sigma.expand(-1, 3)), 2)
-    blurred = F.avg_pool2d(warp(optical_blur(radiance, sigma)), 2)
+    latent = optical_blur(radiance, target_sigma.expand(-1, 3))
+    truth = F.avg_pool2d(latent, 2)
+    image = optical_blur(latent if shared_psf else radiance, sigma)
+    blurred = F.avg_pool2d(warp(image), 2)
     colors = torch.stack([color_indices(p, device=device) for p in PATTERNS])[
         torch.randint(4, (n,), generator=generator, device=device)
     ]
-    expectation = mosaic(torch.cat((truth, blurred)), twice(colors)).clamp_min(0)
+    # The same irradiance reaching the CFA can come from a soft subject in focus
+    # or a sharper subject viewed through the supplied PSF. Keep the intrinsic
+    # shading and pixel aperture in both targets. Only the PSF metadata differs.
+    if shared_psf:
+        target = torch.cat((F.avg_pool2d(image, 2), truth))
+        views, fields, true_fields = twice(blurred), twice(prior), twice(true_field)
+        relative_sigma = sigma
+    else:
+        target = twice(truth)
+        views = torch.cat((truth, blurred))
+        fields = torch.cat((torch.zeros_like(prior), prior))
+        true_fields = torch.cat((torch.zeros_like(true_field), true_field))
+        relative_sigma = (sigma.square() - target_sigma.square()).clamp_min(0).sqrt()
+    expectation = mosaic(views, twice(colors)).clamp_min(0)
     shot, read = (truth.new_full((2 * n,), v) for v in (shot, read))
     raw = coupled_observation(expectation, shot, read, generator, states=2)
-    relative_sigma = (sigma.square() - target_sigma.square()).clamp_min(0).sqrt()
     widths = torch.cat((torch.zeros_like(relative_sigma), relative_sigma))
     return dict(
         domain="optical",
         mask=None,
-        target=twice(truth),
+        target=target,
         colors=twice(colors),
         wb=twice(wb),
         matrix=twice(inverse.inverse()),
@@ -99,14 +113,41 @@ def optical_pair(photo, requested_size, generator, shot, read, *, shaded=False):
         raw=raw.clamp(-0.03, 1),
         detector_expectation=expectation,
         optical_pair=True,
+        shared_psf=shared_psf,
         shaded_boundary=shaded,
-        field=torch.cat((torch.zeros_like(prior), prior)),
-        truth_field=torch.cat((torch.zeros_like(true_field), true_field)),
+        field=fields,
+        truth_field=true_fields,
         sensor_frame=twice(warp.sensor_frame),
         available=twice(available),
         sigma=widths,
-        blur_prior=torch.where(twice(draw(1) < 0.4), widths, -1),
+        blur_prior=widths if shared_psf else torch.where(twice(draw(1) < 0.4), widths, -1),
     )
+
+
+def calibrated_psf_response(z, batch):
+    """Fit the change in signed detail requested by a known optical width on identical codes."""
+    softly_focused, restored = signed_gat(z, batch["shot"], batch["read"], inverse=True).chunk(2)
+    soft, sharp = batch["target"].chunk(2)
+    signal = sharp - soft
+    error = (restored - softly_focused) - signal
+    count = len(soft)
+    shot, read = (batch[k][:count, None, None, None] for k in ("shot", "read"))
+    variance = shot * soft.clamp_min(0) + read
+
+    # The residual of the two predictions shares the entire noisy observation.
+    # Use the uncertainty of the observations to discount unrecoverable contrast.
+    def pool(x):
+        return F.avg_pool2d(x[..., 6:-6, 6:-6], 16, 8)
+
+    energy = pool(signal.square())
+    noise = pool(variance)
+    floor = noise / 16 + (2 / 65535) ** 2
+    cross = pool(error * signal)
+    signed = cross / (energy + floor)
+    orthogonal = (pool(error.square()) - cross.square() / (energy + floor)).clamp_min(0)
+    strength = energy / (energy + floor)
+    amplitude = F.smooth_l1_loss(signed, torch.zeros_like(signed), beta=0.25, reduction="none")
+    return (strength * amplitude + torch.log1p(orthogonal / (energy + noise + floor))).mean()
 
 
 def optical_pair_risk(z, batch):

@@ -296,7 +296,11 @@ def test_continuous_noise_separates_read_electrons_from_sensor_gain_and_retains_
 
 
 def test_four_translated_exposures_preserve_signed_direction_and_flat_null():
-    from phase_exposure_training import phase_response, translated_exposures, translation_differences
+    from phase_exposure_training import (
+        phase_response,
+        translated_exposures,
+        translation_differences,
+    )
     from demosaic.unified_gat import signed_gat
 
     torch.set_num_threads(2)
@@ -320,3 +324,62 @@ def test_four_translated_exposures_preserve_signed_direction_and_flat_null():
     assert loss > 0.1
     loss.backward()
     assert torch.isfinite(reversed_truth.grad).all()
+
+
+def test_block_color_risk_respects_registered_sites_and_leaves_zero_mean_detail_alone():
+    from training_photo_risk import block_color_energy
+
+    indices = torch.arange(64)
+    phase = (indices[:, None] % 2) * 2 + indices[None, :] % 2
+    # The reference can use a different CFA from the observation after registration.
+    mask = torch.stack((phase == 3, (phase == 1) | (phase == 2), phase == 0))[None]
+    sign = ((indices // 2) % 2 * 2 - 1).float()
+    detail = sign.expand(1, 3, 64, 64).clone().requires_grad_()
+    error, density = block_color_energy(detail, mask)
+    torch.testing.assert_close(error, density)
+    cast = torch.tensor([1.0, -1.0, 1.0]).reshape(1, 3, 1, 1).expand_as(detail)
+    color, _ = block_color_energy(cast, mask)
+    torch.testing.assert_close(color, 5 * density)
+    neutral, _ = block_color_energy(torch.ones_like(cast), mask)
+    torch.testing.assert_close(neutral, 3 * density)
+    contaminated = torch.where(mask, cast, 1000)
+    torch.testing.assert_close(block_color_energy(contaminated, mask)[0], color)
+    error.sum().backward()
+    assert torch.isfinite(detail.grad).all() and torch.count_nonzero(detail.grad[~mask]) == 0
+    missing, count = block_color_energy(cast, torch.zeros_like(mask))
+    assert not missing.any() and not count.any()
+    torch.testing.assert_close(block_color_energy(detail, None)[0], torch.ones_like(error))
+
+
+def test_two_calibrated_psfs_share_every_detector_code_and_retain_distinct_exact_targets():
+    from paired_optical_training import calibrated_psf_response, optical_pair
+
+    g = torch.Generator().manual_seed(45912)
+    photo = torch.randint(0, 65536, (2, 144, 144, 3), dtype=torch.int32, generator=g)
+    b = optical_pair(photo, 64, g, 0.0003, 1e-7, shaded=True, shared_psf=True)
+    calibrate_adc(b, g, states=2)
+    for key in (
+        "raw",
+        "saturation_cutoff",
+        "detector_expectation",
+        "field",
+        "truth_field",
+        "sensor_frame",
+        "available",
+        "colors",
+        "wb",
+        "matrix",
+    ):
+        a, c = b[key].chunk(2)
+        torch.testing.assert_close(a, c, atol=0, rtol=0)
+    assert not b["sigma"][:2].any() and (b["sigma"][2:] > 0).all()
+    torch.testing.assert_close(b["blur_prior"], b["sigma"])
+    soft, sharp = b["target"].chunk(2)
+    assert (soft - sharp).abs().mean() > 1e-5
+    z = signed_gat(b["target"], b["shot"], b["read"])
+    exact = calibrated_psf_response(z, b)
+    repeated = torch.cat([z[:2], z[:2]]).requires_grad_()
+    loss = calibrated_psf_response(repeated, b)
+    assert exact < 1e-7 and loss > 0.05
+    loss.backward()
+    assert torch.isfinite(repeated.grad).all() and repeated.grad.abs().sum() > 0

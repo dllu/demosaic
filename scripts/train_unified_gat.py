@@ -95,7 +95,12 @@ def objective(z, aux, b, step, teach_until):
         flow_loss = (
             strength * F.smooth_l1_loss(aux["field"], b["truth_field"], beta=0.3, reduction="none")
         ).mean()
-        blur_loss = F.smooth_l1_loss(aux["blur"].mean((-2, -1)), b["sigma"], beta=0.15)
+        # Identical sensor readings with different supplied PSFs cannot identify a blind label.
+        blur_loss = (
+            0
+            if b.get("shared_psf")
+            else F.smooth_l1_loss(aux["blur"].mean((-2, -1)), b["sigma"], beta=0.15)
+        )
         loss += 0.8 * flow_loss + 0.24 * blur_loss
         loss += 0.07 * censored_loss(signed_gat(z, shot, read, inverse=True), b)
     if domain in ("wire", "intervention"):

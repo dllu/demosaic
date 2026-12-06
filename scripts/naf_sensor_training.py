@@ -131,6 +131,7 @@ def draw(
     paired_optics=False,
     independent_occlusions=False,
     shaded_optics=False,
+    shared_psf=False,
     continuous_noise=False,
     phase_exposures=False,
 ):
@@ -183,7 +184,15 @@ def draw(
 
         photo = banks["photo"].batch(i, n // 2, rng)["photo"].int()
         photo = photo.rot90(int(rng.integers(4)), (1, 2))
-        return optical_pair(photo, size, gen, shot, read, shaded=shaded_optics and j % 3 == 1)
+        return optical_pair(
+            photo,
+            size,
+            gen,
+            shot,
+            read,
+            shaded=shaded_optics and j % 3 == 1,
+            shared_psf=shared_psf and j % 2 == 0,
+        )
     if (
         kind == "factorial"
         and "surfaces" in banks

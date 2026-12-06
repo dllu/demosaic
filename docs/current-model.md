@@ -18,7 +18,7 @@ An experimental pre-backbone input improves supplied-CA photo PSNR by 0.265 dB a
 
 At 8k updates paired optics reaches 37.242 dB on 427 photos, within 0.005 dB of Quality. Its weaker nominal left cab direction falls from 37% at 2k to 29%. A separately trained optical encoder reaches 54.421 dB on known cameras and 53.626 dB on unseen cameras. [Photo, camera and native comparisons](comparisons/unified-frame/camera-trajectory.md)
 
-Accounting for the electronic read pedestal raises unseen-camera CFA PSNR from 53.456 to 53.765 dB at identical 8k weights. Quality scores 53.978 dB. The fixed-gain stress test shows where high read noise still introduces shadow color error. [Electronic read noise and native crops](comparisons/unified-frame/electronic-read-noise.md)
+Accounting for the electronic read pedestal raises unseen-camera CFA PSNR from 53.456 to 53.765 dB at identical 8k weights. Quality scores 53.978 dB. Training with independent electronic noise recovers 1.121 dB on a second set of 48 high-read photographs. Its 8k weights recover only 3.7% of the true change when the same Bayer exposure is given two compatible PSFs. [Photographic response and native crops](comparisons/unified-frame/photographic-response.md) [Electronic read noise and native crops](comparisons/unified-frame/electronic-read-noise.md)
 
 The occluded-material continuation reaches 37.206 dB on photos and 54.401 dB on known cameras and removes a dark pit in the cab crop. The weaker left wire still measures 36% of ISO 100. Repeat-exposure tests locate most of the remaining variance in the unified decoder. [Training controls and measured mesh contributions](comparisons/unified-frame/training-controls.md)
 

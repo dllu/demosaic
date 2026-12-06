@@ -76,6 +76,7 @@ def loss_for(
     color_interventions=False,
     teacher_risk=False,
     noise_floor_risk=False,
+    block_color_risk=False,
     repeat_variance=False,
     calibrated_teacher_psf=False,
     domain_step=None,
@@ -133,9 +134,12 @@ def loss_for(
     else:
         loss = objective(z, aux, b, i, 0) + 0.55 * highlight_loss(z, b)
         if b.get("optical_pair"):
-            from paired_optical_training import optical_pair_risk
+            from paired_optical_training import calibrated_psf_response, optical_pair_risk
 
-            loss += 2 * optical_pair_risk(z, b)
+            if b.get("shared_psf"):
+                loss += 6 * calibrated_psf_response(z, b)
+            else:
+                loss += 2 * optical_pair_risk(z, b)
             if b.get("optical_envelope"):
                 from paired_optical_training import optical_envelope_risk
 
@@ -174,6 +178,10 @@ def loss_for(
             loss = loss + 1.25 * flat_chroma(z, b)
     distill = cycle in ("paired", "photo", "optical", "factorial") and i % 3 == 0
     compare = teacher_risk and cycle in ("paired", "photo", "camera", "optical")
+    if b.get("shared_psf"):
+        # Both exact optical targets are available. A teacher lacking the correct
+        # conditional response would give the same answer for both exposures.
+        distill = compare = False
     if distill or compare:
         opt = cycle in ("optical", "factorial")
         teacher = teach(
@@ -185,7 +193,9 @@ def loss_for(
     if compare:
         from training_photo_risk import relative_reconstruction_risk
 
-        loss += 3 * relative_reconstruction_risk(z, teacher, b, noise_floor=noise_floor_risk)
+        loss += 3 * relative_reconstruction_risk(
+            z, teacher, b, noise_floor=noise_floor_risk, block_color=block_color_risk
+        )
     if repeat_variance and repeat_photos and "exposure_ratio" not in b:
         from training_photo_risk import repeat_variance_risk
 
@@ -244,6 +254,11 @@ def main():
         "--material-shape",
         action="store_true",
         help="Fit signed radiance across wire crests and cell interiors on coupled material observations",
+    )
+    ap.add_argument(
+        "--shared-psf",
+        action="store_true",
+        help="Pair identical detector measurements with two physically compatible supplied PSFs",
     )
     ap.add_argument(
         "--shaded-optics",
@@ -371,6 +386,11 @@ def main():
         help="Constrain the independent camera-linear noise response on paired ordinary exposures",
     )
     ap.add_argument(
+        "--block-color-risk",
+        action="store_true",
+        help="Emphasize broad signed color errors on the independently registered or exact target",
+    )
+    ap.add_argument(
         "--noise-floor-risk",
         action="store_true",
         help="Use the photon and read variance of the local mean in the teacher comparison",
@@ -441,12 +461,16 @@ def main():
     a = ap.parse_args()
     if a.repeat_variance and not (a.teacher_risk and a.repeat_photo_risk):
         ap.error("--repeat-variance requires --teacher-risk and --repeat-photo-risk")
+    if a.block_color_risk and not a.teacher_risk:
+        ap.error("--block-color-risk requires --teacher-risk")
     if a.noise_floor_risk and not a.teacher_risk:
         ap.error("--noise-floor-risk requires --teacher-risk")
     if a.exposure_brackets and not a.repeat_photo_risk:
         ap.error("Exposure bracketing requires independent repeat-photo supervision")
     if a.material_shape and not a.coupled_factorial:
         ap.error("Material shape supervision needs coupled detector observations")
+    if a.shared_psf and not a.paired_optics:
+        ap.error("--shared-psf requires --paired-optics")
     if a.shaded_optics and not a.paired_optics:
         ap.error("Shaded material training requires the paired optical simulator")
     if a.optical_conditioning and not (
@@ -696,7 +720,9 @@ def main():
         if not a.photographic_materials:
             raise ValueError("Subpixel exposure training requires photographed surfaces")
         binding["phase_exposures"] = "four half-pixel translations, shared detector grid"
-        binding["sources"]["phase_exposure_training.py"] = sha(source / "phase_exposure_training.py")
+        binding["sources"]["phase_exposure_training.py"] = sha(
+            source / "phase_exposure_training.py"
+        )
     if a.photographic_materials:
         selection = json.loads((a.photographic_materials / "index.json").read_text())
         if (
@@ -757,6 +783,10 @@ def main():
         binding["optics_lr_ratio"] = a.optics_lr_ratio
     if a.paired_optics:
         binding["paired_optics"] = True
+        if a.shared_psf:
+            binding["shared_psf"] = (
+                "identical detector codes, distinct calibrated PSFs and integrated targets"
+            )
         if a.shaded_optics:
             binding["shaded_optics"] = True
         for name in (
@@ -771,6 +801,8 @@ def main():
         binding["sources"]["spectral_ca.py"] = sha(model_source / "spectral_ca.py")
     if a.teacher_risk:
         binding["teacher_risk"] = True
+        if a.block_color_risk:
+            binding["block_color_risk"] = "32-pixel reference-site color projection"
         if a.noise_floor_risk:
             binding["teacher_noise_floor"] = "variance of local constant CFA patch"
         binding["sources"]["training_photo_risk.py"] = sha(source / "training_photo_risk.py")
@@ -972,6 +1004,7 @@ def main():
                     paired_optics=a.paired_optics,
                     independent_occlusions=a.independent_occlusions,
                     shaded_optics=a.shaded_optics,
+                    shared_psf=a.shared_psf,
                     continuous_noise=a.continuous_noise,
                     phase_exposures=a.phase_exposures,
                 )
@@ -1001,6 +1034,7 @@ def main():
                 color_interventions=a.color_interventions,
                 teacher_risk=a.teacher_risk,
                 noise_floor_risk=a.noise_floor_risk,
+                block_color_risk=a.block_color_risk,
                 repeat_variance=a.repeat_variance,
                 calibrated_teacher_psf=a.calibrated_teacher_psf,
                 domain_step=slot,

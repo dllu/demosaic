@@ -112,7 +112,31 @@ def local_mean_variance(batch, width, *, display):
     return propagated * slope.square()
 
 
-def relative_reconstruction_risk(z, teacher, batch, *, noise_floor=False):
+def block_color_energy(residual, mask, width=32):
+    """Squared native errors plus the energy of broad color errors at valid reference sites."""
+
+    def pool(x):
+        return F.avg_pool2d(x, width, width // 2)
+
+    if mask is None:
+        means = pool(residual)
+        density = torch.ones_like(means)
+        energy = pool(residual.square())
+    else:
+        density = pool(mask.float())
+        observed = torch.where(mask.bool(), residual, 0)
+        means = pool(observed) / density.clamp_min(1 / width**2)
+        energy = pool(observed.square())
+    mass = density.sum(1, keepdim=True)
+    neutral = (means * density).sum(1, keepdim=True) / mass.clamp_min(1 / width**2)
+    # The block projection is fitted separately for each reference CFA color.
+    # A common brightness error and a persistent color cast both consume energy.
+    # Alternating errors with zero block mean retain their original penalty.
+    broad = density * (means.square() + (means - neutral).square())
+    return (energy + 2 * broad).mean(1, keepdim=True), density.mean(1, keepdim=True)
+
+
+def relative_reconstruction_risk(z, teacher, batch, *, noise_floor=False, block_color=False):
     """Upweight regions where the teacher has lower error against the same target."""
     with torch.autocast(z.device.type, enabled=False):
         rgb = signed_gat(z, batch["shot"], batch["read"], inverse=True)
@@ -127,22 +151,27 @@ def relative_reconstruction_risk(z, teacher, batch, *, noise_floor=False):
         losses = []
         for domain, (value, reference, target, mask) in enumerate(domains):
             cut = (..., slice(8, -8), slice(8, -8))
-            error = torch.cat([(x - target)[cut].square() for x in (value, reference)], dim=1)
-            if mask is not None:
-                error = error * mask[cut].repeat(1, 2, 1, 1)
-                density = F.avg_pool2d(mask[cut].float().mean(1, keepdim=True), 24, 16)
+            if block_color and domain == 0:
+                width = 32
+                valid = None if mask is None else mask[cut]
+                student, density = block_color_energy((value - target)[cut], valid, width)
+                mentor, _ = block_color_energy((reference - target)[cut], valid, width)
             else:
-                density = 1
-            # All RGB truth is valid on simulated exposures. A measured camera
-            # pair supervises only the registered CFA sites with a reference.
-            mse = F.avg_pool2d(error, 24, 16)
-            student, mentor = (v.mean(1, keepdim=True) for v in mse.chunk(2, 1))
+                width = 24
+                error = torch.cat([(x - target)[cut].square() for x in (value, reference)], dim=1)
+                if mask is not None:
+                    error = error * mask[cut].repeat(1, 2, 1, 1)
+                    density = F.avg_pool2d(mask[cut].float().mean(1, keepdim=True), width, 16)
+                else:
+                    density = 1
+                mse = F.avg_pool2d(error, width, 16)
+                student, mentor = (v.mean(1, keepdim=True) for v in mse.chunk(2, 1))
             floor = (2 / 65535) ** 2 * density + 1e-12
             if noise_floor:
-                variance = local_mean_variance(batch, 24, display=domain == 1)[cut]
+                variance = local_mean_variance(batch, width, display=domain == 1)[cut]
                 if mask is not None:
                     variance = variance * mask[cut]
-                floor = floor + F.avg_pool2d(variance.mean(1, keepdim=True), 24, 16)
+                floor = floor + F.avg_pool2d(variance.mean(1, keepdim=True), width, 16)
             excess = torch.log((student + floor) / (mentor + floor))
             risk = F.softplus(excess + 0.15, beta=2)
             if mask is None:
