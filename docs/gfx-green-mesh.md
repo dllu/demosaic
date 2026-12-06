@@ -1,5 +1,7 @@
 # Fine green fence beside the red train
 
+The photographic and noise-covariance fits recover 27.6% and 27.7% of the nominal left cab’s faint direction. Their right crossings hold more contrast. The 24k camera and optical-teacher trajectories reach 23.8% and 23.3% on the same left diagonal. [Both ISOs, camera JPEGs and measured wire response](comparisons/unified-frame/photographic-transfer.md) · [24k native comparisons](comparisons/unified-frame/optical-teacher-controls.md)
+
 The three-window spectral test raised the nominal weak left response to 31.8%, with a 0.48-point increase in mean leakage on interrupted simulated wires. [Native comparison of both cab crops and priors](comparisons/unified-frame/material-partition.md#three-spectral-windows-on-the-same-raw-exposure)
 
 The matched internal-threshold fits retain 26.5% and 26.6% of the weak nominal left diagonal, compared with 29.0% for their parent. Both right crossings soften at either noise setting. [Both profiles, native images and independent references](comparisons/unified-frame/cfa-and-photographic-readouts.md#can-internal-activation-thresholds-separate-noise-from-detail)

@@ -67,3 +67,17 @@ The same 16k checkpoint gains +0.0205 dB on average over 427 photos, seven noise
 | Higher decoder rate 12k | +0.142 | −0.075 | −0.058 | −0.032 | −0.027 | −0.220 | −0.046 |
 
 The 16k model's mean advantage was +0.028 dB in the quartile with the fewest bright pixels and +0.008 dB in the quartile with the most. Ranking the same photos by fine luminance contrast gave +0.024, +0.010, +0.019 and +0.029 dB. For these descriptive groupings, brightness and spatial contrast are measured on the ADC-only reference after the recorded camera matrix and white balance. No training samples or weights were selected from these comparisons. [Hash-bound grouping and scoring programs](../../results/unified-repeat-targets/primary-attribution-source.tar.xz)
+
+## Circular-pupil decoder on six independent readings
+
+The circular-pupil decoder and Quality each reconstructed six independent Bayer readings from 512 held-out photographs at each noise level. The historical metric uses a reference-white-limited target. The physical metric uses the integrated radiance before reference white. The third convention applies the same bounded transform to both predictions and the target. The repeat score measures variation across the six estimates. All differences below are in dB relative to Quality.
+
+| Metric and domain | Low gain | Middle gain | High gain |
+| --- | ---: | ---: | ---: |
+| Historical reference white, total | -0.198 [-0.287, -0.113] | -0.253 [-0.339, -0.171] | -0.246 [-0.324, -0.175] |
+| Physical radiance, total | +0.330 [+0.183, +0.479] | +0.207 [+0.077, +0.336] | +0.158 [+0.047, +0.269] |
+| Physical radiance, repeat only | -0.248 [-0.411, -0.078] | -0.251 [-0.347, -0.151] | -0.260 [-0.322, -0.198] |
+| Common bounded rendering, total | +0.099 [+0.055, +0.146] | +0.029 [+0.004, +0.053] | -0.002 [-0.019, +0.015] |
+| Common bounded rendering, repeat only | -0.050 [-0.167, +0.068] | -0.171 [-0.227, -0.116] | -0.165 [-0.189, -0.141] |
+
+Brackets give 95% source-paired intervals for individual comparisons. The physically defined total improves at all three noise levels. The fluctuations between individual reconstructions are larger at all three. This distinction matters for dark surfaces with weak texture. [Physical and bounded totals, repeat variance and individual crops](../../results/circular-pupil-576/target-domains.json) · [Exact companion reference-white replay](../../results/circular-pupil-576/physical-reference-white.json.gz) · [Native sky, mesh and exact targets](shared-decoder.md#training-the-decoder-on-circular-pupil-images)

@@ -72,3 +72,7 @@ The nominal cab ratios are 49.6% / 29.0% left and 58.8% / 49.8% right. The stati
 ![Handorf façade at native scale](../../results/circular-pupil-576/fixed-triplet-2.png)
 
 Both rooftop and façade comparisons preserve the same +3 EV display and native 128 × 128 sensor window. Their photographic exact targets contain finer roof facets and masonry than either decoder. [Coordinates, exposure, camera conditioning and hashes](../../results/circular-pupil-576/fixed-triplets.json)
+
+## Physical sensor radiance and repeat noise
+
+On 512 independent photographs with six RAW readings per noise level the circular-pupil decoder gains +0.330 / +0.207 / +0.158 dB against Quality in total physical-radiance SNR. Its repeat-only differences are -0.248 / -0.251 / -0.260 dB. The gains in squared error include improved agreement of the mean reconstruction with the physical target. [Paired intervals, common bounded rendering and both reference-white receipts](repeat-targets.md#circular-pupil-decoder-on-six-independent-readings)

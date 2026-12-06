@@ -1,5 +1,7 @@
 # GFX100S qualitative comparisons
 
+The photographic and covariance fits retain a visually smooth sky in DSCF3879. Dark depressions at the chain-link crossings persist. The independent flat and strand-ending tests distinguish these models even where this sky looks similar. [Photograph-trained models, both station scenes and quantitative controls](comparisons/unified-frame/photographic-transfer.md) · [24k camera and optical-teacher comparisons](comparisons/unified-frame/optical-teacher-controls.md)
+
 The three-window spectral test retained identical overcast-sky display values. The platform fence still has dark dimpled openings. [Native platform and exact-target comparisons](comparisons/unified-frame/material-partition.md#three-spectral-windows-on-the-same-raw-exposure)
 
 Both internal-threshold fits retain smooth overcast sky and the existing dark pits in the chain-link fence. Fine leaves remain softer than the ISO 100 capture. [Both profiles, native images and independent references](comparisons/unified-frame/cfa-and-photographic-readouts.md#can-internal-activation-thresholds-separate-noise-from-detail)
