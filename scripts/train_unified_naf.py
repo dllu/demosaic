@@ -81,6 +81,7 @@ def loss_for(
     block_color_risk=False,
     repeat_variance=False,
     calibrated_teacher_psf=False,
+    physical_radiance_risk=False,
     domain_step=None,
 ):
     slot = i if domain_step is None else domain_step
@@ -184,6 +185,10 @@ def loss_for(
                     loss += 2 * material_shape_risk(z, b)
         if cycle == "flat":
             loss = loss + 1.25 * flat_chroma(z, b)
+    if physical_radiance_risk and b["domain"] in ("paired", "native", "photo"):
+        from physical_radiance_training import camera_mean_loss
+
+        loss += camera_mean_loss(z, b)
     distill = cycle in ("paired", "photo", "optical", "factorial") and i % 3 == 0
     compare = teacher_risk and cycle in ("paired", "photo", "camera", "optical")
     if b.get("shared_psf"):
@@ -550,7 +555,19 @@ def main():
         action="store_true",
         help="Give the ordinary and physics microbatches equal norm in Adam's metric",
     )
+    ap.add_argument(
+        "--decoder-hint",
+        action="store_true",
+        help="Distill spatial detail and calibrated optical response inside the existing decoder",
+    )
+    ap.add_argument(
+        "--physical-radiance-risk",
+        action="store_true",
+        help="Estimate mean linear radiance with calibrated shot/read curvature",
+    )
     a = ap.parse_args()
+    if a.decoder_hint and not (a.frame_optical_teacher and a.teacher_risk and (a.packed or a.warm_camera or a.warm_frame)):
+        ap.error("--decoder-hint requires a half-resolution decoder, teacher risk and the calibrated frame teacher")
     if a.repeat_variance and not (a.teacher_risk and a.repeat_photo_risk):
         ap.error("--repeat-variance requires --teacher-risk and --repeat-photo-risk")
     if a.differential_photos and (
@@ -793,6 +810,11 @@ def main():
         from demosaic.restore import load_mode
 
         mentors["frame"] = load_mode("unified", parent, sha(parent))[0].eval().requires_grad_(False)
+    step_loss = loss_for
+    if a.decoder_hint:
+        from decoder_hint_training import distilled_loss
+
+        step_loss = distilled_loss(loss_for, net, mentors)
     context = teacher_backbone(mentors["quality"])
     output_width = context.backbone.config.hidden_sizes[1]
     head = torch.nn.Conv2d(512 if a.warm_frame or a.warm_camera else 384, output_width, 1).cuda()
@@ -975,6 +997,12 @@ def main():
     if a.projected_distillation:
         binding["projected_distillation"] = "8px masked mean-color and detail GAT projections"
         binding["sources"]["projected_distillation.py"] = sha(source / "projected_distillation.py")
+    if a.physical_radiance_risk:
+        binding["physical_radiance_risk"] = "proper signed radiance score, observed within-phase variance"
+        binding["sources"]["physical_radiance_training.py"] = sha(source / "physical_radiance_training.py")
+    if a.decoder_hint:
+        binding["decoder_hint"] = "half-resolution detail and shared-PSF response, spatially cross-fitted"
+        binding["sources"]["decoder_hint_training.py"] = sha(source / "decoder_hint_training.py")
     if a.teacher_risk:
         binding["teacher_risk"] = True
         if a.block_color_risk:
@@ -1230,7 +1258,7 @@ def main():
                         bracket=a.exposure_brackets and (slot // len(SCHEDULE)) % 4 == 2,
                         paired_read=a.paired_read and (slot // len(SCHEDULE)) % 8 in (0, 1),
                     )
-            loss = loss_for(
+            loss = step_loss(
                 net,
                 head,
                 mentors,
@@ -1251,6 +1279,7 @@ def main():
                 block_color_risk=a.block_color_risk,
                 repeat_variance=a.repeat_variance,
                 calibrated_teacher_psf=a.calibrated_teacher_psf,
+                physical_radiance_risk=a.physical_radiance_risk,
                 domain_step=slot,
             )
             if a.balance_tasks:

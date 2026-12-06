@@ -137,3 +137,9 @@ The first 96-pixel crop shows fine speckles and two stems across a leaf. The sec
 
 ![Native leaf with a noisy Bayer preview, all calibrated reconstructions and exact target](../../results/unified-optical-response/continuation-target-0.png)
 ![Native relief with a noisy Bayer preview, all calibrated reconstructions and exact target](../../results/unified-optical-response/continuation-target-24.png)
+
+
+At 12k updates the joint optical model gains 0.664 dB [0.411, 0.929] over the original 8k camera decoder on the same 32 calibrated sharp targets. The median flat response is 10.22 DN16. Its calibrated plaque width is 3.17 px with 0.105 px midpoint spread, 1.32% dark undershoot, 2.86% bright overshoot and zero measured reversal. With the internal PSF estimate the same rows give 3.85 px, 0.105 px and 1.38% bright overshoot. The 12k lettering and the shield are clearer than the original 8k decoder; V7 preserves more edge definition and the camera JPEG shows stronger relief. [Checkpoint, calibration and raw measurements](../../results/unified-optical-response/joint-12000/continuation-optical.json) · [Native plaque, lettering and shield](../../results/unified-optical-response/joint-12000/continuation-plaque-detail.png)
+
+![Noisy observation, models and exact integrated leaf target, including the 12k joint optical model](../../results/unified-optical-response/joint-12000/continuation-target-0.png)
+![Noisy observation, models and exact integrated relief target, including the 12k joint optical model](../../results/unified-optical-response/joint-12000/continuation-target-24.png)
