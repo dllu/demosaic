@@ -16,6 +16,8 @@ The optional full-sensor lens fit sharpens the packaged unified model’s median
 
 An experimental pre-backbone input improves supplied-CA photo PSNR by 0.265 dB at identical paired-model weights. Native cab contrast is unchanged and the plaque remains soft. [Held-out optics and clipped lamp comparison](comparisons/unified-frame/signed-interpolation.md)
 
+Camera-source sampling reaches 37.244 dB on 427 photos at 8k, with 53.567 dB on unseen cameras and 27% contrast on the weaker nominal left wire. At matched 6k, training with photographed materials and green-guided rectification improves optical PSNR by 0.28 dB. [Matched checkpoints and native comparisons](comparisons/unified-frame/source-sampling.md)
+
 At 8k updates paired optics reaches 37.242 dB on 427 photos, within 0.005 dB of Quality. Its weaker nominal left cab direction falls from 37% at 2k to 29%. A separately trained optical encoder reaches 54.421 dB on known cameras and 53.626 dB on unseen cameras. [Photo, camera and native comparisons](comparisons/unified-frame/camera-trajectory.md)
 
 Accounting for the electronic read pedestal raises unseen-camera CFA PSNR from 53.456 to 53.765 dB at identical 8k weights. Quality scores 53.978 dB. Training with independent electronic noise recovers 1.121 dB on a second set of 48 high-read photographs. Its 8k weights recover only 3.7% of the true change when the same Bayer exposure is given two compatible PSFs. [Photographic response and native crops](comparisons/unified-frame/photographic-response.md) [Electronic read noise and native crops](comparisons/unified-frame/electronic-read-noise.md)
