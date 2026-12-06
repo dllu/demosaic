@@ -136,7 +136,7 @@ def main():
                 "torch": torch.__version__,
                 "trt": trt.__version__,
                 "device": torch.cuda.get_device_name(),
-            "trunk_sources": native_trunk_sources(model),
+                "trunk_sources": native_trunk_sources(model),
                 "patch_engines": bindings,
                 **(next(iter(bindings.values())) if len(bindings) == 1 else {}),
                 "benchmark_sha256": digest(__file__),

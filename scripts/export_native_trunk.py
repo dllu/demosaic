@@ -11,6 +11,7 @@ import torch
 from benchmark_sensor_backbones import ROOT, WEIGHTS, digest, initialize
 from safetensors import safe_open
 
+from demosaic.backbones.native_nafnet import LocalMean
 from demosaic.naf_engine import native_trunk_sources
 from demosaic.unified_inference import load_unified
 
@@ -22,7 +23,9 @@ def graph_path(family, height, width, checkpoint_sha=None):
         directory /= checkpoint_sha
         sources = {
             **native_trunk_sources(),
-            "native_warm": digest(Path(__file__).resolve().parents[1] / "src/demosaic/backbones/native_warm.py"),
+            "native_warm": digest(
+                Path(__file__).resolve().parents[1] / "src/demosaic/backbones/native_warm.py"
+            ),
             "exporter": digest(__file__),
             "torch": str(torch.__version__),
         }
@@ -39,6 +42,39 @@ def model_for_export(family, checkpoint, device):
             raise ValueError("Checkpoint and requested backbone differ")
     sha = digest(checkpoint)
     return load_unified(checkpoint, sha, device=device)[0], sha
+
+
+class _TrailingAveragePool(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, x, kh, kw, pad_h, pad_w):
+        return torch.nn.functional.avg_pool2d(x, (kh, kw), ceil_mode=True, count_include_pad=False)
+
+    @staticmethod
+    def symbolic(graph, x, kh, kw, pad_h, pad_w):
+        return graph.op(
+            "AveragePool",
+            x,
+            kernel_shape_i=[kh, kw],
+            strides_i=[kh, kw],
+            pads_i=[0, 0, pad_h, pad_w],
+            count_include_pad_i=0,
+            ceil_mode_i=0,
+        )
+
+
+class StaticLocalMean(LocalMean):
+    def forward(self, x):
+        # Express the last partial window explicitly so its divisor is the valid area.
+        h, w = map(int, x.shape[-2:])
+        kh, kw = min(h, self.window), min(w, self.window)
+        return _TrailingAveragePool.apply(x, kh, kw, -h % kh, -w % kw)
+
+
+def prepare_static_onnx(trunk):
+    for name, layer in list(trunk.named_modules()):
+        if isinstance(layer, LocalMean):
+            trunk.set_submodule(name, StaticLocalMean(layer.window))
+    torch.onnx.register_custom_op_symbolic("aten::asinh", lambda graph, x: graph.op("Asinh", x), 18)
 
 
 def main():
@@ -61,6 +97,7 @@ def main():
     model, checkpoint_sha = model_for_export(args.family, args.checkpoint, "cpu")
     # FP32 measurement embed / RGB projection sit outside this engine.
     trunk = copy.deepcopy(model.backbone).eval().half()
+    prepare_static_onnx(trunk)
     channels = model.stem.out_channels
     path = graph_path(args.family, args.size, width, checkpoint_sha)
     path.parent.mkdir(parents=True, exist_ok=True)

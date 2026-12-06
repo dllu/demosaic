@@ -400,6 +400,10 @@ RUNS = {
 }
 CHECKS = (50, 150, 500, *range(2000, 80001, 2000))
 PREVIEWS = Path("docs/results/v11-backbone-gate0")
+PAIRED_PILOTS = {
+    "hybrid-depth": ("nafx-warm", "nafx-two"),
+    "naf-range": ("nafnet-warm", "nafnet-asinh"),
+}
 
 
 def progress(name):
@@ -459,8 +463,32 @@ def review(name, step, ck):
         panel = PREVIEWS / f"{name}-{step:06d}"
         if not (panel / "calibrated-plaque.json").exists():
             run(["scripts/replay_native_backbone_plaque.py", ck, panel], ROOT / "plaque.log")
-    if step in (10000, 80000) or (step == 2000 and RUNS[name][2] == 2000):
+    if step in (10000, 80000) or (
+        step == 2000 and any(name in pair for pair in PAIRED_PILOTS.values())
+    ):
         evaluate_panel(name, step, ck)
+        if step == 2000:
+            for pair in PAIRED_PILOTS.values():
+                if name not in pair:
+                    continue
+                labels = [f"native-{member}-{step:06d}" for member in pair]
+                roots = [Path("docs/results") / label for label in labels]
+                comparison = roots[1] / "matched-optimizer.json"
+                if (
+                    all((path / "primary.json").exists() for path in roots)
+                    and not comparison.exists()
+                ):
+                    run(
+                        [
+                            "scripts/report_spectral_quality.py",
+                            comparison,
+                            *labels,
+                            "--independent-donor",
+                            DONORS[RUNS[name][0]],
+                        ],
+                        ROOT / name / "preview.log",
+                        gpu_required=False,
+                    )
     if name in ("nafx", "nafx-warm", "nafx-two") and step in (500, 10000, 80000):
         benchmark_ema(name, step, ck, PREVIEWS)
     originals = ("xrestormer", "nafnet", "nafx")
@@ -476,10 +504,7 @@ def review(name, step, ck):
         if step in (150, 500, 2000):
             review_fences(originals, step, PREVIEWS / f"ochanomizu-{step:06d}")
     if step in (150, 500):
-        for label, pair in (
-            ("hybrid-depth", ("nafx-warm", "nafx-two")),
-            ("naf-range", ("nafnet-warm", "nafnet-asinh")),
-        ):
+        for label, pair in PAIRED_PILOTS.items():
             if name in pair and all((ROOT / f / out.name).is_file() for f in pair):
                 review_fences(pair, step, PREVIEWS / f"ochanomizu-{label}-{step:06d}")
 

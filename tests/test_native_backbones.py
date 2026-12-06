@@ -202,3 +202,29 @@ def test_second_hybrid_blocks_start_as_identity_and_can_learn():
     sums = {name: sum(group_lr(name, s, 1e-4, 750) for s in range(1, 501)) for name in groups}
     assert sums["trunk"] == pytest.approx(0.0167)
     assert sums["rgb"] > 20 * sums["trunk"] and sums["adapter"] > 8 * sums["trunk"]
+
+
+def test_static_export_handles_asinh_and_windows_larger_than_one_axis(tmp_path):
+    onnx = pytest.importorskip("onnx")
+    from export_native_trunk import prepare_static_onnx
+    from onnx.reference import ReferenceEvaluator
+
+    from demosaic.backbones.native_nafnet import LocalMean
+
+    class Tail(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.pool = LocalMean(16)
+
+        def forward(self, x):
+            return self.pool(x).asinh()
+
+    tail = Tail()
+    x = torch.linspace(-32, 48, 12 * 20).view(1, 1, 12, 20)
+    expected = tail(x)
+    prepare_static_onnx(tail)
+    graph = tmp_path / "naf-tail.onnx"
+    torch.onnx.export(tail, x, graph, input_names=["features"], opset_version=18, dynamo=False)
+    onnx.checker.check_model(str(graph))
+    result = ReferenceEvaluator(str(graph)).run(None, {"features": x.numpy()})[0]
+    torch.testing.assert_close(torch.from_numpy(result), expected)

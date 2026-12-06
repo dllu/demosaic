@@ -84,7 +84,7 @@ def quality_scores():
     return scores, digest(publication)
 
 
-def plot(checkpoints, anchor, destination):
+def plot(checkpoints, starts, destination):
     import matplotlib
 
     matplotlib.use("Agg")
@@ -103,13 +103,13 @@ def plot(checkpoints, anchor, destination):
             rows = sorted(
                 (r for r in checkpoints if r["family"] == family), key=lambda r: r["step"]
             )
-            if not rows:
+            if not rows and family not in starts:
                 continue
             x = [r[field] / scale for r in rows]
             y = [r["summary"]["ordinary"]["candidate"] for r in rows]
-            if anchor is not None and family in ("xrestormer", "nafx", "nafnet"):
+            if family in starts:
                 x.insert(0, 0)
-                y.insert(0, anchor["summary"]["ordinary"]["candidate"])
+                y.insert(0, starts[family]["ordinary_db"])
             ax.plot(x, y, "o-", markersize=3.5, label=title)
         reference = checkpoints[0]["summary"]["ordinary"]
         ax.axhline(
@@ -121,7 +121,8 @@ def plot(checkpoints, anchor, destination):
         ax.set_xlabel(xlabel)
         ax.grid(alpha=0.22)
     axes[0].set_ylabel("sRGB PSNR (dB)")
-    axes[0].legend(frameon=False, fontsize=8)
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="outside lower center", ncols=5, frameon=False, fontsize=8)
     tmp = destination.with_suffix(".tmp")
     fig.savefig(tmp, format="png", dpi=145)
     plt.close(fig)
@@ -141,7 +142,39 @@ def main():
         anchor["canonical"] != INDEX_SHA or anchor["intervention"] != "zero RGB residual head"
     ):
         raise ValueError("Anchor is not the common starting prediction")
+    starts = {}
+    if anchor is not None:
+        for family in ("xrestormer", "nafx", "nafnet"):
+            starts[family] = {
+                "receipt": control.name,
+                "sha256": digest(control),
+                "ordinary_db": anchor["summary"]["ordinary"]["candidate"],
+            }
     for family in LEARNERS:
+        recipe_path = ROOT / family / "recipe.json"
+        if recipe_path.exists():
+            recipe = json.loads(recipe_path.read_text())
+            if "headfit_sha256" in recipe:
+                stem = f"{recipe['family']}-{recipe['naf_tail']}"
+                path = a.output.parent / f"{stem}-calibrated-start.json"
+                if path.exists():
+                    initial = json.loads(path.read_text())
+                    binding = initial["checkpoint"]
+                    if (
+                        binding["step"] != 0
+                        or binding["loaded_sha256"] != recipe["donor"]
+                        or binding["calibration_sha256"] != recipe["headfit_sha256"]
+                        or binding["head_sha256"] != recipe["head_weight_sha256"]
+                        or initial["canonical"] != INDEX_SHA
+                        or initial["intervention"]
+                        != "training-only calibrated RGB residual before optimizer updates"
+                    ):
+                        raise ValueError(f"Different warm initialization for {family}")
+                    starts[family] = {
+                        "receipt": path.name,
+                        "sha256": digest(path),
+                        "ordinary_db": initial["summary"]["ordinary"]["candidate"],
+                    }
         for path in sorted((ROOT / family).glob("preview-*.json")):
             preview = json.loads(path.read_text())
             step = preview["checkpoint"]["step"]
@@ -218,6 +251,7 @@ def main():
                 "quality_publication": quality_receipt,
                 "source": digest(__file__),
                 "zero_head_control_sha256": digest(control) if anchor is not None else None,
+                "optimizer_starts": starts,
                 "checkpoints": results,
             },
             indent=2,
@@ -225,7 +259,7 @@ def main():
         + "\n"
     )
     tmp.replace(a.output)
-    plot(results, anchor, a.output.with_suffix(".png"))
+    plot(results, starts, a.output.with_suffix(".png"))
 
 
 if __name__ == "__main__":

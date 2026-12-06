@@ -41,10 +41,17 @@ def selected_records(records):
 
 
 def main():
+    evaluator_sha = digest(__file__)
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("checkpoint", type=Path)
     p.add_argument("output", type=Path)
     p.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
+    p.add_argument(
+        "--hidden-precision",
+        choices=("fp32", "fp16", "bf16"),
+        default="fp32",
+        help="Evaluate a trained EMA with mixed-precision inference and FP32 scoring",
+    )
     p.add_argument(
         "--rgb-donor",
         choices=("nafnet", "xrestormer", "nafx"),
@@ -59,6 +66,11 @@ def main():
         "--zero-head",
         action="store_true",
         help="Measure the common signed-GAT Malvar starting prediction on the same observations",
+    )
+    p.add_argument(
+        "--without-added-blocks",
+        action="store_true",
+        help="Bypass the six second NAF-X blocks at otherwise identical trained weights",
     )
     a = p.parse_args()
     if digest(CANONICAL) != INDEX_SHA:
@@ -76,6 +88,8 @@ def main():
     intervention = None
     if a.fitted_initialization and not a.rgb_donor:
         p.error("--fitted-initialization requires --rgb-donor")
+    if a.without_added_blocks and (a.rgb_donor or a.zero_head):
+        p.error("--without-added-blocks requires a trained two-block checkpoint on its own")
     if a.rgb_donor:
         if a.zero_head or a.checkpoint.resolve() != (ROOT / WEIGHTS[a.rgb_donor]).resolve():
             p.error("--rgb-donor requires its unmodified upstream checkpoint")
@@ -101,6 +115,17 @@ def main():
             intervention = "training-only calibrated RGB residual before optimizer updates"
     else:
         model, binding, _ = load_unified(a.checkpoint, digest(a.checkpoint), device=a.device)
+    if a.without_added_blocks:
+        if (
+            not isinstance(model, NativeSensorBackbone)
+            or model.family != "nafx"
+            or not getattr(model, "custom_native_trunk", False)
+        ):
+            p.error("--without-added-blocks requires the two-block NAF-X architecture")
+        for stages in (model.backbone.enc, model.backbone.dec):
+            for i in range(3):
+                stages[i][1] = torch.nn.Identity()
+        intervention = "bypass the six second NAF-X blocks at fixed weights"
     if a.zero_head:
         if not isinstance(model, NativeSensorBackbone):
             p.error("The zero-head control requires a native sensor backbone")
@@ -109,6 +134,14 @@ def main():
         if tail.bias is not None:
             torch.nn.init.zeros_(tail.bias)
         intervention = "zero RGB residual head"
+    precision = f"{a.device.upper()} IEEE FP32"
+    if a.hidden_precision != "fp32":
+        if a.device != "cuda" or intervention is not None:
+            p.error("--hidden-precision requires an unmodified trained CUDA checkpoint")
+        dtype = {"fp16": torch.float16, "bf16": torch.bfloat16}[a.hidden_precision]
+        model.forward = torch.autocast("cuda", dtype=dtype)(model.forward)
+        precision = f"CUDA {a.hidden_precision.upper()} hidden trunk, FP32 physics and metrics"
+        intervention = "mixed-precision inference"
     scores = defaultdict(list)
     observations = []
     with torch.inference_mode(), ieee_fp32():
@@ -151,9 +184,9 @@ def main():
         "reference": circular["checkpoint"],
         "canonical": INDEX_SHA,
         "scope": "16-photo learning-curve subset; one acquisition per known/unseen scene",
-        "precision": f"{a.device.upper()} IEEE FP32",
+        "precision": precision,
         "intervention": intervention,
-        "evaluator_sha256": digest(__file__),
+        "evaluator_sha256": evaluator_sha,
         "summary": summary,
         "rows": observations,
     }

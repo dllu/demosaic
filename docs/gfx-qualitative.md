@@ -1,5 +1,7 @@
 # GFX100S qualitative comparisons
 
+At 150 updates, the warm-start NAFNet reduces platform sky high-pass RMS to 65 DN16, versus 267 for warm NAF-X and 2.2 for circular-pupil. The matched native board includes the building, foliage and chain-link fence. [Warm-start platform review](comparisons/unified-frame/native-optimizer.md#nafnet-and-naf-x-at-150-updates)
+
 At 150 updates, the three local native backbones show colored noise in the platform sky, fence and foliage. Circular-pupil produces the cleaner standing comparison. [Native station board and training progress](comparisons/unified-frame/native-backbones.md#ochanomizu-at-150-updates)
 
 The 6,000-update crossed Bayer decoder keeps the overcast sky smooth and leaves dark points inside the platform fence. Distilling narrower channels sharpens the plaque but introduces chroma mottling on the exact Handorf façade. The fixed rank-four transfer retains a smooth sky and dark points inside the station fence. The two local conditioning fits make only small changes to the station and sky. [Native station, plaque, other cameras and exact targets](comparisons/unified-frame/single-decoder-comparison.md) · [Exposure and green conditioning](comparisons/unified-frame/local-green-conditioning.md)

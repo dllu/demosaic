@@ -1,0 +1,48 @@
+{
+  "fixed_sha256": "d7b04b8834c587b10bcff244be13eb49ed41c0c097e75794b57e893bb2ed7369",
+  "case": "platform/station-fit/overcast-sky",
+  "units": "Normalized camera-linear sensor RGB times 65535, prior to display exposure or color conversion.",
+  "method": "Subtract a per-channel Gaussian filter with pixel sigma 6 and reflect boundary. Fit each periodic RGB phase mean on one 80-row half and subtract its prediction on the other half. Average squared test error over both halves. The fraction is 1 - test MSE / high-pass mean square. Negative values mean the tested phase template did not transfer.",
+  "results": {
+    "Quality": {
+      "checkpoint": "9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09",
+      "sensor_chw_sha256": "f6c30f7f3f4d2e4e61fb4508b561813ede832f1611270cac4eda8a81e3c6e3ea",
+      "highpass_rms_dn16": 0.3308226337186899,
+      "phase_explained_fraction": {
+        "2": -0.14152297240645528,
+        "4": -0.1387469259937617,
+        "8": -0.12697797140235823
+      }
+    },
+    "Circular-pupil": {
+      "checkpoint": "037b600b2847bffae3ef5df0df3bc12f2a4eb6b3d67ddc0a246b2f5873c6ba4b",
+      "sensor_chw_sha256": "64e2034ac50c1dcafdc12d531fccd7a6dead5e65dd47bbaa621b9e933eee71e2",
+      "highpass_rms_dn16": 2.1680377105403155,
+      "phase_explained_fraction": {
+        "2": 0.002900068729377425,
+        "4": 0.006491983868080586,
+        "8": 0.007861061138952241
+      }
+    },
+    "NAF-X warm": {
+      "checkpoint": "efb55e4fa1cf8eccb015bf62dd0a2d5b0981ddf2cb701ed68f10e5ff58235bef",
+      "sensor_chw_sha256": "eef28f5a787c01c1a5d318a19c3a9dec1dcfa1fbfe9443e5dfed73ef5c950db0",
+      "highpass_rms_dn16": 266.7612392283458,
+      "phase_explained_fraction": {
+        "2": 0.00012038227705235549,
+        "4": -0.000440885227448895,
+        "8": -0.0029377255922136136
+      }
+    },
+    "NAFNet warm": {
+      "checkpoint": "e781689dc7b889fd071b4b014bd387a4e4e4491feaf96928957fe1accab53d8a",
+      "sensor_chw_sha256": "e106201ab0ef154f73ea0383150233471aa28e68ae292e5c33db63ab5b31dc69",
+      "highpass_rms_dn16": 64.97106295517288,
+      "phase_explained_fraction": {
+        "2": 0.001942460134186752,
+        "4": 0.001590418749682243,
+        "8": -0.0003864505375805738
+      }
+    }
+  }
+}

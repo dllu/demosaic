@@ -1,5 +1,7 @@
 # Fine green fence beside the red train
 
+At 150 updates, the revised NAFNet denoises the ISO 6400 cab more strongly and leaves only 11% and 16% of the two left wire contrasts. The revised NAF-X retains 57% and 60% with conspicuous chroma noise. [Native warm-start comparison with both JPEGs](comparisons/unified-frame/native-optimizer.md#nafnet-and-naf-x-at-150-updates)
+
 At 150 updates, the local X-Restormer, NAFNet and NAF-X runs retain over half of the nominal cab-wire signal, while color noise still obscures the crossings. Both noise profiles and both camera JPEGs are shown. [Native cab boards and contrast](comparisons/unified-frame/native-backbones.md#ochanomizu-at-150-updates)
 
 The crossed Bayer and narrow decoders retain 22.4% and 21.3% of the weak nominal left cab diagonal. Exposure conditioning reaches 29.8% and a local two-green measurement reaches 29.5%, versus 29.0% for their circular-pupil parent. The fixed rank-four transfer reaches 23.8% on that same diagonal. All five retain more wire texture than Quality. [Left and right, both camera JPEGs and noise profiles](comparisons/unified-frame/single-decoder-comparison.md) · [Local green conditioning and continued texture at crossings](comparisons/unified-frame/local-green-conditioning.md)

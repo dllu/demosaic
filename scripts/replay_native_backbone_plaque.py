@@ -45,8 +45,13 @@ def main():
     if policy != reference["policy"] or list(case["sensor_xywh"]) != reference["sensor_roi"]:
         raise ValueError("Deployment policy or native crop differs from circular-pupil")
     with safe_open(a.checkpoint, framework="pt") as handle:
-        family = handle.metadata()["backbone"]
-    label = f"{family} · {state['step']:,} updates"
+        attributes = handle.metadata()
+    name = attributes["backbone"]
+    recipe_path = a.checkpoint.parent / "recipe.json"
+    if recipe_path.exists():
+        recipe = json.loads(checked(recipe_path, attributes["recipe"]).read_text())
+        name = recipe.get("run_name", name)
+    label = f"{name} · {state['step']:,} updates · {binding[:8]}"
     prior = case["joint_ca"]
     model.optical_sigma = prior["blur"]["sigma_rgb_px"]
     model.saturation_cutoff = detector_cutoffs(metadata)
@@ -130,6 +135,7 @@ def main():
     )
     record = {
         "checkpoint": binding,
+        "learner": name,
         "step": state["step"],
         "reference": sha(refpath),
         "fixed_prior_receipt": sha(fixed),
