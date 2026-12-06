@@ -353,7 +353,7 @@ def restore(args):
             metadata["blur"] = {"source": "explicit", "sigma_rgb_px": explicit}
         else:
             model.optical_sigma, metadata["blur"] = camera_blur(args.input, camera=meta is not None)
-        if getattr(model, "sensor_frame_geometry", False):
+        if getattr(model, "calibrated_detector", False) or getattr(model, "sensor_frame_geometry", False):
             from .unified_inference import detector_cutoffs
             cutoffs = detector_cutoffs(meta, black=args.black, white=args.white)
             model.saturation_cutoff = cutoffs

@@ -18,6 +18,7 @@ def main():
     )
     parser.add_argument("--spectral", help="Calibrated spectral measurement run label")
     parser.add_argument("--previous-spectral", help="Matched spectral parent run label")
+    parser.add_argument("--reference-label", default="Spectral parent")
     parser.add_argument("--candidate-label", default="Spectral CA")
     args = parser.parse_args()
     output = args.output
@@ -33,7 +34,7 @@ def main():
     if args.direct:
         runs["Direct CA"] = CACHE / "runs" / args.direct
     if args.previous_spectral:
-        runs["Spectral parent"] = CACHE / "runs" / args.previous_spectral
+        runs[args.reference_label] = CACHE / "runs" / args.previous_spectral
     if args.spectral:
         runs[args.candidate_label] = CACHE / "runs" / args.spectral
     receipts = {name: load_json(path / "receipt.json") for name, path in runs.items()}

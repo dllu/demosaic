@@ -293,8 +293,11 @@ def run(registry, paths, refs, args, output):
             files += ("detector_prox.py",)
         if getattr(model, "noise_anchor", None) is not None:
             files += ("noise_anchor.py",)
+        if type(model).__name__ == "NativeSensorBackbone":
+            files += ("unified_backbone.py", "backbones/restormer.py", "backbones/native_nafnet.py",
+                      "unified_radiometry.py", "unified_frame.py", "noiseless_optics.py", "cfa.py")
         if type(model).__name__ == "CameraStemGAT":
-            files += ("unified_camera_stem.py", "native_spectrum.py")
+            files += ("unified_camera_stem.py", "native_spectrum.py", "unified_radiometry.py")
         if type(model).__name__ == "NativeFrameGAT":
             files += ("unified_native_frame.py", "native_spectrum.py")
         if type(model).__name__ == "PackedSensorNAF":
@@ -349,7 +352,7 @@ def run(registry, paths, refs, args, output):
         raw, colors, wb, matrix, detector = observation(
             scene, paths[scene["input"]], with_metadata=True
         )
-        if getattr(model, "sensor_frame_geometry", False):
+        if getattr(model, "calibrated_detector", False) or getattr(model, "sensor_frame_geometry", False):
             from demosaic.unified_inference import detector_cutoffs
 
             cutoffs = detector_cutoffs(detector)
@@ -383,7 +386,7 @@ def run(registry, paths, refs, args, output):
                 model.optical_sigma, calibration["blur"] = camera_blur(
                     sensor_path, camera=sensor_path.suffix.lower() in (".raf", ".dng", ".arw")
                 )
-                if getattr(model, "sensor_frame_geometry", False):
+                if getattr(model, "calibrated_detector", False) or getattr(model, "sensor_frame_geometry", False):
                     calibration["saturation_cutoffs_per_phase"] = model.saturation_cutoff
                 optics = {"lens_profile": field}
             if direct or spectral:

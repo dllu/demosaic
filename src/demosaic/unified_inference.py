@@ -13,6 +13,17 @@ from safetensors.torch import load_file
 from .unified_gat import UnifiedGAT
 
 
+UNIFIED_ARCHITECTURES = (
+    "NativeSensorBackbone",
+    "UnifiedPhysicsGAT",
+    "FrameUnifiedGAT",
+    "NativeFrameGAT",
+    "CameraStemGAT",
+    "SensorNAF",
+    "PackedSensorNAF",
+)
+
+
 def _fitted_stage_weights(metadata):
     if metadata.get("weights") != "EMA with fitted stage mixture":
         return False
@@ -60,14 +71,7 @@ def load_unified(path, expected_sha256, device=None):
         and metadata.get("weights") == "EMA donor initialization"
         and metadata.get("step") == "0"
     )
-    if metadata.get("architecture") not in (
-        "UnifiedPhysicsGAT",
-        "FrameUnifiedGAT",
-        "NativeFrameGAT",
-        "CameraStemGAT",
-        "SensorNAF",
-        "PackedSensorNAF",
-    ) or not (
+    if metadata.get("architecture") not in UNIFIED_ARCHITECTURES or not (
         metadata.get("weights") == "EMA"
         or fitted_head
         or donor_initialization
@@ -75,9 +79,20 @@ def load_unified(path, expected_sha256, device=None):
     ):
         raise ValueError("Expected a standalone UnifiedGAT EMA checkpoint")
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
-    if metadata.get("donor") != "9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09":
+    if metadata["architecture"] == "NativeSensorBackbone":
+        from .unified_backbone import DONORS, NativeSensorBackbone
+
+        family = metadata.get("backbone")
+        if family not in DONORS or metadata.get("donor") != DONORS[family]:
+            raise ValueError("Unexpected native sensor backbone donor binding")
+        if not {"sensor_radiometry", "electron_anchors"} <= metadata.keys():
+            raise ValueError("Missing native backbone exposure calibration")
+        model = NativeSensorBackbone(family)
+    elif (
+        metadata.get("donor") != "9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09"
+    ):
         raise ValueError("Unexpected unified teacher binding")
-    if metadata["architecture"] == "CameraStemGAT":
+    elif metadata["architecture"] == "CameraStemGAT":
         from .unified_camera_stem import CameraStemGAT
 
         model = CameraStemGAT()
@@ -203,7 +218,7 @@ def load_unified(path, expected_sha256, device=None):
             raise ValueError("Native PSF conditioning requires a positive camera-stem strength")
         model.native_psf_strength = strength
     if "sensor_radiometry" in metadata:
-        if metadata["architecture"] != "CameraStemGAT":
+        if metadata["architecture"] not in ("CameraStemGAT", "NativeSensorBackbone"):
             raise ValueError("The radiometric table requires the calibrated sensor projection")
         model.set_radiometry(json.loads(metadata["sensor_radiometry"]))
     if "electron_anchors" in metadata:

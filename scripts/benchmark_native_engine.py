@@ -1,0 +1,114 @@
+"""Build an FP16 static decoder engine and check complete-RAW output against FP32."""
+
+import argparse
+import json
+from pathlib import Path
+from time import perf_counter
+
+import torch
+from benchmark_sensor_backbones import ROOT, WEIGHTS, digest, initialize
+
+from demosaic.precision import ieee_fp32
+from demosaic.trt_inference import Engine
+from demosaic.unified_backbone import DONORS
+
+
+def main():
+    import tensorrt as trt
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("family", choices=WEIGHTS)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--size", type=int, default=384)
+    a = parser.parse_args()
+    size = a.size
+    onnx = ROOT / "trt" / f"{a.family}-{size}.onnx"
+    graph_hash = digest(onnx)
+    plan = onnx.parent / f"{a.family}-{graph_hash[:16]}-{trt.__version__}.plan"
+    logger = trt.Logger(trt.Logger.WARNING)
+    if not plan.exists():
+        builder = trt.Builder(logger)
+        flags = 1 << int(trt.NetworkDefinitionCreationFlag.STRONGLY_TYPED)
+        network = builder.create_network(flags)
+        importer = trt.OnnxParser(network, logger)
+        if not importer.parse_from_file(str(onnx)):
+            raise RuntimeError([str(importer.get_error(i)) for i in range(importer.num_errors)])
+        config = builder.create_builder_config()
+        config.builder_optimization_level = 2
+        config.set_memory_pool_limit(trt.MemoryPoolType.WORKSPACE, 3 << 30)
+        engine = builder.build_serialized_network(network, config)
+        if engine is None:
+            raise RuntimeError("Failed to build the native hidden trunk")
+        tmp = plan.with_suffix(".tmp")
+        tmp.write_bytes(bytes(engine))
+        tmp.replace(plan)
+        del importer, network, builder
+    runner = Engine(
+        trt.Runtime(logger),
+        plan.read_bytes(),
+        torch.device("cuda:0"),
+        size,
+        1,
+        ("features",),
+        [("decoded", torch.float16)],
+        input_dtype=torch.float16,
+    )
+    model, _ = initialize(a.family)
+    model.eval()
+    original = model.backbone.forward
+    colors = torch.tensor([[0, 1, 1, 2]], device="cuda")
+    model.set_noise(0.00045, 4e-7)
+    rows = []
+    torch.manual_seed(318568)
+    with torch.inference_mode(), ieee_fp32():
+        for std in (0.01, 0.25, 0.6):
+            raw = (torch.randn(1, 4, size // 2, size // 2, device="cuda") * std + 0.15).clamp(
+                -0.025, 1
+            )
+            model.backbone.forward = original
+            truth = model(raw, None, colors)
+            measures = {}
+            for kind in ("eager", "engine"):
+                if kind == "engine":
+                    model.backbone.forward = lambda x: runner(x.contiguous())[0]
+                times = []
+                for _ in range(4):
+                    torch.cuda.synchronize()
+                    start = perf_counter()
+                    with torch.autocast("cuda", dtype=torch.float16):
+                        y = model(raw, None, colors)
+                    torch.cuda.synchronize()
+                    times.append((perf_counter() - start) * 1000)
+                diff = y - truth
+                if not diff.isfinite().all():
+                    raise ValueError(f"Non-finite {kind} output at RAW std={std}")
+                measures[kind] = {
+                    "rms": float(diff.square().mean().sqrt()),
+                    "max": float(diff.abs().max()),
+                    "warmed_ms": times[1:],
+                }
+            rows.append(dict(input_std=std, **measures))
+    a.output.parent.mkdir(parents=True, exist_ok=True)
+    a.output.write_text(
+        json.dumps(
+            {
+                "family": a.family,
+                "size": size,
+                "donor": DONORS[a.family],
+                "torch": torch.__version__,
+                "trt": trt.__version__,
+                "device": torch.cuda.get_device_name(),
+                "graph_sha256": graph_hash,
+                "engine_sha256": digest(plan),
+                "benchmark_sha256": digest(__file__),
+                "policy": "FP32 sensor stem, registered ADC, FP16 hidden trunk, FP32 RGB skip and inverse",
+                "rows": rows,
+            },
+            indent=2,
+        )
+        + "\n"
+    )
+
+
+if __name__ == "__main__":
+    main()

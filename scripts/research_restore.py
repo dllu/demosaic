@@ -7,21 +7,14 @@ from safetensors import safe_open
 
 from demosaic.release_models import checkpoint_path
 from demosaic.restore import load_mode
+from demosaic.unified_inference import UNIFIED_ARCHITECTURES
 
 
 def candidate_mode(path):
     with safe_open(path, framework="pt") as f:
         return (
             "unified"
-            if (f.metadata() or {}).get("architecture")
-            in (
-                "UnifiedPhysicsGAT",
-                "FrameUnifiedGAT",
-                "SensorNAF",
-                "PackedSensorNAF",
-                "NativeFrameGAT",
-                "CameraStemGAT",
-            )
+            if (f.metadata() or {}).get("architecture") in UNIFIED_ARCHITECTURES
             else "spectral-ca"
         )
 

@@ -380,7 +380,13 @@ def main():
                     sources.append(package / "detector_prox.py")
                 if architecture == "PackedSensorNAF":
                     sources.append(package / "unified_packed_naf.py")
+                if architecture == "NativeSensorBackbone":
+                    sources.extend(package / n for n in (
+                        "unified_backbone.py", "backbones/restormer.py", "backbones/native_nafnet.py",
+                        "unified_radiometry.py", "unified_frame.py", "noiseless_optics.py",
+                    ))
                 if architecture == "CameraStemGAT":
+                    sources.append(package / "unified_radiometry.py")
                     sources.extend(package / n for n in ("unified_camera_stem.py", "native_spectrum.py"))
                 if architecture == "NativeFrameGAT":
                     sources.extend(package / n for n in ("unified_native_frame.py", "native_spectrum.py"))

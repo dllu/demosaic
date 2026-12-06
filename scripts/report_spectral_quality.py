@@ -81,7 +81,11 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("endpoints", nargs="+", help="Completed endpoints, oldest parent first")
     parser.add_argument("--root", type=Path, default=Path("docs/results"))
+    parser.add_argument("--independent-donor", help="SHA256 of the independent RGB initialization of the last endpoint")
     args = parser.parse_args()
+    if args.independent_donor and (len(args.independent_donor) != 64 or
+            any(c not in "0123456789abcdef" for c in args.independent_donor)):
+        parser.error("--independent-donor requires a SHA256")
     q_file = args.root / "full-corpus-long100k-primary-v1/primary.json"
     q = read(q_file)
     camera_file = Path(q["camera_summary"]["path"])
@@ -151,6 +155,11 @@ def main():
                 }
             result[name]["against_composed_parents"] = components
         parent_name, parent = name, scores
+    if args.independent_donor:
+        last = result[args.endpoints[-1]]
+        last["initialization_donor_sha256"] = args.independent_donor
+        last["comparison_reference"] = last.pop("parent")
+        last["against_reference"] = last.pop("against_parent")
     args.output.write_text(
         json.dumps(
             {

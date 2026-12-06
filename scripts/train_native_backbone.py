@@ -1,0 +1,308 @@
+"""Resumable local GB10 stage-one training of a native sensor backbone."""
+
+import argparse
+import copy
+import fcntl
+import json
+import math
+import os
+import signal
+import sys
+import tarfile
+from hashlib import sha256
+from pathlib import Path
+from time import monotonic
+
+import torch
+from backbone_training_data import SEED, StageOne
+from benchmark_sensor_backbones import ROOT, WEIGHTS, digest, initialize
+from naf_sensor_training import measured_loss
+from safetensors.torch import save_file
+from unified_frame_training import highlight_loss
+
+from demosaic.color import render
+from demosaic.unified_backbone import DONORS
+from demosaic.unified_gat import signed_gat
+
+
+def atomic(path, write):
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    write(tmp)
+    os.replace(tmp, path)
+
+
+def freeze_sources():
+    # Include transitive local imports actually used to initialize this run.
+    root = Path.cwd().resolve()
+    paths = {Path(__file__).resolve()}
+    for module in tuple(sys.modules.values()):
+        file = getattr(module, "__file__", None)
+        if file and file.endswith(".py"):
+            path = Path(file).resolve()
+            if path.is_relative_to(root / "src") or path.is_relative_to(root / "scripts"):
+                paths.add(path)
+    hashes = {str(p.relative_to(root)): digest(p) for p in sorted(paths)}
+    stamp = sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()
+    directory = ROOT / "frozen-sources"
+    directory.mkdir(exist_ok=True)
+    archive = directory / f"{stamp}.tar.xz"
+    if not archive.exists():
+
+        def write_archive(tmp):
+            with tarfile.open(tmp, "w:xz") as output:
+                for name in hashes:
+                    output.add(root / name, arcname=name, recursive=False)
+
+        atomic(archive, write_archive)
+        atomic(
+            archive.with_suffix(".json"),
+            lambda p: p.write_text(json.dumps(hashes, indent=2) + "\n"),
+        )
+    return {"manifest": stamp, "archive": str(archive), "archive_sha256": digest(archive)}
+
+
+def recover_log(path, step):
+    if not path.exists():
+        return
+    committed, abandoned = [], []
+    for line in path.read_bytes().splitlines(keepends=True):
+        try:
+            valid = json.loads(line)["step"] <= step
+        except (ValueError, KeyError):
+            valid = False
+        (committed if valid else abandoned).append(line)
+    if abandoned:
+        data = b"".join(abandoned)
+        suffix = sha256(data).hexdigest()[:12]
+        path.with_name(f"interrupted-after-{step}-{suffix}.jsonl").write_bytes(data)
+        atomic(path, lambda p: p.write_bytes(b"".join(committed)))
+
+
+def objective(z, b):
+    if b["mask"] is not None:
+        return 0.20 * measured_loss(z, b)
+    a, v = (b[k].reshape(-1, 1, 1, 1) for k in ("shot", "read"))
+    cut = (..., slice(8, -8), slice(8, -8))
+    target, pred = b["target"][cut], signed_gat(z[cut], a, v, inverse=True)
+    diff = z[cut] - signed_gat(target, a, v)
+    dims = (1, 2, 3)
+    gat_scale = 0.006 + 0.5 * a.sqrt()
+    gat = torch.log1p((diff / gat_scale).square().mean(dims)).mean()
+    # Estimate the precision from the *observation*, never from the unknown
+    # target or the prediction. Use one scale per patch, preserving local MSE.
+    mean_observed = b["raw"].clamp(0, 1).mean(dims, keepdim=True)
+    variance = a * mean_observed + v + 0.003**2
+    linear = torch.log1p(((pred - target).square() / variance).mean(dims)).mean()
+    display = render(pred, b["wb"], b["matrix"]) - render(target, b["wb"], b["matrix"])
+    srgb = torch.log1p(display.square().mean(dims) / 0.0035**2).mean()
+    return 0.10 * gat + 0.10 * linear + 0.12 * srgb + 0.025 * highlight_loss(z, b)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("family", choices=WEIGHTS)
+    ap.add_argument("--steps", type=int, default=80000)
+    ap.add_argument("--until", type=int)
+    ap.add_argument("--batch", type=int, default=32)
+    ap.add_argument("--micro", type=int, default=4)
+    ap.add_argument("--save-every", type=int, default=250)
+    ap.add_argument("--snapshot-every", type=int, default=2000)
+    a = ap.parse_args()
+    until = a.steps if a.until is None else a.until
+    warmup = min(750, max(1, a.steps // 10))
+    if min(a.save_every, a.snapshot_every) < 1:
+        ap.error("Checkpoint intervals must be positive")
+    if not (1 <= until <= a.steps and a.batch >= a.micro > 0 and a.batch % a.micro == 0):
+        ap.error("Invalid schedule or batch dimensions")
+    out = ROOT / a.family
+    out.mkdir(parents=True, exist_ok=True)
+    lock = (ROOT / "training.lock").open("a")
+    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    torch.set_num_threads(3)
+    torch.manual_seed(SEED)
+    torch.cuda.manual_seed_all(SEED)
+    torch.backends.cudnn.benchmark = False
+    model, calibration = initialize(a.family)
+    # The RGB donors extrapolate differently for GAT coordinates above white.
+    # Start the linear RGB residual at zero while retaining every hidden donor tensor.
+    tail = model.backbone.ending if a.family == "nafnet" else model.backbone.output
+    torch.nn.init.zeros_(tail.weight)
+    if tail.bias is not None:
+        torch.nn.init.zeros_(tail.bias)
+    ema = copy.deepcopy(model).requires_grad_(False).eval()
+    opt = torch.optim.AdamW(
+        model.parameters(), lr=1e-4, betas=(0.9, 0.99), weight_decay=1e-4, fused=True
+    )
+    src = StageOne()
+    recipe = {
+        "family": a.family,
+        "donor": DONORS[a.family],
+        "sources": src.sources,
+        "seed": SEED,
+        "steps": a.steps,
+        "batch": a.batch,
+        "micro": a.micro,
+        "calibration": calibration,
+        "ema_decay": 0.9995,
+        "initialization": "strict RGB donor; zero sensor adapter and RGB residual head",
+        "curriculum": "native patches 192, 256, 320 at 0%, 40%, 80%; camera banks at native size",
+        "learning_rate": [1e-4, 5e-6],
+        "warmup": warmup,
+        "objective": "stage-one-v1",
+    }
+    recipe_file = out / "recipe.json"
+    if recipe_file.exists() and json.loads(recipe_file.read_text()) != recipe:
+        raise ValueError("Existing run uses a different training recipe")
+    atomic(recipe_file, lambda p: p.write_text(json.dumps(recipe, indent=2) + "\n"))
+    resume = out / "resume.pt"
+    step, previous_seconds = 0, 0.0
+    if resume.exists():
+        s = torch.load(resume, map_location="cpu", weights_only=True)
+        if s["recipe"] != recipe:
+            raise ValueError("Resume binding differs")
+        model.load_state_dict(s["raw"])
+        ema.load_state_dict(s["ema"])
+        opt.load_state_dict(s["optimizer"])
+        step, previous_seconds = s["step"], s["active_seconds"]
+        del s
+    if step > until:
+        raise ValueError("Requested an older boundary than the saved optimizer")
+    implementation = freeze_sources()
+    recover_log(out / "updates.jsonl", step)
+    with (out / "segments.jsonl").open("a") as segments:
+        segments.write(
+            json.dumps(
+                {
+                    "from": step,
+                    "until": until,
+                    "implementation": implementation,
+                    "torch": str(torch.__version__),
+                    "gpu": torch.cuda.get_device_name(),
+                }
+            )
+            + "\n"
+        )
+    model.train()
+    start = monotonic()
+    training_parameters = list(model.parameters())
+    ema_parameters = list(ema.parameters())
+    stop = False
+
+    def interrupt(sig, frame):
+        nonlocal stop
+        stop = True
+
+    signal.signal(signal.SIGTERM, interrupt)
+    signal.signal(signal.SIGINT, interrupt)
+
+    def elapsed():
+        return previous_seconds + monotonic() - start
+
+    def save(snapshot):
+        torch.cuda.synchronize()
+        atomic(
+            resume,
+            lambda p: torch.save(
+                {
+                    "recipe": recipe,
+                    "step": step,
+                    "active_seconds": elapsed(),
+                    "raw": model.state_dict(),
+                    "ema": ema.state_dict(),
+                    "optimizer": opt.state_dict(),
+                },
+                p,
+            ),
+        )
+        if snapshot:
+            ck = out / f"{a.family}-{step:06d}.safetensors"
+            meta = dict(
+                architecture="NativeSensorBackbone",
+                backbone=a.family,
+                donor=DONORS[a.family],
+                weights="EMA",
+                step=str(step),
+                recipe=digest(recipe_file),
+                **calibration,
+            )
+            weights = {k: v.detach().cpu().contiguous() for k, v in ema.state_dict().items()}
+            atomic(ck, lambda p: save_file(weights, p, metadata=meta))
+            receipt = {
+                "checkpoint": ck.name,
+                "sha256": digest(ck),
+                "step": step,
+                "examples": step * a.batch,
+                "active_seconds": elapsed(),
+                "recipe": digest(recipe_file),
+                "complete": step == a.steps,
+                "implementation": implementation,
+            }
+            atomic(
+                ck.with_suffix(".json"),
+                lambda p: p.write_text(json.dumps(receipt, indent=2) + "\n"),
+            )
+        print("saved", step, flush=True)
+
+    if step == until and not (out / f"{a.family}-{step:06d}.json").exists():
+        # A SIGKILL can land between publishing the optimizer and its export.
+        save(True)
+    with (out / "updates.jsonl").open("a", buffering=1) as log:
+        while step < until and not stop:
+            step += 1
+            p = step / a.steps
+            size = 192 if p <= 0.4 else (256 if p <= 0.8 else 320)
+            phase = max(0.0, (step - warmup) / max(1, a.steps - warmup))
+            lr = min(1.0, step / warmup) * (
+                5e-6 + 0.5 * (1e-4 - 5e-6) * (1 + math.cos(math.pi * phase))
+            )
+            opt.param_groups[0]["lr"] = lr
+            opt.zero_grad(set_to_none=True)
+            losses = []
+            for offset in range(0, a.batch, a.micro):
+                b = src.batch(step, offset, a.micro, size, a.batch)
+                model.set_noise(b["shot"], b["read"])
+                with torch.autocast("cuda", dtype=torch.bfloat16):
+                    z = model(
+                        b["raw"],
+                        None,
+                        b["colors"],
+                        b["wb"],
+                        b["matrix"],
+                        saturation_cutoff=b["saturation_cutoff"],
+                        return_gat=True,
+                    )
+                loss = objective(z, b)
+                (loss * (a.micro / a.batch)).backward()
+                losses.append(loss.detach())
+            norm = torch.nn.utils.clip_grad_norm_(
+                training_parameters, 10.0, error_if_nonfinite=True
+            )
+            opt.step()
+            with torch.no_grad():
+                # Remove EMA startup bias after the freshly zeroed output head.
+                decay = min(0.9995, (1 + step) / (10 + step))
+                torch._foreach_lerp_(ema_parameters, training_parameters, 1 - decay)
+            gnorm = norm.item()
+            record = {
+                "step": step,
+                "examples": step * a.batch,
+                "active_seconds": elapsed(),
+                "domain": b["domain"],
+                "patch": list(b["target"].shape[-2:]),
+                "loss": torch.stack(losses).mean().item(),
+                "lr": lr,
+                "grad_norm": gnorm,
+                "clip": min(1.0, 10.0 / max(gnorm, 1e-20)),
+                "max_gb": torch.cuda.max_memory_allocated() / 1e9,
+            }
+            log.write(json.dumps(record) + "\n")
+            if step <= 3 or step % 25 == 0:
+                print(record, flush=True)
+            snapshot = step % a.snapshot_every == 0 or step == until
+            if step % a.save_every == 0 or snapshot or stop:
+                save(snapshot)
+    print("training endpoint" if step == a.steps else "resumable segment", step, flush=True)
+
+
+if __name__ == "__main__":
+    main()

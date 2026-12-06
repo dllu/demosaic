@@ -60,6 +60,9 @@ def native(
     lens=None,
     natural_exposure=False,
     sensor_radiance=False,
+    exposure_range=(-3.5, 2.5),
+    natural_fraction=0.55,
+    quantize=True,
 ):
     b = len(scene)
 
@@ -81,9 +84,10 @@ def native(
     w[:, 1] = 1
     inv = draw(3, 3) * (0.1 + 0.2 * draw(1, 1))
     inv = inv + torch.diag_embed(1 - inv.sum(2))
-    exposure = 2 ** (-3.5 + 6 * draw(1, 1, 1))
+    low, high = exposure_range
+    exposure = 2 ** (low + (high - low) * draw(1, 1, 1))
     if natural_exposure:
-        exposure = torch.where(draw(1, 1, 1) < 0.55, 1.0, exposure)
+        exposure = torch.where(draw(1, 1, 1) < natural_fraction, 1.0, exposure)
     clean, gt = camera_pair(rgb * exposure, inv, w, reconstruct_highlights=True)
     c = torch.stack([color_indices(p, device=scene.device) for p in PATTERNS])[
         torch.randint(4, (b,), device=scene.device, generator=g)
@@ -95,7 +99,9 @@ def native(
         sites, c, w, gt = (v.repeat_interleave(repeats, dim=0) for v in (sites, c, w, gt))
     raw = torch.poisson(sites / shot, generator=g) * shot if shot > 0 else sites
     raw = raw + torch.randn(raw.shape, device=scene.device, generator=g) * math.sqrt(read)
-    batch = ((raw.clamp(-0.025, 1) * 65535).round() / 65535, c, w, gt)
+    if quantize:
+        raw = (raw.clamp(-0.025, 1) * 65535).round() / 65535
+    batch = (raw, c, w, gt)
     if return_matrix:
         return (*batch, torch.linalg.inv(inv).repeat_interleave(repeats, dim=0))
     return batch
