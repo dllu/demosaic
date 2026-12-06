@@ -155,3 +155,25 @@ On the nominal cab export the original grid retained 39.5% / 25.3% on the left a
 A full-frame search found its six largest tile differences in clipped lamps, signs and reflections. I compared each region with a single 1024-pixel view centered on that region, using the same model, lens coordinates and Fourier lattice. Across those six locations the mean per-crop linear RMS difference was 971 DN16 with 64 pixels of overlap, 377 with 64 and feathering, and 15 with 256 and feathering. Across twelve prespecified field locations it was 2.05, 1.83 and 1.30 DN16. At −2 EV the six crops retain the same light shapes. These values measure sensitivity to tile placement. The single RAF supplies no independent radiance target for the clipped cores. [Selection across the full TIFF](../../results/measured-output-12000/runtime/full-grid-extremes.json) · [All overlap measurements and native crops](../../results/measured-output-12000/runtime/highlight-overlap.json) · [Highlights at −2 EV](../../results/measured-output-12000/runtime/highlight-overlap.png)
 
 On the same 102 MP TIFF, feathering took 35.73 s at 64-pixel overlap and 47.47 s at 256. The two bracketing Quality exports took 40.23 and 35.25 s. The wider overlap has the smallest measured grid dependence and costs 11.74 s relative to feathering at 64. Both research trials used the same checkpoint-bound TensorRT engine and existing tiler. [Timings, complete commands and output hashes](../../results/measured-output-12000/runtime/feather-timings.json.gz)
+
+## Conditioning the existing decoder activations on measured blur
+
+Starting from the 16k weight average, we fitted 2,304 coefficients in the last eight decoder residual blocks. A supplied lens PSF changes the response to spatial variation at each block's ReLU. A constant feature has zero interior adjustment. The fit used 800 updates and 3,200 optically paired training examples in 344.3 seconds on GB10. The final standalone weights use a moving average of the eight saved calibration snapshots. [Checkpoint and SHA256](../../results/decoder-psf-16800/checkpoint.json) · [Calibration, data and timings](../../results/decoder-psf-16800/calibration.json)
+
+On 32 held-out photos with mean supplied PSF width above 0.45 native pixels, sharp-target linear PSNR improved on 31 relative to the initialization. The source-paired mean difference was +0.573 dB (95% interval +0.362 to +0.809). Relative to the jointly trained 12k optical decoder, it gained +0.666 dB (+0.164 to +1.295), winning on 23 photos. These measurements compare the same Bayer codes and integrated radiance targets under the same supplied PSF. Median flat-field optical response was 11.05 DN16 for both the new decoder and its initialization. [Paired differences](../../results/unified-optical-response/decoder-16800/paired-controls.json) · [Observation-level measurements](../../results/unified-optical-response/decoder-16800/continuation-optical-rows.json.gz)
+
+| Fitted CA and diffraction widths on DSCF3689 | Median transition, px | RGB midpoint spread, px | Maximum dark / bright excursion | Central reversal |
+| --- | ---: | ---: | ---: | ---: |
+| Weight-average parent | 3.77 | 0.116 | 0.53% / 1.32% | 0% |
+| Joint optical 12k | 3.17 | 0.105 | 1.32% / 2.86% | 0% |
+| PSF-conditioned decoder | 3.32 | 0.102 | 1.35% / 1.46% | 0% |
+
+The new decoder preserves shading in the stars and separates the inner strokes of the date more clearly than its parent. V7 and the independently rendered camera JPEG still resolve finer shield lettering. With only internal blur estimation, the new decoder and its parent both measure 3.86 pixels. The visible gain depends on the supplied blur. The two native 96 × 96 triplets show different materials and exposure transforms. The leaf uses +0 EV, the relief +2 EV, and both use a simulated shot gain of 0.00016 and read variance of 0.00000008. [Source coordinates, lens settings, checkpoint hashes and exposure](../../results/unified-optical-response/decoder-16800/continuation-optical.json)
+
+![Registered native star, border, date and lettering beside the matched camera JPEG](../../results/unified-optical-response/decoder-16800/continuation-plaque-detail.png)
+
+![Native leaf, noisy Bayer preview, calibrated reconstructions and exact target](../../results/unified-optical-response/decoder-16800/continuation-target-0.png)
+
+![Native carved relief, noisy Bayer preview, calibrated reconstructions and exact target](../../results/unified-optical-response/decoder-16800/continuation-target-24.png)
+
+On the 102 MP DSCF3842 RAF, two unmodified CLI exports with the checkpoint-bound FP16 TensorRT decoder took 37.24 and 37.41 s. The bracketing Quality exports took 31.16 and 31.22 s. Each unified export used the calibrated decoder on all 130 tiles (1,024 pixels, 64 overlap). The trunk check covers three activation amplitudes with both zero and spatially varying optical inputs. Its largest relative RMS deviation from mixed-precision PyTorch was 0.334%. [Timed export receipts](../../results/decoder-psf-16800/runtime/summary.json) · [Numerical checks and engine hash](../../results/decoder-psf-16800/runtime/benchmark.json)

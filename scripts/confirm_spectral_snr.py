@@ -119,7 +119,9 @@ def quality_rows(reference, plan_path):
     return rows
 
 
-def evaluate(plan_path, archive, weight, output, quality_reference=None):
+def evaluate(plan_path, archive, weight, output, quality_reference=None, target_domains=None):
+    if target_domains is not None and target_domains.resolve() == output.resolve():
+        raise ValueError("The target-domain report needs its own output path")
     plan = json.loads(plan_path.read_text())
     # This immutable 512-source plan predates standalone checkpoint dispatch.
     # The published file hash binds all original sampling, noise, crop and exclusion records.
@@ -146,6 +148,7 @@ def evaluate(plan_path, archive, weight, output, quality_reference=None):
     else:
         candidate, _ = load_candidate(weight)
     rows = []
+    domain_rows = []
     with torch.inference_mode(), ieee_fp32():
         for i, (src, crop) in enumerate(zip(plan["rows"], images, strict=True)):
             if hashlib.sha256(crop.tobytes()).hexdigest() != src["crop_sha256"]:
@@ -170,6 +173,7 @@ def evaluate(plan_path, archive, weight, output, quality_reference=None):
                 ).round() / 65535 * 1.02 - 0.02
                 variance = packed.clamp_min(0) * shot + read
                 scores = {}
+                domain_scores = {}
                 observation_hash = hashlib.sha256(packed.cpu().numpy().tobytes()).hexdigest()
                 if cached:
                     row = cached[src["id"], noise]
@@ -178,7 +182,7 @@ def evaluate(plan_path, archive, weight, output, quality_reference=None):
                     scores["Quality"] = row["scores"]["Quality"]
                 for name, model in (("Quality", quality), (weight.stem, candidate)):
                     # Replay each noise level on the first photograph to check the numerical policy.
-                    if cached and name == "Quality" and i:
+                    if cached and name == "Quality" and i and target_domains is None:
                         continue
                     model.set_noise(shot, read)
                     result = model(
@@ -197,6 +201,16 @@ def evaluate(plan_path, archive, weight, output, quality_reference=None):
                             "Quality numerical replay differs from the bound reference"
                         )
                     scores[name] = observed
+                    if target_domains is not None:
+                        from repeat_radiance_targets import score_domains
+
+                        region = (..., slice(12, -12), slice(12, -12))
+                        domain_scores[name] = score_domains(
+                            result[region], clean[region], gt[region], wb, matrix, inv
+                        )
+                if target_domains is not None:
+                    domain_rows.append(dict(id=src["id"], noise=noise,
+                                            observation_sha256=observation_hash, scores=domain_scores))
                 rows.append(
                     {
                         "id": src["id"],
@@ -250,6 +264,24 @@ def evaluate(plan_path, archive, weight, output, quality_reference=None):
         + "\n"
     )
 
+    if target_domains is not None:
+        from repeat_radiance_targets import paired_summary, provenance
+
+        target_domains.write_text(
+            json.dumps(
+                dict(
+                    canonical_sha256=sha(output),
+                    plan_sha256=sha(plan_path),
+                    checkpoint_sha256=sha(weight),
+                    quality_sha256=MODES["quality"].sha256,
+                    definitions=provenance(),
+                    summary=paired_summary(domain_rows, weight.stem, PROFILES, draws),
+                    rows=domain_rows,
+                ),
+                allow_nan=False,
+            ) + "\n"
+        )
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
@@ -264,8 +296,12 @@ if __name__ == "__main__":
             p.add_argument(
                 "--quality-reference", type=Path, help="Reuse checksum-matched Quality observations"
             )
+            p.add_argument(
+                "--target-domains", type=Path,
+                help="Also evaluate physical radiance and a common bounded rendering on all exposures",
+            )
     args = parser.parse_args()
     if args.command == "prepare":
         prepare(args.plan, args.archive)
     else:
-        evaluate(args.plan, args.archive, args.weight, args.output, args.quality_reference)
+        evaluate(args.plan, args.archive, args.weight, args.output, args.quality_reference, args.target_domains)

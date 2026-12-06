@@ -248,5 +248,9 @@ class CameraStemGAT(FrameUnifiedGAT):
         finally:
             if handle is not None:
                 handle.remove()
-        restored = black + span * prediction[..., :h, :w]
+        prediction = prediction[..., :h, :w]
+        if getattr(getattr(self, "spectral_coordinates", None), "orientation_output", False):
+            radiance, logits = prediction.split(3, dim=1)
+            return black + span * radiance, latent[0] if latent else None, 2 * logits.sigmoid()
+        restored = black + span * prediction
         return restored, latent[0] if latent else None

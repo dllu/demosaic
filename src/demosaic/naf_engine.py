@@ -1,6 +1,7 @@
 """Load a validated, fixed-shape unified TensorRT backbone from its export directory."""
 
 import hashlib
+import importlib.util
 import json
 import math
 
@@ -28,6 +29,13 @@ def load_naf_engine(directory, model, state, policy):
     if not isinstance(tile, int) or tile < 128 or tile % 64:
         raise ValueError("Invalid tile size for the static attention engine")
     if frame:
+        inputs = ["features"]
+        if hasattr(model.backbone, "optical_conditioning"):
+            inputs.append("optics")
+        if hasattr(model.backbone, "optical_decoder"):
+            inputs.append("decoder_psf")
+            if report.get("inputs") != inputs:
+                raise ValueError("The engine must include the calibrated decoder PSF input")
         comparisons = report.get("comparisons", [])
         # Bind the numerical check to the actual mixed-precision PyTorch trunk.
         valid = len(comparisons) >= 3 and all(
@@ -57,18 +65,15 @@ def load_naf_engine(directory, model, state, policy):
         runtime_device,
         tile,
         1,
-        (
-            ("features", "optics")
-            if hasattr(model.backbone, "optical_conditioning")
-            else ("features",)
-        )
-        if frame
-        else ("sites", "bands", "metadata"),
+        tuple(inputs) if frame else ("sites", "bands", "metadata"),
         [("hidden" if frame else "prediction", torch.float16)],
         input_dtype=torch.float16,
     )
     if frame:
         model.backbone.hidden_engine = model.neural_engine
+        coordinates = getattr(model, "spectral_coordinates", None)
+        if coordinates is not None:
+            coordinates.fast_overlap = importlib.util.find_spec("triton") is not None
     model.trt_stream = torch.cuda.Stream(device=runtime_device)
     policy.update(tile=tile, overlap=64, batch_size=1)
     return report["engine_sha256"]

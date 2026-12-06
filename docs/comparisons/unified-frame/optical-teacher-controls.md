@@ -9,12 +9,17 @@ Quality reaches 37.247 dB on 427 photos and 54.337 / 53.978 dB on the known and 
 | [Measured PSF kernel 8k](../../results/measured-output-8000/checkpoint.json) | 37.243 | 54.342 / 53.606 | −0.206 / −0.247 / −0.225 |
 | [PSF initialization 12k](../../results/psf-initialized-12000/checkpoint.json) | 37.255 | 54.300 / 53.786 | −0.179 / −0.242 / −0.236 |
 | [Weight average](../../results/camera-fusion-16000/checkpoint.json) | 37.268 | 54.291 / 53.649 | −0.188 / −0.242 / −0.227 |
-| [Transported read origin](../../results/fusion-origin-16000/checkpoint.json) | Pending | Pending | Pending |
+| [Transported read origin](../../results/fusion-origin-16000/checkpoint.json) | 37.268 | 54.346 / 53.898 | −0.188 / −0.242 / −0.229 |
+| [PSF-conditioned decoder 16.8k](../../results/decoder-psf-16800/checkpoint.json) | Pending | Pending | Pending |
+| [Spatial orientation output 16.48k](../../results/orientation-decoder-16480/checkpoint.json) | Pending | Pending | Pending |
+| [Fitted repeat-aware RGB kernel](../../results/repeat-kernel-16000/checkpoint.json) | Pending | Pending | Pending |
+| [Camera sources 28k](../../results/source-radiance-28000/checkpoint.json) | Pending | Pending | Pending |
 | [Orientation teacher 12k](../../results/orientation-teacher-12000/checkpoint.json) | 37.254 | 54.300 / 53.585 | −0.202 / −0.258 / −0.257 |
 | [Unified V7 teacher 12k](../../results/frame-teacher-12000/checkpoint.json) | 37.253 | 54.294 / 53.606 | −0.202 / −0.253 / −0.253 |
 | [Joint PSF output 12k](../../results/measured-output-12000/checkpoint.json) | 37.253 | 54.294 / 53.546 | −0.186 / −0.244 / −0.244 |
-| [Higher decoder rate 12k](../../results/decoder-rate-12000/checkpoint.json) | Pending | Pending | Pending |
+| [Higher decoder rate 12k](../../results/decoder-rate-12000/checkpoint.json) | 37.202 | 54.300 / 53.799 | Pending |
 | [Photographic contrast and read noise 12k](../../results/differential-photo-12000/checkpoint.json) | Pending | Pending | Pending |
+| [Woven material 12k](../../results/woven-frame-12000/checkpoint.json) | Pending | Pending | Pending |
 
 ## Native detail and noise
 
@@ -27,9 +32,16 @@ The station/cab ISO 100 RAWs and independently processed JPEGs are photographic 
 | [Measured PSF kernel 8k](../../results/measured-output-8000/cab-contrast.json) | 42%/27% · 46%/41% | 39%/31% · 44%/40% | 3.22 / 0.59 | 3.97% |
 | [PSF initialization 12k](../../results/psf-initialized-12000/cab-contrast.json) | 39%/26% · 43%/41% | 40%/36% · 46%/44% | 3.81 / 0.68 | 0.58% |
 | [Weight average](../../results/camera-fusion-16000/cab-contrast.json) | 37%/24% · 44%/41% | 36%/34% · 43%/42% | 3.83 / 0.66 | 0.54% |
+| [Transported read origin](../../results/fusion-origin-16000/cab-contrast.json) | 37%/24% · 44%/42% | 36%/33% · 43%/42% | 3.83 / 0.66 | 0.51% |
+| [PSF-conditioned decoder 16.8k](../../results/decoder-psf-16800/cab-contrast.json) | 37%/24% · 44%/41% | 36%/34% · 43%/42% | Pending | Pending |
+| [Spatial orientation output 16.48k](../../results/orientation-decoder-16480/cab-contrast.json) | 48%/27% · 57%/47% | 45%/36% · 54%/46% | Pending | Pending |
+| [Camera sources 28k](../../results/source-radiance-28000/cab-contrast.json) | 36%/25% · 44%/42% | 36%/34% · 48%/42% | Pending | Pending |
 | [Orientation teacher 12k](../../results/orientation-teacher-12000/cab-contrast.json) | 39%/25% · 44%/40% | 38%/33% · 45%/42% | 3.87 / 0.66 | 0.60% |
 | [Unified V7 teacher 12k](../../results/frame-teacher-12000/cab-contrast.json) | 39%/25% · 44%/40% | 39%/33% · 45%/43% | 3.92 / 0.66 | 0.65% |
 | [Joint PSF output 12k](../../results/measured-output-12000/cab-contrast.json) | 40%/25% · 45%/41% | 40%/33% · 47%/43% | 3.12 / 0.58 | 4.53% |
+| [Higher decoder rate 12k](../../results/decoder-rate-12000/cab-contrast.json) | 37%/22% · 43%/40% | 38%/34% · 47%/47% | 3.85 / 0.66 | 0.46% |
+| [Photographic contrast and read noise 12k](../../results/differential-photo-12000/cab-contrast.json) | 39%/25% · 44%/40% | 39%/34% · 45%/43% | 3.97 / 0.65 | 0.73% |
+| [Woven material 12k](../../results/woven-frame-12000/cab-contrast.json) | 39%/24% · 44%/40% | 41%/37% · 50%/47% | Pending | Pending |
 
 The star statistics in this table use the fixed embedded lens profile. The independent full-sensor fit and diffraction-width experiment on DSCF3689 is reported separately. [Stars, text, shields and the matched camera JPEG](optical-response.md#calibrated-psf-response-at-supported-detector-sites)
 
@@ -103,7 +115,49 @@ Inspected all 37 fixed cases, both station scenes, all three IFC priors and the 
 
 The same learned weights use the noise-calibrated GAT origin. The 16k trajectory and fit time are shared with the parent. This inference policy uses zero further training updates. Checkpoint SHA256 `84e15778e8aa8188fcb79921d60fe05c137b323d6a0299ef7c46594cbf56dfd8`. 16,000 reference-trajectory updates, 128,520 examples and 18,654.8 measured seconds. [Training data, weights, time and parent](../../results/fusion-origin-16000/training.json) · [Archive and source binding](../../results/fusion-origin-16000/checkpoint.json)
 
+Photo PSNR differs from Quality by +0.020 dB (paired 95% interval +0.009 to +0.031). Relative to camera-fusion-16000, the three primary differences are −0.000 / +0.055 / +0.249 dB. [Quality and V7 comparisons](../../results/fusion-origin-16000/paired-primary.json) · [Matched photo and camera observations](../../results/fusion-origin-16000/matched-sensor-training.json)
+
+Inspected all 37 fixed cases, both station scenes, all three IFC priors and the exact native targets. The separate six-crop Q2, Sony and GFX 50R visual review remains pending. [Registered crops and hashes](../../results/fusion-origin-16000/fixed-run.json) · [Cab and JPEGs](../../results/fusion-origin-16000/cab.png) · [Foliage, sky and fence](../../results/fusion-origin-16000/platform.png) · [Plaque](../../results/fusion-origin-16000/plaque.png) · [IFC 700](../../results/fusion-origin-16000/ifc-iso700.png) · [1600](../../results/fusion-origin-16000/ifc-iso1600.png) · [2500](../../results/fusion-origin-16000/ifc-iso2500.png) · [Four exact targets](../../results/fusion-origin-16000/exact-targets.png) · [Six-repeat SNR](../../results/fusion-origin-16000/confirm-snr.json) · [Exact crop provenance](../../results/fusion-origin-16000/triplets.json)
+
+![Transported read origin, native noisy Bayer preview, geometric Quality, candidate and exact sunflower target](../../results/fusion-origin-16000/target-1.png)
+
+![Transported read origin, native noisy Bayer preview, geometric Quality, candidate and exact dormer target](../../results/fusion-origin-16000/target-2.png)
+
+## PSF-conditioned decoder 16.8k
+
+An 800-update calibration fits 2,304 coefficients inside eight existing decoder activations on optically paired ordinary photos and flats. Its parent is the 16k weight average. Checkpoint SHA256 `d5e32fab70a66747eae149b57c4e644ea2cd65b11c12cc0fa9b4284084ed3e6f`. 16,800 reference-trajectory updates, 131,720 examples and 18,999.0 measured seconds. [Training data, weights, time and parent](../../results/decoder-psf-16800/training.json) · [Archive and source binding](../../results/decoder-psf-16800/checkpoint.json)
+
+Inspected all 37 fixed cases, both station scenes, all three IFC priors and the exact native targets. The separate six-crop Q2, Sony and GFX 50R visual review remains pending. [Registered crops and hashes](../../results/decoder-psf-16800/fixed-run.json) · [Exact crop provenance](../../results/decoder-psf-16800/triplets.json)
+
+![PSF-conditioned decoder 16.8k, native noisy Bayer preview, geometric Quality, candidate and exact sunflower target](../../results/decoder-psf-16800/target-1.png)
+
+![PSF-conditioned decoder 16.8k, native noisy Bayer preview, geometric Quality, candidate and exact dormer target](../../results/decoder-psf-16800/target-2.png)
+
+## Spatial orientation output 16.48k
+
+Three gains share the existing RGB output convolution and modulate the three measured angular bands. The calibrated parent has 1,728 additional directional weights trained for 480 updates. Checkpoint SHA256 `a3a317c975a08d704d1f1beb76e5f26faff9e00c47cc447938b203a1ee0599f4`. 16,480 reference-trajectory updates, 130,440 examples and 18,955.7 measured seconds. [Training data, weights, time and parent](../../results/orientation-decoder-16480/training.json) · [Archive and source binding](../../results/orientation-decoder-16480/checkpoint.json)
+
+Inspected all 37 fixed cases, both station scenes, all three IFC priors and the exact native targets. The separate six-crop Q2, Sony and GFX 50R visual review remains pending. [Registered crops and hashes](../../results/orientation-decoder-16480/fixed-run.json) · [Exact crop provenance](../../results/orientation-decoder-16480/triplets.json)
+
+![Spatial orientation output 16.48k, native noisy Bayer preview, geometric Quality, candidate and exact sunflower target](../../results/orientation-decoder-16480/target-1.png)
+
+![Spatial orientation output 16.48k, native noisy Bayer preview, geometric Quality, candidate and exact dormer target](../../results/orientation-decoder-16480/target-2.png)
+
+## Fitted repeat-aware RGB kernel
+
+One analytic fit of the existing 1,728 RGB kernel coefficients uses a ground-truth and repeat-variance design with independent whole-scene validation. Checkpoint SHA256 `1e19e575292c0a12af1eabe6c475aecbfcf263c7da9514eaf7dc371b4fe383ef`. 16,000 reference-trajectory updates, 129,743 examples and 18,875.9 measured seconds. [Training data, weights, time and parent](../../results/repeat-kernel-16000/training.json) · [Archive and source binding](../../results/repeat-kernel-16000/checkpoint.json)
+
 Native visual inspection remains pending. The separate six-crop Q2, Sony and GFX 50R visual review remains pending.
+
+## Camera sources 28k
+
+The camera-source trajectory was saved at 28k before reassigning A100 capacity to the wider read-noise continuation. Checkpoint SHA256 `48b8fe518c420c90d2da74b47176292a2cb36688635aa4e63a2ecaa08b1957ef`. 28,000 reference-trajectory updates, 224,000 examples and 33,379.0 measured seconds. [Training data, weights, time and parent](../../results/source-radiance-28000/training.json) · [Archive and source binding](../../results/source-radiance-28000/checkpoint.json)
+
+Inspected all 37 fixed cases, both station scenes, all three IFC priors and the exact native targets. The separate six-crop Q2, Sony and GFX 50R visual review remains pending. [Registered crops and hashes](../../results/source-radiance-28000/fixed-run.json) · [Cab and JPEGs](../../results/source-radiance-28000/cab.png) · [Foliage, sky and fence](../../results/source-radiance-28000/platform.png) · [Plaque](../../results/source-radiance-28000/plaque.png) · [IFC 700](../../results/source-radiance-28000/ifc-iso700.png) · [1600](../../results/source-radiance-28000/ifc-iso1600.png) · [2500](../../results/source-radiance-28000/ifc-iso2500.png) · [Four exact targets](../../results/source-radiance-28000/exact-targets.png) · [Exact crop provenance](../../results/source-radiance-28000/triplets.json)
+
+![Camera sources 28k, native noisy Bayer preview, geometric Quality, candidate and exact sunflower target](../../results/source-radiance-28000/target-1.png)
+
+![Camera sources 28k, native noisy Bayer preview, geometric Quality, candidate and exact dormer target](../../results/source-radiance-28000/target-2.png)
 
 ## Orientation teacher 12k
 
@@ -123,7 +177,7 @@ V7 supplies the optical-batch training target in the calibrated scene coordinate
 
 Photo PSNR differs from Quality by +0.006 dB (paired 95% interval −0.004 to +0.015). Relative to identifiable-psf-12000, the three primary differences are −0.002 / −0.006 / +0.018 dB. [Quality and V7 comparisons](../../results/frame-teacher-12000/paired-primary.json) · [Matched photo and camera observations](../../results/frame-teacher-12000/matched-sensor-training.json)
 
-Inspected all 37 fixed cases, both station scenes, all three IFC priors and the exact native targets. The separate Q2, Sony and GFX 50R review shows soft rock glints and window rims and a distinct GFX wall seam. [Registered crops and hashes](../../results/frame-teacher-12000/fixed-run.json) · [Cab and JPEGs](../../results/frame-teacher-12000/cab.png) · [Foliage, sky and fence](../../results/frame-teacher-12000/platform.png) · [Plaque](../../results/frame-teacher-12000/plaque.png) · [IFC 700](../../results/frame-teacher-12000/ifc-iso700.png) · [1600](../../results/frame-teacher-12000/ifc-iso1600.png) · [2500](../../results/frame-teacher-12000/ifc-iso2500.png) · [Four exact targets](../../results/frame-teacher-12000/exact-targets.png) · [Other cameras](../../results/frame-teacher-12000/three-cameras.png) · [Six-repeat SNR](../../results/frame-teacher-12000/confirm-snr.json) · [Exact crop provenance](../../results/frame-teacher-12000/triplets.json)
+Inspected all 37 fixed cases, both station scenes, all three IFC priors and the exact native targets. The separate Q2, Sony and GFX 50R review shows soft rock glints and window rims and a distinct GFX wall seam. [Registered crops and hashes](../../results/frame-teacher-12000/fixed-run.json) · [Cab and JPEGs](../../results/frame-teacher-12000/cab.png) · [Foliage, sky and fence](../../results/frame-teacher-12000/platform.png) · [Plaque](../../results/frame-teacher-12000/plaque.png) · [IFC 700](../../results/frame-teacher-12000/ifc-iso700.png) · [1600](../../results/frame-teacher-12000/ifc-iso1600.png) · [2500](../../results/frame-teacher-12000/ifc-iso2500.png) · [Four exact targets](../../results/frame-teacher-12000/exact-targets.png) · [Tile stability](../../results/frame-teacher-12000/grid.json) · [Other cameras](../../results/frame-teacher-12000/three-cameras.png) · [Wire leakage](../../results/frame-teacher-12000/crossing-leakage.json) · [Six-repeat SNR](../../results/frame-teacher-12000/confirm-snr.json) · [Exact crop provenance](../../results/frame-teacher-12000/triplets.json)
 
 ![Unified V7 teacher 12k, native noisy Bayer preview, geometric Quality, candidate and exact sunflower target](../../results/frame-teacher-12000/target-1.png)
 
@@ -135,7 +189,7 @@ End-to-end training includes the fitted PSF output kernel and the calibrated V7 
 
 Photo PSNR differs from Quality by +0.005 dB (paired 95% interval −0.004 to +0.015). Relative to frame-teacher-12000, the three primary differences are −0.000 / +0.000 / −0.059 dB. [Quality and V7 comparisons](../../results/measured-output-12000/paired-primary.json) · [Matched photo and camera observations](../../results/measured-output-12000/matched-sensor-training.json)
 
-Inspected all 37 fixed cases, both station scenes, all three IFC priors and the exact native targets. The separate Q2, Sony and GFX 50R review shows soft rock glints and window rims and a distinct GFX wall seam. [Registered crops and hashes](../../results/measured-output-12000/fixed-run.json) · [Cab and JPEGs](../../results/measured-output-12000/cab.png) · [Foliage, sky and fence](../../results/measured-output-12000/platform.png) · [Plaque](../../results/measured-output-12000/plaque.png) · [IFC 700](../../results/measured-output-12000/ifc-iso700.png) · [1600](../../results/measured-output-12000/ifc-iso1600.png) · [2500](../../results/measured-output-12000/ifc-iso2500.png) · [Four exact targets](../../results/measured-output-12000/exact-targets.png) · [Tile stability](../../results/measured-output-12000/grid.json) · [Other cameras](../../results/measured-output-12000/three-cameras.png) · [Wire leakage](../../results/measured-output-12000/crossing-leakage.json) · [Six-repeat SNR](../../results/measured-output-12000/confirm-snr.json) · [Exact crop provenance](../../results/measured-output-12000/triplets.json)
+Inspected all 37 fixed cases, both station scenes, all three IFC priors and the exact native targets. The separate Q2, Sony and GFX 50R review shows soft rock glints and window rims and a distinct GFX wall seam. [Registered crops and hashes](../../results/measured-output-12000/fixed-run.json) · [Cab and JPEGs](../../results/measured-output-12000/cab.png) · [Foliage, sky and fence](../../results/measured-output-12000/platform.png) · [Plaque](../../results/measured-output-12000/plaque.png) · [IFC 700](../../results/measured-output-12000/ifc-iso700.png) · [1600](../../results/measured-output-12000/ifc-iso1600.png) · [2500](../../results/measured-output-12000/ifc-iso2500.png) · [Four exact targets](../../results/measured-output-12000/exact-targets.png) · [Tile stability](../../results/measured-output-12000/grid.json) · [Sky transfer](../../results/measured-output-12000/real-sky-transfer.json) · [Other cameras](../../results/measured-output-12000/three-cameras.png) · [Wire leakage](../../results/measured-output-12000/crossing-leakage.json) · [Six-repeat SNR](../../results/measured-output-12000/confirm-snr.json) · [Exact crop provenance](../../results/measured-output-12000/triplets.json)
 
 ![Joint PSF output 12k, native noisy Bayer preview, geometric Quality, candidate and exact sunflower target](../../results/measured-output-12000/target-1.png)
 
@@ -145,10 +199,30 @@ Inspected all 37 fixed cases, both station scenes, all three IFC priors and the 
 
 The decoder learning rate is four times higher while the calibrated optical group keeps the matched peak rate. Checkpoint SHA256 `52fc2e767e9a42eff40d70dbeb2382cd1175f822a6dcbc104a18b2c526c15d27`. 12,000 reference-trajectory updates, 96,000 examples and 13,797.2 measured seconds. [Training data, weights, time and parent](../../results/decoder-rate-12000/training.json) · [Archive and source binding](../../results/decoder-rate-12000/checkpoint.json)
 
-Native visual inspection remains pending. The separate six-crop Q2, Sony and GFX 50R visual review remains pending.
+Photo PSNR differs from Quality by −0.045 dB (paired 95% interval −0.060 to −0.031). Relative to frame-teacher-12000, the three primary differences are −0.051 / +0.006 / +0.194 dB. [Quality and V7 comparisons](../../results/decoder-rate-12000/paired-primary.json) · [Matched photo and camera observations](../../results/decoder-rate-12000/matched-sensor-training.json)
+
+Inspected all 37 fixed cases, both station scenes, all three IFC priors and the exact native targets. The separate six-crop Q2, Sony and GFX 50R visual review remains pending. [Registered crops and hashes](../../results/decoder-rate-12000/fixed-run.json) · [Cab and JPEGs](../../results/decoder-rate-12000/cab.png) · [Foliage, sky and fence](../../results/decoder-rate-12000/platform.png) · [Plaque](../../results/decoder-rate-12000/plaque.png) · [IFC 700](../../results/decoder-rate-12000/ifc-iso700.png) · [1600](../../results/decoder-rate-12000/ifc-iso1600.png) · [2500](../../results/decoder-rate-12000/ifc-iso2500.png) · [Four exact targets](../../results/decoder-rate-12000/exact-targets.png) · [Exact crop provenance](../../results/decoder-rate-12000/triplets.json)
+
+![Higher decoder rate 12k, native noisy Bayer preview, geometric Quality, candidate and exact sunflower target](../../results/decoder-rate-12000/target-1.png)
+
+![Higher decoder rate 12k, native noisy Bayer preview, geometric Quality, candidate and exact dormer target](../../results/decoder-rate-12000/target-2.png)
 
 ## Photographic contrast and read noise 12k
 
 Four exposures cross two amplitudes of photographed detail with two electronic readings of the same photoelectrons. Checkpoint SHA256 `979ddf9c8ec581313e973659ae9904b5fd725c9513e2df0b94236fe326eeab6e`. 12,000 reference-trajectory updates, 96,000 examples and 13,830.8 measured seconds. [Training data, weights, time and parent](../../results/differential-photo-12000/training.json) · [Archive and source binding](../../results/differential-photo-12000/checkpoint.json)
 
-Native visual inspection remains pending. The separate six-crop Q2, Sony and GFX 50R visual review remains pending.
+Inspected all 37 fixed cases, both station scenes, all three IFC priors and the exact native targets. The separate six-crop Q2, Sony and GFX 50R visual review remains pending. [Registered crops and hashes](../../results/differential-photo-12000/fixed-run.json) · [Cab and JPEGs](../../results/differential-photo-12000/cab.png) · [Foliage, sky and fence](../../results/differential-photo-12000/platform.png) · [Plaque](../../results/differential-photo-12000/plaque.png) · [IFC 700](../../results/differential-photo-12000/ifc-iso700.png) · [1600](../../results/differential-photo-12000/ifc-iso1600.png) · [2500](../../results/differential-photo-12000/ifc-iso2500.png) · [Four exact targets](../../results/differential-photo-12000/exact-targets.png) · [Exact crop provenance](../../results/differential-photo-12000/triplets.json)
+
+![Photographic contrast and read noise 12k, native noisy Bayer preview, geometric Quality, candidate and exact sunflower target](../../results/differential-photo-12000/target-1.png)
+
+![Photographic contrast and read noise 12k, native noisy Bayer preview, geometric Quality, candidate and exact dormer target](../../results/differential-photo-12000/target-2.png)
+
+## Woven material 12k
+
+Half of the generic factorial draws use antialiased, shaded cylindrical strands with independently occluded ends. Checkpoint SHA256 `c15f25031449cfe183a5df950da45be9d8117aa509cd6b523929cd0507d0607b`. 12,000 reference-trajectory updates, 96,000 examples and 14,127.7 measured seconds. [Training data, weights, time and parent](../../results/woven-frame-12000/training.json) · [Archive and source binding](../../results/woven-frame-12000/checkpoint.json)
+
+Inspected all 37 fixed cases, both station scenes, all three IFC priors and the exact native targets. The separate six-crop Q2, Sony and GFX 50R visual review remains pending. [Registered crops and hashes](../../results/woven-frame-12000/fixed-run.json) · [Exact crop provenance](../../results/woven-frame-12000/triplets.json)
+
+![Woven material 12k, native noisy Bayer preview, geometric Quality, candidate and exact sunflower target](../../results/woven-frame-12000/target-1.png)
+
+![Woven material 12k, native noisy Bayer preview, geometric Quality, candidate and exact dormer target](../../results/woven-frame-12000/target-2.png)

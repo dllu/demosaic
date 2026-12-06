@@ -37,14 +37,17 @@ class LinearSpectrumCoordinates(CoherentBayerSpectrum):
         self.directional_support = True
         self.optical_mix = nn.Parameter(torch.zeros(()))
         self.green_reference = green_reference
+        self.orientation_output = False
 
     def forward(self, raw, colors, offsets, cutoff, shot, read, noise, *, grid=None):
         with torch.autocast(raw.device.type, enabled=False):
             if self.green_reference and grid is None:
                 grid = DetectorGrid(raw, colors, offsets)
-            measured, optically_sharpened = self.separate(
-                raw.float(), colors, shot, read, grid=grid
-            )
+            if self.orientation_output:
+                terms = self.separate(raw.float(), colors, shot, read, grid=grid, return_sectors=True)
+                measured, optically_sharpened = (sum(parts) for parts in zip(*terms, strict=True))
+            else:
+                measured, optically_sharpened = self.separate(raw.float(), colors, shot, read, grid=grid)
             stochastic = ((shot > 0) | (read > 0)).to(raw.dtype)
             measured = measured * stochastic
             excess = optically_sharpened * stochastic - measured
@@ -60,7 +63,13 @@ class LinearSpectrumCoordinates(CoherentBayerSpectrum):
                 ).unbind(2)
             else:
                 band, optical = measured, excess
-            returned = band + self.optical_mix.sigmoid() * optical
+            mix = self.optical_mix.sigmoid()
+            if self.orientation_output:
+                returned = torch.stack(
+                    [(base + mix * (sharp - base)) * stochastic for base, sharp in terms], dim=1
+                )
+            else:
+                returned = band + mix * optical
 
             # Three native RGB inputs expose the removed component, its calibrated
             # optical adjustment, and the signed change at the actual Bayer sites.

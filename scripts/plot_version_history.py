@@ -13,8 +13,9 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 MODEL_SELECTION = REPO / "configs/current-model.json"
-CORPUS_REGISTRY_VERSION = 46
+CORPUS_REGISTRY_VERSION = 47
 NATIVE_SENSOR_ENDPOINTS = {
+    "fusion-origin-16000": ("Calibrated weight average", "comparisons/unified-frame/optical-teacher-controls.md"),
     "measured-output-12000": ("Joint PSF output 12k", "comparisons/unified-frame/optical-teacher-controls.md"),
     "frame-teacher-12000": ("V7 optical teacher 12k", "comparisons/unified-frame/optical-teacher-controls.md"),
     "orientation-teacher-12000": ("Orientation teacher 12k", "comparisons/unified-frame/optical-teacher-controls.md"),

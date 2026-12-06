@@ -168,14 +168,18 @@ class RgbRestorationTrunk(nn.Module):
             and not self.training
             and middle_offset is None
             and encoder_offsets is None
-            and decoder_psf is None
+            and (optical_coordinates is not None) == hasattr(self, "optical_conditioning")
             and self.hidden_engine.accepts(hidden)
         ):
-            return (
-                self.hidden_engine(hidden)[0]
-                if optical_coordinates is None
-                else self.hidden_engine(hidden, optical_coordinates.to(hidden.dtype))[0]
-            )
+            inputs = [hidden]
+            if optical_coordinates is not None:
+                inputs.append(optical_coordinates.to(hidden.dtype))
+            if hasattr(self, "optical_decoder"):
+                if decoder_psf is None:
+                    # A blind observation has zero calibrated optical adjustment.
+                    decoder_psf = hidden.new_zeros((len(hidden), 3, *hidden.shape[-2:]))
+                inputs.append(decoder_psf.to(hidden.dtype))
+            return self.hidden_engine(*inputs)[0]
         x2 = self.m_down1(hidden)
         if optical_coordinates is not None:
             conditioner = self.optical_conditioning

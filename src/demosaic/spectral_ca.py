@@ -167,7 +167,7 @@ class CoherentBayerSpectrum(nn.Module):
         self.directional_support = False
         self.parameters_raw = nn.Parameter(torch.zeros(3))
 
-    def separate(self, packed, colors, shot, read, *, grid=None):
+    def separate(self, packed, colors, shot, read, *, grid=None, return_sectors=False):
         b, _, h, w = packed.shape
         # The window length sets frequency resolution. All orientations and pitches
         # between the local trend and the packed sampling limit are eligible.
@@ -238,8 +238,16 @@ class CoherentBayerSpectrum(nn.Module):
         spec = spec * mask * band * noisy_weight[..., None, None]
         phase = torch.arange(4, device=z.device)
 
+        phases = ramp(phase)
+        fast = getattr(self, "fast_overlap", False) and packed.is_cuda and torch.is_inference_mode_enabled()
+
         def synthesize(spectrum):
-            tiles = torch.fft.irfft2(spectrum[:, :, :, None] * ramp(phase), s=(n, n)) * win
+            tiles = torch.fft.irfft2(spectrum[:, :, :, None] * phases, s=(n, n))
+            if fast:
+                from .spectral_overlap import reconstruct
+
+                return reconstruct(tiles, win, h, w)
+            tiles = tiles * win
             columns = tiles.permute(0, 3, 4, 5, 1, 2).reshape(b, 4 * n * n, -1)
             size = padded.shape[-2:]
             out = F.fold(columns, size, n, stride=step)
@@ -311,6 +319,8 @@ class CoherentBayerSpectrum(nn.Module):
         angle = torch.atan2(fy, fx).remainder(torch.pi)
         sectors = (angle * (3 / torch.pi) + 0.5).floor().long() % 3
         terms = [recover(spec * (sectors == j), difference_spec * (sectors == j)) for j in range(3)]
+        if return_sectors:
+            return terms
         return tuple(sum(parts) for parts in zip(*terms))
 
 

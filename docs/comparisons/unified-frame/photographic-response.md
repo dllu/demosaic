@@ -113,3 +113,22 @@ We split each 160×160 observation into five disjoint sets of green sites. Two f
 | Edge-aware amplitude fit | 47% / 32% | 51% / 48% |
 
 The local fit carries texture across the bright vertical post and makes the right openings round. The edge-aware fit uses a separate discovery-site brightness estimate in its spatial weights. On 24 fresh simulations per material, it improves error 6–12 pixels into a bright rail by 1.52 dB and into a dark rail by 4.07 dB relative to the local fit. Over the entire image it loses 1.16 and 1.63 dB respectively. It also loses 6.39 dB on unobstructed multiplicative crossings and 0.55 dB on 24 ordinary training photographs withheld from the amplitude selection. Both reconstructions are monochrome measurement diagnostics. Their scores use the protected cab solely for evaluation. [Native local fit](../../results/unified-photographic-response/bayer-phase/refit-native.png) · [Edge-aware fit](../../results/unified-photographic-response/bayer-phase/edge-native.png) · [Observations](../../results/unified-photographic-response/bayer-phase/envelope-observations.json.gz) · [Programs](../../results/unified-photographic-response/bayer-phase/envelope-code.tar.xz)
+
+## Spatial support predicted by the RGB decoder
+
+The transported 16k decoder was warm-started with three additional output channels. The same final convolution predicts RGB and three bounded gains, one for each angular sector of the measured Bayer spectrum. At initialization the gains were exactly one on the test observation. We fitted 1,728 parameters for 480 updates on 1,920 translated photographs, flats and counterfactual shaded strands in 300.9 s. [Initialization, recipe and training time](../../results/orientation-decoder-16480/orientation-fit.json) · [Standalone checkpoint](../../results/orientation-decoder-16480/checkpoint.json)
+
+| DSCF3842 profile and region | Transported 16k | With directional gains |
+| --- | ---: | ---: |
+| ISO 6400, left | 37% / 24% | 48% / 27% |
+| ISO 6400, right | 44% / 42% | 57% / 47% |
+| Station fit, left | 36% / 33% | 45% / 36% |
+| Station fit, right | 43% / 42% | 54% / 46% |
+
+Each number measures coherent modulation relative to the corresponding direction in the independently demosaiced DSCF3835 ISO 100 photograph. The stronger direction becomes easier to follow, particularly on the right. The faint crossings below the crossbar remain incomplete. At 6–12 pixels into a region where only one crossing wire should continue, the 95th percentile of absolute unwanted transfer grew from 14.9% to 16.7% across 96 paired simulations. The mean signed transfer grew from 4.63% to 5.80%. On 72 independent translated photos at two noise levels, mean changes in linear PSNR were below 0.01 dB in each group. The ordinary-photo crops show little visible change. [Source-bound transfer, leakage, noise and crop coordinates](../../results/orientation-decoder-16480/support/summary.json) · [Individual observations](../../results/orientation-decoder-16480/support/observations.json.gz)
+
+![Native cab mesh at both noise profiles with the two camera JPEGs and independent reference](../../results/orientation-decoder-16480/support/cab.png)
+
+![Native noisy observation, parent, directional decoder and exact architectural target](../../results/orientation-decoder-16480/support/target-0.png)
+
+![Native noisy observation, parent, directional decoder and exact shadow target](../../results/orientation-decoder-16480/support/target-24.png)

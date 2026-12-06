@@ -1,0 +1,7 @@
+# Directional support and calibrated joint training
+
+Recorded: 2026-12-06T02:03:02-08:00 (America/Los_Angeles).
+
+A single 33.03M-parameter decoder combines three orientation outputs in the RGB convolution, eight PSF-conditioned ReLUs and the electronic origin calibration. Every common RGB weight matched by tensor equality before training. The first local benchmark measured 21 updates in 41.97 seconds with a 9.54 GB peak, batch eight and microbatch four. Whole-model training uses ordinary and camera images, 448-pixel finite strands with occlusions, known/unknown optics, signed radiance, repeated photoelectrons and exposure brackets. The trunk starts from the calibrated weights with fresh Adam moments. Protected scenes remain evaluation only.
+
+The [directional-output report](../docs/comparisons/unified-frame/photographic-response.md#spatial-support-predicted-by-the-rgb-decoder) covers the cab's weaker diagonal and negative controls. The [repeat-kernel fit](../docs/comparisons/unified-frame/electronic-read-noise.md#fitting-the-final-rgb-convolution-to-independent-reads) improves native repeat SNR by 0.042 dB but reduces total physical PSNR by 0.010 dB. The [full 512-photo target replay](../docs/comparisons/unified-frame/repeat-targets.md#all-512-photos-with-the-two-target-conventions) separates highlight bias and random variation. [Version history](../docs/performance-history.md) · [Station](../docs/gfx-qualitative.md) · [Cab](../docs/gfx-green-mesh.md).

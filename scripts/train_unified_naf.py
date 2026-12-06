@@ -283,7 +283,7 @@ def optical_parameter_group(optimizer, model, ratio):
     # Their step size can differ from the convolution weights in the same decoder.
     special = {id(p) for p in model.spectral_coordinates.parameters()}
     special.update((id(model.lens.displacement_gain), id(model.lens.log_blur_gain)))
-    for name in ("optical_conditioning", "optical_output"):
+    for name in ("optical_conditioning", "optical_output", "optical_decoder"):
         module = getattr(model.backbone, name, None)
         if module is not None:
             special.update(id(p) for p in module.parameters())
@@ -396,6 +396,8 @@ def main():
         type=Path,
         help="Fork a verified optimizer, EMA and model state into a new recipe",
     )
+    ap.add_argument("--initial-decoder", type=Path, help="Standalone calibrated EMA used to initialize fresh Adam moments")
+    ap.add_argument("--initial-decoder-sha256", help="Expected digest of the standalone initialization")
     ap.add_argument("--branch-sha256", help="Expected digest of the source optimizer state")
     ap.add_argument(
         "--psf-channel-init",
@@ -683,6 +685,10 @@ def main():
         ap.error("A spectral update ratio in [1,64] applies only to the native attention stem")
     if a.warm_frame and (a.packed or a.noise_anchor):
         ap.error("--warm-frame uses the 64k attention weights and their original signed-GAT skip")
+    if bool(a.initial_decoder) != bool(a.initial_decoder_sha256):
+        ap.error("Supply the standalone decoder and its digest together")
+    if a.initial_decoder and (a.branch_state or not a.warm_camera):
+        ap.error("Standalone initialization requires a camera decoder and a fresh optimizer")
     if bool(a.branch_state) != bool(a.branch_sha256):
         ap.error("Bind --branch-state to its --branch-sha256")
     if a.psf_support_gain is not None and not (
@@ -845,6 +851,15 @@ def main():
                 raise ValueError("Invalid fitted output coefficients")
             with torch.no_grad():
                 parameter.copy_(coefficients)
+    if a.initial_decoder:
+        from decoder_warm_start import initialize_decoder
+
+        radiometry.update(initialize_decoder(
+            net, a.initial_decoder, a.initial_decoder_sha256, radiometry,
+            dict(architecture=architecture, color_gate=a.color_gate,
+                 anchor="variance-conditioned-malvar" if a.noise_anchor else "malvar",
+                 detector="learned-prox" if a.detector_prox else "gain"),
+        ))
     ema = copy.deepcopy(net).eval().requires_grad_(False)
     mentors = load_teachers()
     if a.frame_optical_teacher:
@@ -920,6 +935,12 @@ def main():
             )
         },
     )
+    if a.initial_decoder:
+        binding["initial_decoder_sha256"] = a.initial_decoder_sha256
+        for p in (source / "decoder_warm_start.py", model_source / "optical_decoder.py",
+                  model_source / "orientation_output.py", model_source / "spectral_coordinates.py",
+                  model_source / "spectral_ca.py", model_source / "pretrained_rgb.py"):
+            binding["sources"][p.name] = sha(p)
     if a.sensor_tails:
         binding["sensor_tail_calibration"] = sha(a.sensor_tails)
         binding["sources"]["sensor_tail_training.py"] = sha(source / "sensor_tail_training.py")
@@ -1211,6 +1232,10 @@ def main():
             old_scale = state["binding"].get("spectral_step_ratio", 1.0)
             change_coordinates(net, ema, opt, a.spectral_step_ratio / old_scale)
         del state
+    if a.initial_decoder and not continuing and a.spectral_step_ratio != 1:
+        from spectral_stem_training import change_coordinates
+
+        change_coordinates(net, ema, opt, a.spectral_step_ratio)
     if a.optics_lr_ratio != 1 and len(opt.param_groups) == 1:
         optical_parameter_group(opt, net, a.optics_lr_ratio)
     if a.spectral_step_ratio != 1:

@@ -82,12 +82,14 @@ class AttentionBackbone(nn.Module):
     def __init__(self, trunk, tile):
         super().__init__()
         self.down1, self.down2, self.down3 = trunk.m_down1, trunk.m_down2, trunk.m_down3
-        self.up1, self.up2, self.up3 = trunk.m_up1, trunk.m_up2, trunk.m_up3
+        self.m_up1, self.m_up2, self.up3 = trunk.m_up1, trunk.m_up2, trunk.m_up3
         self.residuals = nn.ModuleList(list(trunk.m_body.children())[:-1])
         self.attention = StaticAttention(trunk.m_body.get_submodule("nonlocal"), tile // 8)
         self.conditioner = getattr(trunk, "optical_conditioning", None)
+        self.decoder = getattr(trunk, "optical_decoder", None)
 
-    def forward(self, features, optics=None):
+    def forward(self, features, *conditioning):
+        optics = conditioning[0] if self.conditioner is not None else None
         x2 = self.down1(features)
         if self.conditioner is not None:
             x2 = self.conditioner.modulate(x2, self.conditioner.half_scale(optics))
@@ -102,25 +104,28 @@ class AttentionBackbone(nn.Module):
             y = y + block.res(y.half()).float()
         low = y.half()
         y = y + (self.attention(low) - low).float()
-        return self.up1(self.up2(self.up3((y + x4).half()) + x3) + x2)
+        x = self.up3((y + x4).half())
+        if self.decoder is not None:
+            return self.decoder(self, x, x3, x2, conditioning[-1])
+        return self.m_up1(self.m_up2(x + x3) + x2)
 
 
-def compare_frame_engine(trunk, engine, example, optics_example=None):
+def compare_frame_engine(trunk, engine, example, conditioning):
     rows = []
     with torch.inference_mode(), torch.autocast("cuda", torch.float16):
         for scale in (0.01, 0.25, 0.6):
             x = torch.randn_like(example, device="cuda", dtype=torch.float32) * scale
-            cases = (
-                {"unconditioned": None}
-                if optics_example is None
-                else {
-                    "ideal": torch.zeros_like(optics_example, device="cuda"),
-                    "nonzero": torch.randn_like(optics_example, device="cuda").tanh(),
+            priors = ("ideal", "nonzero") if conditioning else ("unconditioned",)
+            for prior in priors:
+                cues = {
+                    name: (torch.zeros_like(t, device="cuda") if prior == "ideal"
+                           else torch.rand_like(t, device="cuda"))
+                    for name, t in conditioning.items()
                 }
-            )
-            for prior, optics in cases.items():
-                native = trunk.hidden(x, None, None, optics).float()
-                args = (x.half(),) if optics is None else (x.half(), optics)
+                native = trunk.hidden(
+                    x, None, None, cues.get("optics"), cues.get("decoder_psf")
+                ).float()
+                args = (x.half(), *cues.values())
                 diff = engine(*args)[0].float() - native
                 rms = diff.square().mean().sqrt().item()
                 signal = native.square().mean().sqrt().item()
@@ -197,6 +202,9 @@ def main():
         if network.conditioner is not None:
             inputs += (torch.zeros(1, 9, t // 2, t // 2, dtype=torch.float16),)
             names += ("optics",)
+        if network.decoder is not None:
+            inputs += (torch.zeros(1, 3, t, t, dtype=torch.float16),)
+            names += ("decoder_psf",)
     else:
         stride = 16 if isinstance(model, PackedSensorNAF) else 8
         late = StaticAttention(model.attention, t // stride)
@@ -285,7 +293,10 @@ def main():
             rms_error=float((pred.float() - y).square().mean().sqrt()),
         )
         if frame:
-            rec["comparisons"] = compare_frame_engine(model.backbone.cuda(), runner, *inputs)
+            rec["inputs"] = list(names)
+            rec["comparisons"] = compare_frame_engine(
+                model.backbone.cuda(), runner, inputs[0], dict(zip(names[1:], inputs[1:], strict=True))
+            )
         if a.e4m3:
             rec["e4m3_calibration"] = sha(a.e4m3)
         (out / "benchmark.json").write_text(json.dumps(rec, indent=2) + "\n")

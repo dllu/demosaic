@@ -321,7 +321,12 @@ class FrameUnifiedGAT(nn.Module):
                 support=support if measured_output else None,
                 raw=observed, cutoff=observed_cutoff, shot=shot, read=read,
             )
-        restored, latent = self.restore_sensor(*inputs, **conditioning)
+        result = self.restore_sensor(*inputs, **conditioning)
+        if getattr(coordinates_model, "orientation_output", False):
+            restored, latent, gain = result
+            measured_band = (gain.unsqueeze(2) * measured_band).sum(1)
+        else:
+            restored, latent = result
         if getattr(self, "project_noiseless", False):
             # Ordinary RAW inference supplies scalar camera noise. Avoid both a
             # host/GPU synchronization and an optical forward pass in that case.

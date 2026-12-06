@@ -124,6 +124,12 @@ def load_unified(path, expected_sha256, device=None):
         model.backbone.optical_output = OpticalOutputKernel(
             model.backbone.m_tail.in_channels, metadata["optical_output"]
         )
+    if "orientation_output" in metadata:
+        if metadata["architecture"] != "CameraStemGAT" or metadata["orientation_output"] != "decoder":
+            raise ValueError("Unknown spatial orientation output")
+        from .orientation_output import install_orientation_output
+
+        install_orientation_output(model)
     if "optical_presence" in metadata:
         if metadata["architecture"] != "CameraStemGAT":
             raise ValueError("Blind optical presence requires the calibrated camera lens encoder")

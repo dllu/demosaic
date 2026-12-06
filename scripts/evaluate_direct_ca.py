@@ -319,11 +319,17 @@ def main():
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     torch.set_num_threads(2)
+    weight_kind = "EMA"
     if args.unified:
+        from safetensors import safe_open
         from demosaic.unified_inference import load_unified
 
         digest = sha(args.checkpoint)
-        model, _, _ = load_unified(args.checkpoint, digest)
+        model, state, _ = load_unified(args.checkpoint, digest)
+        if state["step"] != args.step:
+            parser.error("Requested step differs from the unified checkpoint")
+        with safe_open(args.checkpoint, framework="pt") as f:
+            weight_kind = f.metadata()["weights"]
     elif args.spectral:
         from demosaic.spectral_ca import build_spectral
 
@@ -331,7 +337,7 @@ def main():
         digest = sha(args.checkpoint)
     else:
         model, digest = load_direct(args.checkpoint, "cuda")
-    binding = {"sha256": digest, "step": args.step, "weights": "EMA"}
+    binding = {"sha256": digest, "step": args.step, "weights": weight_kind}
     with torch.inference_mode(), ieee_fp32():
         if args.panel == "primary":
             start = time.monotonic()
