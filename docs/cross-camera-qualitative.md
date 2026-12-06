@@ -2,6 +2,8 @@
 
 **Reviewed November 30, 2026.** V120 Small and Corpus 100k keep the narrow concrete joint and finer surface variation on the GFX50R. Both released RawNIND outputs show a wider, softer joint and coarser shading on that wall. The Leica’s dark rock contours and the Sony’s window edges remain soft across methods. The six fixed regions have no clean reference. Differences in visible texture cannot establish how much of it is true detail.
 
+[The continuous 12k, independent readout 4k, block-color 10k and ungated blind-optics 12k panels](comparisons/unified-frame/sensor-training-controls.md) preserve the GFX wall seam while softening the Q2 rock highlight and Sony window rims. [Continuous 12k native board](results/continuous-long-12000/three-cameras.png) · [Independent readouts](results/paired-read-4000/three-cameras.png)
+
 [Continuous sensor and optical teaching](comparisons/unified-frame/sensor-training-controls.md) also include both positions for each of these three cameras. The 10k model retains the GFX seam, softens the Q2 rock highlights and leaves the Sony window rims diffuse. [10k native comparisons](results/continuous-long-10000/three-cameras.png)
 
 The [repeat-variance, translated-surface and fitted-optics review](comparisons/unified-frame/photo-variance-phase.md#native-detail-and-false-texture) includes the same six native ROIs on all three cameras. The Sony windows remain soft and the GFX wall seam is distinct. [Q2, a7R II and GFX 50R at the 8.8k fitted endpoint](results/psf-channel-8800/three-cameras.png)

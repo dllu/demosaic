@@ -121,6 +121,11 @@ def load_unified(path, expected_sha256, device=None):
         if "optical_conditioning" not in metadata or not 0 < gain < float("inf"):
             raise ValueError("Measured PSF support requires a positive encoder modulation gain")
         model.psf_support_gain = gain
+    if "native_psf_strength" in metadata:
+        strength = float(metadata["native_psf_strength"])
+        if metadata["architecture"] != "CameraStemGAT" or not 0 < strength < float("inf"):
+            raise ValueError("Native PSF conditioning requires a positive camera-stem strength")
+        model.native_psf_strength = strength
     if "sensor_radiometry" in metadata:
         if metadata["architecture"] != "CameraStemGAT":
             raise ValueError("The radiometric table requires the calibrated sensor projection")

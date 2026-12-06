@@ -188,6 +188,11 @@ def loss_for(
         # Both exact optical targets are available. A teacher lacking the correct
         # conditional response would give the same answer for both exposures.
         distill = compare = False
+    if cycle == "optical" and "frame" in mentors:
+        from calibrated_frame_teacher import frame_target, frame_teacher_loss
+
+        frame = frame_target(mentors["frame"], b)
+        loss += (0.4 + 0.35 * (1 - i / budget)) * frame_teacher_loss(z, frame, b)
     if distill or compare:
         opt = cycle in ("optical", "factorial")
         if orientation_distillation and distill:
@@ -351,6 +356,11 @@ def main():
         help="Scale optical modulation by local Bayer signal above the noise floor",
     )
     ap.add_argument(
+        "--native-psf-strength",
+        type=float,
+        help="Condition native encoder slopes on the supplied PSF and uncensored Bayer evidence",
+    )
+    ap.add_argument(
         "--optical-profiles",
         action="store_true",
         help="Match reversals of true optical profiles on identical detector inputs",
@@ -453,6 +463,11 @@ def main():
         "--calibrated-teacher-psf",
         action="store_true",
         help="Give the optical teacher the simulated per-channel excess blur in native pixels",
+    )
+    ap.add_argument(
+        "--frame-optical-teacher",
+        action="store_true",
+        help="Distill calibrated native detail and paired PSF response on optical training data",
     )
     ap.add_argument(
         "--orientation-distillation",
@@ -589,6 +604,10 @@ def main():
         a.optical_conditioning and 0 < a.psf_support_gain < float("inf")
     ):
         ap.error("Measured PSF support requires optical conditioning and a positive finite gain")
+    if a.native_psf_strength is not None and not (
+        a.warm_camera and 0 < a.native_psf_strength < float("inf")
+    ):
+        ap.error("Native PSF conditioning requires the camera stem and a positive finite strength")
     if a.optical_profiles and not a.shared_psf:
         ap.error("--optical-profiles requires --shared-psf")
     if bool(a.psf_channel_init) != bool(a.psf_channel_sha256) or (
@@ -711,11 +730,18 @@ def main():
         if a.psf_support_gain is not None:
             net.psf_support_gain = a.psf_support_gain
             radiometry["psf_support_gain"] = str(a.psf_support_gain)
+    if a.native_psf_strength is not None:
+        net.native_psf_strength = a.native_psf_strength
+        radiometry["native_psf_strength"] = str(a.native_psf_strength)
     if a.guided_rectification:
         net.guided_rectification = "signed-green-censored"
         radiometry["phase_interpolation"] = net.guided_rectification
     ema = copy.deepcopy(net).eval().requires_grad_(False)
     mentors = load_teachers()
+    if a.frame_optical_teacher:
+        from demosaic.restore import load_mode
+
+        mentors["frame"] = load_mode("unified", parent, sha(parent))[0].eval().requires_grad_(False)
     context = teacher_backbone(mentors["quality"])
     output_width = context.backbone.config.hidden_sizes[1]
     head = torch.nn.Conv2d(512 if a.warm_frame or a.warm_camera else 384, output_width, 1).cuda()
@@ -829,7 +855,7 @@ def main():
             binding["sources"][name] = sha(model_source / name)
     if a.read_likelihood:
         binding["sources"]["read_likelihood.py"] = sha(model_source / "read_likelihood.py")
-    if a.optical_conditioning:
+    if a.optical_conditioning or a.native_psf_strength is not None:
         binding["sources"]["optical_conditioning.py"] = sha(
             model_source / "optical_conditioning.py"
         )
@@ -870,6 +896,12 @@ def main():
     if a.calibrated_teacher_psf:
         binding["teacher_psf"] = "per-example simulated excess width in native pixels"
         binding["sources"]["spectral_ca.py"] = sha(model_source / "spectral_ca.py")
+    if a.native_psf_strength is not None:
+        binding["sources"]["optical_conditioning_cuda.py"] = sha(model_source / "optical_conditioning_cuda.py")
+    if a.frame_optical_teacher:
+        binding["frame_optical_teacher"] = sha(parent)
+        for name in ("calibrated_frame_teacher.py", "projected_distillation.py"):
+            binding["sources"][name] = sha(source / name)
     if a.orientation_distillation:
         binding["orientation_distillation"] = (
             "four alternating registered Bayer views; one inference pass"

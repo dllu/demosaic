@@ -7,6 +7,7 @@ from torch import nn
 from torch.nn import functional as F
 
 from .native_spectrum import measurement_features
+from .precision import ieee_fp32
 from .pretrained_rgb import RgbRestorationTrunk
 from .unified_frame import FrameUnifiedGAT, WindowAttention
 from .unified_gat import LensEncoder
@@ -155,6 +156,7 @@ class CameraStemGAT(FrameUnifiedGAT):
         *,
         spectral_cues=None,
         psf_support=None,
+        native_psf_gain=None,
     ):
         b, _, h, w = sites.shape
         family = torch.where(
@@ -214,15 +216,27 @@ class CameraStemGAT(FrameUnifiedGAT):
                 optics = F.avg_pool2d(padded(optical_coordinates(flow, blur, psf_support)), 2)
             with torch.autocast(z.device.type, enabled=False):
                 head = self.stem(features.float())
+            rgb = padded(anchor / span)
+            sigma = padded((noise / span).expand(-1, 1, h, w))
+            head = padded(head)
+            prepared = None
+            if native_psf_gain is not None:
+                from .optical_conditioning import limited_psf_head
+
+                with torch.autocast(z.device.type, enabled=False), ieee_fp32():
+                    projection = self.backbone.m_head(torch.cat((rgb.float(), sigma.float()), 1))
+                    prepared = limited_psf_head(projection + head, padded(native_psf_gain))
+                head = None
             with (
                 torch.autocast("cuda", torch.bfloat16)
                 if self.training and z.is_cuda
                 else nullcontext()
             ):
                 prediction = self.backbone(
-                    padded(anchor / span),
-                    padded((noise / span).expand(-1, 1, h, w)),
-                    head_offset=padded(head),
+                    rgb,
+                    sigma,
+                    head_offset=head,
+                    prepared_head=prepared,
                     optical_coordinates=optics,
                 )
         finally:

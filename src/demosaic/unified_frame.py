@@ -165,6 +165,7 @@ class FrameUnifiedGAT(nn.Module):
         cutoff = torch.as_tensor(cutoff, device=z.device, dtype=z.dtype)
         if cutoff.ndim == 1:
             cutoff = cutoff.reshape(1, 4, 1, 1)
+        observed_cutoff = cutoff
         if self.read_likelihood:
             # Carry the original detector's saturation decision through the input change.
             cutoff = cutoff + (packed - observed)
@@ -295,17 +296,20 @@ class FrameUnifiedGAT(nn.Module):
             shot,
             read,
         )
-        if getattr(self, "psf_support_gain", None) is not None:
-            from .optical_conditioning import measured_psf_support
+        conditioning = {} if spectral_cues is None else {"spectral_cues": spectral_cues}
+        support_gain = getattr(self, "psf_support_gain", None)
+        native_strength = getattr(self, "native_psf_strength", None) if sigma is not None else None
+        if support_gain is not None or native_strength is not None:
+            from .optical_conditioning import measured_psf_support, visible_psf_gain
 
-            support = measured_psf_support(observed, shot, read) * self.psf_support_gain
-            restored, latent = self.restore_sensor(
-                *inputs, spectral_cues=spectral_cues, psf_support=support
-            )
-        elif spectral_cues is None:
-            restored, latent = self.restore_sensor(*inputs)
-        else:
-            restored, latent = self.restore_sensor(*inputs, spectral_cues=spectral_cues)
+            support = measured_psf_support(observed, shot, read)
+            if support_gain is not None:
+                conditioning["psf_support"] = support * support_gain
+            if native_strength is not None:
+                conditioning["native_psf_gain"] = visible_psf_gain(
+                    observed, observed_cutoff, shot, read, blur * known, support, native_strength
+                )
+        restored, latent = self.restore_sensor(*inputs, **conditioning)
         if getattr(self, "project_noiseless", False):
             # Ordinary RAW inference supplies scalar camera noise. Avoid both a
             # host/GPU synchronization and an optical forward pass in that case.
