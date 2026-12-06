@@ -107,6 +107,7 @@ def loss_for(
         states=4 if cycle == "factorial" else 2 if b.get("optical_pair") else 1,
     )
     paired = cycle == "paired"
+    partition = coupled and b.get("material_partition", False) and not b.get("translated_exposures")
     blind_pair = paired and registered_blind and (slot // 5) % 2 == 1
     if paired and not blind_pair:
         # Unlabeled paired RGB sites cannot supervise optics. Condition on camera-plane
@@ -130,6 +131,7 @@ def loss_for(
         saturation_cutoff=b["saturation_cutoff"],
         return_aux=True,
         return_gat=True,
+        **({"return_band_terms": True} if partition else {}),
     )
     if paired:
         loss = measured_loss(z, b)
@@ -173,6 +175,10 @@ def loss_for(
                 from coupled_sensor_training import intervention_loss
 
                 loss += 2 * intervention_loss(z, b)
+                if partition:
+                    from material_partition_training import material_partition_loss
+
+                    loss += 2 * material_partition_loss(aux, b)
                 if color_interventions:
                     from coupled_sensor_training import chromatic_transfer_loss
 
@@ -368,6 +374,10 @@ def main():
     )
     ap.add_argument("--optical-output-init", type=Path, help="Parent-bound fitted output kernel")
     ap.add_argument("--benchmark", type=int)
+    ap.add_argument(
+        "--material-partition", action="store_true",
+        help="Supervise the signed residual and measured carrier separately on finite strands",
+    )
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--microbatch", type=int, default=8)
     ap.add_argument("--data", type=Path, default=Path(".cache/unified-v10/data"))
@@ -627,6 +637,8 @@ def main():
         ap.error("Exposure bracketing requires independent repeat-photo supervision")
     if a.material_shape and not a.coupled_factorial:
         ap.error("Material shape supervision needs coupled detector observations")
+    if a.material_partition and not a.coupled_factorial:
+        ap.error("Material partition supervision requires coupled finite material exposures")
     if a.shared_psf and not a.paired_optics:
         ap.error("--shared-psf requires --paired-optics")
     if a.shaded_optics and not a.paired_optics:
@@ -860,6 +872,8 @@ def main():
                  anchor="variance-conditioned-malvar" if a.noise_anchor else "malvar",
                  detector="learned-prox" if a.detector_prox else "gain"),
         ))
+    if a.material_partition and not getattr(getattr(net, "spectral_coordinates", None), "orientation_output", False):
+        ap.error("Material partition supervision requires a decoder initialized with directional outputs")
     ema = copy.deepcopy(net).eval().requires_grad_(False)
     mentors = load_teachers()
     if a.frame_optical_teacher:
@@ -963,6 +977,9 @@ def main():
         binding["sources"]["woven_material_training.py"] = sha(source / "woven_material_training.py")
     if a.material_shape:
         binding["material_shape"] = True
+    if a.material_partition:
+        binding["material_partition"] = "signed within-channel response and separate exterior energy"
+        binding["sources"]["material_partition_training.py"] = sha(source / "material_partition_training.py")
     if a.phase_exposures:
         if not a.photographic_materials:
             raise ValueError("Subpixel exposure training requires photographed surfaces")
@@ -1321,6 +1338,8 @@ def main():
                     b["optical_profiles"] = True
                 if a.material_shape and b["domain"] == "factorial":
                     b["material_shape"] = True
+                if a.material_partition and b["domain"] == "factorial":
+                    b["material_partition"] = True
                 if differential:
                     from differential_photo_training import differential_exposures
 

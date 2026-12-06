@@ -1,0 +1,9 @@
+# Cab contrast cancellation and six-read radiance accuracy
+
+Recorded: 2026-12-06T02:29:31-08:00 (America/Los_Angeles).
+
+The transported 16k model beats Quality on all three physical sensor-radiance SNR panels over all 512 sources. The paired differences are +0.312, +0.202 and +0.168 dB. Repeat variance remains worse. The historical target scores reproduced exactly. On the 427-photo test, ADC-only recovery contributes most of the overall win and reference-white highlights remain the largest deficit. [Targets, source observations and paired intervals](../docs/comparisons/unified-frame/repeat-targets.md) · [Updated performance history](../docs/performance-history.md)
+
+The measured green bands and the ordinary RGB decoder respond to the real cab diagonals in opposite directions. Removing the cancellation by blindly doubling directional content produces pitted green cells and extends waves across the rail. A matched fit now tests separate supervision for the measured and residual contributions on counterfactual materials. The stars and cab have no role in fitting either arm. [Native cab intervention](../docs/comparisons/unified-frame/photographic-response.md#signed-contributions-to-the-two-cab-diagonals) · [Cab review map](../docs/gfx-green-mesh.md) · [Platform review map](../docs/gfx-qualitative.md)
+
+The fused overlap-add export took 36.08 and 36.32 seconds on DSCF3842, versus 37.48 and 37.74 seconds with the original fold. Quality remains faster. I inspected all 37 native comparisons, including IFC sky, gold numerals and crossing wires. The two-sided rare-electronic-defect experiment improved synthetic outliers while removing real simulated point lights, so it did not enter the model. [Export and crop evidence](../docs/comparisons/unified-frame/optical-response.md) · [Point-light controls](../docs/comparisons/unified-frame/electronic-read-noise.md)

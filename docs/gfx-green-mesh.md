@@ -1,5 +1,7 @@
 # Fine green fence beside the red train
 
+Recording the native green components showed that the RGB residual subtracts contrast from both wire families. [Signed measurements on the registered grid](comparisons/unified-frame/photographic-response.md#signed-contributions-to-the-two-cab-diagonals)
+
 The learned spatial orientation output improves both sides yet leaves the weak nominal left diagonal at 27%, with measurable texture spill at wire boundaries. [Two profiles, both JPEGs and independent leakage tests](comparisons/unified-frame/photographic-response.md#spatial-support-predicted-by-the-rgb-decoder)
 
 At the transported read origin the nominal ISO 6400 cab has 37% / 24% of reference contrast on the left and 44% / 42% on the right. The fitted station profile gives 36% / 33% and 43% / 42%. The weak diagonal fades under the crossbar in the independently inspected 12k decoder-rate, 12k differential-photo and 28k camera-source reconstructions too. [Registered observations and endpoint comparisons](comparisons/unified-frame/optical-teacher-controls.md#native-detail-and-noise)

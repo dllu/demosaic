@@ -41,3 +41,29 @@ The full same-exposure replay of the joint optical 12k checkpoint covers all 9,2
 | Repeat-only SNR after bounding both reconstructions | −0.171 | −0.200 | −0.156 |
 
 Bounding both outputs also removes part of their repeat variance in highlights. On unbounded samples the direct six-exposure variance remains higher for the joint model, including at low noise where its total error is smaller. [Full 512-source means, intervals and definitions](../../results/unified-repeat-targets/measured-output-12000/summary.json) · [Comparison with the original evaluated exposures](../../results/unified-repeat-targets/measured-output-12000/historical-agreement.json) · [Per-source absolute component measurements](../../results/unified-repeat-targets/measured-output-12000/domains.json.gz)
+
+### Read-noise-calibrated 16k decoder
+
+At 16k, the calibrated single decoder beats Quality in total SNR at each noise level when both predictions are compared with physical radiance. The high-noise gain is +0.168 dB, with a paired 95% interval of +0.060 to +0.276 dB and wins on 366 of 512 photos. A common bounded rendering also favors the decoder at all levels, although the high-noise gain is only +0.016 dB. All six-read observations and every historical per-photo SNR score reproduce exactly. [Full measurements and source-paired intervals](../../results/unified-repeat-targets/fusion-origin-16000/summary.json) · [Exact replay agreement](../../results/unified-repeat-targets/fusion-origin-16000/historical-agreement.json)
+
+| Transported 16k minus Quality, dB | Low | Middle | High |
+| --- | ---: | ---: | ---: |
+| Historical reference-white total SNR | −0.188 | −0.242 | −0.229 |
+| Physical total SNR | +0.312 [+0.162, +0.460] | +0.202 [+0.076, +0.326] | +0.168 [+0.060, +0.276] |
+| Total SNR after bounding both outputs | +0.111 | +0.041 | +0.016 |
+| Physical repeat-only SNR | −0.325 | −0.276 | −0.269 |
+| Repeat-only SNR after bounding both outputs | −0.116 | −0.190 | −0.169 |
+
+The camera model preserves more of the physical highlight signal, while its predictions vary more across independent readings. On unbounded predictions all three intervals for the repeat-only deficit exclude zero. The noise difference persists under bounded rendering at middle and high noise. [1,536 source-by-noise observations with the two error components](../../results/unified-repeat-targets/fusion-origin-16000/domains.json.gz) · [Executable evaluator and recipe](../../results/unified-repeat-targets/fusion-origin-16000/evaluator.tar.xz)
+
+### What accounts for the 427-photo PSNR gain?
+
+The same 16k checkpoint gains +0.0205 dB on average over 427 photos, seven noise/exposure conditions and four Bayer patterns. In the ADC-only condition it gains +0.261 dB [ +0.236, +0.286 ]. In the highlight condition it loses 0.111 dB [−0.157, −0.069]. Gains in the noisy conditions are much smaller. Each interval resamples whole source photos after averaging their four Bayer phases. The historical 427-photo sRGB score and the 512-photo physical camera SNR use different observations, color spaces and targets. [Condition intervals and source characteristics](../../results/unified-repeat-targets/primary-attribution.json) · [Source-level rows](../../results/unified-repeat-targets/primary-attribution-rows.json.gz)
+
+| sRGB PSNR difference from Quality, dB | ADC only | ISO 100 | ISO 1600 | ISO 12800 | Shadows | Highlights | Legacy noise |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Read-noise-calibrated 16k | +0.261 | +0.007 | −0.003 | −0.008 | +0.002 | −0.111 | −0.005 |
+| Joint optical 12k | +0.220 | −0.013 | −0.012 | −0.003 | −0.002 | −0.141 | −0.010 |
+| Higher decoder rate 12k | +0.142 | −0.075 | −0.058 | −0.032 | −0.027 | −0.220 | −0.046 |
+
+The 16k model's mean advantage was +0.028 dB in the quartile with the fewest bright pixels and +0.008 dB in the quartile with the most. Ranking the same photos by fine luminance contrast gave +0.024, +0.010, +0.019 and +0.029 dB. For these descriptive groupings, brightness and spatial contrast are measured on the ADC-only reference after the recorded camera matrix and white balance. No training samples or weights were selected from these comparisons. [Hash-bound grouping and scoring programs](../../results/unified-repeat-targets/primary-attribution-source.tar.xz)

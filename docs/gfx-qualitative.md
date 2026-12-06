@@ -1,5 +1,7 @@
 # GFX100S qualitative comparisons
 
+The calibrated 16.8k decoder's two TensorRT Fourier implementations give the same displayed overcast sky. I checked both native cab and station crops, the IFC sky and its bright lettering at all three conditioning levels. The largest display difference is at an ISO 700 helipad stroke. [Fixed-set numerical and visual comparison](comparisons/unified-frame/optical-response.md#fourier-synthesis-on-the-registered-102-mp-export)
+
 The transported read origin, increased decoder rate at 12k, differential-photo supervision at 12k and longer camera training at 28k preserve a smooth station sky. The foliage lacks the fine edge separation of the ISO 100 exposure. Each model still puts dark shapes in open fence diamonds. [Registered observations and endpoint comparisons](comparisons/unified-frame/optical-teacher-controls.md#native-detail-and-noise)
 
 The 12k joint optical model was reviewed on both standing GFX pairs and each fixed IFC prior. It preserves more of the right cab lattice than Quality, loses the weak left diagonal below the bar and leaves dark patches inside the broader station fence. The V7-teacher and orientation-teacher 12k controls also leave dark interiors in the station fence. [V7 teacher](results/frame-teacher-12000/platform.png) · [Orientation teacher](results/orientation-teacher-12000/platform.png) [Camera teacher endpoints](comparisons/unified-frame/optical-teacher-controls.md) · [Native 102 MP grid comparison](comparisons/unified-frame/optical-response.md#end-to-end-runtime-of-the-joint-12k-checkpoint)

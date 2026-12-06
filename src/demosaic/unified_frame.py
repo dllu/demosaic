@@ -136,6 +136,7 @@ class FrameUnifiedGAT(nn.Module):
         saturation_cutoff=None,
         return_aux=False,
         return_gat=False,
+        return_band_terms=False,
     ):
         b, _, h, w = packed.shape
         H, W = 2 * h, 2 * w
@@ -322,8 +323,13 @@ class FrameUnifiedGAT(nn.Module):
                 raw=observed, cutoff=observed_cutoff, shot=shot, read=read,
             )
         result = self.restore_sensor(*inputs, **conditioning)
+        band_terms = None
+        if return_band_terms and not (return_aux and getattr(coordinates_model, "orientation_output", False)):
+            raise ValueError("Material partition supervision requires auxiliary directional outputs")
         if getattr(coordinates_model, "orientation_output", False):
             restored, latent, gain = result
+            if return_band_terms:
+                band_terms = {"unit_band": measured_band.detach().sum(1)}
             measured_band = (gain.unsqueeze(2) * measured_band).sum(1)
         else:
             restored, latent = result
@@ -342,10 +348,15 @@ class FrameUnifiedGAT(nn.Module):
         if measured_band is None:
             result = restored if return_gat else signed_gat(restored, shot, read, inverse=True)
         else:
-            linear = signed_gat(restored, shot, read, inverse=True) + measured_band
+            base = signed_gat(restored, shot, read, inverse=True)
+            linear = base + measured_band
+            if band_terms is not None:
+                band_terms.update(base_radiance=base, measured_band=measured_band)
             result = signed_gat(linear, shot, read) if return_gat else linear
         if return_aux:
             aux = dict(field=flow, blur=inferred, anchor=anchor, span=span)
+            if band_terms is not None:
+                aux.update(band_terms)
             if latent is not None:
                 aux["latent"] = latent
             return result, aux

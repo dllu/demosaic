@@ -132,3 +132,18 @@ Each number measures coherent modulation relative to the corresponding direction
 ![Native noisy observation, parent, directional decoder and exact architectural target](../../results/orientation-decoder-16480/support/target-0.png)
 
 ![Native noisy observation, parent, directional decoder and exact shadow target](../../results/orientation-decoder-16480/support/target-24.png)
+
+### Signed contributions to the two cab diagonals
+
+With the directional decoder, we recorded the green output at three points in the model and blended the actual contributions on the registered 512-pixel tile grid. Reassembling the output reproduced the stored green channel at every pixel of all four cases. The RGB decoder's residual has negative projected contrast in both diagonals on both sides. On the nominal right cab it subtracts roughly 16 and 14 percentage points of the independent ISO 100 contrast. The signal for the weaker nominal left diagonal is present in the measured sectors. Its transfer rises to 57% if their gains are set to two. [Per-sector projections, frozen registration, weights and ROI](../../results/orientation-decoder-16480/support/green-contributions.json)
+
+| ISO 6400 profile and side | Residual alone | Plus unit-gain sectors | Learned gains | Gains fixed at two |
+| --- | ---: | ---: | ---: | ---: |
+| Nominal, left | −14% / −9% | 37% / 24% | 48% / 27% | 89% / 57% |
+| Nominal, right | −16% / −14% | 44% / 42% | 57% / 47% | 104% / 97% |
+| Station fit, left | −12% / −5% | 36% / 33% | 45% / 36% | 84% / 71% |
+| Station fit, right | −16% / −12% | 43% / 42% | 54% / 46% | 102% / 95% |
+
+The doubled-gain diagnostic makes the right mesh look like dark round openings and continues it across the slanted rail. The independently exposed reference shows thinner, more continuous strands. On the left, the two diagonals remain visibly unequal. The measured contrast and the images together motivate supervising the decoder and measured terms separately on finite synthetic strands. The diagnostic gains were fixed in advance and do not change the inference policy. The bright vertical post and diagonal rail have the same coordinates in each column. The ISO 100 panel uses a recorded median exposure match. [Native component arrays and reproduction code](../../results/orientation-decoder-16480/support/green-contributions.tar.xz) · [Full-color outputs and both camera JPEGs](../../results/orientation-decoder-16480/support/cab.png)
+
+![Native green channel for the two cab regions and both noise profiles, including the learned RGB residual and independently measured sectors](../../results/orientation-decoder-16480/support/green-contributions.png)
