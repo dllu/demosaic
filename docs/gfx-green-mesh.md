@@ -1,5 +1,7 @@
 # Fine green fence beside the red train
 
+The 12k joint optical model was reviewed on both standing GFX pairs and each fixed IFC prior. It preserves more of the right cab lattice than Quality, loses the weak left diagonal below the bar and leaves dark patches inside the broader station fence. PyTorch and TensorRT at the same 1024 grid show similar native detail. [Camera teacher endpoints](comparisons/unified-frame/optical-teacher-controls.md) · [Native 102 MP grid comparison](comparisons/unified-frame/optical-response.md#end-to-end-runtime-of-the-joint-12k-checkpoint)
+
 The full-sensor CA study replays the packaged unified and paired-lens 2k models with per-exposure radial calibration. [Captures and conditioning](comparisons/unified-frame/full-sensor-registration.md#captures-negative-controls-and-runtime) The paired 2k signed-interpolation control also covers both fences, both cab profiles, the IFC lamp and open sky. [Native review](comparisons/unified-frame/signed-interpolation.md#highlights-and-fine-structures)
 
 [Current Fast and Quality native crops](comparisons/smooth-sky/cab.png) · [Fixed-set review and settings](comparisons/smooth-sky/README.md#detail-checks) · [0.2.2 replay](comparisons/clipped-lights/README.md#fixed-set-replay)
@@ -7,7 +9,7 @@ The full-sensor CA study replays the packaged unified and paired-lens 2k models 
 [Fast and Quality versus RawNIND and darktable AMaZE + wavelets](comparisons/README.md) shows both DSCF3842 cab crops at +4 EV using the nominal ISO 6400 profile. [Matched controls on both fences](comparisons/fence-replay.md#what-changes-the-cab-mesh) show the effects of the noise estimate, tile policy and grain filter.
 
 
-**Review map updated December 5, 2026.** The released Spectral CA model resolves both directions of the cab mesh. Wire spacing is closer to the independent ISO 100 photograph than with Quality, while the right intersections remain too round. The earlier Corpus 100k study tested a separate `--scene-detail` component, including its cyan speck and weak left crossings. [Native release comparison](results/spectral-ca-measured-v1/cab-native.png) · [Measured crossing shapes](results/spectral-ca-measured-v1/wire-crossings.png) · [Historical Corpus component](scene-detail.md#standing-gfx100s-review)
+**Review map updated December 6, 2026.** The released Spectral CA model resolves both directions of the cab mesh. Wire spacing is closer to the independent ISO 100 photograph than with Quality, while the right intersections remain too round. The earlier Corpus 100k study tested a separate `--scene-detail` component, including its cyan speck and weak left crossings. [Native release comparison](results/spectral-ca-measured-v1/cab-native.png) · [Measured crossing shapes](results/spectral-ca-measured-v1/wire-crossings.png) · [Historical Corpus component](scene-detail.md#standing-gfx100s-review)
 
 | Review | Relevant outcome |
 | --- | --- |

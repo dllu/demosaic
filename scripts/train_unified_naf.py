@@ -82,6 +82,7 @@ def loss_for(
     repeat_variance=False,
     calibrated_teacher_psf=False,
     physical_radiance_risk=False,
+    independent_teacher=False,
     domain_step=None,
 ):
     slot = i if domain_step is None else domain_step
@@ -97,7 +98,7 @@ def loss_for(
     differential = b.get("differential_photo", False)
     if sensor_tails is not None and not differential:
         sensor_tails.apply(b, gen)
-    calibrate_adc(
+    adc_span = calibrate_adc(
         b,
         gen,
         repeated=repeat_photos and not differential,
@@ -195,30 +196,35 @@ def loss_for(
         # Both exact optical targets are available. A teacher lacking the correct
         # conditional response would give the same answer for both exposures.
         distill = compare = False
+    teacher_view = b
+    if independent_teacher and (distill or (cycle == "optical" and "frame" in mentors)):
+        from independent_teacher_training import independent_observation
+
+        teacher_view = independent_observation(b, adc_span, gen, sensor_tails)
     if cycle == "optical" and "frame" in mentors:
         from calibrated_frame_teacher import frame_target, frame_teacher_loss
 
-        frame = frame_target(mentors["frame"], b)
+        frame = frame_target(mentors["frame"], teacher_view)
         loss += (0.4 + 0.35 * (1 - i / budget)) * frame_teacher_loss(z, frame, b)
-    if distill or compare:
+    def predict_teacher(view):
         opt = cycle in ("optical", "factorial")
         if orientation_distillation and distill:
             from orientation_distillation import orientation_teacher
 
-            teacher = orientation_teacher(
+            return orientation_teacher(
                 mentors["optical" if opt else "quality"],
-                b,
+                view,
                 optical=opt,
                 calibrated_psf=calibrated_teacher_psf,
                 seed=i // 3 + slot // len(SCHEDULE),
             )
-        else:
-            teacher = teach(
-                mentors["optical" if opt else "quality"],
-                b,
-                optical=opt,
-                calibrated_psf=calibrated_teacher_psf,
-            )
+        return teach(
+            mentors["optical" if opt else "quality"], view,
+            optical=opt, calibrated_psf=calibrated_teacher_psf,
+        )
+
+    if compare or (distill and teacher_view is b):
+        teacher = predict_teacher(b)
     if compare:
         from training_photo_risk import relative_reconstruction_risk
 
@@ -238,6 +244,8 @@ def loss_for(
 
         loss += 2 * read_response_risk(z, teacher, b)
     if distill:
+        if teacher_view is not b:
+            teacher = predict_teacher(teacher_view)
         teacher = signed_gat(teacher, b["shot"], b["read"])
         if projected_distillation:
             from projected_distillation import projected_teacher_loss
@@ -564,6 +572,10 @@ def main():
         "--physical-radiance-risk",
         action="store_true",
         help="Estimate mean linear radiance with calibrated shot/read curvature",
+    )
+    ap.add_argument(
+        "--independent-teacher", action="store_true",
+        help="Use a fresh same-exposure photon and ADC readout for synthetic distillation targets",
     )
     a = ap.parse_args()
     if a.decoder_hint and not (a.frame_optical_teacher and a.teacher_risk and (a.packed or a.warm_camera or a.warm_frame)):
@@ -997,6 +1009,9 @@ def main():
     if a.projected_distillation:
         binding["projected_distillation"] = "8px masked mean-color and detail GAT projections"
         binding["sources"]["projected_distillation.py"] = sha(source / "projected_distillation.py")
+    if a.independent_teacher:
+        binding["independent_teacher"] = "fresh photons and electronics, shared lens, gain and ADC"
+        binding["sources"]["independent_teacher_training.py"] = sha(source / "independent_teacher_training.py")
     if a.physical_radiance_risk:
         binding["physical_radiance_risk"] = "proper signed radiance score, observed within-phase variance"
         binding["sources"]["physical_radiance_training.py"] = sha(source / "physical_radiance_training.py")
@@ -1280,6 +1295,7 @@ def main():
                 repeat_variance=a.repeat_variance,
                 calibrated_teacher_psf=a.calibrated_teacher_psf,
                 physical_radiance_risk=a.physical_radiance_risk,
+                independent_teacher=a.independent_teacher,
                 domain_step=slot,
             )
             if a.balance_tasks:

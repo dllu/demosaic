@@ -16,13 +16,13 @@ def decoder_layer(model):
 
 
 @contextmanager
-def capture_features(student_layer, teacher_layer):
+def capture_features(student_layer, teacher_layer, *, redraw=False):
     features = {}
     handles = []
 
     def store(name):
         def hook(module, args, output):
-            if name in features:
+            if name in features and not (redraw and name == "teacher"):
                 raise ValueError("Spatial distillation needs a single registered forward pass")
             features[name] = output.detach() if name == "teacher" else output
 
@@ -103,7 +103,10 @@ def distilled_loss(base_loss, net, mentors):
         # An orientation ensemble changes the spatial grid for each view.
         if not use or (not optical and options.get("orientation_distillation") and step % 3 == 0):
             return base_loss(net, head, mentors, context, batch, step, budget, generator, **options)
-        with capture_features(student, layers["frame" if optical else "quality"]) as features:
+        with capture_features(
+            student, layers["frame" if optical else "quality"],
+            redraw=options.get("independent_teacher", False),
+        ) as features:
             baseline = base_loss(
                 net, head, mentors, context, batch, step, budget, generator, **options
             )

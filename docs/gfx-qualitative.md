@@ -1,10 +1,12 @@
 # GFX100S qualitative comparisons
 
+The 12k joint optical model was reviewed on both standing GFX pairs and each fixed IFC prior. It preserves more of the right cab lattice than Quality, loses the weak left diagonal below the bar and leaves dark patches inside the broader station fence. PyTorch and TensorRT at the same 1024 grid show similar native detail. [Camera teacher endpoints](comparisons/unified-frame/optical-teacher-controls.md) · [Native 102 MP grid comparison](comparisons/unified-frame/optical-response.md#end-to-end-runtime-of-the-joint-12k-checkpoint)
+
 The full-sensor CA study replays the packaged unified and paired-lens 2k models with per-exposure radial calibration. [Captures and conditioning](comparisons/unified-frame/full-sensor-registration.md#captures-negative-controls-and-runtime) The paired 2k signed-interpolation control also covers both fences, both cab profiles, the IFC lamp and open sky. [Native review](comparisons/unified-frame/signed-interpolation.md#highlights-and-fine-structures)
 
 [Current Fast and Quality native crops](comparisons/smooth-sky/platform.png) · [Fixed-set review and settings](comparisons/smooth-sky/README.md#detail-checks) · [0.2.2 replay](comparisons/clipped-lights/README.md#fixed-set-replay)
 
-**Review map updated December 5, 2026.** This page retains checkpoint-specific
+**Review map updated December 6, 2026.** This page retains checkpoint-specific
 historical boards. Use these reports for the current completed comparisons:
 
 - The [four-checkpoint average, continuous 16k, teacher-projection 12k, PSF initialization 12k and measured optical kernel](comparisons/unified-frame/optical-teacher-controls.md#native-detail-and-noise) keep an even overcast sky and soften fine leaf tips. Dark diamonds appear inside several fence cells. [Continuous 16k](results/continuous-long-16000/platform.png) · [Projected teacher](results/projected-teacher-12000/platform.png)

@@ -146,3 +146,15 @@ On the 13 held-out optical source groups the respective 95% intervals for the ch
 
 
 The packed NAF continuation takes its raw weights, EMA and AdamW state from update 15,000. Its new spatial loss fits a channel map from student to teacher on alternating spatial blocks at half resolution, then scores the other blocks. For optical pairs with identical Bayer codes, the soft state supplies the map for both states, so the student must also reproduce a signed change when the supplied PSF changes. Gradients reach the student's existing decoder. The teacher and the fitted maps are used during training only. The 21-update GB10 throughput check took 79.61 seconds at batch 16 while other research jobs shared the device and allocated 6.82 GB peak device memory. The ongoing continuation uses the learned proximal, signed independent-green gate and peak rate 0.0003. [Loss](../../../scripts/decoder_hint_training.py) · [Registration, sign and gradient tests](../../../tests/test_decoder_hint_training.py)
+
+### Which teacher features survive an independent camera reading?
+
+We repeated the exposure of each physical scene while keeping its lens, CFA, white balance and ADC thresholds fixed. One pair shares the same photons and changes only electronic noise. A second pair redraws both. For each pair we measured half its squared difference relative to mean high-pass feature energy at the half-resolution decoder. The 131 validation examples cover 38 source groups disjoint from the 119 groups used for the initial measurement. Each group has equal weight within a domain. [Source splits, checkpoint hashes and intervals](../../results/unified-native-sensor-v10/teacher-redraw.json) · [Exact validation observations](../../results/unified-native-sensor-v10/teacher-redraw-validate.json.gz) · [Frozen program](../../results/unified-native-sensor-v10/teacher-redraw-source.tar.xz)
+
+| Teacher and held-out inputs | Electronic redraw | Independent photon and electronic redraw |
+| --- | ---: | ---: |
+| Quality on ordinary photographs | 5.6% | 39.1% |
+| Quality on simulated native camera data | 12.5% | 46.6% |
+| Unified V7 on calibrated optical pairs | 3.7% | 35.5% |
+
+On the ordinary photographs, reducing the noise variance fourfold before the common ADC improves the teacher's linear reconstruction by 2.34 dB. This synthetic control keeps the original saturation level. The new training branch instead gives the teacher its own independent, single reading at the student's exposure and noise level. Both observe the same lens image and per-phase ADC codes. The student still receives its original reading, and comparisons of teacher and student reconstruction errors still use matched input codes. Optical states that share the same irradiance and differ only in the supplied PSF share one teacher readout. Registered pairs retain their measured observations. The experiment has been queued on the L4 after the higher-learning-rate control. [Training code](../../../scripts/independent_teacher_training.py) · [Calibration, independence, clipping and exact-ADC tests](../../../tests/test_independent_teacher_training.py)

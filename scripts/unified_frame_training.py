@@ -248,6 +248,7 @@ def calibrate_adc(b, g, *, repeat_material=False, repeated=False, states=1, repe
         b["saturation_cutoff"] = 1 - 0.5 / 65535
     else:
         b["raw"] = torch.minimum((raw * span).round(), cap) / span
+        return span
 
 
 def highlight_loss(z, b):
