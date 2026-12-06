@@ -74,6 +74,9 @@ def load_naf_engine(directory, model, state, policy):
         coordinates = getattr(model, "spectral_coordinates", None)
         if coordinates is not None:
             coordinates.fast_overlap = importlib.util.find_spec("triton") is not None
+            coordinates.sparse_overlap = coordinates.fast_overlap and getattr(
+                coordinates, "directional_support", False
+            )
     model.trt_stream = torch.cuda.Stream(device=runtime_device)
     policy.update(tile=tile, overlap=64, batch_size=1)
     return report["engine_sha256"]

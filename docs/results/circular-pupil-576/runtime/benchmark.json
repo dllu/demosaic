@@ -1,0 +1,73 @@
+{
+  "checkpoint": "037b600b2847bffae3ef5df0df3bc12f2a4eb6b3d67ddc0a246b2f5873c6ba4b",
+  "architecture": "CameraStemGAT",
+  "trt_version": "11.4.0.106",
+  "scope": "static neural trunk only",
+  "tile": 1024,
+  "device": "NVIDIA GB10",
+  "engine_sha256": "21993f2d6c5daad61de51699455834befd18943428b7a37a05b6a893dd41717e",
+  "onnx_sha256": "6b72e8d4fcb509f000ef9ccbea85bd1181cc6d4df0f3ed5311fabc1b88b2deda",
+  "seconds": [
+    0.18085282505489886,
+    0.169865095987916,
+    0.16855611791834235,
+    0.16629568301141262,
+    0.1697544080670923,
+    0.18528326507657766,
+    0.16961938398890197,
+    0.16667406808119267,
+    0.16380433598533273,
+    0.15587635501287878
+  ],
+  "finite": true,
+  "rms_error": 0.001005190541036427,
+  "inputs": [
+    "features",
+    "optics",
+    "decoder_psf"
+  ],
+  "comparisons": [
+    {
+      "std": 0.01,
+      "optics": "ideal",
+      "rms_trt": 3.9107409975258633e-05,
+      "native_rms": 0.017005404457449913,
+      "max_trt": 0.000732421875
+    },
+    {
+      "std": 0.01,
+      "optics": "nonzero",
+      "rms_trt": 8.566495671402663e-05,
+      "native_rms": 0.02960618957877159,
+      "max_trt": 0.002197265625
+    },
+    {
+      "std": 0.25,
+      "optics": "ideal",
+      "rms_trt": 0.0009900354780256748,
+      "native_rms": 0.4309312403202057,
+      "max_trt": 0.01708984375
+    },
+    {
+      "std": 0.25,
+      "optics": "nonzero",
+      "rms_trt": 0.0021579978056252003,
+      "native_rms": 0.743251383304596,
+      "max_trt": 0.058349609375
+    },
+    {
+      "std": 0.6,
+      "optics": "ideal",
+      "rms_trt": 0.002373464871197939,
+      "native_rms": 1.037278652191162,
+      "max_trt": 0.046875
+    },
+    {
+      "std": 0.6,
+      "optics": "nonzero",
+      "rms_trt": 0.005248692352324724,
+      "native_rms": 1.79912531375885,
+      "max_trt": 0.1162109375
+    }
+  ]
+}

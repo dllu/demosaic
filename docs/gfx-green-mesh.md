@@ -1,5 +1,7 @@
 # Fine green fence beside the red train
 
+In DSCF3842 the phase relationship of the two wire families is measurable, but adding sum- and difference-frequency observations changes independent green-site prediction error by less than 0.002 dB on either side. The measurement uses fixed frequencies and does not change rendering. [Withheld green sites and independent simulated crossings](comparisons/unified-frame/photographic-response.md#can-the-mixed-frequencies-predict-a-faint-wire)
+
 The photographic and noise-covariance fits recover 27.6% and 27.7% of the nominal left cab’s faint direction. Their right crossings hold more contrast. The 24k camera and optical-teacher trajectories reach 23.8% and 23.3% on the same left diagonal. [Both ISOs, camera JPEGs and measured wire response](comparisons/unified-frame/photographic-transfer.md) · [24k native comparisons](comparisons/unified-frame/optical-teacher-controls.md)
 
 The three-window spectral test raised the nominal weak left response to 31.8%, with a 0.48-point increase in mean leakage on interrupted simulated wires. [Native comparison of both cab crops and priors](comparisons/unified-frame/material-partition.md#three-spectral-windows-on-the-same-raw-exposure)

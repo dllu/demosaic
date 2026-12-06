@@ -20,6 +20,8 @@ A single decoder fitted by averaging four related checkpoints reaches 37.268 dB 
 
 Photographic repeat training reaches 54.083 dB on unseen cameras, with 54.231 dB on known cameras and 37.212 dB on the 427 photos. It loses contrast on the faint cab diagonal. [Camera uncertainty and real crops](comparisons/unified-frame/cfa-and-photographic-readouts.md)
 
+On the GB10, the circular-pupil checkpoint with its validated 1024-pixel TensorRT engine exports a 102 MP RAW in 37.90–38.07 s. Quality takes 30.95–30.97 s on the same file. [Timing, precision and native crop equivalence](comparisons/unified-frame/optical-response.md#skipping-empty-directional-spectra-on-the-gb10)
+
 A noise-covariance fit to ten early convolutions preserves a 0.020 dB mean advantage over Quality on the 427 photos and reduces the unseen-camera gap to 0.028 dB. Its weakest nominal left-cab diagonal drops to 27.7%. Independent crossing tests still show false continuation beyond strand endings. [Native images, physical SNR and leakage](comparisons/unified-frame/photographic-transfer.md)
 
 The circular-aperture fit scores 37.268 dB over 427 photos, 0.0205 dB ahead of Quality. Its calibrated plaque transitions narrow to 3.12 px with a 0.10 px RGB midpoint spread. Its weak left cab direction remains at 29% of the independent ISO 100 reference. Changing the internal activation thresholds improved the unseen-camera mean to 54.044 dB but weakened that diagonal to 26.6%. [Threshold controls](comparisons/unified-frame/cfa-and-photographic-readouts.md#can-internal-activation-thresholds-separate-noise-from-detail) [Native plaque and both cab directions](comparisons/unified-frame/shared-decoder.md#training-the-decoder-on-circular-pupil-images)

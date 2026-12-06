@@ -35,7 +35,7 @@ class StaticAttention(nn.Module):
             indices = axis[:, None, :, None] * side + axis[None, :, None, :]
             self.register_buffer(f"index{border}", indices.reshape(-1), persistent=False)
 
-    def forward(self, x):
+    def residual(self, x):
         q, k, v = self.qkv(x).chunk(3, 1)
         b, c, h, w = q.shape
         heads = self.heads
@@ -55,16 +55,39 @@ class StaticAttention(nn.Module):
         )
         q = F.normalize(q.float(), dim=-1, eps=1e-5).to(x.dtype)
         k = F.normalize(k.float(), dim=-1, eps=1e-5).to(x.dtype)
-        logits = (q @ k.transpose(-1, -2)) * self.log_temperature.float().exp().clamp(max=32).to(
-            x.dtype
-        )
-        mix = logits.softmax(-1) @ (v - v.mean(-2, keepdim=True))
+        logits = (q @ k.transpose(-1, -2)).float() * self.log_temperature.float().exp().clamp(max=32)
+        mix = logits.softmax(-1).to(v.dtype) @ (v - v.mean(-2, keepdim=True))
         grid = (
             mix.reshape(b, h // 8, w // 8, heads, 8, 8, c // heads)
             .permute(0, 3, 6, 1, 4, 2, 5)
             .reshape(b, c, h, w)
         )
-        return x + self.project(grid)
+        return self.project(grid)
+
+    def forward(self, x):
+        return x + self.residual(x)
+
+
+class FloatEncoderConv(nn.Module):
+    """Export a convolution with float operands and the original activation storage dtype."""
+
+    def __init__(self, conv):
+        super().__init__()
+        self.conv = conv
+
+    def forward(self, x):
+        conv = self.conv
+        with torch.autocast(x.device.type, enabled=False):
+            bias = None if conv.bias is None else conv.bias.float()
+            return conv._conv_forward(x.float(), conv.weight.float(), bias).to(x.dtype)
+
+
+def use_float_convolutions(stage):
+    for name, child in stage.named_children():
+        if isinstance(child, nn.Conv2d):
+            setattr(stage, name, FloatEncoderConv(child))
+        else:
+            use_float_convolutions(child)
 
 
 class Graph(nn.Module):
@@ -103,7 +126,8 @@ class AttentionBackbone(nn.Module):
         for block in self.residuals:
             y = y + block.res(y.half()).float()
         low = y.half()
-        y = y + (self.attention(low) - low).float()
+        # The native attention adds its projected residual to the FP32 body skip.
+        y = y + self.attention.residual(low).float()
         x = self.up3((y + x4).half())
         if self.decoder is not None:
             return self.decoder(self, x, x3, x2, conditioning[-1])
@@ -131,7 +155,8 @@ def compare_frame_engine(trunk, engine, example, conditioning):
                 signal = native.square().mean().sqrt().item()
                 if not (signal > 0 and rms / signal < 0.0035):
                     raise ValueError(
-                        f"Hidden engine failed native comparison at amplitude {scale} ({prior})"
+                        f"Hidden engine failed native comparison at amplitude {scale} ({prior}): "
+                        f"RMS {rms:.6g}, native RMS {signal:.6g}"
                     )
                 rows.append(
                     dict(
@@ -153,6 +178,8 @@ def main():
     p.add_argument("--packed", action="store_true")
     p.add_argument("--export-only", action="store_true")
     p.add_argument("--build-only", action="store_true")
+    p.add_argument("--fp32-first-encoder", action="store_true",
+                   help="Use float convolution operands in the first sensor-frame encoder stage")
     p.add_argument(
         "--e4m3", type=Path, help="Bound hidden-pointwise E4M3 calibration from training data"
     )
@@ -174,12 +201,16 @@ def main():
         p.error("Only sensor-frame models with native window attention support this export")
     if frame and a.e4m3:
         p.error("E4M3 calibration is only supported on the sensor NAF graph")
+    if a.fp32_first_encoder and not frame:
+        p.error("--fp32-first-encoder requires a sensor-frame checkpoint")
     stem = "hidden" if frame else "neural"
     identifier = dict(
         checkpoint=sha(a.checkpoint) if a.checkpoint else None,
         architecture=type(model).__name__,
         tile=a.tile,
     )
+    if a.fp32_first_encoder:
+        identifier["first_encoder_convolutions"] = "float32"
     if a.e4m3:
         from calibrate_native_e4m3 import apply_ranges
 
@@ -187,7 +218,7 @@ def main():
         identifier["e4m3_calibration"] = sha(a.e4m3)
     identity = out / "graph.json"
     if identity.exists() and json.loads(identity.read_text()) != identifier:
-        raise ValueError("The export directory belongs to another checkpoint or tile")
+        raise ValueError("The export directory has a different checkpoint, tile or arithmetic policy")
     if not identity.exists():
         if a.checkpoint and any((out / n).exists() for n in (stem + ".onnx", stem + ".plan")):
             raise ValueError("A preexisting unbound graph cannot be reused for trained weights")
@@ -197,6 +228,8 @@ def main():
         p.error("Use an aligned window tile at least 128 pixels wide")
     if frame:
         network = AttentionBackbone(copy.deepcopy(model.backbone), t).eval().half()
+        if a.fp32_first_encoder:
+            use_float_convolutions(network.down1)
         inputs = (torch.zeros(1, 64, t, t, dtype=torch.float16),)
         names, output = ("features",), "hidden"
         if network.conditioner is not None:

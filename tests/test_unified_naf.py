@@ -545,3 +545,20 @@ def test_electron_origin_transports_centered_gat_on_batched_detector_profiles():
     z = signed_gat(linear, a, b)
     z0 = signed_gat(linear + (b - b0) / a, a, b0)
     torch.testing.assert_close((z - black[-1:]) / span[-1:], (z0 - black[-2:-1]) / span[-2:-1])
+
+
+def test_exported_attention_preserves_small_residuals_on_float_body_skip():
+    from benchmark_naf_engine import StaticAttention
+    from demosaic.unified_frame import WindowAttention
+
+    torch.manual_seed(4811)
+    source = WindowAttention(channels=16, width=8, heads=2).eval()
+    torch.nn.init.normal_(source.project.weight, std=0.0004)
+    static = StaticAttention(source, side=8)
+    features = torch.randn(1, 16, 8, 8).bfloat16()
+    with torch.inference_mode(), torch.autocast("cpu", torch.bfloat16):
+        native = source(features.float()) - features.float()
+        residual = static.residual(features).float()
+        rounded = (static(features) - features).float()
+    assert native.square().mean() > 0
+    assert (residual - native).square().mean() < (rounded - native).square().mean() * 0.01

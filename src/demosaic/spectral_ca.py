@@ -293,9 +293,8 @@ class CoherentBayerSpectrum(nn.Module):
         safe_edge = (1 + ((edge_energy - 1.5).clamp_min(0) / 5).square()).reciprocal()
         safe_edge = F.interpolate(safe_edge, scale_factor=2, mode="bilinear", align_corners=False)
 
-        def recover(carrier, discrepancy):
-            direction = synthesize(carrier) * ratios
-            sharp = synthesize(carrier * gain * mtf_inverse) * ratios
+        def confirm_native(measurement, sharpened, check):
+            direction = measurement * ratios
             weight = (
                 confirmed_amplitude(
                     packed,
@@ -303,14 +302,19 @@ class CoherentBayerSpectrum(nn.Module):
                     colors,
                     shot,
                     read,
-                    synthesize(discrepancy),
+                    check,
                     gids,
                     self.support,
                     grid,
                 )
                 * safe_edge
             )
-            return direction * weight, sharp * weight
+            return direction * weight, sharpened * ratios * weight
+
+        def recover(carrier, discrepancy):
+            return confirm_native(
+                synthesize(carrier), synthesize(carrier * gain * mtf_inverse), synthesize(discrepancy)
+            )
 
         if not self.directional_support:
             return recover(spec, difference_spec)
@@ -318,7 +322,16 @@ class CoherentBayerSpectrum(nn.Module):
         # supplies no evidence that a crossing set continues into an occluder.
         angle = torch.atan2(fy, fx).remainder(torch.pi)
         sectors = (angle * (3 / torch.pi) + 0.5).floor().long() % 3
-        terms = [recover(spec * (sectors == j), difference_spec * (sectors == j)) for j in range(3)]
+        if fast and getattr(self, "sparse_overlap", False):
+            from .spectral_overlap import reconstruct_sectors
+
+            native = reconstruct_sectors(
+                spec, difference_spec, (mask * band) != 0, sectors, gain, mtf_inverse, phases,
+                win, h, w,
+            )
+            terms = [confirm_native(*arm.unbind(1)) for arm in native.unbind(1)]
+        else:
+            terms = [recover(spec * (sectors == j), difference_spec * (sectors == j)) for j in range(3)]
         if return_sectors:
             return terms
         return tuple(sum(parts) for parts in zip(*terms))

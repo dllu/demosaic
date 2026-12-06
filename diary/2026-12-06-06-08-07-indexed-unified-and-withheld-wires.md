@@ -1,0 +1,7 @@
+# Validate sparse optical inference and independent predictions of weak wires
+
+Recorded: 2026-12-06T06:08:07-08:00 (America/Los_Angeles).
+
+The GB10 hidden engine initially failed the 0.35% RMS check with a nonzero optical input. Float convolution operands in the first encoder and a direct addition of the attention residual to the float body skip passed all six parity cases. Sparse sector reconstruction saved 0.42–0.89 seconds on the 102 MP export. All 37 fixed native linear and display arrays agree exactly with the dense 1024-pixel engine, including the station and cab, all IFC profiles and two new noisy/restored/exact triplets. Quality remains faster. [Runtime, reproducible export, validation and triplets](../docs/comparisons/unified-frame/optical-response.md#skipping-empty-directional-spectra-on-the-gb10) · [PSNR history](../docs/performance-history.md)
+
+A separate mixed-frequency calibration used 576 simulated exposures and 576 fresh controls. It improved the estimate of the weak wire on dark multiplicative crossings and degraded bright crossings. The real left and right RAW show negligible changes in withheld-site prediction. This scoped measurement has no full-image output. [Independent detector-site experiments](../docs/comparisons/unified-frame/photographic-response.md#can-the-mixed-frequencies-predict-a-faint-wire) · [Both cab crops](../docs/gfx-green-mesh.md) · [Platform comparisons](../docs/gfx-qualitative.md)

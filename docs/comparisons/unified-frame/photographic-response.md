@@ -149,3 +149,18 @@ With the directional decoder, we recorded the green output at three points in th
 The doubled-gain diagnostic makes the right mesh look like dark round openings and continues it across the slanted rail. The independently exposed reference shows thinner, more continuous strands. On the left, the two diagonals remain visibly unequal. The measured contrast and the images together motivate supervising the decoder and measured terms separately on finite synthetic strands. The diagnostic gains were fixed in advance and do not change the inference policy. The bright vertical post and diagonal rail have the same coordinates in each column. The ISO 100 panel uses a recorded median exposure match. [Native component arrays and reproduction code](../../results/orientation-decoder-16480/support/green-contributions.tar.xz) · [Full-color outputs and both camera JPEGs](../../results/orientation-decoder-16480/support/cab.png)
 
 ![Native green channel for the two cab regions and both noise profiles, including the learned RGB residual and independently measured sectors](../../results/orientation-decoder-16480/support/green-contributions.png)
+
+## Can the mixed frequencies predict a faint wire?
+
+On the cab, a sum frequency has a repeatable phase relationship with the two wire families. We tested whether it predicts the weaker family’s complex amplitude in pixels withheld from the fit. We split each of sixteen disjoint 40 × 40 windows into three sets of green photosites. One set estimates the input tones. A second set from twelve other windows fits a local calibration. The last set scores predictions only in the four withheld windows. Each comparison uses the same fundamental and spatial-neighbor estimate.
+
+| Simulated material, 96 fresh exposures per row | Unconstrained sidebands, clean error gain | Calibrated sidebands, independent clean error gain [95% interval] |
+| --- | ---: | ---: |
+| Independent | -0.706 dB | +0.001 [-0.002, +0.004] dB |
+| Dark Crossing | -0.379 dB | +0.062 [+0.031, +0.095] dB |
+| Bright Crossing | -0.357 dB | -0.027 [-0.047, -0.008] dB |
+| Unrelated Sidebands | -0.766 dB | -0.001 [-0.005, +0.003] dB |
+| Interrupted Dark Crossing | -0.333 dB | +0.034 [+0.007, +0.062] dB |
+| Single Orientation | -2.162 dB | -0.004 [-0.011, +0.001] dB |
+
+Sum and difference frequencies can also be present with an unrelated phase. Two scalar reliability weights, fit on 576 separate simulated exposures, limit their contribution using the independently observed phase coupling. The coefficient at zero evidence fits to zero. In the two real ISO 6400 ROIs, the fitted contribution averages 1.9% and 3.8% of the unconstrained increment. The resulting changes in withheld-green prediction are -0.0013 and +0.0006 dB. The 32 partitions per ROI reuse the same exposure. The independent ISO 100 reference is analyzed separately. This measurement uses the registered frequencies and has no full-image RGB inference path or full427 score. [Source, exact ROIs, weights, timings and intervals](../../results/unified-harmonic-prediction/summary.json) · [Independent calibration and real sensor-site observations](../../results/unified-harmonic-prediction/shrink.json.gz) · [Unconstrained control](../../results/unified-harmonic-prediction/rows.json.gz)
