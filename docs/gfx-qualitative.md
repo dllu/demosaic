@@ -1,5 +1,7 @@
 # GFX100S qualitative comparisons
 
+The 32k PSF continuation preserves the smooth overcast station sky. Fine foliage and thin braces remain soft, and dark points persist inside chain-link openings. [Registered station, both cab profiles and exact photographic targets](comparisons/unified-frame/optical-teacher-controls.md#psf-initialization-32k)
+
 The photographic and covariance fits retain a visually smooth sky in DSCF3879. Dark depressions at the chain-link crossings persist. The independent flat and strand-ending tests distinguish these models even where this sky looks similar. [Photograph-trained models, both station scenes and quantitative controls](comparisons/unified-frame/photographic-transfer.md) · [24k camera and optical-teacher comparisons](comparisons/unified-frame/optical-teacher-controls.md)
 
 The three-window spectral test retained identical overcast-sky display values. The platform fence still has dark dimpled openings. [Native platform and exact-target comparisons](comparisons/unified-frame/material-partition.md#three-spectral-windows-on-the-same-raw-exposure)

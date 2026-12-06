@@ -1,5 +1,7 @@
 # Fine green fence beside the red train
 
+The 32k PSF continuation recovers 33.5% / 22.9% of the nominal left cab modulation and 39.7% / 37.5% on the right. The lower crossing fades below the horizontal bar. A separate experiment that predicted withheld green samples from repeated patches also lost fine contrast. [32k native comparison](comparisons/unified-frame/optical-teacher-controls.md#psf-initialization-32k) · [Green-phase prediction and independent photographs](comparisons/unified-frame/photographic-response.md)
+
 In DSCF3842 the phase relationship of the two wire families is measurable, but adding sum- and difference-frequency observations changes independent green-site prediction error by less than 0.002 dB on either side. The measurement uses fixed frequencies and does not change rendering. [Withheld green sites and independent simulated crossings](comparisons/unified-frame/photographic-response.md#can-the-mixed-frequencies-predict-a-faint-wire)
 
 The photographic and noise-covariance fits recover 27.6% and 27.7% of the nominal left cab’s faint direction. Their right crossings hold more contrast. The 24k camera and optical-teacher trajectories reach 23.8% and 23.3% on the same left diagonal. [Both ISOs, camera JPEGs and measured wire response](comparisons/unified-frame/photographic-transfer.md) · [24k native comparisons](comparisons/unified-frame/optical-teacher-controls.md)

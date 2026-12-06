@@ -4,6 +4,7 @@ Quality reaches 37.247 dB on 427 photos and 54.337 / 53.978 dB on the known and 
 
 | Endpoint | 427 photos | Known / unseen CFA | Six-repeat total SNR difference from Quality, low / middle / high |
 | --- | --- | --- | --- |
+| [PSF initialization 32k](../../results/psf-initialized-32000/checkpoint.json) | 37.278 | 54.276 / 53.725 | −0.171 / −0.235 / −0.231 |
 | [Noise-projected convolution filters](../../results/covariance-transfer-96/checkpoint.json) | 37.267 | 54.267 / 53.950 | −0.229 / −0.260 / −0.248 |
 | [Photographic texture with independent readouts](../../results/texture-transfer-768/checkpoint.json) | 37.243 | 54.229 / 53.869 | −0.239 / −0.278 / −0.267 |
 | [Independent photographed texture](../../results/photographic-phase-1152/checkpoint.json) | 37.212 | 54.231 / 54.083 | −0.313 / −0.318 / −0.293 |
@@ -42,6 +43,7 @@ The station/cab ISO 100 RAWs and independently processed JPEGs are photographic 
 
 | Endpoint | Nominal left · right | Station fit, left · right | Star width / RGB spread, px | Bright overshoot |
 | --- | --- | --- | --- | --- |
+| [PSF initialization 32k](../../results/psf-initialized-32000/cab-contrast.json) | 33%/23% · 40%/38% | 37%/34% · 46%/42% | 3.76 / 0.67 | 0.51% |
 | [Noise-projected convolution filters](../../results/covariance-transfer-96/cab-contrast.json) | 49%/28% · 58%/48% | 46%/35% · 55%/47% | 3.06 / 0.63 | 0.94% |
 | [Photographic texture with independent readouts](../../results/texture-transfer-768/cab-contrast.json) | 48%/28% · 57%/47% | 46%/37% · 55%/47% | 3.06 / 0.59 | 1.39% |
 | [Independent photographed texture](../../results/photographic-phase-1152/cab-contrast.json) | 48%/24% · 56%/42% | 43%/29% · 51%/40% | 3.27 / 0.57 | 1.00% |
@@ -467,3 +469,19 @@ Inspected all 37 fixed cases, both station scenes, all three IFC priors and the 
 ![Unified V7 teacher 24k, noisy, Quality, matched decoder, trained decoder and exact Handorf façade target](../../results/frame-teacher-24000/fixed-triplet-2.png)
 
 [Sensor coordinates, noise conditioning, display exposure and digests](../../results/frame-teacher-24000/fixed-triplets.json)
+
+## PSF initialization 32k
+
+The PSF-initialized trajectory continues with the full optical and camera mixture. Checkpoint SHA256 `66589da8af5e87802f28e362bd18fc8db7800d02182ecdde2b58a2b451054d27`. 32,000 reference-trajectory updates, 256,000 examples and 40,017.6 measured seconds. [Training data, weights, time and parent](../../results/psf-initialized-32000/training.json) · [Archive and source binding](../../results/psf-initialized-32000/checkpoint.json)
+
+The independent PSF initialization used 800 additional calibration updates on 3,200 examples. Its measured time is itemized in the training receipt.
+
+Photo PSNR differs from Quality by +0.030 dB (paired 95% interval +0.018 to +0.042). Relative to psf-initialized-12000, the three primary differences are +0.023 / −0.024 / −0.061 dB. [Quality and V7 comparisons](../../results/psf-initialized-32000/paired-primary.json) · [Matched photo and camera observations](../../results/psf-initialized-32000/matched-sensor-training.json)
+
+Inspected all 37 fixed cases, both station scenes, all three IFC priors and the exact native targets. The separate Q2, Sony and GFX 50R review shows soft rock glints and window rims and a distinct GFX wall seam. [Registered crops and hashes](../../results/psf-initialized-32000/fixed-run.json) · [Cab and JPEGs](../../results/psf-initialized-32000/cab.png) · [Foliage, sky and fence](../../results/psf-initialized-32000/platform.png) · [Plaque](../../results/psf-initialized-32000/plaque.png) · [IFC 700](../../results/psf-initialized-32000/ifc-iso700.png) · [1600](../../results/psf-initialized-32000/ifc-iso1600.png) · [2500](../../results/psf-initialized-32000/ifc-iso2500.png) · [Four exact targets](../../results/psf-initialized-32000/exact-targets.png) · [Other cameras](../../results/psf-initialized-32000/three-cameras.png) · [Six-repeat SNR](../../results/psf-initialized-32000/confirm-snr.json)
+
+![PSF initialization 32k, noisy, Quality, matched decoder, trained decoder and exact Almaty rooftops target](../../results/psf-initialized-32000/fixed-triplet-1.png)
+
+![PSF initialization 32k, noisy, Quality, matched decoder, trained decoder and exact Handorf façade target](../../results/psf-initialized-32000/fixed-triplet-2.png)
+
+[Sensor coordinates, noise conditioning, display exposure and digests](../../results/psf-initialized-32000/fixed-triplets.json)

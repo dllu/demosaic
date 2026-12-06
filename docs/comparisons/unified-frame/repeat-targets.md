@@ -81,3 +81,15 @@ The circular-pupil decoder and Quality each reconstructed six independent Bayer 
 | Common bounded rendering, repeat only | -0.050 [-0.167, +0.068] | -0.171 [-0.227, -0.116] | -0.165 [-0.189, -0.141] |
 
 Brackets give 95% source-paired intervals for individual comparisons. The physically defined total improves at all three noise levels. The fluctuations between individual reconstructions are larger at all three. This distinction matters for dark surfaces with weak texture. [Physical and bounded totals, repeat variance and individual crops](../../results/circular-pupil-576/target-domains.json) · [Exact companion reference-white replay](../../results/circular-pupil-576/physical-reference-white.json.gz) · [Native sky, mesh and exact targets](shared-decoder.md#training-the-decoder-on-circular-pupil-images)
+
+## Longer camera and optical-teacher trajectories
+
+At each checkpoint the two models saw six independently acquired Bayer observations of each of the same 512 photos at each noise level. Differences below are in dB relative to Quality.
+
+| Standalone EMA | Total physical radiance, low / mid / high | Repeat only, low / mid / high | Common bounded render, low / mid / high |
+| --- | --- | --- | --- |
+| [Physical camera 24k](../../results/physical-camera-24000/target-domains.json) | +0.247 / +0.162 / +0.138 | -0.212 / -0.154 / -0.211 | +0.062 / +0.010 / -0.011 |
+| [Optical teacher 24k](../../results/frame-teacher-24000/target-domains.json) | +0.318 / +0.200 / +0.129 | -0.388 / -0.278 / -0.263 | +0.109 / +0.040 / +0.009 |
+| [PSF initialization 32k](../../results/psf-initialized-32000/target-domains.json) | +0.351 / +0.225 / +0.191 | -0.558 / -0.375 / -0.295 | +0.139 / +0.053 / +0.021 |
+
+All three improve total sensor-radiance SNR while retaining greater repeat variance than Quality at each noise level. Each row links the paired uncertainty, individual measurements and target definitions. [Training histories and native-image reviews](optical-teacher-controls.md)

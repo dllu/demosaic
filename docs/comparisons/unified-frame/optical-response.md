@@ -199,3 +199,5 @@ All 37 registered comparisons, including ISO 6400 cab and platform, all three he
 ![Native Handorf observation, indexed unified model and exact target](../../results/circular-pupil-576/runtime/native-2.png)
 
 Both comparisons show 112 × 112 native pixels with the same display exposure and coordinates for noisy Bayer, restoration and exact target. [Per-image coordinates, weights, conditioning and exposure](../../results/circular-pupil-576/runtime/native-triplets.json)
+
+Comparing the 1024-pixel TensorRT export with 512-pixel eager inference changes the nominal right cab by 0.89 display codes RMS and the larger platform fence by 0.76. Some individual fence pixels differ by 17 codes. The native views retain the weak left diagonal, dark fence openings and shaded star tips in both configurations. The station sky stays smooth and the faint broad bands in the western IFC sky remain visible at ISO 700. [Display differences for all 37 native windows](../../results/circular-pupil-576/runtime/eager512-display.json)
