@@ -3,14 +3,20 @@
 import argparse
 import json
 from pathlib import Path
+from time import monotonic
 
-from benchmark_sensor_backbones import digest
+from benchmark_sensor_backbones import ROOT, digest
 from evaluate_packed_research import CANONICAL, INDEX_SHA
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("output", type=Path)
+    ap.add_argument(
+        "--verify-photo-files",
+        action="store_true",
+        help="Verify all full binned training arrays against their recorded SHA256",
+    )
     a = ap.parse_args()
     cfg = json.loads(Path("configs/ca-corpus.json").read_text())
     q = Path(cfg["manifest"])
@@ -63,6 +69,32 @@ def main():
             str(p): digest(p) for p in (*files.values(), q, CANONICAL, repeat, Path(__file__))
         },
     }
+    if a.verify_photo_files:
+        from backbone_training_data import VerifiedPhotos
+
+        cache = VerifiedPhotos(ROOT / "verified-photos.sqlite3")
+        count = size = read = 0
+        start = monotonic()
+        with q.open() as stream:
+            for row in map(json.loads, stream):
+                if row["split"] != "train":
+                    continue
+                path = q.parent / row["cache"]
+                read += cache.check(path, row["cache_sha256"])
+                size += path.stat().st_size
+                count += 1
+                if count % 10000 == 0:
+                    print(f"Verified {count:,} training arrays", flush=True)
+        if count != cfg["train_sources"]:
+            raise ValueError("Incomplete photo verification")
+        result["photo_bytes"] = {
+            "verified_files": count,
+            "verified_bytes": size,
+            "files_hashed_this_sweep": read,
+            "previously_verified": count - read,
+            "seconds": monotonic() - start,
+            "verifier_sha256": digest("scripts/backbone_training_data.py"),
+        }
     a.output.parent.mkdir(parents=True, exist_ok=True)
     a.output.write_text(json.dumps(result, indent=2) + "\n")
 

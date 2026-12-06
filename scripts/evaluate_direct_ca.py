@@ -385,6 +385,8 @@ def main():
                         "unified_backbone.py", "backbones/restormer.py", "backbones/native_nafnet.py", "backbones/native_nafx.py",
                         "unified_radiometry.py", "unified_frame.py", "noiseless_optics.py",
                     ))
+                    if getattr(model, "custom_native_trunk", False):
+                        sources.append(package / "backbones/native_warm.py")
                 if architecture == "CameraStemGAT":
                     sources.append(package / "unified_radiometry.py")
                     sources.extend(package / n for n in ("unified_camera_stem.py", "native_spectrum.py"))

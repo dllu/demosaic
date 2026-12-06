@@ -149,6 +149,22 @@ def bind(checkpoint, directory, experiment):
         "compressed_updates_sha256": digest(history),
         "binding": {"sources": sources, "source": endpoint_code["archive_sha256"]},
     }
+    if "headfit_sha256" in recipe:
+        fit = (
+            checkpoint.parent.parent
+            / "warm-calibration"
+            / f"{recipe['family']}-{recipe['naf_tail']}.json"
+        )
+        copy_verified(fit, directory / "head-calibration.json", recipe["headfit_sha256"])
+        copy_verified(
+            fit.with_suffix(".safetensors"),
+            directory / "initial-rgb-head.safetensors",
+            recipe["head_weight_sha256"],
+        )
+        training["rgb_initialization"] = {
+            "fit": "head-calibration.json",
+            "weights": "initial-rgb-head.safetensors",
+        }
     trainpath = directory / "training.json"
     publish(trainpath, training)
     return {

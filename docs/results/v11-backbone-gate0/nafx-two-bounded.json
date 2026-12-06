@@ -1,0 +1,127 @@
+{
+  "family": "nafx",
+  "shallow_blocks": 2,
+  "donor": "0e29639ef455cd0630af5191d1c11fc571ab66fd21944a118a64bee1d9b67a7d",
+  "gpu": "NVIDIA GB10",
+  "torch": "2.14.1+cu130",
+  "parameters": 20473107,
+  "measurements": [
+    {
+      "side": 192,
+      "dtype": "torch.float32",
+      "ms": 16.766126034781337,
+      "rms_vs_fp32": 0.0,
+      "max_gb": 0.180562432,
+      "finite": true
+    },
+    {
+      "side": 192,
+      "dtype": "torch.bfloat16",
+      "ms": 15.032329014502466,
+      "rms_vs_fp32": 0.008942738175392151,
+      "max_gb": 0.212828672,
+      "finite": true
+    },
+    {
+      "side": 192,
+      "dtype": "torch.float16",
+      "ms": 15.237432904541492,
+      "rms_vs_fp32": 0.0012689518043771386,
+      "max_gb": 0.21327104,
+      "finite": true
+    },
+    {
+      "side": 512,
+      "dtype": "torch.float32",
+      "ms": 176.38892610557377,
+      "rms_vs_fp32": 0.0,
+      "max_gb": 0.36442368,
+      "finite": true
+    },
+    {
+      "side": 512,
+      "dtype": "torch.bfloat16",
+      "ms": 92.22409105859697,
+      "rms_vs_fp32": 0.00842406414449215,
+      "max_gb": 0.366987776,
+      "finite": true
+    },
+    {
+      "side": 512,
+      "dtype": "torch.float16",
+      "ms": 92.8257399937138,
+      "rms_vs_fp32": 0.0012843022122979164,
+      "max_gb": 0.369672704,
+      "finite": true
+    },
+    {
+      "side": 1024,
+      "dtype": "torch.float32",
+      "ms": 853.5535309929401,
+      "rms_vs_fp32": 0.0,
+      "max_gb": 0.703043072,
+      "finite": true
+    },
+    {
+      "side": 1024,
+      "dtype": "torch.bfloat16",
+      "ms": 434.118264936842,
+      "rms_vs_fp32": 0.010406256653368473,
+      "max_gb": 0.70403584,
+      "finite": true
+    },
+    {
+      "side": 1024,
+      "dtype": "torch.float16",
+      "ms": 436.7073440225795,
+      "rms_vs_fp32": 0.001699126441963017,
+      "max_gb": 0.718554624,
+      "finite": true
+    },
+    {
+      "lamp_far_max_dn16": 0.0,
+      "lamp_far_rms_dn16": 0.0,
+      "dtype": "torch.float32"
+    },
+    {
+      "lamp_far_max_dn16": 0.0,
+      "lamp_far_rms_dn16": 0.0,
+      "dtype": "torch.float16"
+    },
+    {
+      "side": 256,
+      "training_microbatch": 1,
+      "noisy": false,
+      "forward_backward_seconds": 2.6923147910274565,
+      "flat_rms": 2.4333495218797907e-08,
+      "finite_grad": true
+    },
+    {
+      "side": 256,
+      "training_microbatch": 1,
+      "noisy": true,
+      "forward_backward_seconds": 0.12131834507454187,
+      "flat_rms": 4.552379806455065e-08,
+      "finite_grad": true
+    },
+    {
+      "side": 256,
+      "effective_batch": 32,
+      "training_microbatch": 4,
+      "seconds": 2.9200930880615488,
+      "images_per_second": 10.958554756637099,
+      "max_gb": 3.814765056,
+      "scope": "forward + backward, before optimizer, data already resident"
+    }
+  ],
+  "calibration": "037b600b2847bffae3ef5df0df3bc12f2a4eb6b3d67ddc0a246b2f5873c6ba4b",
+  "sources": {
+    "/home/dllu/proj/demosaic/scripts/benchmark_sensor_backbones.py": "5c2908dd834ae6efb32a9384fb56c2e521220b525703cb638c95cb15b25e0ba7",
+    "src/demosaic/unified_backbone.py": "898aae75320701c5507abe653c4d02d4c31d786ef94a22d3ebc8963b096ed534",
+    "src/demosaic/backbones/restormer.py": "96f6197af24237c7ab6a4d340e8ef9fe03b96424ba930042420e55efaf34a8a1",
+    "src/demosaic/backbones/native_nafnet.py": "3e4fc9fff3c9cdb100d5ad588562de4a3748949001b6a4538f356138468f1aca",
+    "src/demosaic/backbones/native_nafx.py": "1d4557ff369db4577d4b30b178729291097d94b37c85063abd7bdf7908678858"
+  },
+  "timing": "single image, complete physical model, warmed eager, minimum of two repetitions",
+  "lamp": "10x-white radiance clipped at detector saturation, 16x16 spot centered at (64,64)"
+}

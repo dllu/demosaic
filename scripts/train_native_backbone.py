@@ -6,6 +6,7 @@ import fcntl
 import json
 import math
 import os
+import re
 import signal
 import sys
 import tarfile
@@ -17,10 +18,11 @@ import torch
 from backbone_training_data import SEED, StageOne
 from benchmark_sensor_backbones import ROOT, WEIGHTS, digest, initialize
 from naf_sensor_training import measured_loss
-from safetensors.torch import save_file
+from safetensors.torch import load_file, save_file
 from unified_frame_training import highlight_loss
 
 from demosaic.backbones.native_nafnet import NAFBlock
+from demosaic.backbones.native_warm import configure
 from demosaic.backbones.restormer import Block, FeedForward
 from demosaic.color import render
 from demosaic.unified_backbone import DONORS
@@ -160,11 +162,48 @@ def objective(z, b):
     return 0.10 * gat + 0.10 * linear + 0.12 * srgb + 0.025 * highlight_loss(z, b)
 
 
+def warm_groups(model, head):
+    params = {"trunk": [], "adapter": [], "rgb": []}
+    head_params = {id(p) for p in head.parameters()}
+    for name, p in model.named_parameters():
+        if id(p) in head_params:
+            group = "rgb"
+        elif not name.startswith("backbone.") or (
+            model.family == "nafx"
+            and not name.startswith(("backbone.enc.3.", "backbone.dec.3.", "backbone.latent."))
+        ):
+            group = "adapter"
+        else:
+            group = "trunk"
+        params[group].append(p)
+    return [{"params": values, "group_name": name} for name, values in params.items() if values]
+
+
+def group_lr(name, step, cosine_lr, warmup):
+    multiplier, ramp = {"trunk": (1, warmup), "adapter": (4, 75), "rgb": (10, 25)}[name]
+    # Let the established trunk rate take over after the new layers have learned their scale.
+    multiplier = 1 + (multiplier - 1) * max(0.0, 1 - step / 4000)
+    return cosine_lr * multiplier * min(1.0, step / ramp)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("family", choices=WEIGHTS)
     ap.add_argument("--steps", type=int, default=80000)
     ap.add_argument("--until", type=int)
+    ap.add_argument(
+        "--slice-steps",
+        type=int,
+        help="Yield the GPU after this many updates, preserving AdamW and EMA",
+    )
+    ap.add_argument("--run-name", help="Independent checkpoint and optimizer directory")
+    ap.add_argument(
+        "--warm-start",
+        action="store_true",
+        help="Calibrated RGB head with separate new-layer and donor learning rates",
+    )
+    ap.add_argument("--naf-tail", choices=("tanh", "asinh"), default="tanh")
+    ap.add_argument("--shallow-blocks", type=int, choices=(1, 2), default=1)
     ap.add_argument("--batch", type=int, default=32)
     ap.add_argument("--micro", type=int, default=4)
     ap.add_argument("--save-every", type=int, default=250)
@@ -176,7 +215,16 @@ def main():
         ap.error("Checkpoint intervals must be positive")
     if not (1 <= until <= a.steps and a.batch >= a.micro > 0 and a.batch % a.micro == 0):
         ap.error("Invalid schedule or batch dimensions")
-    out = ROOT / a.family
+    name = a.run_name or a.family
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", name) or (
+        a.slice_steps is not None and a.slice_steps < 1
+    ):
+        ap.error("Invalid run name or GPU slice size")
+    if a.warm_start and name == a.family:
+        ap.error("Use an independent run name for a different initialization")
+    if not a.warm_start and (a.naf_tail != "tanh" or a.shallow_blocks != 1):
+        ap.error("Nondefault architectures require a separate warm-start run")
+    out = ROOT / name
     out.mkdir(parents=True, exist_ok=True)
     lock = (ROOT / "training.lock").open("a")
     fcntl.flock(lock, fcntl.LOCK_EX)
@@ -185,15 +233,30 @@ def main():
     torch.cuda.manual_seed_all(SEED)
     torch.backends.cudnn.benchmark = False
     model, calibration = initialize(a.family)
-    # The RGB donors extrapolate differently for GAT coordinates above white.
-    # Start the linear RGB residual at zero while retaining every hidden donor tensor.
+    configure(model, naf_tail=a.naf_tail, shallow_blocks=a.shallow_blocks)
     tail = model.backbone.ending if a.family == "nafnet" else model.backbone.output
-    torch.nn.init.zeros_(tail.weight)
-    if tail.bias is not None:
-        torch.nn.init.zeros_(tail.bias)
+    if a.warm_start:
+        cal = ROOT / "warm-calibration" / f"{a.family}-{a.naf_tail}.json"
+        headfit = json.loads(cal.read_text())
+        weights = cal.with_suffix(".safetensors")
+        if (
+            headfit["family"] != a.family
+            or headfit["naf_tail"] != a.naf_tail
+            or headfit["weights_sha256"] != digest(weights)
+        ):
+            raise ValueError("Warm-start head binding differs")
+        tail.load_state_dict(load_file(weights), strict=True)
+    else:
+        torch.nn.init.zeros_(tail.weight)
+        if tail.bias is not None:
+            torch.nn.init.zeros_(tail.bias)
     ema = copy.deepcopy(model).requires_grad_(False).eval()
     opt = torch.optim.AdamW(
-        model.parameters(), lr=1e-4, betas=(0.9, 0.99), weight_decay=1e-4, fused=True
+        warm_groups(model, tail) if a.warm_start else model.parameters(),
+        lr=1e-4,
+        betas=(0.9, 0.99),
+        weight_decay=1e-4,
+        fused=True,
     )
     src = StageOne()
     recipe = {
@@ -216,6 +279,20 @@ def main():
         "warmup": warmup,
         "objective": "stage-one-v1",
     }
+    if a.warm_start:
+        recipe.update(
+            run_name=name,
+            initialization=headfit["method"],
+            headfit_sha256=digest(cal),
+            head_weight_sha256=digest(weights),
+            naf_tail=a.naf_tail,
+            shallow_blocks=a.shallow_blocks,
+            learning_rate_groups={
+                "peaks": {"trunk": 0.0001, "adapter": 0.0004, "rgb": 0.001},
+                "warmup": {"trunk": warmup, "adapter": 75, "rgb": 25},
+                "multiplier_decay_updates": 4000,
+            },
+        )
     recipe_file = out / "recipe.json"
     if recipe_file.exists() and json.loads(recipe_file.read_text()) != recipe:
         raise ValueError("Existing run uses a different training recipe")
@@ -233,6 +310,7 @@ def main():
         del s
     if step > until:
         raise ValueError("Requested an older boundary than the saved optimizer")
+    boundary = min(until, step + a.slice_steps) if a.slice_steps else until
     kernels = kernel_policy(a.family)
     if kernels["compiled"]:
         compile_blocks(
@@ -248,7 +326,7 @@ def main():
             json.dumps(
                 {
                     "from": step,
-                    "until": until,
+                    "until": boundary,
                     "implementation": implementation,
                     "training_kernels": kernels,
                     "torch": str(torch.__version__),
@@ -290,7 +368,7 @@ def main():
             ),
         )
         if snapshot:
-            ck = out / f"{a.family}-{step:06d}.safetensors"
+            ck = out / f"{name}-{step:06d}.safetensors"
             meta = dict(
                 architecture="NativeSensorBackbone",
                 backbone=a.family,
@@ -300,6 +378,8 @@ def main():
                 recipe=digest(recipe_file),
                 **calibration,
             )
+            if a.warm_start:
+                meta.update(native_naf_tail=a.naf_tail, native_shallow_blocks=str(a.shallow_blocks))
             weights = {k: v.detach().cpu().contiguous() for k, v in ema.state_dict().items()}
             atomic(ck, lambda p: save_file(weights, p, metadata=meta))
             receipt = {
@@ -316,21 +396,27 @@ def main():
                 ck.with_suffix(".json"),
                 lambda p: p.write_text(json.dumps(receipt, indent=2) + "\n"),
             )
+        atomic(
+            out / "progress.json",
+            lambda p: p.write_text(json.dumps({"step": step, "active_seconds": elapsed()}) + "\n"),
+        )
         print("saved", step, flush=True)
 
-    if step == until and not (out / f"{a.family}-{step:06d}.json").exists():
+    if step == until and not (out / f"{name}-{step:06d}.json").exists():
         # A SIGKILL can land between publishing the optimizer and its export.
         save(True)
     with (out / "updates.jsonl").open("a", buffering=1) as log:
-        while step < until and not stop:
+        while step < boundary and not stop:
             step += 1
             p = step / a.steps
             size = 192 if p <= 0.4 else (256 if p <= 0.8 else 320)
             phase = max(0.0, (step - warmup) / max(1, a.steps - warmup))
-            lr = min(1.0, step / warmup) * (
-                5e-6 + 0.5 * (1e-4 - 5e-6) * (1 + math.cos(math.pi * phase))
-            )
-            opt.param_groups[0]["lr"] = lr
+            cosine_lr = 5e-6 + 0.5 * (1e-4 - 5e-6) * (1 + math.cos(math.pi * phase))
+            lr = min(1.0, step / warmup) * cosine_lr
+            for group in opt.param_groups:
+                group["lr"] = (
+                    group_lr(group["group_name"], step, cosine_lr, warmup) if a.warm_start else lr
+                )
             opt.zero_grad(set_to_none=True)
             losses = []
             for offset in range(0, a.batch, a.micro):
@@ -370,11 +456,13 @@ def main():
                 "clip": min(1.0, 10.0 / max(gnorm, 1e-20)),
                 "max_gb": torch.cuda.max_memory_allocated() / 1e9,
             }
+            if a.warm_start:
+                record["group_lr"] = {g["group_name"]: g["lr"] for g in opt.param_groups}
             log.write(json.dumps(record) + "\n")
             if step <= 3 or step % 25 == 0:
                 print(record, flush=True)
             snapshot = step % a.snapshot_every == 0 or step == until
-            if step % a.save_every == 0 or snapshot or stop:
+            if step % a.save_every == 0 or snapshot or stop or step == boundary:
                 save(snapshot)
     print("training endpoint" if step == a.steps else "resumable segment", step, flush=True)
 

@@ -236,6 +236,13 @@ def run(registry, paths, refs, args, output):
         from demosaic.naf_engine import load_naf_engine
 
         naf_digest = load_naf_engine(naf_engine, model, state, policy)
+    if grid := getattr(args, "native_grid", None):
+        if not unified or naf_engine:
+            raise ValueError("The explicit eager sensor grid requires unified PyTorch inference")
+        tile, overlap = grid
+        if tile < 128 or tile % 64 or overlap < 0 or overlap % 2 or overlap * 2 >= tile:
+            raise ValueError("Invalid eager sensor tile or overlap")
+        policy.update(tile=tile, overlap=overlap, batch_size=1)
     engine_dir = getattr(args, "spectral_engine_dir", None)
     if engine_dir:
         prepare_spectral_engine(model, state, policy, engine_dir)
@@ -296,6 +303,8 @@ def run(registry, paths, refs, args, output):
         if type(model).__name__ == "NativeSensorBackbone":
             files += ("unified_backbone.py", "backbones/restormer.py", "backbones/native_nafnet.py", "backbones/native_nafx.py",
                       "unified_radiometry.py", "unified_frame.py", "noiseless_optics.py", "cfa.py")
+            if getattr(model, "custom_native_trunk", False):
+                files += ("backbones/native_warm.py",)
         if type(model).__name__ == "CameraStemGAT":
             files += ("unified_camera_stem.py", "native_spectrum.py", "unified_radiometry.py")
         if type(model).__name__ == "NativeFrameGAT":
@@ -518,6 +527,8 @@ def main():
         "--spectral-engine-dir", type=Path, help="Cache for a Spectral CA TensorRT replay"
     )
     parser.add_argument("--unified-engine-dir", type=Path, help="Checkpoint-bound native sensor TensorRT engine")
+    parser.add_argument("--native-grid", type=int, nargs=2, metavar=("TILE", "OVERLAP"),
+                        help="Replay unified eager inference on a specific single-image sensor tile grid")
     parser.add_argument("--native-color-gate", choices=("positive", "green-consensus"), help="Test one color-coherence gate at fixed weights")
     parser.add_argument("--no-native-spectrum", action="store_true", help="Run a fixed-weight intervention on native spectral inputs")
     parser.add_argument("--label", help="Unique run directory in the cache")

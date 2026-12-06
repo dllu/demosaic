@@ -2,12 +2,16 @@
 
 import argparse
 import copy
+import hashlib
+import json
+import tempfile
 from pathlib import Path
 
 import torch
 from benchmark_sensor_backbones import ROOT, WEIGHTS, digest, initialize
 from safetensors import safe_open
 
+from demosaic.naf_engine import native_trunk_sources
 from demosaic.unified_inference import load_unified
 
 
@@ -16,6 +20,14 @@ def graph_path(family, height, width, checkpoint_sha=None):
     directory = ROOT / "trt"
     if checkpoint_sha:
         directory /= checkpoint_sha
+        sources = {
+            **native_trunk_sources(),
+            "native_warm": digest(Path(__file__).resolve().parents[1] / "src/demosaic/backbones/native_warm.py"),
+            "exporter": digest(__file__),
+            "torch": str(torch.__version__),
+        }
+        identity = hashlib.sha256(json.dumps(sources, sort_keys=True).encode()).hexdigest()
+        shape += f"-{identity[:16]}"
     return directory / f"{family}-{shape}.onnx"
 
 
@@ -52,19 +64,23 @@ def main():
     channels = model.stem.out_channels
     path = graph_path(args.family, args.size, width, checkpoint_sha)
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(".tmp")
-    with torch.no_grad():
-        torch.onnx.export(
-            trunk,
-            torch.zeros(1, channels, args.size, width, dtype=torch.float16),
-            str(tmp),
-            input_names=["features"],
-            output_names=["decoded"],
-            dynamo=False,
-            opset_version=18,
-            do_constant_folding=True,
-        )
-    tmp.replace(path)
+    with tempfile.NamedTemporaryFile(dir=path.parent, suffix=".onnx", delete=False) as staging:
+        tmp = Path(staging.name)
+    try:
+        with torch.no_grad():
+            torch.onnx.export(
+                trunk,
+                torch.zeros(1, channels, args.size, width, dtype=torch.float16),
+                str(tmp),
+                input_names=["features"],
+                output_names=["decoded"],
+                dynamo=False,
+                opset_version=18,
+                do_constant_folding=True,
+            )
+        tmp.replace(path)
+    finally:
+        tmp.unlink(missing_ok=True)
     print(path, flush=True)
 
 

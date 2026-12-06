@@ -88,6 +88,11 @@ def load_unified(path, expected_sha256, device=None):
         if not {"sensor_radiometry", "electron_anchors"} <= metadata.keys():
             raise ValueError("Missing native backbone exposure calibration")
         model = NativeSensorBackbone(family)
+        if "native_naf_tail" in metadata or "native_shallow_blocks" in metadata:
+            from .backbones.native_warm import configure
+
+            configure(model, naf_tail=metadata.get("native_naf_tail", "tanh"),
+                      shallow_blocks=int(metadata.get("native_shallow_blocks", "1")))
     elif (
         metadata.get("donor") != "9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09"
     ):

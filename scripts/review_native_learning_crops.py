@@ -29,6 +29,12 @@ def main():
     ap.add_argument("directory", type=Path)
     ap.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     ap.add_argument("--include-nafx", action="store_true")
+    ap.add_argument("--run", action="append", help="Review each named training recipe at this update")
+    ap.add_argument(
+        "--family",
+        choices=("nafx", "nafnet", "xrestormer"),
+        help="Review an individual EMA as soon as it reaches the boundary",
+    )
     a = ap.parse_args()
     if a.device == "cpu":
         torch.set_num_threads(min(torch.get_num_threads(), 3))
@@ -48,8 +54,16 @@ def main():
         ),
     }
     families = [("xrestormer", "X-Restormer"), ("nafnet", "NAFNet")]
-    if a.include_nafx:
+    if a.include_nafx or a.family == "nafx":
         families.append(("nafx", "NAF-X"))
+    if a.family:
+        families = [r for r in families if r[0] == a.family]
+    if a.run:
+        from report_native_learning_curves import LEARNERS
+
+        if len(set(a.run)) != len(a.run) or set(a.run) - LEARNERS.keys():
+            ap.error("Unrecognized learner")
+        families = [(name, LEARNERS[name]) for name in a.run]
     for family, label in families:
         ck = ROOT / family / f"{family}-{a.step:06d}.safetensors"
         receipt = json.loads(ck.with_suffix(".json").read_text())
@@ -114,7 +128,9 @@ def main():
             }
         )
     a.directory.mkdir(parents=True, exist_ok=True)
-    name = f"photo-crops-{'with-nafx-' if a.include_nafx else ''}{a.step:06d}"
+    selected = "-vs-".join(a.run) if a.run else a.family
+    suffix = f"{selected}-" if selected else ("with-nafx-" if a.include_nafx else "")
+    name = f"photo-crops-{suffix}{a.step:06d}"
     png = a.directory / (name + ".png")
     board(png, rows)
     (a.directory / (name + ".json")).write_text(

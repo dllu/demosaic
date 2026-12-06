@@ -9,6 +9,7 @@ import torch
 from backbone_training_data import VerifiedPhotos, digest
 from torch import nn
 
+from demosaic.backbones.native_warm import configure
 from demosaic.backbones.restormer import RelativePosition
 from demosaic.bayer_geometry import rectified_phases
 from demosaic.cfa import malvar, mosaic
@@ -171,3 +172,33 @@ def test_native_raw_stem_respects_spatial_lens_fields_and_per_image_presence():
     torch.testing.assert_close(got[:1], expected)
     torch.testing.assert_close(got[1:], direct[1:])
     assert (got[:1] - direct[:1]).abs().mean() > 0.001
+
+
+def test_second_hybrid_blocks_start_as_identity_and_can_learn():
+    from train_native_backbone import group_lr, warm_groups
+
+    torch.manual_seed(314)
+    model = NativeSensorBackbone("nafx")
+    features = torch.randn(1, 32, 32, 32)
+    with torch.no_grad():
+        before = model.backbone(features)
+    configure(model, shallow_blocks=2)
+    after = model.backbone(features)
+    torch.testing.assert_close(after, before, atol=0, rtol=0)
+    after.square().mean().backward()
+    assert all(
+        stage[i][1].beta.grad.abs().sum() > 0
+        for stage in (model.backbone.enc, model.backbone.dec)
+        for i in range(3)
+    )
+    groups = {
+        g["group_name"]: {id(p) for p in g["params"]}
+        for g in warm_groups(model, model.backbone.output)
+    }
+    assert {id(p) for p in model.backbone.output.parameters()} == groups["rgb"]
+    assert id(model.backbone.enc[0][1].beta) in groups["adapter"]
+    assert id(model.backbone.enc[3][0].norm1.body.weight) in groups["trunk"]
+    assert sum(len(g) for g in groups.values()) == len(list(model.parameters()))
+    sums = {name: sum(group_lr(name, s, 1e-4, 750) for s in range(1, 501)) for name in groups}
+    assert sums["trunk"] == pytest.approx(0.0167)
+    assert sums["rgb"] > 20 * sums["trunk"] and sums["adapter"] > 8 * sums["trunk"]

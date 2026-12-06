@@ -11,7 +11,7 @@ import torch
 from .trt_inference import Engine
 
 
-def native_trunk_sources():
+def native_trunk_sources(model=None):
     root = Path(__file__).parent
     names = (
         "unified_backbone.py",
@@ -19,6 +19,8 @@ def native_trunk_sources():
         "backbones/native_nafnet.py",
         "backbones/native_nafx.py",
     )
+    if model is not None and getattr(model, "custom_native_trunk", False):
+        names += ("backbones/native_warm.py",)
     return {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in names}
 
 
@@ -64,7 +66,7 @@ def load_native_patch_engines(directory, model, state, policy, trt):
         and report["device"] == torch.cuda.get_device_name(device)
         and report["trt"] == trt.__version__
         and report["torch"] == str(torch.__version__)
-        and report["trunk_sources"] == native_trunk_sources()
+        and report["trunk_sources"] == native_trunk_sources(model)
         and set(report["patch_engines"]) == {f"{h}x{w}" for h, w in shapes}
         and sorted(row["input_std"] for row in report["rows"]) == [0.01, 0.25, 0.6]
         and all(0 <= row["engine"]["rms"] <= 0.001 for row in report["rows"])

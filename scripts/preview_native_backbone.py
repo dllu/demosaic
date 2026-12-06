@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from benchmark_sensor_backbones import CALIBRATION, digest
+from benchmark_sensor_backbones import CALIBRATION, ROOT, WEIGHTS, digest, initialize
 from evaluate_packed_research import CANONICAL, INDEX_SHA, _primary_batch
 
 from demosaic.precision import ieee_fp32
@@ -46,6 +46,16 @@ def main():
     p.add_argument("output", type=Path)
     p.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     p.add_argument(
+        "--rgb-donor",
+        choices=("nafnet", "xrestormer", "nafx"),
+        help="Measure the original RGB denoising weights inside the calibrated Bayer model",
+    )
+    p.add_argument(
+        "--fitted-initialization",
+        type=Path,
+        help="Measure a training-only RGB head calibration before any AdamW update",
+    )
+    p.add_argument(
         "--zero-head",
         action="store_true",
         help="Measure the common signed-GAT Malvar starting prediction on the same observations",
@@ -63,7 +73,34 @@ def main():
         raise ValueError("Circular-pupil reference mismatch")
     with gzip.open(rows, "rt") as f:
         ref = {(r["input_sha256"], r["id"]): r for r in map(json.loads, f)}
-    model, binding, _ = load_unified(a.checkpoint, digest(a.checkpoint), device=a.device)
+    intervention = None
+    if a.fitted_initialization and not a.rgb_donor:
+        p.error("--fitted-initialization requires --rgb-donor")
+    if a.rgb_donor:
+        if a.zero_head or a.checkpoint.resolve() != (ROOT / WEIGHTS[a.rgb_donor]).resolve():
+            p.error("--rgb-donor requires its unmodified upstream checkpoint")
+        model, _ = initialize(a.rgb_donor, device=a.device)
+        model.eval()
+        binding = {"loaded_sha256": digest(a.checkpoint), "step": 0, "backbone": a.rgb_donor}
+        intervention = "original RGB donor residual"
+        if a.fitted_initialization:
+            from safetensors.torch import load_file
+
+            from demosaic.backbones.native_warm import configure
+
+            fit = json.loads(a.fitted_initialization.read_text())
+            head_file = a.fitted_initialization.with_suffix(".safetensors")
+            if fit["family"] != a.rgb_donor or fit["weights_sha256"] != digest(head_file):
+                raise ValueError("Initialization calibration differs")
+            configure(model, naf_tail=fit["naf_tail"])
+            head = model.backbone.ending if a.rgb_donor == "nafnet" else model.backbone.output
+            head.load_state_dict(load_file(head_file), strict=True)
+            binding.update(
+                calibration_sha256=digest(a.fitted_initialization), head_sha256=digest(head_file)
+            )
+            intervention = "training-only calibrated RGB residual before optimizer updates"
+    else:
+        model, binding, _ = load_unified(a.checkpoint, digest(a.checkpoint), device=a.device)
     if a.zero_head:
         if not isinstance(model, NativeSensorBackbone):
             p.error("The zero-head control requires a native sensor backbone")
@@ -71,6 +108,7 @@ def main():
         torch.nn.init.zeros_(tail.weight)
         if tail.bias is not None:
             torch.nn.init.zeros_(tail.bias)
+        intervention = "zero RGB residual head"
     scores = defaultdict(list)
     observations = []
     with torch.inference_mode(), ieee_fp32():
@@ -114,7 +152,7 @@ def main():
         "canonical": INDEX_SHA,
         "scope": "16-photo learning-curve subset; one acquisition per known/unseen scene",
         "precision": f"{a.device.upper()} IEEE FP32",
-        "intervention": "zero RGB residual head" if a.zero_head else None,
+        "intervention": intervention,
         "evaluator_sha256": digest(__file__),
         "summary": summary,
         "rows": observations,

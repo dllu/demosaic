@@ -1,15 +1,30 @@
 """Bind development checkpoints to the same Quality and circular-pupil observations."""
 
 import argparse
+import hashlib
 import json
 import shutil
 from collections import defaultdict
+from itertools import islice
+from math import fsum
 from pathlib import Path
 
 import numpy as np
 from benchmark_sensor_backbones import ROOT, digest
 from evaluate_packed_research import CANONICAL, INDEX_SHA
 from preview_native_backbone import selected_records
+from safetensors import safe_open
+
+LEARNERS = {
+    "nafnet": "NAFNet",
+    "xrestormer": "X-Restormer",
+    "nafx": "NAF-X",
+    "nafx-warm": "NAF-X warm",
+    "nafnet-warm": "NAFNet warm",
+    "xrestormer-warm": "X-Restormer warm",
+    "nafx-two": "NAF-X two blocks",
+    "nafnet-asinh": "NAFNet asinh",
+}
 
 
 def checked(ref):
@@ -17,6 +32,36 @@ def checked(ref):
     if digest(path) != ref["sha256"]:
         raise ValueError(f"Evidence changed: {path}")
     return json.loads(path.read_text())
+
+
+def head_progress(path, step):
+    """Measure the exported EMA head and the LR budget actually consumed by AdamW."""
+    with safe_open(path, framework="numpy") as weights:
+        metadata = weights.metadata()
+        if metadata["weights"] != "EMA" or int(metadata["step"]) != step:
+            raise ValueError(f"Unexpected weight export {path}")
+        family = metadata["backbone"]
+        name = "backbone.ending.weight" if family == "nafnet" else "backbone.output.weight"
+        rgb = weights.get_tensor(name).astype(np.float64)
+    rates = defaultdict(list)
+    digest_log = hashlib.sha256()
+    with (path.parent / "updates.jsonl").open("rb") as log:
+        for index, line in enumerate(islice(log, step), 1):
+            row = json.loads(line)
+            if row["step"] != index:
+                raise ValueError(f"Noncontiguous optimizer history at {path}:{index}")
+            digest_log.update(line)
+            for group, lr in row.get("group_lr", {"all": row["lr"]}).items():
+                rates[group].append(lr)
+    if not rates or any(len(values) != step for values in rates.values()):
+        raise ValueError(f"Incomplete optimizer history for {path}")
+    return {
+        "head": name,
+        "ema_rgb_weight_rms": np.sqrt(np.mean(rgb**2)),
+        "per_output_rms": np.sqrt(np.mean(rgb**2, axis=(1, 2, 3))).tolist(),
+        "summed_learning_rates": {group: fsum(values) for group, values in rates.items()},
+        "updates_prefix_sha256": digest_log.hexdigest(),
+    }
 
 
 def quality_scores():
@@ -47,7 +92,6 @@ def plot(checkpoints, anchor, destination):
 
     fig, axes = plt.subplots(1, 2, figsize=(9.2, 3.6), sharey=True, layout="constrained")
     fig.suptitle("Ordinary noisy photos · 16 held-out images, five conditions")
-    family_names = {"nafnet": "NAFNet", "xrestormer": "X-Restormer", "nafx": "NAF-X"}
     for ax, field, scale, xlabel in zip(
         axes,
         ("step", "active_seconds"),
@@ -55,7 +99,7 @@ def plot(checkpoints, anchor, destination):
         ("Optimizer updates", "Active training hours"),
         strict=True,
     ):
-        for family, title in family_names.items():
+        for family, title in LEARNERS.items():
             rows = sorted(
                 (r for r in checkpoints if r["family"] == family), key=lambda r: r["step"]
             )
@@ -63,7 +107,7 @@ def plot(checkpoints, anchor, destination):
                 continue
             x = [r[field] / scale for r in rows]
             y = [r["summary"]["ordinary"]["candidate"] for r in rows]
-            if anchor is not None:
+            if anchor is not None and family in ("xrestormer", "nafx", "nafnet"):
                 x.insert(0, 0)
                 y.insert(0, anchor["summary"]["ordinary"]["candidate"])
             ax.plot(x, y, "o-", markersize=3.5, label=title)
@@ -97,7 +141,7 @@ def main():
         anchor["canonical"] != INDEX_SHA or anchor["intervention"] != "zero RGB residual head"
     ):
         raise ValueError("Anchor is not the common starting prediction")
-    for family in ("nafnet", "xrestormer", "nafx"):
+    for family in LEARNERS:
         for path in sorted((ROOT / family).glob("preview-*.json")):
             preview = json.loads(path.read_text())
             step = preview["checkpoint"]["step"]
@@ -157,6 +201,7 @@ def main():
                     "examples": receipt["examples"],
                     "active_seconds": receipt["active_seconds"],
                     "checkpoint": receipt["sha256"],
+                    "optimizer": head_progress(path.parent / receipt["checkpoint"], step),
                     "preview_sha256": digest(path),
                     "observations": publication.name,
                     "summary": grouped,

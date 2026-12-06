@@ -55,11 +55,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("family", choices=WEIGHTS)
     parser.add_argument("out", type=Path)
+    parser.add_argument("--shallow-blocks", type=int, choices=(1, 2), default=1)
     args = parser.parse_args()
     model, _ = initialize(args.family)
+    if args.shallow_blocks == 2:
+        from demosaic.backbones.native_warm import configure
+
+        with torch.random.fork_rng(devices=[]):
+            torch.default_generator.manual_seed(68154329)
+            configure(model, shallow_blocks=2)
     colors = torch.tensor([[0, 1, 1, 2]], device="cuda")
     result = {
         "family": args.family,
+        "shallow_blocks": args.shallow_blocks,
         "donor": DONORS[args.family],
         "gpu": torch.cuda.get_device_name(),
         "torch": torch.__version__,

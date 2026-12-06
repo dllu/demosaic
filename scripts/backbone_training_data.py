@@ -62,6 +62,7 @@ class VerifiedPhotos:
                 raise ValueError(f"Photo changed: {path}")
             with self.connection:
                 self.connection.execute("INSERT OR IGNORE INTO verified VALUES (?,?,?,?,?,?)", key)
+        return row is None
 
 
 class StageOne:

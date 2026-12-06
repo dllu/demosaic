@@ -14,13 +14,22 @@ def main():
     parser.add_argument("eager")
     parser.add_argument("compiled")
     parser.add_argument("output", type=Path)
+    parser.add_argument(
+        "--compare-grids",
+        action="store_true",
+        help="Measure tile, overlap and batching effects at otherwise equal precision",
+    )
     args = parser.parse_args()
     roots = [CACHE / "runs" / label for label in (args.eager, args.compiled)]
     records = [json.loads((root / "receipt.json").read_text()) for root in roots]
     left, right = records
-    for key in ("checkpoint_sha256", "registry_sha256", "policy", "references_sha256"):
+    for key in ("checkpoint_sha256", "registry_sha256", "references_sha256"):
         if left[key] != right[key]:
             raise ValueError(f"Different {key} in the native executions")
+    ignored = {"tile", "overlap", "batch_size"} if args.compare_grids else set()
+    policies = [{k: v for k, v in r["policy"].items() if k not in ignored} for r in records]
+    if policies[0] != policies[1]:
+        raise ValueError("Different policy in the native executions")
     if left["cases"].keys() != right["cases"].keys():
         raise ValueError("Different regions in native executions")
     result = {}
@@ -62,6 +71,7 @@ def main():
                 "eager_receipt_sha256": sha(roots[0] / "receipt.json"),
                 "compiled_receipt_sha256": sha(roots[1] / "receipt.json"),
                 "evaluator_sha256": sha(Path(__file__)),
+                "policies": [r["policy"] for r in records],
                 "units": "DN16 for linear and shifted arrays, display codes for 8-bit PNGs",
                 "cases": result,
             },

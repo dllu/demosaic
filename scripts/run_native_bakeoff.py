@@ -1,6 +1,7 @@
-"""Run matched 80k backbone schedules and their reviews serially on the local GB10."""
+"""Share one GB10 between independent native learners using bounded wall-time slices."""
 
 import fcntl
+import itertools
 import json
 import os
 import subprocess
@@ -76,7 +77,7 @@ def evaluate_panel(family, step, ck):
                 "circular-pupil-576",
                 label,
                 "--independent-donor",
-                DONORS[family],
+                DONORS[json.loads((ck.parent / "recipe.json").read_text())["family"]],
             ],
             log,
         )
@@ -245,12 +246,13 @@ def benchmark_ema(family, step, ck, directory):
     result = directory / f"{family}-{step:06d}-engine-1024.json"
     log = ROOT / f"trained-engine-{step:06d}.log"
     engine_binding = ROOT / "trt" / digest(ck) / "benchmark.json"
+    architecture = json.loads((ck.parent / "recipe.json").read_text())["family"]
     if not result.exists() or not engine_binding.exists():
         local_onnx = Path(".cache/unified-v10/onnx-py")
         run(
             [
                 "scripts/benchmark_native_engine.py",
-                family,
+                architecture,
                 result,
                 "--checkpoint",
                 ck,
@@ -266,13 +268,76 @@ def benchmark_ema(family, step, ck, directory):
     timing = directory / f"{family}-{step:06d}-raw-timing.json"
     if not timing.exists():
         run(["scripts/time_native_raw_export.py", ck, timing], log)
+    if json.loads(timing.read_text())["status"] == "completed paired full-frame exports":
+        label = f"native-{family}-{step:06d}"
+        review = directory / f"{family}-{step:06d}-deployment"
+        review.mkdir(exist_ok=True)
+        replays = {
+            label: [],
+            label + "-1024": ["--native-grid", 1024, 64],
+            label + "-trt": ["--unified-engine-dir", engine_binding.parent],
+        }
+        for name, flags in replays.items():
+            source = Path(".cache/fixed-qualitative/runs") / name / "receipt.json"
+            if not source.exists():
+                run(
+                    [
+                        "scripts/fixed_qualitative.py",
+                        "render",
+                        "--mode",
+                        "unified",
+                        "--checkpoint",
+                        ck,
+                        "--label",
+                        name,
+                        *flags,
+                    ],
+                    log,
+                )
+            record = json.loads(source.read_text())
+            if record["checkpoint_sha256"] != digest(ck) or len(record["cases"]) != 37:
+                raise ValueError(f"Wrong native deployment replay {name}")
+            copy_verified(source, review / (name + ".json"), digest(source))
+        for title, left, right, flags in (
+            ("numerics", label + "-1024", label + "-trt", []),
+            ("grid", label, label + "-1024", ["--compare-grids"]),
+        ):
+            path = review / (title + ".json")
+            if not path.is_file():
+                run(
+                    ["scripts/compare_spectral_engines.py", left, right, path, *flags],
+                    log,
+                    gpu_required=False,
+                )
+        if not (review / "fixed.json").is_file():
+            run(
+                [
+                    "scripts/report_ca_fixed.py",
+                    "--output",
+                    review,
+                    "--quality",
+                    "plaque-v1-quality",
+                    "--compare",
+                    "Circular-pupil",
+                    "circular-pupil-576",
+                    "--compare",
+                    "Native eager",
+                    label,
+                    "--compare",
+                    "Native TensorRT",
+                    label + "-trt",
+                ],
+                log,
+                gpu_required=False,
+            )
 
 
 def review_fences(families, step, directory):
     """Use both real train scenes to separate denoising from apparent mesh response."""
+    from report_native_learning_curves import LEARNERS
+
     scenes = ["--scene", "cab", "--scene", "platform"]
     log = ROOT / "early-fences.log"
-    names = {"xrestormer": "X-Restormer", "nafnet": "NAFNet", "nafx": "NAF-X"}
     runs = {"Quality": "plaque-v1-quality", "Circular-pupil": "circular-pupil-576"}
     for family in families:
         ck = verified_endpoint(family, step)
@@ -296,7 +361,7 @@ def review_fences(families, step, directory):
         data = json.loads(receipt.read_text())
         if data["checkpoint_sha256"] != digest(ck) or len(data["cases"]) != 8:
             raise ValueError(f"Incomplete Ochanomizu replay: {label}")
-        runs[names[family]] = label
+        runs[LEARNERS[family]] = label
     directory.mkdir(parents=True, exist_ok=True)
     if not (directory / "fixed.json").exists():
         panels = [arg for name, label in runs.items() for arg in ("--compare", name, label)]
@@ -320,85 +385,164 @@ def review_fences(families, step, directory):
         )
 
 
+# Full schedules continue independently. The extra-block and asinh controls have a
+# 2k evaluation budget on the same 80k LR curve, so their comparisons are matched.
+# Shares are relative active GPU seconds, independent of the speed of each update.
+RUNS = {
+    "nafx-warm": ("nafx", 4, 80000, ("--warm-start",)),
+    "nafnet-warm": ("nafnet", 3, 80000, ("--warm-start",)),
+    "nafx-two": ("nafx", 2, 2000, ("--warm-start", "--shallow-blocks", "2")),
+    "nafnet-asinh": ("nafnet", 2, 2000, ("--warm-start", "--naf-tail", "asinh")),
+    "xrestormer-warm": ("xrestormer", 1, 80000, ("--warm-start",)),
+    "nafx": ("nafx", 2, 80000, ()),
+    "nafnet": ("nafnet", 2, 80000, ()),
+    "xrestormer": ("xrestormer", 1, 80000, ()),
+}
+CHECKS = (50, 150, 500, *range(2000, 80001, 2000))
+PREVIEWS = Path("docs/results/v11-backbone-gate0")
+
+
+def progress(name):
+    directory = ROOT / name
+    stamp = directory / "progress.json"
+    if stamp.is_file():
+        return json.loads(stamp.read_text())
+    resume = directory / "resume.pt"
+    if resume.exists():
+        # Legacy optimizer segments predate the lightweight progress file.
+        import torch
+
+        state = torch.load(resume, map_location="cpu", weights_only=True, mmap=True)
+        return {"step": state["step"], "active_seconds": state["active_seconds"]}
+    return {"step": 0, "active_seconds": 0}
+
+
+def slice_updates(name, architecture):
+    from collections import deque
+    from statistics import median
+
+    path = ROOT / name / "updates.jsonl"
+    fallback = {"nafx": 2.3, "nafnet": 2, "xrestormer": 12}[architecture]
+    if path.exists():
+        with path.open() as stream:
+            rows = [json.loads(line) for line in deque(stream, maxlen=33)]
+        if len(rows) >= 6:
+            fallback = median(
+                b["active_seconds"] - a["active_seconds"] for a, b in itertools.pairwise(rows)
+            )
+    return max(3, min(250, round(240 / max(0.1, fallback))))
+
+
+def review(name, step, ck):
+    out = ROOT / name / f"preview-{step:06d}.json"
+    if not out.exists():
+        run(["scripts/preview_native_backbone.py", ck, out], ROOT / name / "preview.log")
+    if json.loads(out.read_text())["checkpoint"]["loaded_sha256"] != digest(ck):
+        raise ValueError(f"Preview binding mismatch {out}")
+    if not (PREVIEWS / f"{name}-{out.name}").exists():
+        run(
+            ["scripts/report_native_learning_curves.py", PREVIEWS / "development.json"],
+            ROOT / "learning-curves.log",
+            gpu_required=False,
+        )
+    if (
+        step in (150, 500, 2000)
+        and (name not in ("nafnet", "nafx", "xrestormer") or step == 500)
+        and not (PREVIEWS / f"photo-crops-{name}-{step:06d}.json").exists()
+    ):
+        run(
+            ["scripts/review_native_learning_crops.py", step, PREVIEWS, "--run", name],
+            ROOT / "learning-curves.log",
+            gpu_required=False,
+        )
+    if step in (150, 2000):
+        panel = PREVIEWS / f"{name}-{step:06d}"
+        if not (panel / "calibrated-plaque.json").exists():
+            run(["scripts/replay_native_backbone_plaque.py", ck, panel], ROOT / "plaque.log")
+    if step in (10000, 80000) or (step == 2000 and RUNS[name][2] == 2000):
+        evaluate_panel(name, step, ck)
+    if name in ("nafx", "nafx-warm", "nafx-two") and step in (500, 10000, 80000):
+        benchmark_ema(name, step, ck, PREVIEWS)
+    originals = ("xrestormer", "nafnet", "nafx")
+    if name in originals and all(
+        (ROOT / f / f"preview-{step:06d}.json").exists() for f in originals
+    ):
+        if not (PREVIEWS / f"photo-crops-with-nafx-{step:06d}.json").exists():
+            run(
+                ["scripts/review_native_learning_crops.py", step, PREVIEWS, "--include-nafx"],
+                ROOT / "learning-curves.log",
+                gpu_required=False,
+            )
+        if step in (150, 500, 2000):
+            review_fences(originals, step, PREVIEWS / f"ochanomizu-{step:06d}")
+    if step in (150, 500):
+        for label, pair in (
+            ("hybrid-depth", ("nafx-warm", "nafx-two")),
+            ("naf-range", ("nafnet-warm", "nafnet-asinh")),
+        ):
+            if name in pair and all((ROOT / f / out.name).is_file() for f in pair):
+                review_fences(pair, step, PREVIEWS / f"ochanomizu-{label}-{step:06d}")
+
+
 def main():
     ROOT.mkdir(exist_ok=True, parents=True)
     lock = (ROOT / "queue.lock").open("a")
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    # Let a manually started initial segment checkpoint before taking ownership.
-    with (ROOT / "training.lock").open("a") as initial:
-        fcntl.flock(initial, fcntl.LOCK_EX)
-    families = ("xrestormer", "nafnet", "nafx")
+    with (ROOT / "training.lock").open("a") as gpu:
+        fcntl.flock(gpu, fcntl.LOCK_EX)
+    checked = set()
     failures = []
-    steps = [50, 150, 500, *range(2000, 80001, 2000)]
-    for step in steps:
-        # Review the cheaper candidates first after warmup. Every architecture
-        # still reaches exactly the same boundaries before the next round.
-        order = ("nafx", "nafnet", "xrestormer") if step >= 500 else families
-        for family in order:
-            if step == 500:
-                try:
-                    benchmark(family)
-                except subprocess.CalledProcessError as err:
-                    print("Deployment benchmark needs attention", family, err, flush=True)
-            ck = verified_endpoint(family, step)
-            if ck is None:
-                run(
-                    ["scripts/train_native_backbone.py", family, "--until", step],
-                    ROOT / f"train-{family}.log",
-                )
-                ck = verified_endpoint(family, step)
+    while True:
+        states = {name: progress(name) for name in RUNS}
+        for name, state in states.items():
+            for step in CHECKS:
+                if step > state["step"]:
+                    break
+                if (name, step) in checked:
+                    continue
+                ck = verified_endpoint(name, step)
                 if ck is None:
-                    raise RuntimeError(f"Training paused before {family} step {step}")
-            out = ROOT / family / f"preview-{step:06d}.json"
-            print(datetime.now(UTC).isoformat(), family, step, ck, flush=True)
-            try:
-                if not out.exists():
-                    run(
-                        ["scripts/preview_native_backbone.py", ck, out],
-                        ROOT / family / "preview.log",
-                    )
-                if json.loads(out.read_text())["checkpoint"]["loaded_sha256"] != digest(ck):
-                    raise ValueError(f"Preview binding mismatch {out}")
-                run(
-                    [
-                        "scripts/report_native_learning_curves.py",
-                        "docs/results/v11-backbone-gate0/development.json",
-                    ],
-                    ROOT / "learning-curves.log",
-                    gpu_required=False,
-                )
-                previews = Path("docs/results/v11-backbone-gate0")
-                if (
-                    family == order[-1]
-                    and not (previews / f"photo-crops-with-nafx-{step:06d}.json").exists()
-                ):
-                    run(
-                        [
-                            "scripts/review_native_learning_crops.py",
-                            step,
-                            previews,
-                            "--include-nafx",
-                        ],
-                        ROOT / "learning-curves.log",
-                        gpu_required=False,
-                    )
-                if step in (10000, 80000):
-                    evaluate_panel(family, step, ck)
-                if step in (150, 2000):
-                    panel = previews / f"{family}-{step:06d}"
-                    if not (panel / "calibrated-plaque.json").is_file():
-                        run(
-                            ["scripts/replay_native_backbone_plaque.py", ck, panel],
-                            ROOT / "plaque.log",
-                        )
-                if step in (150, 500, 2000) and family == order[-1]:
-                    review_fences(families, step, previews / f"ochanomizu-{step:06d}")
-                if family == "nafx" and step in (500, 10000, 80000):
-                    benchmark_ema(family, step, ck, previews)
-            except (ValueError, subprocess.CalledProcessError) as err:
-                # Preserve the failed review and let the other architecture train.
-                failures.append((family, step, str(err)))
-                (ROOT / "pending-reviews.json").write_text(json.dumps(failures, indent=2) + "\n")
+                    raise RuntimeError(f"Missing prior EMA {name} at {step}")
+                try:
+                    review(name, step, ck)
+                except (ValueError, subprocess.CalledProcessError) as err:
+                    failures.append((name, step, str(err)))
+                    publish(ROOT / "pending-reviews.json", failures)
+                checked.add((name, step))
+        eligible = []
+        for name, (family, share, limit, options) in RUNS.items():
+            if states[name]["step"] >= limit:
+                continue
+            tail = "asinh" if name == "nafnet-asinh" else "tanh"
+            if options and not (ROOT / "warm-calibration" / f"{family}-{tail}.json").exists():
+                continue
+            eligible.append(name)
+        if not eligible:
+            if any(states[n]["step"] < data[2] for n, data in RUNS.items()):
+                raise RuntimeError("A warm-start calibration is missing")
+            break
+        name = min(eligible, key=lambda n: states[n]["active_seconds"] / RUNS[n][1])
+        family, _share, limit, options = RUNS[name]
+        previous = states[name]["step"]
+        until = next(s for s in CHECKS if s > previous)
+        quantum = slice_updates(name, family)
+        print(datetime.now(UTC).isoformat(), name, previous, until, "slice", quantum, flush=True)
+        run(
+            [
+                "scripts/train_native_backbone.py",
+                family,
+                "--run-name",
+                name,
+                *options,
+                "--until",
+                until,
+                "--slice-steps",
+                quantum,
+            ],
+            ROOT / f"train-{name}.log",
+        )
+        if progress(name)["step"] <= previous:
+            raise RuntimeError(f"{name} optimizer did not advance")
     if failures:
         raise RuntimeError(f"Review(s) need attention: {failures}")
 
