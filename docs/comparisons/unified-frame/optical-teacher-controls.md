@@ -4,7 +4,7 @@ Quality reaches 37.247 dB on 427 photos and 54.337 / 53.978 dB on the known and 
 
 | Endpoint | 427 photos | Known / unseen CFA | Six-repeat total SNR difference from Quality, low / middle / high |
 | --- | --- | --- | --- |
-| [Independent photographed texture](../../results/photographic-phase-1152/checkpoint.json) | Pending | Pending | −0.313 / −0.318 / −0.293 |
+| [Independent photographed texture](../../results/photographic-phase-1152/checkpoint.json) | 37.212 | 54.231 / 54.083 | −0.313 / −0.318 / −0.293 |
 | [Circular pupil in the decoder](../../results/circular-pupil-576/checkpoint.json) | 37.268 | 54.295 / 53.893 | −0.198 / −0.253 / −0.247 |
 | [Layerwise fitted decoder](../../results/stage-mixture-288/checkpoint.json) | 37.268 | 54.295 / 53.893 | −0.198 / −0.253 / −0.247 |
 | [Matched material control](../../results/partition-control-384/checkpoint.json) | 37.253 | 54.319 / 53.941 | −0.258 / −0.274 / −0.257 |
@@ -19,7 +19,7 @@ Quality reaches 37.247 dB on 427 photos and 54.337 / 53.978 dB on the known and 
 | [PSF-conditioned decoder 16.8k](../../results/decoder-psf-16800/checkpoint.json) | 37.268 | 54.291 / 53.649 | −0.188 / −0.242 / −0.227 |
 | [Spatial orientation output 16.48k](../../results/orientation-decoder-16480/checkpoint.json) | 37.268 | 54.345 / 53.897 | −0.188 / −0.242 / −0.230 |
 | [Fitted repeat-aware RGB kernel](../../results/repeat-kernel-16000/checkpoint.json) | Pending | Pending | −0.199 / −0.252 / −0.249 |
-| [Transported camera training 20k](../../results/physical-camera-20000/checkpoint.json) | Pending | Pending | −0.273 / −0.263 / −0.235 |
+| [Transported camera training 20k](../../results/physical-camera-20000/checkpoint.json) | 37.246 | 54.301 / 53.673 | −0.273 / −0.263 / −0.235 |
 | [Camera sources 28k](../../results/source-radiance-28000/checkpoint.json) | 37.271 | 54.248 / 53.434 | −0.193 / −0.243 / −0.234 |
 | [Orientation teacher 12k](../../results/orientation-teacher-12000/checkpoint.json) | 37.254 | 54.300 / 53.585 | −0.202 / −0.258 / −0.257 |
 | [Unified V7 teacher 12k](../../results/frame-teacher-12000/checkpoint.json) | 37.253 | 54.294 / 53.606 | −0.202 / −0.253 / −0.253 |
@@ -30,7 +30,7 @@ Quality reaches 37.247 dB on 427 photos and 54.337 / 53.978 dB on the known and 
 | [Photographic contrast and read noise 12k](../../results/differential-photo-12000/checkpoint.json) | 37.254 | 54.307 / 53.619 | −0.224 / −0.259 / −0.242 |
 | [Photographic contrast and read noise 16k](../../results/differential-photo-16000/checkpoint.json) | 37.254 | 54.283 / 53.657 | −0.208 / −0.242 / −0.231 |
 | [Woven material 12k](../../results/woven-frame-12000/checkpoint.json) | 37.253 | 54.293 / 53.587 | −0.197 / −0.251 / −0.247 |
-| [Woven material 16k](../../results/woven-frame-16000/checkpoint.json) | Pending | Pending | −0.199 / −0.245 / −0.251 |
+| [Woven material 16k](../../results/woven-frame-16000/checkpoint.json) | 37.258 | 54.256 / 53.661 | −0.199 / −0.245 / −0.251 |
 
 ## Native detail and noise
 
@@ -71,6 +71,8 @@ The star statistics in this table use the fixed embedded lens profile. The indep
 ## Independent photographed texture
 
 Real photographic material under signed phase and independent-read supervision. [Numerical and native review](cfa-and-photographic-readouts.md). Checkpoint SHA256 `1d62dbf6fe178d2a8fdb32b9863a00b0f9a05023fff75e48c7c2a79b48f16b18`. 1,152 reference-trajectory updates, 6,758 examples and 2,092.6 measured seconds. [Training data, weights, time and parent](../../results/photographic-phase-1152/training.json) · [Archive and source binding](../../results/photographic-phase-1152/checkpoint.json)
+
+Photo PSNR differs from Quality by −0.035 dB (paired 95% interval −0.048 to −0.023). Relative to partition-control-384, the three primary differences are −0.040 / −0.088 / +0.142 dB. [Quality and V7 comparisons](../../results/photographic-phase-1152/paired-primary.json) · [Matched photo and camera observations](../../results/photographic-phase-1152/matched-sensor-training.json)
 
 Inspected all 37 fixed cases, both station scenes, all three IFC priors and the exact native targets. The separate Q2, Sony and GFX 50R review shows soft rock glints and window rims and a distinct GFX wall seam. [Registered crops and hashes](../../results/photographic-phase-1152/fixed-run.json) · [Cab and JPEGs](../../results/photographic-phase-1152/cab.png) · [Foliage, sky and fence](../../results/photographic-phase-1152/platform.png) · [Plaque](../../results/photographic-phase-1152/plaque.png) · [IFC 700](../../results/photographic-phase-1152/ifc-iso700.png) · [1600](../../results/photographic-phase-1152/ifc-iso1600.png) · [2500](../../results/photographic-phase-1152/ifc-iso2500.png) · [Four exact targets](../../results/photographic-phase-1152/exact-targets.png) · [Other cameras](../../results/photographic-phase-1152/three-cameras.png) · [Six-repeat SNR](../../results/photographic-phase-1152/confirm-snr.json)
 
@@ -254,6 +256,8 @@ Inspected all 37 fixed cases, both station scenes, all three IFC priors and the 
 
 All decoder weights continue from continuous 16k with physical radiance scoring, transported read origin, wider read noise and fading direct photographic imitation. Checkpoint SHA256 `16dd625b31db2cd743604816cd8e124cd810f98b758da14f1c61ecc60c302d8a`. 20,000 reference-trajectory updates, 160,000 examples and 25,678.4 measured seconds. [Training data, weights, time and parent](../../results/physical-camera-20000/training.json) · [Archive and source binding](../../results/physical-camera-20000/checkpoint.json)
 
+Photo PSNR differs from Quality by −0.002 dB (paired 95% interval −0.015 to +0.011). Relative to camera-fusion-16000, the three primary differences are −0.023 / +0.010 / +0.024 dB. [Quality and V7 comparisons](../../results/physical-camera-20000/paired-primary.json) · [Matched photo and camera observations](../../results/physical-camera-20000/matched-sensor-training.json)
+
 Inspected all 37 fixed cases, both station scenes, all three IFC priors and the exact native targets. The separate Q2, Sony and GFX 50R review shows soft rock glints and window rims and a distinct GFX wall seam. [Registered crops and hashes](../../results/physical-camera-20000/fixed-run.json) · [Cab and JPEGs](../../results/physical-camera-20000/cab.png) · [Foliage, sky and fence](../../results/physical-camera-20000/platform.png) · [Plaque](../../results/physical-camera-20000/plaque.png) · [IFC 700](../../results/physical-camera-20000/ifc-iso700.png) · [1600](../../results/physical-camera-20000/ifc-iso1600.png) · [2500](../../results/physical-camera-20000/ifc-iso2500.png) · [Four exact targets](../../results/physical-camera-20000/exact-targets.png) · [Other cameras](../../results/physical-camera-20000/three-cameras.png) · [Six-repeat SNR](../../results/physical-camera-20000/confirm-snr.json)
 
 ![Transported camera training 20k, noisy, Quality, matched decoder, trained decoder and exact Almaty rooftops target](../../results/physical-camera-20000/fixed-triplet-1.png)
@@ -389,6 +393,8 @@ Inspected all 37 fixed cases, both station scenes, all three IFC priors and the 
 ## Woven material 16k
 
 The woven-material continuation uses the same training mixture through 16k. Checkpoint SHA256 `b7ed8837cbd7631144f87f4c1f9cee24a2a63c5bae084c6149a7b420300f26a1`. 16,000 reference-trajectory updates, 128,000 examples and 21,179.7 measured seconds. [Training data, weights, time and parent](../../results/woven-frame-16000/training.json) · [Archive and source binding](../../results/woven-frame-16000/checkpoint.json)
+
+Photo PSNR differs from Quality by +0.011 dB (paired 95% interval −0.001 to +0.022). Relative to frame-teacher-12000, the three primary differences are +0.005 / −0.038 / +0.055 dB. [Quality and V7 comparisons](../../results/woven-frame-16000/paired-primary.json) · [Matched photo and camera observations](../../results/woven-frame-16000/matched-sensor-training.json)
 
 Inspected all 37 fixed cases, both station scenes, all three IFC priors and the exact native targets. The separate Q2, Sony and GFX 50R review shows soft rock glints and window rims and a distinct GFX wall seam. [Registered crops and hashes](../../results/woven-frame-16000/fixed-run.json) · [Cab and JPEGs](../../results/woven-frame-16000/cab.png) · [Foliage, sky and fence](../../results/woven-frame-16000/platform.png) · [Plaque](../../results/woven-frame-16000/plaque.png) · [IFC 700](../../results/woven-frame-16000/ifc-iso700.png) · [1600](../../results/woven-frame-16000/ifc-iso1600.png) · [2500](../../results/woven-frame-16000/ifc-iso2500.png) · [Four exact targets](../../results/woven-frame-16000/exact-targets.png) · [Other cameras](../../results/woven-frame-16000/three-cameras.png) · [Six-repeat SNR](../../results/woven-frame-16000/confirm-snr.json)
 

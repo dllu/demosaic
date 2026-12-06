@@ -1,0 +1,9 @@
+# Full photographic panels, repeated textures and effective optical widths
+
+Recorded: 2026-12-06T04:46:55-08:00 (America/Los_Angeles).
+
+Photographic-phase training scored 37.212 dB over the fixed 427 photographs and 54.231 / 54.083 dB on the known / unseen cameras. Its unseen-camera gain over Quality carries a photographic cost of 0.035 dB. Woven training at 16k scored 37.258 / 54.256 / 53.661 dB. Transported camera training at 20k scored 37.246 / 54.301 / 53.673 dB. The [endpoint comparisons](../docs/comparisons/unified-frame/optical-teacher-controls.md) record the matched parents, six-read scores and native exact-target crops. The [PSNR history](../docs/performance-history.md) includes 167 complete photographic endpoints and 174 complete camera endpoints. All 98 chart tests passed.
+
+On 21 held-out foreground photographs with two recurring structures, doubling the inference field increased the circular-pupil decoder's second directional response by 0.50 percentage points. A simultaneous amplitude fit reduced the strong nominal left cab direction and changed the weak one by only 0.2 points. The [photographic controls and native crops](../docs/comparisons/unified-frame/cfa-and-photographic-readouts.md#does-more-context-recover-the-second-orientation) include matched camera JPEGs, both noise profiles and frozen observations.
+
+An edge-width estimator validated on generated lines and 128 independent photographic sources measured effective green edge widths across the three fixed RAW frames. The scene and focal plane contribute to these widths. The aperture-derived model prior remains in use. [Optical calibration](../docs/comparisons/unified-frame/cfa-and-photographic-readouts.md#how-much-blur-can-the-raw-independently-identify) · [Station review](../docs/gfx-qualitative.md) · [Cab review](../docs/gfx-green-mesh.md)

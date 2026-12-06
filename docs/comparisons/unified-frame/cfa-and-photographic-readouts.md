@@ -1,5 +1,7 @@
 # What changes across independent Bayer readouts
 
+The full 427-photo result was 37.212 dB, down 0.035 dB from Quality (paired 95% interval −0.048 to −0.023). [Paired 427-photo scores](../../results/photographic-phase-1152/paired-primary.json)
+
 The trained photographic decoder reached 54.083 dB on the five unseen camera scenes. Quality measured 53.978 dB and the matched material control measured 53.941 dB. The mean difference from Quality is +0.104 dB, with a paired whole-scene interval of −0.032 to +0.308. The known-camera result falls to 54.231 dB, compared with 54.337 for Quality. On the real ISO 6400 cab, the faint left direction falls from 28.9% to 24.4% of the separate ISO 100 exposure. [Measured camera rows](../../results/unified-shared-decoder-cameras/comparison.json) · [Registered cab profiles](../../results/photographic-phase-1152/cab-contrast.json)
 
 ## Photograph-trained weights
@@ -70,3 +72,27 @@ Across 42 fresh multiple-texture acquisitions the conditioned table gains 0.075 
 ![Noise-conditioned thresholds, Handorf at native scale](../../results/noise-threshold-480/fixed-triplet-2.png)
 
 Both sets use matched 128 × 128 native crops, ISO 6400 conditioning and +3 EV display. The noisy previews, camera matrices, exact target and sensor coordinates are shared. Brick edges and roof facets remain softer than the exact targets. [Constant-threshold crop sources](../../results/constant-threshold-480/fixed-triplets.json) · [Conditioned-threshold crop sources](../../results/noise-threshold-480/fixed-triplets.json)
+
+## Does more context recover the second orientation?
+
+On 24 acquisitions with two recurring structures, the circular-pupil model recovered 76.6% and 59.8% of the two signed photographic projections with a 192-pixel field. Increasing the field to 384 pixels gave 77.1% and 60.3%. The paired 95% source interval for the second change spans −0.01 to +1.18 percentage points. All predictions were measured in the same central 160 × 160 pixels with the same simulated RAW samples, exact target and camera calibration. The sample contained 21 distinct foreground photographs. [Binding, individual sources and intervals](../../results/unified-texture-context/summary.json) · [Two readouts, both fields and three Fourier windows](../../results/unified-texture-context/context-observations.json.gz)
+
+| Model | First / second response, 384 px | Sensor PSNR on these surfaces |
+| --- | ---: | ---: |
+| Quality with geometric CA | 66.3% / 52.6% | 50.54 dB |
+| Circular pupil | 77.1% / 60.3% | 51.37 dB |
+| Photographic phase | 75.3% / 57.5% | 51.43 dB |
+
+These are signed projections at two frequencies selected from the exact clean material, measured with 128-pixel Hann windows. A reliability term discounts weak target coefficients. Each source receives equal weight. The real cab comparison uses a different measure against a second photograph. [Photographic measurement](../../../scripts/photographic_phase_risk.py)
+
+We also tested whether another wire family biases each directional amplitude estimate. A simultaneous fit controls for the other two templates using the inverse variance of the Bayer sites. On 96 fresh pairs with an interrupted crossing, the 95th percentile of unwanted transfer 6–12 pixels past the boundary moved from 17.0% to 16.9%. Intact transfer moved from 100.9% to 100.2%. On the real cab the nominal left response moved from 49.6% / 29.0% to 47.6% / 29.2%. At the station-fit noise level it moved from 46.7% / 37.5% to 45.0% / 37.9%. The horizontal rail and green post remain visible. Under the rail the second family stays faint. The independent ISO 100 image resolves crossings across a larger part of that area. [Frozen linear outputs and simulated observations](../../results/unified-texture-context/sector-observations.tar.xz)
+
+![Native cab under both noise assumptions with independent camera JPEGs and the ISO 100 reference](../../results/unified-texture-context/cab.png)
+
+## How much blur can the RAW independently identify?
+
+We fitted slanted edge profiles to individual green photosites, retaining angular phase coverage, signal-to-noise and fit residual checks. On 96 generated charts the median fitted widths were 0.45, 0.62, 0.89, 1.27, 1.70 and 2.23 native pixels for Gaussian optical widths of 0.35, 0.55, 0.85, 1.25, 1.70 and 2.20 before pixel-area integration.
+
+With ordinary withheld QI photographs the scene edges have their own widths. For 128 sources with additional Gaussian blur of 0, 0.45, 0.90 or 1.60 pixels, respectively 39, 43, 50 and 65 sources yielded four or more accepted edges. The median lower-fifth width across those supported sources measured 0.32, 0.55, 0.98 and 1.64 pixels. Coverage depends on the scene. In particular, a wide edge in one photograph can also reflect the subject or focal plane. [Estimator and validation programs](../../results/unified-texture-context/operators.tar.xz) · [Every photographic and generated edge fit](../../results/unified-texture-context/edge-observations.tar.xz)
+
+With the registered evaluation crops and a 64-pixel margin excluded, the 10th percentile of fitted width was 0.77 px across 263 plaque-frame edges, 0.74 px across 71 cab-frame edges and 0.90 px across 34 IFC-frame edges. These are effective green widths sampled across each frame. They cannot establish the PSF of an individual star, wire or helipad strut. The circular-pupil checkpoint continues to use the measured aperture prior. [Native coordinates, exposures and fitted widths](../../results/unified-texture-context/edge-observations.tar.xz)
