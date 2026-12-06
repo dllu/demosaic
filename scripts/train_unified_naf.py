@@ -75,6 +75,8 @@ def loss_for(
     repeat_photos=False,
     color_interventions=False,
     teacher_risk=False,
+    projected_distillation=False,
+    orientation_distillation=False,
     noise_floor_risk=False,
     block_color_risk=False,
     repeat_variance=False,
@@ -188,12 +190,23 @@ def loss_for(
         distill = compare = False
     if distill or compare:
         opt = cycle in ("optical", "factorial")
-        teacher = teach(
-            mentors["optical" if opt else "quality"],
-            b,
-            optical=opt,
-            calibrated_psf=calibrated_teacher_psf,
-        )
+        if orientation_distillation and distill:
+            from orientation_distillation import orientation_teacher
+
+            teacher = orientation_teacher(
+                mentors["optical" if opt else "quality"],
+                b,
+                optical=opt,
+                calibrated_psf=calibrated_teacher_psf,
+                seed=i // 3 + slot // len(SCHEDULE),
+            )
+        else:
+            teacher = teach(
+                mentors["optical" if opt else "quality"],
+                b,
+                optical=opt,
+                calibrated_psf=calibrated_teacher_psf,
+            )
     if compare:
         from training_photo_risk import relative_reconstruction_risk
 
@@ -210,13 +223,15 @@ def loss_for(
         loss += 2 * read_response_risk(z, teacher, b)
     if distill:
         teacher = signed_gat(teacher, b["shot"], b["read"])
-        diff = (z - teacher)[..., 8:-8, 8:-8]
-        scale = 0.004 + 0.24 * b["shot"].sqrt()
-        loss = (
-            loss
-            + (0.4 + 0.35 * (1 - i / budget))
-            * torch.log1p(diff.square().mean((1, 2, 3)) / scale.square()).mean()
-        )
+        if projected_distillation:
+            from projected_distillation import projected_teacher_loss
+
+            penalty = projected_teacher_loss(z, teacher, b)
+        else:
+            diff = (z - teacher)[..., 8:-8, 8:-8]
+            scale = 0.004 + 0.24 * b["shot"].sqrt()
+            penalty = torch.log1p(diff.square().mean((1, 2, 3)) / scale.square()).mean()
+        loss += (0.4 + 0.35 * (1 - i / budget)) * penalty
     if cycle in ("photo", "camera") and i % 3 == 1:
         loss = loss + 0.15 * semantic_loss(aux["latent"], head, context, b)
     return loss
@@ -438,6 +453,16 @@ def main():
         "--calibrated-teacher-psf",
         action="store_true",
         help="Give the optical teacher the simulated per-channel excess blur in native pixels",
+    )
+    ap.add_argument(
+        "--orientation-distillation",
+        action="store_true",
+        help="Use four registered Bayer orientations for training distillation",
+    )
+    ap.add_argument(
+        "--projected-distillation",
+        action="store_true",
+        help="Fit local teacher correction amplitudes to observed native target sites",
     )
     ap.add_argument(
         "--teacher-risk",
@@ -845,6 +870,17 @@ def main():
     if a.calibrated_teacher_psf:
         binding["teacher_psf"] = "per-example simulated excess width in native pixels"
         binding["sources"]["spectral_ca.py"] = sha(model_source / "spectral_ca.py")
+    if a.orientation_distillation:
+        binding["orientation_distillation"] = (
+            "four alternating registered Bayer views; one inference pass"
+        )
+        binding["sources"]["orientation_distillation.py"] = sha(
+            source / "orientation_distillation.py"
+        )
+        binding["sources"]["self_ensemble.py"] = sha(model_source / "self_ensemble.py")
+    if a.projected_distillation:
+        binding["projected_distillation"] = "8px masked mean-color and detail GAT projections"
+        binding["sources"]["projected_distillation.py"] = sha(source / "projected_distillation.py")
     if a.teacher_risk:
         binding["teacher_risk"] = True
         if a.block_color_risk:
@@ -1099,6 +1135,8 @@ def main():
                 repeat_photos=repeated,
                 color_interventions=a.color_interventions,
                 teacher_risk=a.teacher_risk,
+                projected_distillation=a.projected_distillation,
+                orientation_distillation=a.orientation_distillation,
                 noise_floor_risk=a.noise_floor_risk,
                 block_color_risk=a.block_color_risk,
                 repeat_variance=a.repeat_variance,

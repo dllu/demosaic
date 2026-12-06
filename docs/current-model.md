@@ -16,6 +16,8 @@ The optional full-sensor lens fit sharpens the packaged unified model’s median
 
 An experimental pre-backbone input improves supplied-CA photo PSNR by 0.265 dB at identical paired-model weights. Native cab contrast is unchanged and the plaque remains soft. [Held-out optics and clipped lamp comparison](comparisons/unified-frame/signed-interpolation.md)
 
+The continuous-noise 10k EMA reaches 37.248 dB on photos, 54.335 dB on known cameras and 53.579 dB on unseen cameras. Its weak left cab diagonal and smooth-window detail remain below the photographic references. [Native comparisons and panel differences](comparisons/unified-frame/sensor-training-controls.md)
+
 Repeat-exposure training at 4k reaches 54.424 dB on known cameras. The 6k subpixel-translation run scores 53.639 dB on unseen cameras. Both lose repeat-exposure SNR to Quality. [Paired primary results, actual wire crossings and sky](comparisons/unified-frame/photo-variance-phase.md)
 
 On matched Bayer observations, fitting optical conditioning inside the encoder gains 0.125 dB on 27 held-out sharper targets with noise gating. The 3.72-pixel plaque transitions remain wider than V7. [Conditional sharpness and native comparisons](comparisons/unified-frame/optical-response.md)

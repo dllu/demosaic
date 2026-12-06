@@ -113,9 +113,11 @@ class FrameUnifiedGAT(nn.Module):
         noise = self.noise_scale(shot, read)
         b, _, h, w = z.shape
         empty = z.new_zeros(b, 4, 2 * h, 2 * w)
-        field, _ = self.lens(z, colors, empty, z.new_zeros(b, 1, 1, 1), noise)
         cutoff = torch.as_tensor(self.saturation_cutoff, device=z.device).reshape(1, -1, 1, 1)
-        return field, self.calibration_weight(packed, z, noise, colors, cutoff)
+        evidence = self.calibration_weight(packed, z, noise, colors, cutoff)
+        options = {"evidence": evidence} if hasattr(self.lens, "presence") else {}
+        field, _ = self.lens(z, colors, empty, z.new_zeros(b, 1, 1, 1), noise, **options)
+        return field, evidence
 
     def forward(
         self,
@@ -172,8 +174,9 @@ class FrameUnifiedGAT(nn.Module):
         elif prior_present is None and lens_offsets is not None:
             flow, inferred = self.lens(z, colors, supplied, available, noise)
         else:
-            local, inferred = self.lens(z, colors, supplied, available, noise)
             evidence = self.calibration_weight(packed, z, noise, colors, cutoff)
+            options = {"evidence": evidence} if hasattr(self.lens, "presence") else {}
+            local, inferred = self.lens(z, colors, supplied, available, noise, **options)
             if sensor_frame is None:
                 ev = F.interpolate(evidence, size=(H, W), mode="nearest")
                 blind = (local * ev).sum((-1, -2), keepdim=True) / ev.sum(

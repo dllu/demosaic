@@ -18,12 +18,20 @@ class CalibratedLens(LensEncoder):
         self.displacement_gain = nn.Parameter(torch.zeros(2))
         self.log_blur_gain = nn.Parameter(torch.tensor(-4.0))
 
-    def forward(self, z, colors, supplied, available, noise):
-        flow, blur = super().forward(z, colors, supplied, available, noise)
+    def forward(self, z, colors, supplied, available, noise, *, evidence=None):
+        flow, blur, hidden = self._estimate(
+            z, colors, supplied, available, noise, need_features=evidence is not None
+        )
         base = supplied * available
         blind, correction = self.displacement_gain.tanh().unbind()
         gain = torch.lerp(blind, correction, available)
-        return base + gain * (flow - base), blur * self.log_blur_gain.sigmoid()
+        flow, blur = base + gain * (flow - base), blur * self.log_blur_gain.sigmoid()
+        if evidence is not None:
+            probabilities = self.presence(hidden, flow, blur, evidence, noise)
+            gate = torch.lerp(probabilities, torch.ones_like(probabilities), available)
+            flow = flow * gate[:, :2].repeat_interleave(2, dim=1)
+            blur = blur * gate[:, 2:]
+        return flow, blur
 
 
 class CameraStemGAT(FrameUnifiedGAT):

@@ -110,6 +110,12 @@ def load_unified(path, expected_sha256, device=None):
         from .optical_conditioning import OpticalConditioning
 
         model.backbone.optical_conditioning = OpticalConditioning()
+    if "optical_presence" in metadata:
+        if metadata["architecture"] != "CameraStemGAT":
+            raise ValueError("Blind optical presence requires the calibrated camera lens encoder")
+        from .optical_presence import OpticalPresence
+
+        model.lens.presence = OpticalPresence(json.loads(metadata["optical_presence"]))
     if "psf_support_gain" in metadata:
         gain = float(metadata["psf_support_gain"])
         if "optical_conditioning" not in metadata or not 0 < gain < float("inf"):

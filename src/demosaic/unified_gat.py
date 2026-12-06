@@ -69,6 +69,10 @@ class LensEncoder(nn.Module):
             self.encoder[-1].bias[4:].fill_(-2)
 
     def forward(self, z, colors, supplied, available, noise):
+        flow, blur, _ = self._estimate(z, colors, supplied, available, noise)
+        return flow, blur
+
+    def _estimate(self, z, colors, supplied, available, noise, *, need_features=False):
         h, w = z.shape[-2:]
         initial = supplied * available
         if self.measured_flow and torch.any(available < 1):
@@ -86,12 +90,19 @@ class LensEncoder(nn.Module):
             ),
             1,
         )
-        estimate = self.encoder(features).float()
+        hidden = None
+        if need_features:
+            for layer in self.encoder[:-1]:
+                features = layer(features)
+            estimate = self.encoder[-1](features).float()
+            hidden = features.float().mean((-2, -1))
+        else:
+            estimate = self.encoder(features).float()
         estimate = F.interpolate(
             estimate, size=(2 * h, 2 * w), mode="bilinear", align_corners=False
         )
         flow = initial + estimate[:, :4].tanh() * (4.5 - 3.25 * available)
-        return flow, F.softplus(estimate[:, 4:])
+        return flow, F.softplus(estimate[:, 4:]), hidden
 
 
 class UnifiedGAT(nn.Module):
