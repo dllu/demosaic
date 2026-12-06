@@ -8,10 +8,12 @@ from demosaic.color import render
 from demosaic.unified_gat import signed_gat
 
 
-def repeat_photo(batch, generator, *, bracket=False):
+def repeat_photo(batch, generator, *, bracket=False, paired_read=False):
     """Draw two independent exposures from each admitted clean camera target."""
     if batch["domain"] != "photo" or batch["mask"] is not None:
         raise ValueError("Repeat supervision requires exact ordinary camera radiance")
+    if bracket and paired_read:
+        raise ValueError("Isolating electronic noise requires equal photon exposures")
     batch = {
         key: value.repeat_interleave(2, dim=0) if torch.is_tensor(value) else value
         for key, value in batch.items()
@@ -30,11 +32,46 @@ def repeat_photo(batch, generator, *, bracket=False):
         batch["exposure_ratio"] = relative
     irradiance = mosaic(batch["target"], batch["colors"]).clamp_min(0)
     shot, read = (batch[key][:, None, None, None] for key in ("shot", "read"))
-    photons = torch.poisson(irradiance / shot.clamp_min(1e-8), generator=generator) * shot
+    if paired_read:
+        # One photoelectron realization, two ADC readouts. Both views keep
+        # the detector's full read variance and have the same unclipped signal.
+        counts = torch.poisson(irradiance[::2] / shot[::2].clamp_min(1e-8), generator=generator)
+        photons = counts.repeat_interleave(2, 0) * shot
+        batch["paired_read"] = True
+    else:
+        photons = torch.poisson(irradiance / shot.clamp_min(1e-8), generator=generator) * shot
     signal = torch.where(shot > 0, photons, irradiance)
     noise = torch.randn(signal.shape, device=signal.device, generator=generator) * read.sqrt()
     batch["raw"] = (signal + noise).clamp(-0.025, 1)
     return batch
+
+
+def read_response_risk(z, teacher, batch):
+    """Bound excess electronic-noise power separately from the mean reconstruction error."""
+    pred = signed_gat(z, batch["shot"], batch["read"], inverse=True)
+    truth = batch["target"][::2]
+    read = batch["read"][::2, None, None, None]
+    cut = (..., slice(8, -8), slice(8, -8))
+
+    # The two reads see the same photons. Differences have zero target for
+    # all spatial frequencies, including visible wire and foliage detail.
+    def energies(value):
+        a, b = value[::2], value[1::2]
+        delta = (a - b) * (0.5**0.5)
+        error = (a + b) * 0.5 - truth
+        return [F.avg_pool2d(v[cut].square(), 24, 16) for v in (delta, error)]
+
+    variation, bias = energies(pred)
+    baseline, baseline_bias = energies(teacher.detach())
+    # The response term applies only where read noise can change the codes.
+    # The companion mean-error term protects visible signal on the same patch.
+    code = (2 / 65535) ** 2
+    floor = read / 128 + code
+    variance_ratio = torch.log((variation + floor) / (baseline + floor))
+    mean_ratio = torch.log((bias + floor) / (baseline_bias + floor))
+    return (
+        (read / (read + code)) * F.softplus(variance_ratio, beta=3) + F.softplus(mean_ratio, beta=3)
+    ).mean()
 
 
 def bracket_risk(z, batch):

@@ -292,7 +292,14 @@ class FrameUnifiedGAT(nn.Module):
             shot,
             read,
         )
-        if spectral_cues is None:
+        if getattr(self, "psf_support_gain", None) is not None:
+            from .optical_conditioning import measured_psf_support
+
+            support = measured_psf_support(observed, shot, read) * self.psf_support_gain
+            restored, latent = self.restore_sensor(
+                *inputs, spectral_cues=spectral_cues, psf_support=support
+            )
+        elif spectral_cues is None:
             restored, latent = self.restore_sensor(*inputs)
         else:
             restored, latent = self.restore_sensor(*inputs, spectral_cues=spectral_cues)

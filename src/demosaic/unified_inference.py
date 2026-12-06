@@ -110,6 +110,11 @@ def load_unified(path, expected_sha256, device=None):
         from .optical_conditioning import OpticalConditioning
 
         model.backbone.optical_conditioning = OpticalConditioning()
+    if "psf_support_gain" in metadata:
+        gain = float(metadata["psf_support_gain"])
+        if "optical_conditioning" not in metadata or not 0 < gain < float("inf"):
+            raise ValueError("Measured PSF support requires a positive encoder modulation gain")
+        model.psf_support_gain = gain
     if "sensor_radiometry" in metadata:
         if metadata["architecture"] != "CameraStemGAT":
             raise ValueError("The radiometric table requires the calibrated sensor projection")

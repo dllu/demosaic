@@ -383,3 +383,135 @@ def test_two_calibrated_psfs_share_every_detector_code_and_retain_distinct_exact
     assert exact < 1e-7 and loss > 0.05
     loss.backward()
     assert torch.isfinite(repeated.grad).all() and repeated.grad.abs().sum() > 0
+
+
+def test_calibrating_psf_preserves_raw_to_ema_offset_and_other_adam_slots(tmp_path):
+    import copy
+
+    import pytest
+    from safetensors.torch import save_file
+    from psf_initialization import initialize_psf_channels
+
+    model = torch.nn.Module()
+    model.backbone = torch.nn.Module()
+    optics = model.backbone.optical_conditioning = torch.nn.Module()
+    for key in ("half_scale", "quarter_scale"):
+        optics.add_module(key, torch.nn.Conv2d(9, 4, 1, bias=False))
+    opt = torch.optim.AdamW(model.parameters(), amsgrad=True)
+    sum(v.square().sum() for v in model.parameters()).backward()
+    opt.step()
+    ema = copy.deepcopy(model)
+    payload, before = {}, {}
+    for name, w in model.named_parameters():
+        avg = ema.get_parameter(name)
+        avg.data.add_(0.05)
+        key = name.removesuffix(".weight")
+        original = avg[:, 6:].detach().half().contiguous()
+        payload[key + ".initial"] = original
+        payload[key + ".fitted"] = original + 0.125
+        before[name] = (w.detach().clone(), avg.detach().clone(), copy.deepcopy(opt.state[w]))
+    path = tmp_path / "psf.safetensors"
+    save_file(payload, path, metadata={"parent_state_sha256": "parent"})
+    with pytest.raises(ValueError, match="different training state"):
+        initialize_psf_channels(model, ema, opt, path, "another parent")
+    initialize_psf_channels(model, ema, opt, path, "parent")
+    for name, w in model.named_parameters():
+        old, average, moments = before[name]
+        key = name.removesuffix(".weight")
+        delta = payload[key + ".fitted"].float() - payload[key + ".initial"].float()
+        assert torch.equal(w[:, :6], old[:, :6])
+        assert torch.equal(ema.get_parameter(name)[:, :6], average[:, :6])
+        torch.testing.assert_close(w[:, 6:], old[:, 6:] + delta)
+        torch.testing.assert_close(ema.get_parameter(name)[:, 6:], average[:, 6:] + delta)
+        assert torch.equal(opt.state[w]["step"], moments["step"])
+        for slot in ("exp_avg", "exp_avg_sq", "max_exp_avg_sq"):
+            assert torch.equal(opt.state[w][slot][:, :6], moments[slot][:, :6])
+            assert torch.count_nonzero(opt.state[w][slot][:, 6:]) == 0
+
+
+def test_paired_read_keeps_photons_fixed_and_preserves_noise_variance():
+    from training_photo_risk import repeat_photo, read_response_risk
+
+    target = torch.full((2, 3, 128, 128), 0.1)
+    batch = dict(
+        target=target,
+        colors=torch.tensor([[0, 1, 1, 2]] * 2),
+        shot=torch.full((2,), 0.001),
+        read=torch.tensor([0.0, 4e-6]),
+        domain="photo",
+        mask=None,
+    )
+    b = repeat_photo(batch, torch.Generator().manual_seed(172), paired_read=True)
+    raw = b["raw"]
+    assert torch.equal(raw[0], raw[1])
+    assert 7.4e-6 < (raw[2] - raw[3]).var().item() < 8.6e-6
+    assert 0.000095 < raw[2].var().item() < 0.000114
+    rgb = b["target"].clone()
+    delta = torch.nn.functional.interpolate((raw[2:3, :1] - raw[3:4, :1]), scale_factor=2)
+    rgb[2] += delta[0]
+    rgb[3] -= delta[0]
+    truth = b["target"]
+    correct = read_response_risk(signed_gat(truth, b["shot"], b["read"]), truth, b)
+    pred = signed_gat(rgb, b["shot"], b["read"]).requires_grad_()
+    wrong = read_response_risk(pred, truth, b)
+    assert wrong > correct
+    wrong.backward()
+    assert torch.isfinite(pred.grad).all() and pred.grad[2:].abs().max() > 0
+
+
+def test_optical_profile_respects_embossed_shading_and_detects_ringing():
+    from paired_optical_training import optical_profile_risk
+
+    x = torch.linspace(0, 1, 80)
+    foundation = 0.15 + 0.3 * x
+    relief = foundation + 0.12 * torch.exp(-((x - 0.48) / 0.035).square())
+    clean = relief.expand(2, 3, 80, -1).clone()
+    shot, read = torch.full((2,), 0.0005), torch.full((2,), 1e-6)
+    batch = dict(target=clean, shot=shot, read=read)
+    exact = optical_profile_risk(signed_gat(clean, shot, read), batch)
+    assert exact < 1e-7
+    faulty = clean.clone()
+    faulty[1, :, :, 36:46:2] += 0.12
+    z = signed_gat(faulty, shot, read).requires_grad_()
+    wrong = optical_profile_risk(z, batch)
+    assert wrong > exact + 0.05
+    wrong.backward()
+    assert torch.isfinite(z.grad).all() and z.grad[1].abs().max() > 0
+    ramp = foundation.expand_as(clean)
+    translated = ramp + 0.02
+    assert optical_profile_risk(signed_gat(translated, shot, read), dict(batch, target=ramp)) < 1e-7
+
+
+def test_psf_support_follows_detail_and_leaves_ca_coordinates_alone():
+    from demosaic.optical_conditioning import measured_psf_support, optical_coordinates
+
+    g = torch.Generator().manual_seed(717)
+    shot, read = torch.tensor([0.0002])[:, None, None, None], torch.tensor(2e-6)
+    raw = torch.full((1, 4, 64, 64), 0.12)
+    flat = torch.poisson(raw / shot, generator=g) * shot
+    flat += read.sqrt() * torch.randn(flat.shape, generator=g)
+    stripe = flat.clone()
+    stripe[:, 0, :, ::2] += 0.12
+    a, b = (measured_psf_support(x, shot, read) for x in (flat, stripe))
+    assert a[..., 6:-6, 6:-6].mean() < 0.04
+    assert b[..., 6:-6, 6:-6].mean() > 0.95
+    for dc in (-0.04, 0.0, 1.0):
+        out = measured_psf_support(torch.full_like(raw, dc), shot * 0, read * 0)
+        assert torch.isfinite(out).all() and not out.any()
+    split = torch.full_like(raw, 0.03)
+    split[..., 32:] = 0.4
+    edge = measured_psf_support(split, shot * 0, read * 0)
+    assert not edge[..., :28].any() and not edge[..., 36:].any()
+    assert (edge[..., 28:36] > 0.99).all()
+    torch.testing.assert_close(
+        b[..., 12:-12, 12:-12],
+        measured_psf_support(stripe[..., 8:-8, 8:-8], shot, read)[..., 4:-4, 4:-4],
+        rtol=0,
+        atol=0,
+    )
+    flow = torch.randn((1, 4, 32, 32), generator=g)
+    sigma = torch.tensor([0.1, 0.5, 1.5]).view(1, 3, 1, 1)
+    base = optical_coordinates(flow, sigma)
+    suppressed = optical_coordinates(flow, sigma, torch.zeros_like(a))
+    assert torch.equal(base[:, :6], suppressed[:, :6]) and not suppressed[:, 6:].any()
+    assert torch.equal(optical_coordinates(flow, sigma * 0), optical_coordinates(flow, sigma * 0, b))

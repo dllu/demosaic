@@ -150,6 +150,45 @@ def calibrated_psf_response(z, batch):
     return (strength * amplitude + torch.log1p(orthogonal / (energy + noise + floor))).mean()
 
 
+def optical_profile_risk(z, batch):
+    """Penalize backtracking beyond the real profile and response on locally flat targets."""
+    soft, sharp = batch["target"].chunk(2)
+    focused, corrected = signed_gat(z, batch["shot"], batch["read"], inverse=True).chunk(2)
+    count = len(soft)
+    shot, read = (batch[k][:count, None, None, None] for k in ("shot", "read"))
+    variance = shot * soft.clamp_min(0) + read
+    cut = (..., slice(8, -8), slice(8, -8))
+    truth_change = (sharp - soft)[cut]
+    measured_change = (corrected - focused)[cut]
+    noise = F.avg_pool2d(variance[cut], 16, 8) / 256 + (2 / 65535) ** 2
+    power = F.avg_pool2d(truth_change.square(), 16, 8)
+    mismatch = F.avg_pool2d((measured_change - truth_change).square(), 16, 8)
+    # A shared observation cancels detector noise from the *target* difference.
+    # Its local sample-mean uncertainty provides a finite scale for true nulls.
+    flat = (noise / (noise + power) * torch.log1p(mismatch / (noise + power))).mean()
+
+    def backward_distance(x):
+        # Half the excess of path length over endpoint distance is exactly
+        # the distance a scalar profile moves against its overall direction.
+        variation = F.avg_pool2d(x.diff(dim=-1).abs(), (1, 8), 1) * 8
+        return 0.5 * (variation - (x[..., 8:] - x[..., :-8]).abs()).clamp_min(0)
+
+    penalties = []
+    for transverse in (False, True):
+        pred, target, var = (
+            v.transpose(-1, -2) if transverse else v
+            for v in (corrected[cut], sharp[cut], variance[cut])
+        )
+        high = F.max_pool2d(target, (1, 9), 1)
+        span = high + F.max_pool2d(-target, (1, 9), 1)
+        unit = F.avg_pool2d(var, (1, 9), 1).sqrt() + 2 / 65535
+        excess = (backward_distance(pred) - backward_distance(target)).relu()
+        weight = span.square() / (span.square() + 4 * unit.square())
+        penalty = torch.log1p((excess / (0.03 * span + 0.15 * unit)).square())
+        penalties.append((weight * penalty).sum() / weight.sum().clamp_min(1))
+    return flat + torch.stack(penalties).mean()
+
+
 def optical_pair_risk(z, batch):
     """Penalize excess local restoration error introduced by the second optical path."""
     ideal, optical = z.chunk(2)

@@ -51,7 +51,8 @@ class SensorTailCalibration:
         else:
             return
         packed = batch["raw"]
-        shape = (len(packed) // states, *packed.shape[1:])
+        adjacent_reads = batch.get("paired_read", False)
+        shape = (len(packed) // (2 if adjacent_reads else states), *packed.shape[1:])
         # The optional tail draw must leave the baseline exposure, ADC and loss RNG intact.
         separate = torch.Generator(device=packed.device).manual_seed(
             generator.initial_seed() ^ 0x51A7C
@@ -67,10 +68,16 @@ class SensorTailCalibration:
         units = torch.where(negative, -units, units)
         # The same site and signed quantile in related acquisitions preserve unchanged
         # observations exactly. The marginal deviation scales with the local signal.
-        active = (uniform < pneg + ppos).repeat(states, 1, 1, 1)
+        active = uniform < pneg + ppos
+        if adjacent_reads:
+            active = active.repeat_interleave(2, 0)
+            units = units.repeat_interleave(2, 0)
+        else:
+            active = active.repeat(states, 1, 1, 1)
+            units = units.repeat(states, 1, 1, 1)
         shot = batch["shot"].reshape(-1, 1, 1, 1)
         read = batch["read"].reshape(-1, 1, 1, 1)
         variance = shot * mean.clamp_min(0) + read
         use = active & (variance > 0) & (mean > 0) & (mean < 0.08)
-        sample = mean + variance.sqrt() * units.repeat(states, 1, 1, 1)
+        sample = mean + variance.sqrt() * units
         batch["raw"] = torch.where(use, sample.clamp(-0.03, 1), packed)

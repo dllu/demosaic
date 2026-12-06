@@ -138,6 +138,10 @@ def loss_for(
 
             if b.get("shared_psf"):
                 loss += 6 * calibrated_psf_response(z, b)
+                if b.get("optical_profiles"):
+                    from paired_optical_training import optical_profile_risk
+
+                    loss += optical_profile_risk(z, b)
             else:
                 loss += 2 * optical_pair_risk(z, b)
             if b.get("optical_envelope"):
@@ -200,6 +204,10 @@ def loss_for(
         from training_photo_risk import repeat_variance_risk
 
         loss += repeat_variance_risk(z, teacher, b)
+    if b.get("paired_read"):
+        from training_photo_risk import read_response_risk
+
+        loss += 2 * read_response_risk(z, teacher, b)
     if distill:
         teacher = signed_gat(teacher, b["shot"], b["read"])
         diff = (z - teacher)[..., 8:-8, 8:-8]
@@ -316,6 +324,27 @@ def main():
         help="Fork a verified optimizer, EMA and model state into a new recipe",
     )
     ap.add_argument("--branch-sha256", help="Expected digest of the source optimizer state")
+    ap.add_argument(
+        "--psf-channel-init",
+        type=Path,
+        help="Calibrated PSF input columns for the optical encoder at the fork",
+    )
+    ap.add_argument("--psf-channel-sha256", help="Expected digest of the PSF initialization")
+    ap.add_argument(
+        "--psf-support-gain",
+        type=float,
+        help="Scale optical modulation by local Bayer signal above the noise floor",
+    )
+    ap.add_argument(
+        "--optical-profiles",
+        action="store_true",
+        help="Match reversals of true optical profiles on identical detector inputs",
+    )
+    ap.add_argument(
+        "--paired-read",
+        action="store_true",
+        help="Supervise electronic noise separately on matched photon exposures",
+    )
     ap.add_argument(
         "--noise-anchor",
         action="store_true",
@@ -461,6 +490,8 @@ def main():
     a = ap.parse_args()
     if a.repeat_variance and not (a.teacher_risk and a.repeat_photo_risk):
         ap.error("--repeat-variance requires --teacher-risk and --repeat-photo-risk")
+    if a.paired_read and not (a.teacher_risk and a.repeat_photo_risk):
+        ap.error("--paired-read requires --teacher-risk and --repeat-photo-risk")
     if a.block_color_risk and not a.teacher_risk:
         ap.error("--block-color-risk requires --teacher-risk")
     if a.noise_floor_risk and not a.teacher_risk:
@@ -529,6 +560,16 @@ def main():
         ap.error("--warm-frame uses the 64k attention weights and their original signed-GAT skip")
     if bool(a.branch_state) != bool(a.branch_sha256):
         ap.error("Bind --branch-state to its --branch-sha256")
+    if a.psf_support_gain is not None and not (
+        a.optical_conditioning and 0 < a.psf_support_gain < float("inf")
+    ):
+        ap.error("Measured PSF support requires optical conditioning and a positive finite gain")
+    if a.optical_profiles and not a.shared_psf:
+        ap.error("--optical-profiles requires --shared-psf")
+    if bool(a.psf_channel_init) != bool(a.psf_channel_sha256) or (
+        a.psf_channel_init and not (a.optical_conditioning and a.branch_state)
+    ):
+        ap.error("PSF initialization needs its digest and an optical-encoder branch state")
     if (
         a.batch % a.microbatch
         or a.microbatch % 4
@@ -642,6 +683,9 @@ def main():
             OpticalConditioning().cuda().to(memory_format=torch.channels_last)
         )
         radiometry["optical_conditioning"] = "encoder-detail"
+        if a.psf_support_gain is not None:
+            net.psf_support_gain = a.psf_support_gain
+            radiometry["psf_support_gain"] = str(a.psf_support_gain)
     if a.guided_rectification:
         net.guided_rectification = "signed-green-censored"
         radiometry["phase_interpolation"] = net.guided_rectification
@@ -787,6 +831,8 @@ def main():
             binding["shared_psf"] = (
                 "identical detector codes, distinct calibrated PSFs and integrated targets"
             )
+            if a.optical_profiles:
+                binding["optical_profiles"] = "target-relative backtracking and PSF-null loss"
         if a.shaded_optics:
             binding["shaded_optics"] = True
         for name in (
@@ -815,6 +861,8 @@ def main():
         )
     if a.repeat_photo_risk:
         binding["repeat_photo_risk"] = True
+        if a.paired_read:
+            binding["paired_read"] = "fixed photoelectrons and two independent electronic readouts"
         if a.repeat_variance:
             binding["repeat_variance"] = "matched teacher, native and area-4 radiance"
         binding["sources"]["training_photo_risk.py"] = sha(source / "training_photo_risk.py")
@@ -852,6 +900,11 @@ def main():
         if sha(a.branch_state) != a.branch_sha256:
             raise ValueError("Forked state digest differs")
         binding["branch_state"] = a.branch_sha256
+    if a.psf_channel_init:
+        if sha(a.psf_channel_init) != a.psf_channel_sha256:
+            raise ValueError("PSF initialization checksum mismatch")
+        binding["psf_channel_init"] = a.psf_channel_sha256
+        binding["sources"]["psf_initialization.py"] = sha(source / "psf_initialization.py")
     i0, elapsed, counts = 0, 0.0, {}
     continuing = (out / "state.pt").exists()
     if continuing or a.branch_state:
@@ -929,6 +982,10 @@ def main():
                     raise ValueError("Unexpected parent optimizer parameter identifiers")
                 groups[1]["params"].extend(range(start, len(params)))
         opt.load_state_dict(state["opt"])
+        if a.psf_channel_init and not continuing:
+            from psf_initialization import initialize_psf_channels
+
+            initialize_psf_channels(net, ema, opt, a.psf_channel_init, a.branch_sha256)
         i0, elapsed, counts = state["step"], state["seconds"], state["counts"]
         if not continuing and (a.warm_frame or a.warm_camera):
             from spectral_stem_training import change_coordinates
@@ -986,7 +1043,11 @@ def main():
                 repeated = (
                     a.repeat_photo_risk
                     and SCHEDULE[slot % len(SCHEDULE)] == "photo"
-                    and (slot // len(SCHEDULE)) % 2 == 0
+                    and (
+                        (slot // len(SCHEDULE)) % 2 == 0
+                        or a.paired_read
+                        and (slot // len(SCHEDULE)) % 8 == 1
+                    )
                 )
                 size = a.tile
                 if a.material_context is not None and slot % len(SCHEDULE) == SCHEDULE.index(
@@ -1010,13 +1071,18 @@ def main():
                 )
                 if a.shaded_optics and b.get("optical_pair"):
                     b["optical_envelope"] = True
+                if a.optical_profiles and b.get("shared_psf"):
+                    b["optical_profiles"] = True
                 if a.material_shape and b["domain"] == "factorial":
                     b["material_shape"] = True
                 if repeated:
                     from training_photo_risk import repeat_photo
 
                     b = repeat_photo(
-                        b, gen, bracket=a.exposure_brackets and (slot // len(SCHEDULE)) % 4 == 2
+                        b,
+                        gen,
+                        bracket=a.exposure_brackets and (slot // len(SCHEDULE)) % 4 == 2,
+                        paired_read=a.paired_read and (slot // len(SCHEDULE)) % 8 in (0, 1),
                     )
             loss = loss_for(
                 net,

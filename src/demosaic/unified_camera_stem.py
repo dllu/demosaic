@@ -146,6 +146,7 @@ class CameraStemGAT(FrameUnifiedGAT):
         read,
         *,
         spectral_cues=None,
+        psf_support=None,
     ):
         b, _, h, w = sites.shape
         family = torch.where(
@@ -202,7 +203,7 @@ class CameraStemGAT(FrameUnifiedGAT):
             if hasattr(self.backbone, "optical_conditioning"):
                 from .optical_conditioning import optical_coordinates
 
-                optics = F.avg_pool2d(padded(optical_coordinates(flow, blur)), 2)
+                optics = F.avg_pool2d(padded(optical_coordinates(flow, blur, psf_support)), 2)
             with torch.autocast(z.device.type, enabled=False):
                 head = self.stem(features.float())
             with (

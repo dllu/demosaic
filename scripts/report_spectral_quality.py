@@ -120,13 +120,29 @@ def main():
         scored[name] = scores
         composition = args.root / name / "composition.json"
         if composition.exists():
-            recorded = read(composition)["sources"]
+            record = read(composition)
+            if "parent" in record:
+                training = read(args.root / name / "training.json")
+                if (
+                    record["weights"] != receipt["checkpoint"]["sha256"]
+                    or record["parent"] != training["parent_ema_sha256"]
+                ):
+                    raise ValueError(f"Fitted checkpoint or parent differs for {name}")
+                digests = {"calibration": record["parent"]}
+                result[name]["calibration_parent_sha256"] = record["parent"]
+            else:
+                digests = {
+                    source: record["sources"][source + "_source_sha256"]
+                    for source in ("context", "directional", "chromatic")
+                }
             components = {}
-            for source in ("context", "directional", "chromatic"):
-                digest = recorded[source + "_source_sha256"]
+            for source, digest in digests.items():
                 labels = [
                     label for label, row in result.items() if row["checkpoint"]["sha256"] == digest
                 ]
+                if not labels and source == "calibration":
+                    result[name]["calibration_parent_comparison"] = "parent outside this comparison"
+                    continue
                 if len(labels) != 1:
                     raise ValueError(f"Missing scored {source} component for {name}")
                 label = labels[0]
