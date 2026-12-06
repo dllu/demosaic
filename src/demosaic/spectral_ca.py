@@ -387,7 +387,9 @@ class SpectralCA(nn.Module):
     def set_refinement_precision(self, precision):
         self.backbone.set_refinement_precision(precision)
 
-    def forward(self, packed, variance, colors, wb=None, matrix=None, *, lens_offsets=None):
+    def forward(
+        self, packed, variance, colors, wb=None, matrix=None, *, lens_offsets=None, blur_sigma=None
+    ):
         if colors.ndim == 1:
             colors = colors[None].expand(len(packed), -1)
         shape = (-1, 1, 1, 1)
@@ -480,8 +482,9 @@ class SpectralCA(nn.Module):
                 else refined
             )
         if self.optical_readout is not None:
+            sigma = self.optical_sigma if blur_sigma is None else blur_sigma
             sigma = torch.as_tensor(
-                self.optical_sigma if self.optical_sigma is not None else (0.0, 0.0, 0.0),
+                sigma if sigma is not None else (0.0, 0.0, 0.0),
                 device=packed.device,
                 dtype=torch.float32,
             ).reshape(-1, 3, 1, 1)

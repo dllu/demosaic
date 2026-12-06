@@ -210,12 +210,40 @@ class FrameUnifiedGAT(nn.Module):
         measured_band = None
         spectral_cues = None
         coordinates_model = getattr(self, "spectral_coordinates", None)
+        grid = None
+        interpolation = getattr(self, "guided_rectification", None)
+        if interpolation:
+            from .sensor_optics import DetectorGrid, guided_phase_rectification
+
+            grid = DetectorGrid(packed, colors, flow)
         if coordinates_model is not None:
             packed, z, cutoff, measured_band, spectral_cues = coordinates_model(
-                packed, colors, flow, cutoff, shot, read, noise
+                packed,
+                colors,
+                flow,
+                cutoff,
+                shot,
+                read,
+                noise,
+                **(
+                    {"grid": grid} if grid is not None and coordinates_model.green_reference else {}
+                ),
             )
         with torch.autocast(z.device.type, enabled=False):
-            aligned = rectified_phases(z, colors, flow)
+            aligned = (
+                guided_phase_rectification(
+                    z,
+                    colors,
+                    flow,
+                    noise,
+                    grid,
+                    clipped=(packed >= cutoff)
+                    if interpolation == "signed-green-censored"
+                    else None,
+                )
+                if grid is not None
+                else rectified_phases(z, colors, flow)
+            )
             balance = torch.where((shot == 0).reshape(b, 1), wbs, torch.ones_like(wbs))
             anchor = malvar(aligned, colors, balance)
             if getattr(self, "noise_anchor", None) is not None:

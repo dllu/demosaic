@@ -57,6 +57,16 @@ def factorial_materials(
         second_wire = torch.where(draw(1, 1, 1) < 0.5, painted, wire)
     one, two = torch.lerp(base, wire, first), torch.lerp(base, second_wire, second)
     images = [base, one, two, torch.lerp(one, second_wire, second)]
+    return observe_material_states(images, size, wb, inv, g, noise, unobstructed)
+
+
+def observe_material_states(images, size, wb, inv, g, noise, unobstructed=()):
+    """Integrate and sample four counterfactual radiance fields through the same lens."""
+    n, dev = len(wb), wb.device
+
+    def draw(*shape):
+        return torch.rand((n, *shape), device=dev, generator=g)
+
     warp, prior, known, truth = training_lens(n, size, g, device=dev, return_truth=True)
     sigma = (0.16 + 1.5 * draw(1)) * (0.82 + 0.36 * draw(3))
     psf = torch.where(draw(1) < 0.55, sigma * (0.8 + 0.4 * draw(1)), -1)

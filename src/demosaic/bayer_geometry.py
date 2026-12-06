@@ -53,7 +53,7 @@ def measured_color_flow(z, colors, noise):
         )
 
 
-def rectified_phases(packed, colors, offsets):
+def rectified_phases(packed, colors, offsets, *, guide=None):
     """Resample each phase on its own lattice using the full sensor displacement field."""
     if offsets is None:
         return packed
@@ -70,14 +70,24 @@ def rectified_phases(packed, colors, offsets):
 
     dx, dy = phase_field(red_x, blue_x), phase_field(red_y, blue_y)
     grid = torch.stack(((2 * xx + 1 + dx) / w - 1, (2 * yy + 1 + dy) / h - 1), -1)
-    value = F.grid_sample(
-        packed.reshape(b * 4, 1, h, w),
+    samples = packed.reshape(b * 4, 1, h, w)
+    if guide is not None:
+        detector, reference, coefficient = guide
+        samples = torch.cat((samples, detector.reshape_as(samples)), 1)
+    sampled = F.grid_sample(
+        samples,
         grid.reshape(b * 4, h, w, 2),
         mode="bicubic",
         padding_mode="border",
         align_corners=False,
     )
-    return torch.where(colors[:, phase, None, None] == 1, packed, value.reshape_as(packed))
+    value = sampled[:, 0].reshape_as(packed)
+    if guide is not None:
+        value = value + coefficient * (reference - sampled[:, 1].reshape_as(packed))
+        # Eliminate grid rounding at stationary sites while retaining the derivative
+        # of interpolation with respect to an initially zero lens estimate.
+        value = value + torch.where((dx == 0) & (dy == 0), (packed - value).detach(), 0)
+    return torch.where(colors[:, phase, None, None] == 1, packed, value)
 
 
 def tile_offsets(tiles, positions, shape, profile):

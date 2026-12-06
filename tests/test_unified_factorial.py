@@ -229,3 +229,50 @@ def test_independent_variance_risk_excludes_common_scene_detail_and_saturated_me
     assert repeat_variance_risk(less, model, batch) == 0
     batch["raw"][0].fill_(1.0)
     assert repeat_variance_risk(z, teacher, batch) == 0
+
+
+def test_photographic_materials_have_real_texture_and_exact_occlusion():
+    from photographic_material_training import photographic_materials
+    from coupled_sensor_training import material_shape_risk
+
+    g = torch.Generator().manual_seed(825734)
+    photos = torch.randint(0, 65535, (4, 160, 160, 3), generator=g, dtype=torch.int32)
+    b = photographic_materials(photos, 80, g, (0.0007, 1.4e-6))
+    texture_off, texture_on, occluded_off, occluded_on = b["target"].chunk(4)
+    assert (texture_on - texture_off).abs().mean() > 1e-5
+    # The foreground exposure is identical on either print in the covered region.
+    delta = (occluded_on - occluded_off).abs().amax(1)
+    assert (delta == 0).float().mean() > 0.2
+    assert (delta > 1e-4).float().mean() > 0.1
+    for key in ("colors", "field", "truth_field", "sensor_frame", "wb", "matrix", "sigma"):
+        for v in b[key].chunk(4)[1:]:
+            torch.testing.assert_close(v, b[key].chunk(4)[0])
+    z = signed_gat(b["target"], b["shot"], b["read"]).detach().requires_grad_(True)
+    loss = material_shape_risk(z, b)
+    assert loss < 1.0e-4
+    assert torch.isfinite(torch.autograd.grad(loss, z)[0]).all()
+
+
+def test_optical_teacher_gets_each_exposures_psf_even_if_student_prior_is_missing():
+    from unittest.mock import Mock
+    from unified_wide_training import teach
+
+    batch = dict(
+        raw=torch.zeros(2, 4, 8, 8),
+        shot=torch.ones(2),
+        read=torch.zeros(2),
+        colors=torch.tensor([[0, 1, 1, 2], [2, 1, 1, 0]]),
+        wb=torch.ones(2, 3),
+        matrix=torch.eye(3).expand(2, -1, -1),
+        truth_field=torch.zeros(2, 4, 16, 16),
+        sigma=torch.tensor([[0.0, 0.0, 0.0], [0.4, 0.6, 0.8]]),
+        blur_prior=torch.full((2, 3), -1.0),
+    )
+    mentor = Mock(return_value=torch.ones(2, 3, 16, 16))
+    teach(mentor, batch, optical=True, calibrated_psf=True)
+    assert mentor.call_args.kwargs["blur_sigma"] is batch["sigma"]
+    assert mentor.call_args.kwargs["lens_offsets"] is batch["truth_field"]
+    teach(mentor, batch, optical=True)
+    assert list(mentor.call_args.kwargs) == ["lens_offsets"]
+    teach(mentor, batch, optical=False, calibrated_psf=True)
+    assert not mentor.call_args.kwargs

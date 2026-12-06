@@ -77,6 +77,17 @@ def load_unified(path, expected_sha256, device=None):
         model.spectral_coordinates = LinearSpectrumCoordinates(
             green_reference=metadata["spectral_coordinates"] == "green-reference"
         )
+    if "phase_interpolation" in metadata:
+        if metadata["phase_interpolation"] not in (
+            "signed-green",
+            "signed-green-censored",
+        ) or metadata["architecture"] not in (
+            "NativeFrameGAT",
+            "CameraStemGAT",
+            "FrameUnifiedGAT",
+        ):
+            raise ValueError("Unknown phase interpolation for this architecture")
+        model.guided_rectification = metadata["phase_interpolation"]
     if "adc_projection" in metadata:
         if (
             metadata["architecture"] not in ("NativeFrameGAT", "CameraStemGAT")

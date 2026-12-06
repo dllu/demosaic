@@ -88,6 +88,74 @@ def green_guide(raw, colors):
     return F.conv2d(sites, kernel, padding=1) / F.conv2d(counts, kernel, padding=1).clamp_min(1)
 
 
+def guided_phase_rectification(z, colors, offsets, noise, grid, *, clipped=None):
+    """Interpolate displaced R/B differences using structure verified by both green phases."""
+    from .bayer_geometry import rectified_phases
+
+    def project(plane):
+        return grid.project(plane.expand(-1, 3, -1, -1))
+
+    def mean(value, width):
+        return F.avg_pool2d(value, width, 1, width // 2, count_include_pad=False)
+
+    green = colors == 1
+    order = green.long().cumsum(1)
+    kernel = z.new_tensor([[1, 2, 1], [2, 4, 2], [1, 2, 1]])[None, None]
+    residuals = [z - mean(z, 7)]
+    for index in (1, 2):
+        phase = (green & (order == index))[:, :, None, None].expand_as(z)
+        counts = F.conv2d(F.pixel_shuffle(phase.float(), 2), kernel, padding=1)
+        samples = F.conv2d(F.pixel_shuffle(phase * z, 2), kernel, padding=1)
+        at_detector = project(samples / counts.clamp_min(1))
+        residuals.append(at_detector - mean(at_detector, 7))
+    color, first, second = residuals
+    cross_first, cross_second = (mean(color * v, 9) for v in (first, second))
+    covariance = torch.minimum(cross_first.abs(), cross_second.abs()) * cross_first.sign()
+    covariance = torch.where(cross_first * cross_second > 0, covariance, 0)
+    signal = mean(first * second, 9).clamp_min(0)
+    floor = noise.square() + 1e-10
+    slope = (covariance / (signal + floor)).clamp(-2, 2)
+    color_power = mean(color.square(), 9)
+    green_power = 0.5 * (mean(first.square(), 9) + mean(second.square(), 9))
+    coherence = (covariance.square() / ((color_power + floor) * (green_power + floor))).clamp(0, 1)
+    coefficient = slope * coherence * (signal / (signal + floor))
+    if clipped is not None:
+        # A saturated detector code provides only a lower bound. Neither its
+        # modulation nor the modulation of a clipped green guide can constrain
+        # a signed slope. Taper over the same covariance footprint.
+        clipped_green = (clipped & green[:, :, None, None]).any(1, keepdim=True)
+        invalid = (clipped | clipped_green).float()
+        near_clip = F.max_pool2d(invalid, 7, 1, 3)
+        coefficient = coefficient * (1 - near_clip) * (1 - mean(near_clip, 9))
+    # At the interleaved R/B sites the four closest axial green samples alone
+    # attenuate even a smooth sinusoid. The next eight green samples cancel
+    # the quadratic term of the interpolant. Limit it to the observed local
+    # range at an edge before projecting onto displaced detector positions.
+    mask = F.pixel_shuffle(green[:, :, None, None].expand_as(z).float(), 2)
+    sites = F.pixel_shuffle(z, 2) * mask
+    stencil = z.new_tensor(
+        [
+            [0, -1, 0, -1, 0],
+            [-1, 0, 10, 0, -1],
+            [0, 10, 0, 10, 0],
+            [-1, 0, 10, 0, -1],
+            [0, -1, 0, -1, 0],
+        ]
+    )[None, None]
+    interpolated = F.conv2d(sites, stencil, padding=2) / F.conv2d(
+        mask, stencil, padding=2
+    ).clamp_min(1)
+    upper = F.max_pool2d(sites.masked_fill(mask == 0, -torch.inf), 3, 1, 1)
+    lower = -F.max_pool2d((-sites).masked_fill(mask == 0, -torch.inf), 3, 1, 1)
+    reference = torch.where(mask.bool(), sites, interpolated.clamp(lower, upper))
+    return rectified_phases(
+        z,
+        colors,
+        offsets,
+        guide=(project(reference), F.pixel_unshuffle(reference, 2), coefficient),
+    )
+
+
 def stable_rectification(raw, aligned, colors, offsets, wb, shot, read, *, grid=None):
     """Green-guided interpolation of differences, shrunk when the green guide is noisy."""
     if offsets is None:

@@ -300,7 +300,11 @@ def run(registry, paths, refs, args, output):
         if type(model).__name__ == "PackedSensorNAF":
             files += ("unified_packed_naf.py",)
         if getattr(model, "spectral_coordinates", None) is not None:
-            files += ("spectral_coordinates.py",)
+            files += ("spectral_coordinates.py", "spectral_ca.py", "spectral_support.py")
+        if getattr(model, "guided_rectification", None) or getattr(
+            model, "spectral_coordinates", None
+        ) is not None:
+            files += ("sensor_optics.py",)
         if getattr(model, "read_likelihood", None) is not None:
             files += ("read_likelihood.py",)
         if getattr(model, "project_noiseless", False):

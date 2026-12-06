@@ -150,3 +150,68 @@ def test_detector_grid_inverts_a_position_dependent_color_displacement():
     torch.testing.assert_close(
         result[:, 2:-2, 2:-2], mosaic(target, colors)[0, :, 2:-2, 2:-2], atol=0.0002, rtol=0
     )
+
+
+@pytest.mark.parametrize("pattern", PATTERNS)
+def test_guided_interpolation_preserves_stationary_sites_and_color_sign(pattern):
+    from demosaic.bayer_geometry import rectified_phases
+    from demosaic.sensor_optics import guided_phase_rectification
+
+    colors = color_indices(pattern)[None]
+    y, x = torch.meshgrid(torch.arange(38), torch.arange(62), indexing="ij")
+    phase = (0.55 * x + 0.33 * y).float()
+    sine = phase.sin()
+    field = torch.zeros(1, 4, *sine.shape)
+    field[:, 0] = 0.8
+    field[:, 2] = -0.8
+    noise = torch.tensor(0.008)
+    for sign in (1.0, -1.0, 0.0):
+        image = torch.stack((0.6 + sign * sine / 4, 0.4 + sine / 4, 0.5 - sign * sine / 4))[None]
+        raw = mosaic(image, colors)
+        for offsets in (field * 0, field):
+            grid = DetectorGrid(raw, colors, offsets)
+            # Sample the continuous sinusoid at the displaced sites. This gives
+            # an independent reference for subpixel phase and preserves its sign.
+            dx = offsets[0, 0] * 0.55
+            db = offsets[0, 2] * 0.55
+            detector = torch.stack(
+                (
+                    0.6 + sign * (phase - dx).sin() / 4,
+                    image[0, 1],
+                    0.5 - sign * (phase - db).sin() / 4,
+                )
+            )[None]
+            readings = mosaic(detector, colors).requires_grad_(True)
+            pred = guided_phase_rectification(readings, colors, offsets, noise, grid)
+            if offsets is not field:
+                torch.testing.assert_close(pred, readings, rtol=0, atol=0)
+                continue
+            green = colors[0] == 1
+            torch.testing.assert_close(pred[:, green], readings[:, green], rtol=0, atol=0)
+            base = rectified_phases(readings, colors, field)
+            if sign:
+                inner = (..., slice(5, -5), slice(5, -5))
+                assert (pred - raw)[inner].square().mean() < (base - raw)[inner].square().mean()
+            else:
+                torch.testing.assert_close(pred[:, ~green], base[:, ~green], atol=3e-6, rtol=0)
+            assert torch.isfinite(torch.autograd.grad(pred.sum(), readings)[0]).all()
+
+
+def test_saturated_green_suppresses_guidance_on_both_displaced_colors():
+    from demosaic.bayer_geometry import rectified_phases
+    from demosaic.sensor_optics import guided_phase_rectification
+
+    colors = color_indices("RGGB")[None]
+    y, x = torch.meshgrid(torch.arange(48), torch.arange(48), indexing="ij")
+    light = (0.33 * x + 0.31 * y).sin()[None, None] * 0.2 + 0.6
+    raw = mosaic(light.expand(-1, 3, -1, -1), colors)
+    field = torch.full((1, 4, 48, 48), 0.8)
+    grid = DetectorGrid(raw, colors, field)
+    clipped = torch.zeros_like(raw, dtype=torch.bool)
+    clipped[:, 1, 9:13, 9:13] = True
+    fixed = guided_phase_rectification(
+        raw, colors, field, torch.tensor(0.008), grid, clipped=clipped
+    )
+    base = rectified_phases(raw, colors, field)
+    torch.testing.assert_close(fixed[..., 9:13, 9:13], base[..., 9:13, 9:13], atol=1.0e-6, rtol=0)
+    assert (fixed[..., -3:, -3:] - base[..., -3:, -3:]).abs().max() > 1.0e-4

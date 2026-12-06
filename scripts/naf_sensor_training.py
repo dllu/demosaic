@@ -154,6 +154,17 @@ def draw(
         photo = banks["photo"].batch(i, n // 2, rng)["photo"].int()
         photo = photo.rot90(int(rng.integers(4)), (1, 2))
         return optical_pair(photo, size, gen, shot, read, shaded=shaded_optics and j % 3 == 1)
+    if (
+        kind == "factorial"
+        and "surfaces" in banks
+        and i % len(SCHEDULE) == SCHEDULE.index("factorial")
+    ):
+        from photographic_material_training import photographic_materials
+
+        # Visit a different shuffled shard at each wide-field material slot.
+        scenes = banks["surfaces"].batch(32 * (i // len(SCHEDULE)), n // 2, rng)["photo"]
+        scenes = scenes.rot90(int(rng.integers(4)), (1, 2))
+        return photographic_materials(scenes, size, gen, PROFILES[int(rng.integers(3, 8))])
     photo = banks["photo"].batch(i, n // 4 if kind == "factorial" else n, rng)["photo"].int()
     photo = photo.rot90(int(rng.integers(4)), (1, 2))
     if kind == "factorial":

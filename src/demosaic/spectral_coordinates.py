@@ -38,9 +38,10 @@ class LinearSpectrumCoordinates(CoherentBayerSpectrum):
         self.optical_mix = nn.Parameter(torch.zeros(()))
         self.green_reference = green_reference
 
-    def forward(self, raw, colors, offsets, cutoff, shot, read, noise):
+    def forward(self, raw, colors, offsets, cutoff, shot, read, noise, *, grid=None):
         with torch.autocast(raw.device.type, enabled=False):
-            grid = DetectorGrid(raw, colors, offsets) if self.green_reference else None
+            if self.green_reference and grid is None:
+                grid = DetectorGrid(raw, colors, offsets)
             measured, optically_sharpened = self.separate(
                 raw.float(), colors, shot, read, grid=grid
             )

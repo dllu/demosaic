@@ -77,6 +77,7 @@ def loss_for(
     teacher_risk=False,
     noise_floor_risk=False,
     repeat_variance=False,
+    calibrated_teacher_psf=False,
     domain_step=None,
 ):
     slot = i if domain_step is None else domain_step
@@ -171,7 +172,12 @@ def loss_for(
     compare = teacher_risk and cycle in ("paired", "photo", "camera", "optical")
     if distill or compare:
         opt = cycle in ("optical", "factorial")
-        teacher = teach(mentors["optical" if opt else "quality"], b, optical=opt)
+        teacher = teach(
+            mentors["optical" if opt else "quality"],
+            b,
+            optical=opt,
+            calibrated_psf=calibrated_teacher_psf,
+        )
     if compare:
         from training_photo_risk import relative_reconstruction_risk
 
@@ -321,6 +327,16 @@ def main():
         "--color-gate", choices=("two-sided", "positive", "green-consensus"), default="two-sided"
     )
     ap.add_argument(
+        "--photographic-materials",
+        type=Path,
+        help="Wide native-resolution training bank for finite texture interventions",
+    )
+    ap.add_argument(
+        "--guided-rectification",
+        action="store_true",
+        help="Interpolate signed color differences at displaced detector sites",
+    )
+    ap.add_argument(
         "--warm-camera",
         action="store_true",
         help="Initialize the complete native trunk and sensor measurement projection from Quality",
@@ -351,8 +367,14 @@ def main():
         help="Constrain the independent camera-linear noise response on paired ordinary exposures",
     )
     ap.add_argument(
-        "--noise-floor-risk", action="store_true",
+        "--noise-floor-risk",
+        action="store_true",
         help="Use the photon and read variance of the local mean in the teacher comparison",
+    )
+    ap.add_argument(
+        "--calibrated-teacher-psf",
+        action="store_true",
+        help="Give the optical teacher the simulated per-channel excess blur in native pixels",
     )
     ap.add_argument(
         "--teacher-risk",
@@ -414,6 +436,8 @@ def main():
         ap.error(
             "Encoder conditioning uses the camera donor, paired optics and a physical LR group"
         )
+    if a.guided_rectification and not (a.warm_camera or a.warm_frame):
+        ap.error("Guided phase interpolation requires a native sensor-frame model")
     if a.balance_tasks and (not a.ordinary_batches or a.batch != 2 * a.microbatch):
         ap.error("Task balancing requires one ordinary and one physics microbatch per update")
     if a.independent_occlusions and not a.coupled_factorial:
@@ -568,6 +592,9 @@ def main():
             OpticalConditioning().cuda().to(memory_format=torch.channels_last)
         )
         radiometry["optical_conditioning"] = "encoder-detail"
+    if a.guided_rectification:
+        net.guided_rectification = "signed-green-censored"
+        radiometry["phase_interpolation"] = net.guided_rectification
     ema = copy.deepcopy(net).eval().requires_grad_(False)
     mentors = load_teachers()
     context = teacher_backbone(mentors["quality"])
@@ -636,6 +663,20 @@ def main():
         binding["exposure_brackets"] = True
     if a.material_shape:
         binding["material_shape"] = True
+    if a.photographic_materials:
+        selection = json.loads((a.photographic_materials / "index.json").read_text())
+        if (
+            selection["bank"] != banks["photo"].index_sha
+            or sha(a.photographic_materials / "sources.json") != selection["sources_sha256"]
+        ):
+            raise ValueError(
+                "Photographic materials use a different training bank or source selection"
+            )
+        banks["surfaces"] = TrainingBank(a.photographic_materials)
+        binding["photographic_materials"] = banks["surfaces"].index_sha
+        binding["sources"]["photographic_material_training.py"] = sha(
+            source / "photographic_material_training.py"
+        )
     if a.camera_sources:
         from unified_camera_sampling import camera_sources
 
@@ -691,6 +732,9 @@ def main():
         ):
             binding["sources"][name] = sha(source / name)
         binding["sources"]["ca_optics.py"] = sha(model_source / "ca_optics.py")
+    if a.calibrated_teacher_psf:
+        binding["teacher_psf"] = "per-example simulated excess width in native pixels"
+        binding["sources"]["spectral_ca.py"] = sha(model_source / "spectral_ca.py")
     if a.teacher_risk:
         binding["teacher_risk"] = True
         if a.noise_floor_risk:
@@ -922,6 +966,7 @@ def main():
                 teacher_risk=a.teacher_risk,
                 noise_floor_risk=a.noise_floor_risk,
                 repeat_variance=a.repeat_variance,
+                calibrated_teacher_psf=a.calibrated_teacher_psf,
                 domain_step=slot,
             )
             if a.balance_tasks:

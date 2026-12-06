@@ -27,12 +27,16 @@ def load_teachers():
 
 
 @torch.no_grad()
-def teach(teacher, b, *, optical):
+def teach(teacher, b, *, optical, calibrated_psf=False):
     teacher.set_noise(b["shot"], b["read"])
     raw = b["raw"]
     var = raw.clamp_min(0) * b["shot"][:, None, None, None] + b["read"][:, None, None, None]
     kw = {"lens_offsets": b["truth_field"]} if optical else {}
-    with torch.autocast("cuda", dtype=torch.float16):
+    if optical and calibrated_psf:
+        # The simulation records the excess PSF relative to its integrated target.
+        # Its per-example width is known even when the student's prior was withheld.
+        kw["blur_sigma"] = b["sigma"]
+    with torch.autocast("cuda", dtype=torch.float16, enabled=raw.is_cuda):
         return teacher(raw, var, b["colors"], b["wb"], b["matrix"], **kw).float()
 
 
