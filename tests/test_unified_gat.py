@@ -252,3 +252,49 @@ def test_independent_physical_repeats_share_latent_image_but_not_sensor_noise():
     faulty = truth.clone()
     faulty[::2] += 0.015
     assert baseline < 1e-8 and repeat_loss(faulty, b, materials=True) > baseline + 0.01
+
+
+def test_refined_prior_preserves_blind_and_embedded_on_uninformative_sensor(monkeypatch):
+    from demosaic.lateral_ca import RadialCA
+    from demosaic.unified_inference import observation_prior
+
+    profile = RadialCA((0, 1), (0, 0.001), (0, -0.0006))
+    monkeypatch.setattr("demosaic.optical_calibration.embedded_field", lambda *_: (profile, "test"))
+    raw = torch.full((128, 128), 0.25)
+    for camera, expected in ((False, None), (True, profile)):
+        field, receipt = observation_prior(
+            "camera.raw", raw, "BGGR", 1e-3, 1e-6, "refined", camera=camera, device="cpu"
+        )
+        assert field == expected
+        assert receipt["residual_fit"]["counts"] == [0, 0]
+        assert receipt["prior"] == ("embedded" if camera else "blind")
+
+
+def test_batched_bayer_registration_matches_reference_with_lateral_shift():
+    import numpy as np
+    from scipy.ndimage import gaussian_filter, map_coordinates
+
+    from demosaic.ca_edges import refine_profile
+    from demosaic.formats import bayer_phases
+    from demosaic.lateral_ca import RadialCA
+    from demosaic.radial_registration import refine_radial
+
+    rng = np.random.default_rng(7903)
+    h, w = 240, 288
+    image = 0.3 + gaussian_filter(rng.normal(size=(h, w)).astype("f"), 1.5)
+    nominal = RadialCA((0, 1), (0, 0), (0, 0))
+    true = RadialCA((0, 1), (0.006, 0.006), (-0.005, -0.005))
+    yy, xx = np.indices((h, w))
+    pattern = "GBRG"
+    masks = np.array(bayer_phases(pattern)).reshape(2, 2)[yy % 2, xx % 2]
+    raw = image.copy()
+    for c in (0, 2):
+        dx, dy = true.offset(xx, yy, (h, w), c, inverse=True)
+        shifted = map_coordinates(image, (yy + dy, xx + dx), order=1, mode="nearest")
+        raw[masks == c] = shifted[masks == c]
+    a, ar = refine_profile(raw, pattern, nominal, 0.00002, 1e-8)
+    b, br = refine_radial(raw, pattern, nominal, 0.00002, 1e-8, device="cpu")
+    assert ar["counts"] == br["counts"] and min(ar["counts"]) > 100
+    for c in ("red", "blue"):
+        np.testing.assert_allclose(getattr(a, c), getattr(b, c), atol=1e-6)
+        assert abs(getattr(b, c)[-1] - getattr(true, c)[-1]) < 0.002

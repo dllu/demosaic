@@ -154,6 +154,37 @@ def camera_prior(path, shape, policy="auto", *, camera=True):
     return None, {"prior": "blind", "profile": None}
 
 
+def observation_prior(path, raw, pattern, shot, read, policy, *, camera, device):
+    """Select an exposure-wide lens field before the image is tiled."""
+    if policy != "refined":
+        return camera_prior(path, raw.shape, policy, camera=camera)
+
+    from time import perf_counter
+
+    from .lateral_ca import RadialCA
+    from .radial_registration import refine_radial
+
+    started = perf_counter()
+    embedded, evidence = camera_prior(path, raw.shape, "auto", camera=camera)
+    nominal = embedded or RadialCA((0, 1), (0, 0), (0, 0))
+    field, fit = refine_radial(raw, pattern, nominal, shot, read, device=device)
+    # With no usable radial evidence, retain the model's usual blind/embedded behavior.
+    rejected = fit.get("rejected_channels", ())
+    supported = any(
+        count >= 8 and channel not in rejected
+        for channel, count in zip(("red", "blue"), fit["counts"], strict=True)
+    )
+    selected = field if supported else embedded
+    return selected, {
+        "prior": "full-frame CFA fit" if supported else evidence["prior"],
+        "nominal_source": evidence.get("source", "identity"),
+        "exif_profile": evidence["profile"],
+        "residual_fit": fit,
+        "profile": vars(selected) if selected is not None else None,
+        "calibration_seconds": perf_counter() - started,
+    }
+
+
 def camera_blur(path, *, camera=True):
     if camera:
         from .optical_calibration import diffraction_sigma

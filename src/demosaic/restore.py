@@ -40,9 +40,9 @@ def parser():
     infer.add_argument("--checkpoint", type=Path, help="Use a standalone Unified GAT checkpoint")
     infer.add_argument(
         "--ca-prior",
-        choices=("auto", "embedded", "blind"),
+        choices=("auto", "embedded", "blind", "refined"),
         default="auto",
-        help="Unified model lens field. Auto uses a supported embedded calibration and otherwise runs blind.",
+        help="Unified lens field. Auto uses embedded calibration when available. Refined also fits radial offsets on the full Bayer frame.",
     )
     infer.add_argument(
         "--spectral-checkpoint",
@@ -340,9 +340,11 @@ def restore(args):
     if getattr(args, "blur_sigma", None) is not None and not unified:
         raise ValueError("--blur-sigma requires --mode unified")
     if unified:
-        from .unified_inference import camera_blur, camera_prior
+        from .unified_inference import camera_blur, observation_prior
 
-        field, metadata = camera_prior(args.input, raw.shape, prior_policy, camera=meta is not None)
+        field, metadata = observation_prior(
+            args.input, raw, pattern, shot, read, prior_policy, camera=meta is not None, device=options["device"]
+        )
         explicit = getattr(args, "blur_sigma", None)
         if explicit is not None:
             if any(not math.isfinite(v) or v < 0 for v in explicit):

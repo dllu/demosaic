@@ -94,3 +94,36 @@ class RadialCA:
     def halo(self, shape):
         maximum = np.abs([self.red, self.blue]).max()
         return int(np.ceil(maximum * np.hypot(*shape) / 2)) + 20
+
+
+def fit_radial_residual(profile, fits, step, *, reject_incompatible=False):
+    """Robustly pool observed radial pixel offsets using linear and cubic radius terms."""
+    knots = np.unique(np.r_[profile.radii, np.linspace(0, 1, 13)])
+    tables = []
+    details = {"counts": [len(rows) for rows in fits], "radial_residual_px": []}
+    for table, rows in zip((profile.red, profile.blue), fits):
+        coeff = np.zeros(2)
+        if len(rows) >= 8:
+            r, s, evidence = np.asarray(rows).T
+            design = np.column_stack((r, r**3))
+            evidence = evidence / np.median(evidence)
+            weight = evidence.copy()
+            for _ in range(5):
+                a = design.T * weight
+                coeff = np.linalg.solve(a @ design + np.eye(2) * 0.1, a @ s)
+                error = s - design @ coeff
+                weight = evidence * np.minimum(1, 0.15 / np.abs(error).clip(1e-9))
+        base = np.interp(knots, profile.radii, table)
+        candidate = tuple(base + np.clip(coeff[0] + coeff[1] * knots**2, -3, 3) / step)
+        if reject_incompatible:
+            # A plausible pixel shift on a small sensor can imply an impossible
+            # magnification. Preserve the given calibration for that color.
+            try:
+                RadialCA(tuple(knots), candidate, tuple(base))
+            except ValueError:
+                details.setdefault("rejected_channels", []).append(("red", "blue")[len(tables)])
+                coeff = np.zeros(2)
+                candidate = tuple(base)
+        details["radial_residual_px"].append(coeff.tolist())
+        tables.append(candidate)
+    return RadialCA(tuple(knots), *tables), details

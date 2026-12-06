@@ -72,4 +72,6 @@ The research mode `unified` uses the 33.03M-parameter sensor-frame attention DRU
 .venv/bin/demosaic infer photo.raf blind-ca.tiff --mode unified --ca-prior blind
 ```
 
+Use `--ca-prior refined` to measure the radial curves from the full Bayer exposure when the lens table may be incomplete. The fit also runs on full-frame bare mosaics and adds a calibration step to ROI exports. [Ground-truth tests, run times and native plaque comparison](comparisons/unified-frame/full-sensor-registration.md)
+
 Use `--ca-prior embedded` to require source calibration, `--blur-sigma R G B` to supply known optical blur, or `--checkpoint PATH` to replay a compatible independent EMA endpoint. The export receipt records the model hash, noise conditioning and selected optical priors. [Training, native comparisons and limitations](comparisons/unified-frame/README.md) · [Matched spectrum checkpoint for explicit replay](comparisons/unified-frame/spectrum.md)

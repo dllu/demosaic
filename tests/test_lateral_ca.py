@@ -116,3 +116,15 @@ def test_shaded_light_retains_continuous_intensity():
     noise = np.sqrt(0.00006 * lum)
     _, _, _, _, supported = _flat_colors(guide, lum, noise)
     assert not supported.any()
+
+
+def test_unphysical_residual_preserves_only_affected_color_prior():
+    from demosaic.lateral_ca import fit_radial_residual
+
+    radii = np.linspace(0.1, 1, 50)
+    nominal = RadialCA((0, 1), (0.024, 0.024), (0, 0))
+    fits = [[(r, slope*r, 1) for r in radii] for slope in (1.5, 0.4)]
+    corrected, record = fit_radial_residual(nominal, fits, 80, reject_incompatible=True)
+    assert record["rejected_channels"] == ["red"]
+    np.testing.assert_allclose(corrected.red, 0.024)
+    assert corrected.blue[-1] > 0.003

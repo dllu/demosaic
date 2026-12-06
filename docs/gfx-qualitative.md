@@ -1,5 +1,7 @@
 # GFX100S qualitative comparisons
 
+The full-sensor CA study replays the packaged unified and paired-lens 2k models with per-exposure radial calibration. [Captures and conditioning](comparisons/unified-frame/full-sensor-registration.md#captures-negative-controls-and-runtime)
+
 [Current Fast and Quality native crops](comparisons/smooth-sky/platform.png) · [Fixed-set review and settings](comparisons/smooth-sky/README.md#detail-checks) · [0.2.2 replay](comparisons/clipped-lights/README.md#fixed-set-replay)
 
 **Review map updated December 5, 2026.** This page retains checkpoint-specific

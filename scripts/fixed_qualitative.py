@@ -275,7 +275,7 @@ def run(registry, paths, refs, args, output):
         files = ("ca_direct.py", "ca_network.py", "lateral_ca.py", "ca_edges.py", "restore.py")
         restore = restore_direct
     if unified:
-        from demosaic.unified_inference import camera_blur, camera_prior
+        from demosaic.unified_inference import camera_blur, observation_prior
 
         files = (
             "unified_gat.py",
@@ -308,9 +308,7 @@ def run(registry, paths, refs, args, output):
         if getattr(getattr(model, "backbone", None), "optical_conditioning", None) is not None:
             files += ("optical_conditioning.py",)
         if getattr(args, "ca_prior", "auto") == "refined":
-            from demosaic.ca_direct import capture_field
-
-            files += ("ca_direct.py", "ca_edges.py")
+            files += ("radial_registration.py", "formats.py")
     if spectral:
         from demosaic.ca_direct import capture_field
 
@@ -371,21 +369,13 @@ def run(registry, paths, refs, args, output):
             if unified:
                 sensor_path = paths[scene["input"]]
                 requested = getattr(args, "ca_prior", "auto")
-                field, calibration = camera_prior(
-                    sensor_path,
-                    raw.shape,
-                    "auto" if requested == "refined" else requested,
-                    camera=sensor_path.suffix.lower() in (".raf", ".dng", ".arw"),
+                is_camera = sensor_path.suffix.lower() in (".raf", ".dng", ".arw")
+                pattern = "".join("RGB"[c] for c in colors.tolist())
+                field, calibration = observation_prior(
+                    sensor_path, raw, pattern, **noise,
+                    policy="auto" if requested == "refined" and not is_camera else requested,
+                    camera=is_camera, device=policy["device"],
                 )
-                if requested == "refined" and sensor_path.suffix.lower() == ".raf":
-                    pattern = "".join("RGB"[c] for c in colors.tolist())
-                    field, fit = capture_field(sensor_path, raw, pattern, **noise, camera=True)
-                    calibration = {
-                        **fit,
-                        "prior": "full-frame CFA fit",
-                        "exif_profile": calibration["profile"],
-                        "profile": vars(field),
-                    }
                 model.optical_sigma, calibration["blur"] = camera_blur(
                     sensor_path, camera=sensor_path.suffix.lower() in (".raf", ".dng", ".arw")
                 )

@@ -1,5 +1,7 @@
 # Fine green fence beside the red train
 
+The full-sensor CA study replays the packaged unified and paired-lens 2k models with per-exposure radial calibration. [Captures and conditioning](comparisons/unified-frame/full-sensor-registration.md#captures-negative-controls-and-runtime)
+
 [Current Fast and Quality native crops](comparisons/smooth-sky/cab.png) · [Fixed-set review and settings](comparisons/smooth-sky/README.md#detail-checks) · [0.2.2 replay](comparisons/clipped-lights/README.md#fixed-set-replay)
 
 [Fast and Quality versus RawNIND and darktable AMaZE + wavelets](comparisons/README.md) shows both DSCF3842 cab crops at +4 EV using the nominal ISO 6400 profile. [Matched controls on both fences](comparisons/fence-replay.md#what-changes-the-cab-mesh) show the effects of the noise estimate, tile policy and grain filter.

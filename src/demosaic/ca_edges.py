@@ -156,7 +156,7 @@ def refine_profile(raw, pattern, profile, shot, read):
     Reject low-SNR or poorly correlated patches and robustly pool the remaining
     shifts. The same fitted curve is used for every tile and ROI of the exposure.
     """
-    from .lateral_ca import RadialCA
+    from .lateral_ca import fit_radial_residual
 
     h, w = raw.shape
     phases = np.array(bayer_phases(pattern)).reshape(2, 2)
@@ -216,26 +216,4 @@ def refine_profile(raw, pattern, profile, shot, read):
         for row_fits in pool.map(fit_row, rows_y):
             for values, observations in zip(fits, row_fits):
                 values.extend(observations)
-    knots = np.unique(np.r_[profile.radii, np.linspace(0, 1, 13)])
-    tables = []
-    details = {"counts": [len(rows) for rows in fits], "radial_residual_px": []}
-    for table, rows in zip((profile.red, profile.blue), fits):
-        coeff = np.zeros(2)
-        if len(rows) >= 8:
-            r, s, evidence = np.asarray(rows).T
-            design = np.column_stack((r, r**3))
-            evidence = evidence / np.median(evidence)
-            weight = evidence.copy()
-            for _ in range(5):
-                a = design.T * weight
-                coeff = np.linalg.solve(a @ design + np.eye(2) * 0.1, a @ s)
-                error = s - design @ coeff
-                weight = evidence * np.minimum(1, 0.15 / np.abs(error).clip(1e-9))
-        details["radial_residual_px"].append(coeff.tolist())
-        tables.append(
-            tuple(
-                np.interp(knots, profile.radii, table)
-                + np.clip(coeff[0] + coeff[1] * knots**2, -3, 3) / step
-            )
-        )
-    return RadialCA(tuple(knots), *tables), details
+    return fit_radial_residual(profile, fits, step)
