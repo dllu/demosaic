@@ -1001,3 +1001,5 @@ Their RAW and JPEG hashes join the protected captures; the entire GFX100S
 2023-12-31 family remains excluded. The three actual V119 input manifests contain
 neither these capture filenames nor their source hashes. The new case changes
 no training source, recipe, checkpoint or existing evaluation queue.
+
+A registration that reserves one green lattice for measurement finds 55.1% mean raw modulation on the nominal left cab's second diagonal. The circular-pupil decoder retains 28.4% and the 32k PSF decoder retains 22.2% there. The two individual noise intervals are broad. [Independent green photosites, registered amplitudes and uncertainty](comparisons/unified-frame/photographic-response.md#how-much-of-each-wire-is-measured-on-an-independently-aligned-green-lattice)

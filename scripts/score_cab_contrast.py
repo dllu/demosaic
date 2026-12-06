@@ -10,12 +10,13 @@ from scipy.ndimage import gaussian_filter
 from scipy.optimize import minimize
 
 
-def spectra(values, frequency):
+def spectra(values, frequency, *, spacing=1):
+    """Fourier coefficients inside a fixed band in cycles per native sensor pixel."""
     h, w = values.shape
     win = np.outer(np.hanning(h), np.hanning(w))
-    fy, fx = np.meshgrid(np.fft.fftfreq(h), np.fft.fftfreq(w), indexing="ij")
+    fy, fx = np.meshgrid(np.fft.fftfreq(h, d=spacing), np.fft.fftfreq(w, d=spacing), indexing="ij")
     mask = np.hypot(fx - frequency[0], fy - frequency[1]) < 0.022
-    detail = values - gaussian_filter(values, 6)
+    detail = values - gaussian_filter(values, 6 / spacing)
     f = np.fft.fft2(detail * win) / win.sum()
     return f[mask], fx[mask], fy[mask], float((values * win).sum() / win.sum())
 
