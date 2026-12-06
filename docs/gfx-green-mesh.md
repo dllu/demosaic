@@ -1,5 +1,7 @@
 # Fine green fence beside the red train
 
+The three-window spectral test raised the nominal weak left response to 31.8%, with a 0.48-point increase in mean leakage on interrupted simulated wires. [Native comparison of both cab crops and priors](comparisons/unified-frame/material-partition.md#three-spectral-windows-on-the-same-raw-exposure)
+
 The matched internal-threshold fits retain 26.5% and 26.6% of the weak nominal left diagonal, compared with 29.0% for their parent. Both right crossings soften at either noise setting. [Both profiles, native images and independent references](comparisons/unified-frame/cfa-and-photographic-readouts.md#can-internal-activation-thresholds-separate-noise-from-detail)
 
 Photographic phase fitting strengthens denoising but loses 4.5 points on the weak nominal left diagonal relative to its parent. Woven 16k and physical-camera 20k reach 22.6% and 23.6% in this direction. [Photographic fit](comparisons/unified-frame/cfa-and-photographic-readouts.md) · [Woven and physical-camera continuations](comparisons/unified-frame/optical-teacher-controls.md)
