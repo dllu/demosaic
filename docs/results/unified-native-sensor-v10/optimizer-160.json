@@ -1,0 +1,286 @@
+{
+  "optimizer_state": "4d8dd103699f5b000678a88b94f326ebf782e1a157ee0f524a4ea1f04e9cb4cf",
+  "start": 5000,
+  "updates_per_arm": 160,
+  "batch": 16,
+  "examples_per_arm": 2560,
+  "training_banks": {
+    "native": "6a4e4dcee8a2d71516bd94258d0c637f2992980b3ea3f140cf8e609d8e3ddac7",
+    "paired": "4bdcf864b7f12dcd5794b92d5cf17cb019f1ed8bbe8a84d3ef7123ec654bdcfd",
+    "photo": "a6da98736319091dc767ee6da96e506869ea0c255902aa8414d7c7e15b069a1e"
+  },
+  "validation": "40 fixed training-bank development batches of 4. The artifacts are the unweighted trailing 80-step means, exported to FP16 and replayed in FP32.",
+  "arms": {
+    "0.0003-global": {
+      "sha256": "02fff4b3c26ca6b3480c393b783592bf30d747331e32247ba09286f4eea66714",
+      "archive": "/mnt/external/demosaic/unified-native-sensor-20261205/naf-short-optimizer/average-0.0003-global.safetensors",
+      "training_seconds": 259.8096768830437,
+      "clipped": 160,
+      "median_norm": 19.21364688873291,
+      "median_relative_update": {
+        "relative_stem_update": 0.001380918372888118,
+        "relative_bottleneck_update": 0.0019509007688611746
+      },
+      "metrics": {
+        "paired": {
+          "quantized_average": 56.298771023750305,
+          "raw": 55.12450039386749,
+          "original_float_average": 56.29942333698273,
+          "initial_raw": 55.93644201755524,
+          "largest_absolute_export_score_difference": 0.004070281982421875
+        },
+        "photo": {
+          "quantized_average": 35.48155870437622,
+          "raw": 34.74435520172119,
+          "original_float_average": 35.48074674606323,
+          "initial_raw": 34.449154949188234,
+          "largest_absolute_export_score_difference": 0.0167999267578125
+        },
+        "native": {
+          "quantized_average": 35.83830165863037,
+          "raw": 34.94959646463394,
+          "original_float_average": 35.838166773319244,
+          "initial_raw": 35.19396722316742,
+          "largest_absolute_export_score_difference": 0.00173187255859375
+        },
+        "optical": {
+          "quantized_average": 32.60168170928955,
+          "raw": 32.142637491226196,
+          "original_float_average": 32.60153675079346,
+          "initial_raw": 32.30251065889994,
+          "largest_absolute_export_score_difference": 0.001495361328125
+        },
+        "factorial": {
+          "quantized_average": 32.79423725605011,
+          "raw": 32.56913983821869,
+          "original_float_average": 32.79419159889221,
+          "initial_raw": 32.4019250869751,
+          "largest_absolute_export_score_difference": 0.00026702880859375
+        },
+        "flat": {
+          "quantized_average": 46.66864764690399,
+          "raw": 43.745391488075256,
+          "original_float_average": 46.66893970966339,
+          "initial_raw": 42.27476155757904,
+          "largest_absolute_export_score_difference": 0.01987457275390625
+        }
+      }
+    },
+    "0.0003-1.5": {
+      "sha256": "891d26b5abbb30f74ba059a47ab8829c8bcdec1f1467d017f113237af9c72bb0",
+      "archive": "/mnt/external/demosaic/unified-native-sensor-20261205/naf-short-optimizer/average-0.0003-1.5.safetensors",
+      "training_seconds": 291.0772232239833,
+      "clipped": 160,
+      "median_norm": 19.229769706726074,
+      "median_relative_update": {
+        "relative_stem_update": 0.001380180416163057,
+        "relative_bottleneck_update": 0.0017398323398083448
+      },
+      "metrics": {
+        "paired": {
+          "quantized_average": 56.31083691120148,
+          "raw": 55.111894488334656,
+          "original_float_average": 56.310481905937195,
+          "initial_raw": 55.93644201755524,
+          "largest_absolute_export_score_difference": 0.001926422119140625
+        },
+        "photo": {
+          "quantized_average": 35.48809337615967,
+          "raw": 34.49393239021301,
+          "original_float_average": 35.48858695030212,
+          "initial_raw": 34.449154949188234,
+          "largest_absolute_export_score_difference": 0.01538848876953125
+        },
+        "native": {
+          "quantized_average": 35.90034455060959,
+          "raw": 34.805228769779205,
+          "original_float_average": 35.90051990747452,
+          "initial_raw": 35.19396722316742,
+          "largest_absolute_export_score_difference": 0.003131866455078125
+        },
+        "optical": {
+          "quantized_average": 32.63828818003336,
+          "raw": 32.178937673568726,
+          "original_float_average": 32.638590494791664,
+          "initial_raw": 32.30251065889994,
+          "largest_absolute_export_score_difference": 0.00757598876953125
+        },
+        "factorial": {
+          "quantized_average": 32.788097500801086,
+          "raw": 32.53398561477661,
+          "original_float_average": 32.78805959224701,
+          "initial_raw": 32.4019250869751,
+          "largest_absolute_export_score_difference": 0.00019073486328125
+        },
+        "flat": {
+          "quantized_average": 47.04965937137604,
+          "raw": 43.04014992713928,
+          "original_float_average": 47.04965114593506,
+          "initial_raw": 42.27476155757904,
+          "largest_absolute_export_score_difference": 0.032928466796875
+        }
+      }
+    },
+    "0.0003-4": {
+      "sha256": "7fee7af5686191d74736fd99e2bf099ea07bfe5a5c77c65fa77b6b8761ca1c88",
+      "archive": "/mnt/external/demosaic/unified-native-sensor-20261205/naf-short-optimizer/average-0.0003-4.safetensors",
+      "training_seconds": 289.507139542955,
+      "clipped": 160,
+      "median_norm": 18.6494722366333,
+      "median_relative_update": {
+        "relative_stem_update": 0.0013869530521333218,
+        "relative_bottleneck_update": 0.0021010381169617176
+      },
+      "metrics": {
+        "paired": {
+          "quantized_average": 56.263102889060974,
+          "raw": 55.403502345085144,
+          "original_float_average": 56.26279294490814,
+          "initial_raw": 55.93644201755524,
+          "largest_absolute_export_score_difference": 0.0024871826171875
+        },
+        "photo": {
+          "quantized_average": 35.480593061447145,
+          "raw": 34.665124082565306,
+          "original_float_average": 35.48154363632202,
+          "initial_raw": 34.449154949188234,
+          "largest_absolute_export_score_difference": 0.020984649658203125
+        },
+        "native": {
+          "quantized_average": 35.8222730755806,
+          "raw": 35.03186637163162,
+          "original_float_average": 35.82247745990753,
+          "initial_raw": 35.19396722316742,
+          "largest_absolute_export_score_difference": 0.002849578857421875
+        },
+        "optical": {
+          "quantized_average": 32.60980852444967,
+          "raw": 32.206057707468666,
+          "original_float_average": 32.61011139551798,
+          "initial_raw": 32.30251065889994,
+          "largest_absolute_export_score_difference": 0.004276275634765625
+        },
+        "factorial": {
+          "quantized_average": 32.792877554893494,
+          "raw": 32.628095388412476,
+          "original_float_average": 32.79287040233612,
+          "initial_raw": 32.4019250869751,
+          "largest_absolute_export_score_difference": 0.000514984130859375
+        },
+        "flat": {
+          "quantized_average": 46.6580924987793,
+          "raw": 43.55153048038483,
+          "original_float_average": 46.65920865535736,
+          "initial_raw": 42.27476155757904,
+          "largest_absolute_export_score_difference": 0.026214599609375
+        }
+      }
+    }
+  },
+  "triplets": [
+    {
+      "seed": 910783,
+      "schedule_index": 10024321,
+      "source_shard": {
+        "file": "067328.npy",
+        "sha256": "171fcce4c4e59fbd19f95701b8b6a07c12198661300e62f9dfaa3c5aa7ccc938",
+        "count": 256
+      },
+      "source_item": 206,
+      "rotation_quarters": 1,
+      "source_crop": "first 256 \u00d7 256 after rotation",
+      "native_xywh": [
+        64,
+        64,
+        96,
+        96
+      ],
+      "exposure_EV": 2,
+      "shot": 0.0,
+      "read": 0.0,
+      "cfa": [
+        1,
+        2,
+        0,
+        1
+      ],
+      "wb": [
+        1.7535181045532227,
+        1.0,
+        0.7986429929733276
+      ],
+      "matrix": [
+        [
+          1.0975385904312134,
+          -0.03108382225036621,
+          -0.06645486503839493
+        ],
+        [
+          -0.16353091597557068,
+          1.2293968200683594,
+          -0.06586579978466034
+        ],
+        [
+          -0.06716188788414001,
+          -0.020372994244098663,
+          1.0875349044799805
+        ]
+      ],
+      "raw_sha256": "83bc11917d7aa3ff81f8ddc1ef0a97ba8634af3ff5577e4f61ee646fc943d189",
+      "image": "aee0142dc5712811c797fca83e8d701d82d2f7eec57ce1596a36a4fb005df59b"
+    },
+    {
+      "seed": 910788,
+      "schedule_index": 10024326,
+      "source_shard": {
+        "file": "067328.npy",
+        "sha256": "171fcce4c4e59fbd19f95701b8b6a07c12198661300e62f9dfaa3c5aa7ccc938",
+        "count": 256
+      },
+      "source_item": 89,
+      "rotation_quarters": 1,
+      "source_crop": "first 256 \u00d7 256 after rotation",
+      "native_xywh": [
+        64,
+        64,
+        96,
+        96
+      ],
+      "exposure_EV": 0,
+      "shot": 0.0,
+      "read": 0.0,
+      "cfa": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "wb": [
+        0.8050879836082458,
+        1.0,
+        3.6146490573883057
+      ],
+      "matrix": [
+        [
+          1.1037280559539795,
+          -0.0532488115131855,
+          -0.0504792258143425
+        ],
+        [
+          -0.12131227552890778,
+          1.205867886543274,
+          -0.0845557376742363
+        ],
+        [
+          -0.131757453083992,
+          -0.2779437303543091,
+          1.4097012281417847
+        ]
+      ],
+      "raw_sha256": "9b09a197615361790f8a8fb31054f26503b26518e8173d2a8b9bed39ce9880b8",
+      "image": "dcb7f31f4c876eb774561ea8f85b8da40e9c47a7da5d2639121e4c54df78623e"
+    }
+  ],
+  "raw_training_rows": "6bbd01fe02990a064c1b2a4f23c3f24aeb3100c965345e603501e1f807355749",
+  "quantized_observations": "89c82401bb267801ed7803a98ba7ddf17ecb5c1a0a663372c3439cdad083b93c"
+}

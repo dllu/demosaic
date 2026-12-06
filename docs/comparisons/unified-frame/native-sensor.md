@@ -113,3 +113,33 @@ The carrier measured by the two green phases already has the correct spatial pha
 A separate color intervention isolates false texture transfer. A green-only grating on constant red and blue surfaces produced approximately 0.00214 RMS spurious modulation on each of those surfaces when broad-band color ratios supplied the wire color. Fitting signed amplitudes against the independent red and blue measurements reduced this to 0.000036 and 0.000042. On a neutral grating, red MSE rose from 0.133 to 0.154 millionths. The directional color fit is under evaluation on native photographs. These figures describe the measured component alone. [Colored carriers, opposite-sign controls and finite red boundaries](../../results/unified-native-sensor-v10/probe-color-gain.json)
 
 The 80,000-update A100 recipe trains the entire backbone. It includes independent photographic repeats with the same source, CFA, saturation codes, white balance and camera matrix, and 384-pixel contexts on the first factorial material slot. It retains the four-shot camera split and the distinct held-out protected photographs. A 21-update benchmark with batch 16 used 17.34 GB at 0.833 seconds per update. Full-panel performance and 102 MP speed for this trajectory are pending. [Training recipe](../../../scripts/train_unified_naf.py) · [Independent photographic risk](../../../scripts/training_photo_risk.py)
+
+## Matched AdamW trajectories and weight averaging
+
+Starting from the same 5,000-update packed NAF network and AdamW moments, three runs each trained on the same 2,560 examples for 160 updates. Each used a learning rate of 0.0003 and a global gradient norm limit of 2. Two runs also limited each parameter tensor’s gradient RMS relative to its previous bias-corrected second moment, then restored the global gradient norm before applying AdamW. All 160 updates in each run exceeded the global limit. The median unscaled norms were 19.2, 19.2 and 18.6. The respective GB10 training durations were 259.8, 291.1 and 289.5 seconds. [Parent and averaged weight hashes, archives and update sizes](../../results/unified-native-sensor-v10/optimizer-160.json) · [Raw per-update measurements](../../results/unified-native-sensor-v10/optimizer-160-trajectories.json.gz)
+
+| Update rule, 0.0003 | Paired CFA | Training-bank photos | Native camera | Optical | Finite materials | Flat fields |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Global clip | 56.299 | 35.482 | 35.838 | 32.602 | 32.794 | 46.669 |
+| Global plus 1.5× moment RMS | 56.311 | 35.488 | 35.900 | 32.638 | 32.788 | 47.050 |
+| Global plus 4× moment RMS | 56.263 | 35.481 | 35.822 | 32.610 | 32.793 | 46.658 |
+
+These are PSNR measurements from the exported arithmetic means of the last 80 updates on 40 common development batches. The final raw iterates score 34.744, 34.494 and 34.665 dB on the photo batches and 43.745, 43.040 and 43.551 dB on flats. The averaging window changes the results more than the tensor-wise clip. The 1.5× rule gains 0.007 dB on ordinary photos and loses 0.006 dB on finite materials relative to the averaged global control. The standard release EMA has a different weighting history. The 427-photo, full camera, independent repeat-SNR and fixed real-camera panels for these short optimizer probes remain unmeasured. [Quantized replay on identical inputs](../../results/unified-native-sensor-v10/optimizer-160-replayed.json.gz) · [Frozen experiment and replay code](../../results/unified-native-sensor-v10/optimizer-160-source.tar.xz)
+
+In the 96-pixel training-bank crops, differences between the three saved means are difficult to see. Fine grain remains in the dark diffuse crop. The diagonal in the colored graphic retains a soft transition. The final column is the exact target. The source shard, chosen item, tile coordinates, CFA, shot/read calibration, display exposure and all three checkpoint hashes are recorded for each row. [Crop provenance](../../results/unified-native-sensor-v10/optimizer-160.json)
+
+![Noisy dark region, three matched averaged NAFs and exact target](../../results/unified-native-sensor-v10/optimizer-average-target-1.png)
+![Noisy colored edges, three matched averaged NAFs and exact target](../../results/unified-native-sensor-v10/optimizer-average-target-2.png)
+
+## How much spatial detail reaches the decoder?
+
+We fitted ridge regressions from each student's half-resolution decoder activations to the teacher's features on the same sensor grid. The teachers were Quality on ordinary photographs and simulated native cameras, and Unified V7 on optical pairs. We fitted the maps on 867 examples from 209 source groups in 269.0 A100 seconds and tested on 310 examples from 67 separate groups. The scratch model uses the exported 5,160-update NAF average from the global-clip control above. The unified model uses the 16k camera-fusion checkpoint. The test measures prediction of teacher features at fresh spatial positions and on held-out sources. Registered paired CFA captures were outside this experiment. [Source assignments, bindings and bootstrap intervals](../../results/unified-native-sensor-v10/decoder-hints.json) · [Frozen program](../../results/unified-native-sensor-v10/decoder-hint-source.tar.xz)
+
+| Fraction of teacher detail variance explained | Packed NAF | Camera fusion |
+| --- | ---: | ---: |
+| Photographs | 17.7% | 49.6% |
+| Native camera simulation | 21.6% | 75.4% |
+| Optical images | 19.0% | 61.3% |
+| Optical change with identical Bayer codes and a changed PSF | 6.0% | 14.2% |
+
+On the 13 held-out optical source groups the respective 95% intervals for the change are 0.9–9.1% and 9.4–18.0%. The single decoder transfers much more of the optical image than of the teacher's response to the optical prior. These maps were fitted to measure existing features. All rendered pixels and release weights retain their original values. [Training draws](../../results/unified-native-sensor-v10/decoder-hint-train.json.gz) · [Individual held-out errors](../../results/unified-native-sensor-v10/decoder-hint-validate.json.gz)

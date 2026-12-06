@@ -53,3 +53,36 @@ We fitted the stabilized black coordinate, feature span and noise channel of the
 ## Can a noise-dependent output kernel recover the remaining camera PSNR?
 
 We fitted static and gain-dependent coefficients on the central decoder features and their axial and diagonal differences on 2,048 training draws. Five folds kept a photographic shard or camera source together. A static kernel won the training comparison. On 512 fresh draws the average physical PSNR change was +0.012 dB on photographs, −0.004 dB on registered paired sites and −0.0004 dB on native camera radiance. The rendered photographic difference was −0.021 dB (95% source-grouped interval −0.053 to +0.009). All five intervals include zero. The fit remains a scoped control. [Source counts, intervals, checkpoint and timings](../../results/unified-optical-response/sensor-kernel-holdout.json) · [Training draws and fitted coefficients](../../results/unified-optical-response/sensor-kernel-fit.json.gz) · [Validation errors](../../results/unified-optical-response/sensor-kernel-validate.json.gz) · [Replay source](../../results/unified-optical-response/sensor-kernel-source.tar.xz)
+
+## Can the decoder use the read variance to change its RGB kernel?
+
+We crossed two electronic read variances with a shared photon draw, lens position, gain and ADC calibration. A 2,560-crop A100 fit selected a read-dependent center, axial and diagonal contribution to the continuous 8k model’s existing RGB convolution. It took 356.4 seconds. Validation took 134.0 seconds on 768 fresh draws with different read levels, including genuine paired RAW measurements. Source scenes or training shards can recur. Relative to the 8k parent, photographic linear PSNR gains 0.025 dB (95% scene/shard interval +0.001 to +0.059). Rendered PSNR gains 0.047 dB (+0.014 to +0.095), including +0.113 dB at 3.8 read electrons. The paired RAW mean changes by −0.001 dB (−0.020 to +0.019). [Source-wise results](../../results/unified-electronic-read-noise/crossed-read-kernel.json) · [Training coefficients and observations](../../results/unified-electronic-read-noise/crossed-read-fit.json.gz) · [Validation draws](../../results/unified-electronic-read-noise/crossed-read-validate.json.gz) · [Frozen source](../../results/unified-electronic-read-noise/crossed-read-source.tar.xz)
+
+A separate fit learns how much **signed low-frequency Bayer residual** to return. It starts with the single camera-weight average and uses two interleaved sets of uncensored sensor sites. On 1,792 training examples the fit keeps 1.10% of the 5-site-width Gaussian residual and 4.29% of the 14-site-width residual. The two terms gated by agreement between the interleaved sites receive effectively zero weight. On 736 fresh examples this gains 0.007 dB in physical photographic PSNR and 0.009 dB on measured training-camera sites (paired interval −0.017 to +0.043). Returning half of the broad residual loses 0.331 dB on those sites. The fit took 246.9 seconds on the A100. [Fitted residual weights and grouped intervals](../../results/unified-electronic-read-noise/coarse-innovation.json) · [Full training and validation](../../results/unified-electronic-read-noise/coarse-innovation-validate.json.gz) · [Frozen programs](../../results/unified-electronic-read-noise/coarse-innovation-source.tar.xz)
+
+| Method | Independent known-camera CFA PSNR | Independent unseen-camera CFA PSNR |
+| --- | ---: | ---: |
+| Quality | 54.337 | 53.978 |
+| Continuous 8k baseline | 54.342 | 53.606 |
+| 8k with read-conditioned kernel | 54.336 | 53.606 |
+| Camera-weight average | 54.291 | 53.649 |
+| Weight average with fitted coarse residual | 54.304 | 53.661 |
+
+Every method received the original 72 known and 90 unseen observations under the same blind FP32 inference and source aggregation. Each composed intervention still trails Quality on unseen cameras. These two coefficient studies cover the measured camera panels and scoped photographic controls. Their full427, repeat-SNR and fixed-camera-crop results remain unmeasured. [Camera inputs, coefficients, checkpoint identities, two exact crop records and scores](../../results/unified-electronic-read-noise/innovation-cameras.json) · [Individual observations](../../results/unified-electronic-read-noise/innovation-camera-rows.json.gz)
+
+The 96-pixel native crops share a gain of 0.0018, 3.8 read electrons and a common display exposure within each row. All four unified variants retain the broad stem and raised contours. Leaf speckles and fine ridges on the relief are still softer than their exact targets. The changes between the two fitted variants and their respective parents are small at this scale.
+
+![Noisy, continuous 8k, read fit, averaged decoder, Quality, coarse residual fit and exact leaf crop](../../results/unified-electronic-read-noise/innovation-native-0.png)
+![Same native transformations on the raised relief and its exact target](../../results/unified-electronic-read-noise/innovation-native-24.png)
+
+## Does inversion of the signed GAT explain the shadow bias?
+
+For an estimate of linear radiance $p$, clean radiance $t$ and signed transform $g$, we measured the exact inverse-transform remainder $(t-p)-(g(t)-g(p))(g^{-1})'(g(p))$. We fitted this remainder per shot gain, read-noise-adjusted signal, local variation and color on 1,472 examples from 254 training source groups. A second fit learned the whole signed radiance error with the same observables. Both used the camera-fusion weights. Saturated neighborhoods, borders and zero-shot observations were excluded. Training took 490.0 A100 seconds and validation took 249.9 seconds. [Code and fitting rules](../../results/unified-electronic-read-noise/signed-mean-code.tar.xz) · [Checkpoint, source splits and intervals](../../results/unified-electronic-read-noise/signed-mean.json)
+
+| Linear PSNR change on disjoint sources | Inverse-transform remainder | Fitted full error |
+| --- | ---: | ---: |
+| Ordinary photos, 34 groups | +0.001 dB | −0.104 dB |
+| Native camera simulation, 22 groups | +0.001 dB | −0.001 dB |
+| Registered paired CFA, 9 scenes | +0.003 dB | +0.018 dB |
+
+In the dark bins on paired cameras, the estimate falls short by 0.149 input-referred electrons on average. Transform curvature accounts for 0.010 electrons, with a whole-scene 95% interval of 0.005–0.015. The first-order error accounts for the other 0.139 electrons. The full-error fit also loses 0.208 dB rendered PSNR on ordinary photos. Neither adjustment offers a general replacement for learning an accurate radiance estimate. This diagnostic used 327 held-out exposures and the unchanged camera-fusion checkpoint. Its two analytical policies have no full427, fixed-camera or repeat-SNR score. [Training measurements](../../results/unified-electronic-read-noise/signed-mean-train.json.gz) · [Validation measurements](../../results/unified-electronic-read-noise/signed-mean-validate.json.gz)

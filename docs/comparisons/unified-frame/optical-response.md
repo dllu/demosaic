@@ -117,3 +117,23 @@ The horse relief gains definition along the legs, though the hairline branches a
 The DSCF3689 star transitions narrow from 3.825 to 3.272 px at the registered diffraction estimate. The raised date and the gold lettering retain relief. The small shield letters and wreath needles still favor V7. Peak bright overshoot reaches 2.07% with zero central reversal at the calibrated width. Supplying 1.5 px of excess blur narrows the transition to 2.328 px but produces 17.85% bright overshoot. The fixed RAF and camera JPEG have independent renderings. [Full native +2 EV RAW and matched JPEG](../../results/unified-optical-response/measured-kernel-plaque-jpeg.png) · [All crossings, verification rows, text, shield and wreath](../../results/unified-optical-response/measured-kernel-star-profiles.json.gz)
 
 ![Native stars, raised date, gold lettering and shield against geometric Quality, parent, V7 and camera JPEG](../../results/unified-optical-response/measured-kernel-plaque.png)
+
+## End-to-end continuation, camera averaging and the calibrated plaque
+
+The jointly trained PSF output at 9k gives a median 3.24 px star transition, 0.101 px RGB midpoint spread, 1.24% maximum dark undershoot, 2.12% bright overshoot and zero central reversal. The 8k initialization measures 3.27 px. Both results use the full-sensor fitted lateral CA and the same diffraction widths of 0.648, 0.565 and 0.481 native pixels in RGB. The straight-out-of-camera JPEG is independently rendered. The two openings in the date’s sixes, shield lettering and adjacent wreath needles are more distinct in the 9k result than in the camera-weight average. V7 retains narrower strokes in the lower gold letters. [Source hashes, coordinates and RGB profiles](../../results/unified-optical-response/continuation-optical.json) · [Linear-output hashes and individual crossing measurements](../../results/unified-optical-response/continuation-optical-rows.json.gz)
+
+![Native stars, date, raised letters and wreath under identical fitted geometry alongside the SOOC reference](../../results/unified-optical-response/continuation-plaque-detail.png)
+
+| Endpoint | Sharp target gain over the 8k baseline, dB (95% interval) | Flat response to the supplied PSF, DN16 | Calibrated star width / RGB spread in pixels | Signed read transfer on photos / flat fields |
+| --- | --- | --- | --- | --- |
+| Joint PSF output 9k | +0.656 (+0.420 to +0.907) | 10.02 | 3.24 / 0.101 | 18.07% / 0.18% |
+| Camera-weight average | +0.756 (+0.323 to +1.298) | 11.05 | 3.77 / 0.116 | 18.21% / 0.20% |
+| V7 optical teacher training 10k | +0.047 (−0.067 to +0.133) | 10.05 | 3.79 / 0.112 | 18.07% / 0.19% |
+| PSF initialization 12k | +0.412 (+0.261 to +0.552) | 17.29 | 3.71 / 0.090 | 17.93% / 0.23% |
+
+The optical study uses the same 48 independent photographs. The gain column covers the 32 with mean supplied width above 0.45 px. At high gain, Quality transfers 17.28% of an independent electronic perturbation at the same Bayer site on the separate 36-photo test. The calibration changes a constant surface by 9.53 DN16 at the common 8k parent. The 9k and 10k results are intermediate EMA inspections. The weight average and 12k endpoint also have full 427-photo, camera and repeat-SNR measurements. [Standard panels and training provenance](optical-teacher-controls.md) · [Electronic perturbation test](photographic-response.md#how-much-electronic-noise-passes-through-the-trained-model)
+
+The first 96-pixel crop shows fine speckles and two stems across a leaf. The second includes a raised foot and its shadow in stone. V7 retains more of the leaf surface and small striations in the stone. The exact target is integrated camera radiance under simulated optics in both crops. [Source regions, exposure, noise, checkpoint identities and code](../../results/unified-optical-response/continuation-optical.json)
+
+![Native leaf with a noisy Bayer preview, all calibrated reconstructions and exact target](../../results/unified-optical-response/continuation-target-0.png)
+![Native relief with a noisy Bayer preview, all calibrated reconstructions and exact target](../../results/unified-optical-response/continuation-target-24.png)
