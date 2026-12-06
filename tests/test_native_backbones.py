@@ -228,3 +228,76 @@ def test_static_export_handles_asinh_and_windows_larger_than_one_axis(tmp_path):
     onnx.checker.check_model(str(graph))
     result = ReferenceEvaluator(str(graph)).run(None, {"features": x.numpy()})[0]
     torch.testing.assert_close(torch.from_numpy(result), expected)
+
+
+def test_grouped_forwards_keep_per_draw_highlight_reductions_and_gradients():
+    from train_native_backbone import forward_losses
+
+    class Probe(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.head = nn.Conv2d(4, 3, 1)
+
+        def set_noise(self, shot, read):
+            self.offset = (shot + read.sqrt()).view(-1, 1, 1, 1)
+
+        def forward(self, raw, variance, colors, wb, matrix, *, saturation_cutoff, return_gat):
+            rgb = self.head(raw) + self.offset + saturation_cutoff[:, :1]
+            return torch.nn.functional.interpolate(rgb, scale_factor=2, mode="nearest")
+
+    torch.manual_seed(147)
+    model = Probe()
+    batches = [
+        {
+            "raw": torch.rand(4, 4, 16, 16),
+            "target": torch.rand(4, 3, 32, 32),
+            "colors": torch.tensor([[0, 1, 1, 2]]).expand(4, -1),
+            "wb": torch.ones(4, 3),
+            "matrix": torch.eye(3).expand(4, -1, -1),
+            "mask": None,
+            "shot": torch.full((4,), shot),
+            "read": torch.full((4,), shot**2),
+            "saturation_cutoff": torch.full((4, 4, 1, 1), cutoff),
+        }
+        for shot, cutoff in ((0.0, 0.99), (0.001, 0.3))
+    ]
+    expected = []
+    for b in batches:
+        y, (loss,) = forward_losses(model, [b])
+        expected.append(y.detach())
+        (loss / 2).backward()
+    grad = model.head.weight.grad.clone()
+    model.zero_grad(set_to_none=True)
+    y, losses = forward_losses(model, batches)
+    torch.stack(losses).mean().backward()
+    torch.testing.assert_close(y, torch.cat(expected))
+    torch.testing.assert_close(model.head.weight.grad, grad)
+
+
+def test_slow_checkpoint_review_allows_another_learner_to_finish(tmp_path, monkeypatch):
+    from threading import Event
+
+    import run_native_bakeoff as queue
+
+    review_started, trained = Event(), Event()
+    completed = []
+    steps = {"xrestormer": 50, "nafx": 0}
+    monkeypatch.setattr(queue, "ROOT", tmp_path)
+    monkeypatch.setattr(queue, "RUNS", {name: (name, 1, 50, ()) for name in steps})
+    monkeypatch.setattr(queue, "progress", lambda name: {"step": steps[name], "active_seconds": 0})
+
+    def review(name, step):
+        if name == "xrestormer":
+            review_started.set()
+            assert trained.wait(timeout=5)
+        completed.append((name, step))
+
+    def train(argv, log):
+        assert argv[1] == "nafx" and review_started.wait(timeout=5)
+        steps["nafx"] = 50
+        trained.set()
+
+    monkeypatch.setattr(queue, "review_checkpoint", review)
+    monkeypatch.setattr(queue, "run", train)
+    queue.main()
+    assert completed == [("xrestormer", 50), ("nafx", 50)]

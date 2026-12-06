@@ -102,11 +102,23 @@ def bind(checkpoint, directory, experiment):
     if not segments or segments[0]["from"] != 0:
         raise ValueError("Missing training start")
     archives = {}
+    forward_evidence = {}
     for i, seg in enumerate(segments):
         end = segments[i + 1]["from"] if i + 1 < len(segments) else step
         if not seg["from"] <= end <= seg["until"]:
             raise ValueError("Training segments have a gap")
         seg["through"] = end
+        proof = seg.get("forward_batch_evidence")
+        if proof and proof not in forward_evidence:
+            origin = Path("docs/results/v11-backbone-gate0") / (
+                checkpoint.parent.name + "-forward-batch-192.json"
+            )
+            dst = directory / "sources" / f"forward-batch-{proof}.json"
+            copy_verified(origin, dst, proof)
+            evidence = json.loads(dst.read_text())
+            if not evidence["use_eight"] or evidence["recipe_sha256"] != snapshot["recipe"]:
+                raise ValueError("Grouped-forward evidence belongs to a different recipe")
+            forward_evidence[proof] = str(dst.relative_to(directory))
         impl = seg["implementation"]
         if impl is None:
             continue
@@ -149,6 +161,8 @@ def bind(checkpoint, directory, experiment):
         "compressed_updates_sha256": digest(history),
         "binding": {"sources": sources, "source": endpoint_code["archive_sha256"]},
     }
+    if forward_evidence:
+        training["forward_batch_evidence"] = forward_evidence
     if "headfit_sha256" in recipe:
         fit = (
             checkpoint.parent.parent

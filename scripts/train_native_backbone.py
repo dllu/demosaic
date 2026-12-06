@@ -15,7 +15,7 @@ from pathlib import Path
 from time import monotonic
 
 import torch
-from backbone_training_data import SEED, StageOne
+from backbone_training_data import DOMAINS, SEED, StageOne
 from benchmark_sensor_backbones import ROOT, WEIGHTS, digest, initialize
 from naf_sensor_training import measured_loss
 from safetensors.torch import load_file, save_file
@@ -160,6 +160,32 @@ def objective(z, b):
     display = render(pred, b["wb"], b["matrix"]) - render(target, b["wb"], b["matrix"])
     srgb = torch.log1p(display.square().mean(dims) / 0.0035**2).mean()
     return 0.10 * gat + 0.10 * linear + 0.12 * srgb + 0.025 * highlight_loss(z, b)
+
+
+def forward_losses(model, batches):
+    """Run independent sensor examples together, preserving the original loss reductions."""
+
+    def joined(key):
+        if len(batches) == 1:
+            return batches[0][key]
+        return torch.cat([b[key] for b in batches], dim=0)
+
+    cutoff = batches[0]["saturation_cutoff"]
+    if isinstance(cutoff, torch.Tensor):
+        cutoff = joined("saturation_cutoff")
+    model.set_noise(joined("shot"), joined("read"))
+    with torch.autocast("cuda", dtype=torch.bfloat16, enabled=batches[0]["raw"].is_cuda):
+        prediction = model(
+            joined("raw"),
+            None,
+            joined("colors"),
+            joined("wb"),
+            joined("matrix"),
+            saturation_cutoff=cutoff,
+            return_gat=True,
+        )
+    groups = (prediction,) if len(batches) == 1 else prediction.split(len(batches[0]["raw"]))
+    return prediction, [objective(z, b) for z, b in zip(groups, batches, strict=True)]
 
 
 def warm_groups(model, head):
@@ -321,6 +347,19 @@ def main():
         )
     implementation = freeze_sources()
     recover_log(out / "updates.jsonl", step)
+    photo_forward, forward_proof = a.micro, None
+    timing = Path("docs/results/v11-backbone-gate0") / f"{name}-forward-batch-192.json"
+    if timing.exists() and a.micro == 4 and a.batch % 8 == 0:
+        record = json.loads(timing.read_text())
+        if (
+            record["use_eight"]
+            and record["recipe_sha256"] == digest(recipe_file)
+            and record["trainer_sha256"] == digest(__file__)
+            and record["torch"] == str(torch.__version__)
+            and record["device"] == torch.cuda.get_device_name()
+            and record["kernel_policy"] == kernels
+        ):
+            photo_forward, forward_proof = 8, digest(timing)
     with (out / "segments.jsonl").open("a") as segments:
         segments.write(
             json.dumps(
@@ -329,6 +368,8 @@ def main():
                     "until": boundary,
                     "implementation": implementation,
                     "training_kernels": kernels,
+                    "photo192_forward_batch": photo_forward,
+                    "forward_batch_evidence": forward_proof,
                     "torch": str(torch.__version__),
                     "gpu": torch.cuda.get_device_name(),
                 }
@@ -419,22 +460,18 @@ def main():
                 )
             opt.zero_grad(set_to_none=True)
             losses = []
-            for offset in range(0, a.batch, a.micro):
-                b = src.batch(step, offset, a.micro, size, a.batch)
-                model.set_noise(b["shot"], b["read"])
-                with torch.autocast("cuda", dtype=torch.bfloat16):
-                    z = model(
-                        b["raw"],
-                        None,
-                        b["colors"],
-                        b["wb"],
-                        b["matrix"],
-                        saturation_cutoff=b["saturation_cutoff"],
-                        return_gat=True,
-                    )
-                loss = objective(z, b)
+            domain = DOMAINS[(step - 1) % len(DOMAINS)]
+            group = photo_forward if domain == "photo" and size == 192 else a.micro
+            for start_index in range(0, a.batch, group):
+                batches = [
+                    src.batch(step, offset, a.micro, size, a.batch)
+                    for offset in range(start_index, start_index + group, a.micro)
+                ]
+                _, terms = forward_losses(model, batches)
+                loss = terms[0] if len(terms) == 1 else torch.stack(terms).sum()
                 (loss * (a.micro / a.batch)).backward()
-                losses.append(loss.detach())
+                losses.extend(term.detach() for term in terms)
+            b = batches[-1]
             norm = torch.nn.utils.clip_grad_norm_(
                 training_parameters, 10.0, error_if_nonfinite=True
             )
@@ -455,6 +492,7 @@ def main():
                 "grad_norm": gnorm,
                 "clip": min(1.0, 10.0 / max(gnorm, 1e-20)),
                 "max_gb": torch.cuda.max_memory_allocated() / 1e9,
+                "forward_batch": group,
             }
             if a.warm_start:
                 record["group_lr"] = {g["group_name"]: g["lr"] for g in opt.param_groups}

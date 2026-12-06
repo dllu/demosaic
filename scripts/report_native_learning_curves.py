@@ -34,6 +34,51 @@ def checked(ref):
     return json.loads(path.read_text())
 
 
+def photo_timings(directory, step):
+    """Time complete 192px photo updates inside warmed optimizer segments."""
+    starts = {
+        json.loads(line)["from"] for line in (directory / "segments.jsonl").read_text().splitlines()
+    }
+    # CUDA warmup at each resume and the periodic 250-update checkpoint write
+    # are excluded. The timer includes data draws, AdamW and EMA.
+    starts.add(0)
+    times = defaultdict(list)
+    previous = 0
+    start = 0
+    prefix = hashlib.sha256()
+    with (directory / "updates.jsonl").open("rb") as log:
+        for index, line in enumerate(islice(log, step), 1):
+            row = json.loads(line)
+            if row["step"] != index:
+                raise ValueError(f"Noncontiguous optimizer history at {directory}:{index}")
+            prefix.update(line)
+            if index - 1 in starts:
+                start = index - 1
+            seconds = row["active_seconds"] - previous
+            previous = row["active_seconds"]
+            if (
+                index > start + 5
+                and (index - 1) % 250
+                and row["domain"] == "photo"
+                and row["patch"] == [192, 192]
+            ):
+                if seconds <= 0:
+                    raise ValueError("Nonmonotone active optimizer time")
+                times[row.get("forward_batch", 4)].append(seconds)
+    return {
+        "through_update": step,
+        "updates_prefix_sha256": prefix.hexdigest(),
+        "by_forward_batch": {
+            str(group): {
+                "photo_updates": len(values),
+                "median_seconds": float(np.median(values)),
+                "p25_p75_seconds": np.percentile(values, [25, 75]).tolist(),
+            }
+            for group, values in times.items()
+        },
+    }
+
+
 def head_progress(path, step):
     """Measure the exported EMA head and the LR budget actually consumed by AdamW."""
     with safe_open(path, framework="numpy") as weights:
@@ -44,6 +89,7 @@ def head_progress(path, step):
         name = "backbone.ending.weight" if family == "nafnet" else "backbone.output.weight"
         rgb = weights.get_tensor(name).astype(np.float64)
     rates = defaultdict(list)
+    grad_norms, clip_multipliers = [], []
     digest_log = hashlib.sha256()
     with (path.parent / "updates.jsonl").open("rb") as log:
         for index, line in enumerate(islice(log, step), 1):
@@ -51,6 +97,8 @@ def head_progress(path, step):
             if row["step"] != index:
                 raise ValueError(f"Noncontiguous optimizer history at {path}:{index}")
             digest_log.update(line)
+            grad_norms.append(row["grad_norm"])
+            clip_multipliers.append(row["clip"])
             for group, lr in row.get("group_lr", {"all": row["lr"]}).items():
                 rates[group].append(lr)
     if not rates or any(len(values) != step for values in rates.values()):
@@ -60,7 +108,10 @@ def head_progress(path, step):
         "ema_rgb_weight_rms": np.sqrt(np.mean(rgb**2)),
         "per_output_rms": np.sqrt(np.mean(rgb**2, axis=(1, 2, 3))).tolist(),
         "summed_learning_rates": {group: fsum(values) for group, values in rates.items()},
+        "median_unclipped_grad_norm": float(np.median(grad_norms)),
+        "fraction_clipped_below_0.2": float(np.mean(np.asarray(clip_multipliers) < 0.2)),
         "updates_prefix_sha256": digest_log.hexdigest(),
+        "photo_update_timing": photo_timings(path.parent, step),
     }
 
 

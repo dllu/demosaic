@@ -1,0 +1,121 @@
+{
+  "checkpoint_sha256": "efb55e4fa1cf8eccb015bf62dd0a2d5b0981ddf2cb701ed68f10e5ff58235bef",
+  "source_sha256": "c93c61c2810c5cbb82dbba23f30fc2adbd801e6482e74fd024821b70333d945f",
+  "trainer_sha256": "963a64cb8b07a5fcb4610da69f5b54b3a82f49f69ee93540be1036754133709f",
+  "kernel_policy": {
+    "compiled": true,
+    "strict_casts": false,
+    "gated_only": true,
+    "ffn_only": false,
+    "evidence": [
+      {
+        "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+        "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+      }
+    ]
+  },
+  "device": "NVIDIA GB10",
+  "torch": "2.14.1+cu130",
+  "training_sources": {
+    "photo": "73bb83775dbd586037af779c4acf39319fd95ac5851bd4ef4c3facb1d3c73c63",
+    "paired": "4bdcf864b7f12dcd5794b92d5cf17cb019f1ed8bbe8a84d3ef7123ec654bdcfd",
+    "native": "6a4e4dcee8a2d71516bd94258d0c637f2992980b3ea3f140cf8e609d8e3ddac7",
+    "pixelshift": "6fddddc34c0895df592734c2de31d13cb8ce5043e264422c3b0e8651ede2d8d9"
+  },
+  "precision": "BF16 neural forward and FP32 physics, effective batch of 16 for this paired timing; exactly the same four-image data and loss groups in each mode",
+  "cases": {
+    "photo-192": {
+      "step": 152,
+      "rows": [
+        {
+          "warmed_seconds": [
+            0.9756737439893186,
+            0.972367282025516,
+            0.9769021309912205
+          ],
+          "first_seconds": 13.188165787025355,
+          "loss": 0.9230499863624573,
+          "peak_gb": 1.709814272,
+          "forward_examples": 4
+        },
+        {
+          "warmed_seconds": [
+            0.27412016806192696,
+            0.28194319002795964,
+            0.27630118397064507
+          ],
+          "first_seconds": 34.24021592899226,
+          "loss": 0.9230514764785767,
+          "peak_gb": 3.116237312,
+          "forward_examples": 8,
+          "output_rms_signed_gat": 4.189886021777056e-05,
+          "relative_gradient_l2": 0.001006469869513818,
+          "relative_objective": 1.6143395713541508e-06,
+          "speedup": 3.531196392169556
+        }
+      ]
+    },
+    "paired-256": {
+      "step": 151,
+      "rows": [
+        {
+          "warmed_seconds": [
+            0.40983640507329255,
+            0.40534248400945216,
+            0.4041437261039391
+          ],
+          "first_seconds": 1.5467544789426029,
+          "loss": 0.8760608434677124,
+          "peak_gb": 2.51162368,
+          "forward_examples": 4
+        },
+        {
+          "warmed_seconds": [
+            0.41296793904621154,
+            0.41353443695697933,
+            0.41130039596464485
+          ],
+          "first_seconds": 32.53931369900238,
+          "loss": 0.8760614395141602,
+          "peak_gb": 4.665507328,
+          "forward_examples": 8,
+          "output_rms_signed_gat": 3.120997644145973e-05,
+          "relative_gradient_l2": 0.0004920233310500481,
+          "relative_objective": 6.803710634883942e-07,
+          "speedup": 0.9815349950546498
+        }
+      ]
+    },
+    "photo-320": {
+      "step": 152,
+      "rows": [
+        {
+          "warmed_seconds": [
+            0.8136376210022718,
+            0.801205844967626,
+            0.8253546729683876
+          ],
+          "first_seconds": 1.6813702360959724,
+          "loss": 0.9701449275016785,
+          "peak_gb": 4.028831744,
+          "forward_examples": 4
+        },
+        {
+          "warmed_seconds": [
+            0.8431776709621772,
+            0.8789102709852159,
+            0.8377173769986257
+          ],
+          "first_seconds": 38.30267195298802,
+          "loss": 0.9701443910598755,
+          "peak_gb": 7.681554944,
+          "forward_examples": 8,
+          "output_rms_signed_gat": 3.85691128030885e-05,
+          "relative_gradient_l2": 0.0007361987111386542,
+          "relative_objective": 5.529501704293338e-07,
+          "speedup": 0.9649658061672858
+        }
+      ]
+    }
+  }
+}

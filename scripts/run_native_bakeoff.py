@@ -6,6 +6,7 @@ import json
 import os
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -509,31 +510,30 @@ def review(name, step, ck):
                 review_fences(pair, step, PREVIEWS / f"ochanomizu-{label}-{step:06d}")
 
 
-def main():
-    ROOT.mkdir(exist_ok=True, parents=True)
-    lock = (ROOT / "queue.lock").open("a")
-    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    with (ROOT / "training.lock").open("a") as gpu:
-        fcntl.flock(gpu, fcntl.LOCK_EX)
-    checked = set()
-    failures = []
+def review_checkpoint(name, step):
+    ck = verified_endpoint(name, step)
+    if ck is None:
+        raise ValueError(f"Missing prior EMA {name} at {step}")
+    for attempt in range(2):
+        try:
+            review(name, step, ck)
+            return
+        except subprocess.CalledProcessError:
+            if attempt == 1:
+                raise
+
+
+def train_all(enqueue):
+    queued = set()
     while True:
         states = {name: progress(name) for name in RUNS}
         for name, state in states.items():
             for step in CHECKS:
                 if step > state["step"]:
                     break
-                if (name, step) in checked:
-                    continue
-                ck = verified_endpoint(name, step)
-                if ck is None:
-                    raise RuntimeError(f"Missing prior EMA {name} at {step}")
-                try:
-                    review(name, step, ck)
-                except (ValueError, subprocess.CalledProcessError) as err:
-                    failures.append((name, step, str(err)))
-                    publish(ROOT / "pending-reviews.json", failures)
-                checked.add((name, step))
+                if (name, step) not in queued:
+                    enqueue(name, step)
+                    queued.add((name, step))
         eligible = []
         for name, (family, share, limit, options) in RUNS.items():
             if states[name]["step"] >= limit:
@@ -568,6 +568,29 @@ def main():
         )
         if progress(name)["step"] <= previous:
             raise RuntimeError(f"{name} optimizer did not advance")
+
+
+def main():
+    ROOT.mkdir(exist_ok=True, parents=True)
+    lock = (ROOT / "queue.lock").open("a")
+    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    with (ROOT / "training.lock").open("a") as gpu:
+        fcntl.flock(gpu, fcntl.LOCK_EX)
+    # Reviews and optimizer slices share the same GPU lock. A full-panel review
+    # releases it between measurements, and CPU-only report generation can overlap training.
+    failures = []
+
+    with ThreadPoolExecutor(max_workers=1) as worker:
+
+        def enqueue(name, step):
+            def record_failure(future):
+                if error := future.exception():
+                    failures.append((name, step, repr(error)))
+                    publish(ROOT / "pending-reviews.json", failures)
+
+            worker.submit(review_checkpoint, name, step).add_done_callback(record_failure)
+
+        train_all(enqueue)
     if failures:
         raise RuntimeError(f"Review(s) need attention: {failures}")
 
