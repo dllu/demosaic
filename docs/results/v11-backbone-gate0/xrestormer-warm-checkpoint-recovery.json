@@ -1,0 +1,66 @@
+{
+  "original_observation": {
+    "recorded_utc": "2026-12-07T02:00:45.162296+00:00",
+    "run": "xrestormer-warm",
+    "attempted_step": 75,
+    "durable_step": 50,
+    "optimizer_sha256": "fbdea1720b84050e88210d3fe95e0bfb3bd0d26de259604d2d65b4bcede30aa1",
+    "partial_bytes": 4288832,
+    "no_checkpoint_write_seconds": 415.7,
+    "last_update": {
+      "step": 75,
+      "examples": 2400,
+      "active_seconds": 857.7429387458833,
+      "domain": "photo",
+      "patch": [
+        192,
+        192
+      ],
+      "loss": 0.809554398059845,
+      "lr": 1e-05,
+      "grad_norm": 15.654740333557129,
+      "clip": 0.6387841501634005,
+      "max_gb": 33.434381824,
+      "forward_batch": 4,
+      "group_lr": {
+        "trunk": 1e-05,
+        "adapter": 0.000394375,
+        "rgb": 0.0009831249999999998
+      }
+    },
+    "process": 3967961,
+    "signal": "SIGTERM followed by SIGKILL only if the same save remains stalled",
+    "device": "NVIDIA GB10",
+    "gpu_utilization_percent_at_inspection": 1,
+    "kernel_at_slice_start": "NV_ERR_NO_MEMORY in _memdescAllocInternal, 17:49:13 PST. No CUDA exception was delivered to the Python trainer.",
+    "result": "Stopped stalled save. Complete step-50 optimizer preserved for deterministic replay."
+  },
+  "incident_receipt_sha256": "c0022bd11d12097b1fe76f586cec4b2bffda2e96abca927577e8dea5d7590f83",
+  "stalled_partial_sha256": "eba6b2e1ef2392a650580a92975193988be518217af28c93245ecfb188268431",
+  "previous_durable_step": 50,
+  "recovered_durable_step": 77,
+  "recovered_optimizer_bytes": 417746156,
+  "recovered_optimizer_sha256": "594118b326090469a48169f1c558318e8d2dba018921e35a750a58e50cfd6d98",
+  "optimizer_parameter_states": 629,
+  "ema_tensors": 629,
+  "recipe_sha256": "4965316626835567eeb6f963fe7d759908e44343ebd162bacc954040de2edbc0",
+  "scheduling": {
+    "run": "xrestormer-warm",
+    "partial_bytes": 4288832,
+    "idle_seconds": 415.7,
+    "wall_seconds": 720.1935186386108,
+    "resume_step": 50,
+    "recorded_utc": "2026-12-07T02:01:00.766692+00:00",
+    "evidence": ".cache/unified-v11/checkpoint-incidents/xrestormer-warm-75/receipt.json"
+  },
+  "replay": {
+    "first": 51,
+    "last": 75,
+    "same_step_examples_patch_domain_rates_forward_batch": true,
+    "absolute_loss_difference_mean": 0.002127300500869751,
+    "absolute_loss_difference_max": 0.01237344741821289,
+    "first_distinct_logged_loss": 54,
+    "maximum_absolute_difference_unclipped_grad_norm": 429.3922653198242
+  },
+  "policy": "After five minutes without writes to a new open temporary optimizer and with a preceding complete optimizer, interrupt the writer. Recheck progress during a 15-second grace period before escalation. Charge interrupted wall time to this learner for fair scheduling."
+}

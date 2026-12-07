@@ -6,6 +6,8 @@ import json
 import os
 import subprocess
 import sys
+import time
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
@@ -16,22 +18,75 @@ from bind_native_backbone_endpoint import bind, copy_verified, publish
 from demosaic.unified_backbone import DONORS
 
 
+def wait_for_optimizer(process, directory, started, *, timeout=300, poll=15, grace=15):
+    """Give an interrupted atomic save time to finish, then retain the last complete optimizer."""
+    partial = directory / "resume.pt.tmp"
+    while True:
+        try:
+            code = process.wait(timeout=poll)
+        except subprocess.TimeoutExpired:
+            try:
+                info = partial.stat()
+            except FileNotFoundError:
+                continue
+            idle = time.time() - info.st_mtime
+            if info.st_mtime < started or idle < timeout or not (directory / "resume.pt").is_file():
+                continue
+            # A learner can wait on another learner's GPU lock during startup.
+            # Only interrupt a writer holding this particular file descriptor.
+            fds = Path(f"/proc/{process.pid}/fd")
+            if not any(fd.resolve(strict=False) == partial.resolve() for fd in fds.glob("*")):
+                continue
+            process.terminate()
+            try:
+                code = process.wait(timeout=grace)
+            except subprocess.TimeoutExpired:
+                try:
+                    now = partial.stat()
+                except FileNotFoundError:
+                    continue
+                if not os.path.samestat(info, now) or (now.st_mtime_ns, now.st_size) != (
+                    info.st_mtime_ns,
+                    info.st_size,
+                ):
+                    continue
+                process.kill()
+                code = process.wait()
+            if code:
+                try:
+                    partial.rename(directory / f"stalled-{info.st_mtime_ns}.pt.partial")
+                except FileNotFoundError:
+                    pass
+                return {
+                    "run": directory.name,
+                    "partial_bytes": info.st_size,
+                    "idle_seconds": idle,
+                    "wall_seconds": time.time() - started,
+                }
+        if code:
+            raise subprocess.CalledProcessError(code, process.args)
+        return None
+
+
 def run(argv, log, *, gpu_required=True, extra_pythonpath=None):
     with log.open("a", buffering=1) as stream, (ROOT / "training.lock").open("a") as gpu:
         if gpu_required and argv[0] != "scripts/train_native_backbone.py":
             fcntl.flock(gpu, fcntl.LOCK_EX)
         print(datetime.now(UTC).isoformat(), argv, file=stream)
-        subprocess.run(
-            [sys.executable, "-u", *map(str, argv)],
-            check=True,
-            env={
-                **os.environ,
-                "PYTHONPATH": "src:scripts"
-                + (os.pathsep + str(extra_pythonpath) if extra_pythonpath else ""),
-            },
-            stdout=stream,
-            stderr=subprocess.STDOUT,
-        )
+        command = [sys.executable, "-u", *map(str, argv)]
+        env = {
+            **os.environ,
+            "PYTHONPATH": "src:scripts"
+            + (os.pathsep + str(extra_pythonpath) if extra_pythonpath else ""),
+        }
+        if argv[0] == "scripts/train_native_backbone.py":
+            directory = ROOT / argv[argv.index("--run-name") + 1]
+            started = time.time()
+            with subprocess.Popen(
+                command, env=env, stdout=stream, stderr=subprocess.STDOUT
+            ) as child:
+                return wait_for_optimizer(child, directory, started)
+        subprocess.run(command, check=True, env=env, stdout=stream, stderr=subprocess.STDOUT)
 
 
 def verified_endpoint(family, step):
@@ -539,6 +594,11 @@ def review_checkpoint(name, step):
 
 def train_all(enqueue):
     queued = set()
+    stalls = ROOT / "checkpoint-stalls.jsonl"
+    lost_seconds = Counter()
+    if stalls.exists():
+        for item in map(json.loads, stalls.read_text().splitlines()):
+            lost_seconds[item["run"]] += item["wall_seconds"]
     while True:
         states = {name: progress(name) for name in RUNS}
         for name, state in states.items():
@@ -560,13 +620,15 @@ def train_all(enqueue):
             if any(states[n]["step"] < data[2] for n, data in RUNS.items()):
                 raise RuntimeError("A warm-start calibration is missing")
             break
-        name = min(eligible, key=lambda n: states[n]["active_seconds"] / RUNS[n][1])
+        name = min(
+            eligible, key=lambda n: (states[n]["active_seconds"] + lost_seconds[n]) / RUNS[n][1]
+        )
         family, _share, limit, options = RUNS[name]
         previous = states[name]["step"]
         until = next(s for s in CHECKS if s > previous)
         quantum = slice_updates(name, family, until - previous)
         print(datetime.now(UTC).isoformat(), name, previous, until, "slice", quantum, flush=True)
-        run(
+        stalled = run(
             [
                 "scripts/train_native_backbone.py",
                 family,
@@ -580,6 +642,15 @@ def train_all(enqueue):
             ],
             ROOT / f"train-{name}.log",
         )
+        if stalled:
+            stalled.update(
+                recorded_utc=datetime.now(UTC).isoformat(), resume_step=progress(name)["step"]
+            )
+            with stalls.open("a") as log:
+                log.write(json.dumps(stalled) + "\n")
+            lost_seconds[name] += stalled["wall_seconds"]
+            print("Interrupted checkpoint write", stalled, flush=True)
+            continue
         if progress(name)["step"] <= previous:
             raise RuntimeError(f"{name} optimizer did not advance")
 

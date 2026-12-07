@@ -1,5 +1,8 @@
 import json
 import os
+import subprocess
+import sys
+import time
 from hashlib import sha256
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -8,6 +11,7 @@ import pytest
 import torch
 from backbone_training_data import VerifiedPhotos, digest
 from bind_native_backbone_endpoint import publish
+from run_native_bakeoff import wait_for_optimizer
 from torch import nn
 
 from demosaic.backbones.native_warm import configure
@@ -27,6 +31,31 @@ def test_repeated_review_preserves_receipt_hash(tmp_path):
     assert path.read_bytes() == original
     publish(path, {"metadata": {"weights": "EMA", "backbone": "nafnet"}})
     assert json.loads(path.read_text())["metadata"]["backbone"] == "nafnet"
+
+
+def test_stalled_checkpoint_yields_without_losing_committed_state(tmp_path):
+    (tmp_path / "resume.pt").write_bytes(b"complete")
+    program = """
+import signal, time
+signal.signal(signal.SIGTERM, signal.SIG_IGN)
+with open('resume.pt.tmp', 'wb', buffering=0) as output:
+    output.write(b'partial')
+    time.sleep(20)
+"""
+    started = time.time()
+    with subprocess.Popen([sys.executable, "-c", program], cwd=tmp_path) as process:
+        result = wait_for_optimizer(process, tmp_path, started, timeout=0.15, poll=0.04, grace=0.05)
+    assert result["partial_bytes"] == 7
+    assert (tmp_path / "resume.pt").read_bytes() == b"complete"
+    assert next(tmp_path.glob("stalled-*.pt.partial")).read_bytes() == b"partial"
+
+
+def test_old_partial_checkpoint_does_not_interrupt_a_new_learner(tmp_path):
+    (tmp_path / "resume.pt").touch()
+    (tmp_path / "resume.pt.tmp").touch()
+    started = time.time()
+    with subprocess.Popen([sys.executable, "-c", "import time; time.sleep(0.15)"]) as process:
+        assert wait_for_optimizer(process, tmp_path, started, timeout=0.05, poll=0.02) is None
 
 
 def test_photo_digest_reuse_across_resumes_and_same_size_edits(tmp_path):
