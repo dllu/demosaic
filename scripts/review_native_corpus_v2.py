@@ -21,6 +21,13 @@ from demosaic.io import orient
 
 
 def gathered():
+    plan = json.loads((OUT / "selection.json").read_text())
+    for folder, selection in (
+        (OUT / "outcomes", plan["approved"] + plan["new"]),
+        (OUT / "owner", json.loads((OUT / "owner/selection.json").read_text())),
+    ):
+        if any(not (folder / (r["id"] + ".json")).is_file() for r in selection):
+            raise ValueError("RAW acquisition and decoding must finish before visual selection")
     records = []
     for path in sorted([*(OUT / "outcomes").glob("*.json"), *(OUT / "owner").glob("*.json")]):
         if path.name == "selection.json":
@@ -81,15 +88,21 @@ def inspect(destination):
             F.normalize(model(pixel_values=(batch - mean) / std).pooler_output.float(), dim=1)
         )
     matrix = torch.cat(vecs)
+    if matrix.shape != (len(all_rows), 768) or not torch.isfinite(matrix).all():
+        raise ValueError("Invalid native content embeddings")
     similarities = matrix @ matrix.T
     similarities.fill_diagonal_(-2)
     new_scores, new_indices = similarities.max(1)
-    scores, indices = (matrix @ bank.T).max(1)
+    retrieval = matrix @ bank.T
+    scores, indices = retrieval.max(1)
+    held_indices = [i for i, a in enumerate(anchors) if a["pool"] != "native150"]
+    held_scores, held_pos = retrieval[:, held_indices].max(1)
     entries = []
     warnings = Path("/mnt/external/corpus-v2/native-production.log").read_text()
     for i, r in enumerate(all_rows):
         src = r["source"]
         nearest = anchors[int(indices[i])]
+        held = anchors[held_indices[int(held_pos[i])]]
         entry = {
             "id": src["id"],
             "camera": r["camera"],
@@ -102,6 +115,11 @@ def inspect(destination):
             "nearest_pool": nearest["pool"],
             "cosine": float(scores[i]),
             "nearest_cache": nearest["cache"],
+            "held_id": held["id"],
+            "held_pool": held["pool"],
+            "held_cosine": float(held_scores[i]),
+            "held_cache": held["cache"],
+            "held_cache_sha256": held["cache_sha256"],
             "native_neighbour": all_rows[int(new_indices[i])]["source"]["id"],
             "native_cosine": float(new_scores[i]),
             "preview": r["preview"],
@@ -125,10 +143,50 @@ def inspect(destination):
             draw.text((x + 2, y + 134), e["camera"][:26], fill="white")
             draw.text(
                 (x + 2, y + 147),
-                f"bank {e['cosine']:.2f}  group {e['native_cosine']:.2f}",
+                f"held {e['held_cosine']:.2f}  group {e['native_cosine']:.2f}",
                 fill="white",
             )
         board.save(destination / f"sheet-{j // 24 + 1:02d}.jpg", quality=94)
+    high = [
+        (i, e)
+        for i, e in enumerate(entries)
+        if e["held_cosine"] >= 0.86 or e["native_cosine"] >= 0.92
+    ]
+    by_id = {e["id"]: e for e in entries}
+    for j in range(0, len(high), 10):
+        board = Image.new("RGB", (6 * 145, 5 * 143), (36, 36, 36))
+        draw = ImageDraw.Draw(board)
+        for n, (idx, e) in enumerate(high[j : j + 10]):
+            x, y = (n % 2) * 435, (n // 2) * 143
+            other = by_id[e["native_neighbour"]]
+            if sha(e["held_cache"]) != e["held_cache_sha256"]:
+                raise ValueError("Held-out preview source changed")
+            a = np.load(e["held_cache"], mmap_mode="r")
+            h, w = a.shape[:2]
+            scale = max(h / 110, w / 142, 1)
+            channels = [
+                np.asarray(
+                    Image.fromarray(a[..., k].astype(np.float32) / 65535).resize(
+                        (max(1, round(w / scale)), max(1, round(h / scale))), Image.Resampling.BOX
+                    )
+                )
+                for k in range(3)
+            ]
+            img = Image.fromarray(
+                np.rint(linear_to_srgb(np.stack(channels, axis=-1)).clip(0, 1) * 255).astype(
+                    np.uint8
+                )
+            )
+            with Image.open(e["preview"]) as sample, Image.open(other["preview"]) as neighbour:
+                for k, im in enumerate((sample, img, neighbour)):
+                    im.thumbnail((142, 110))
+                    board.paste(im, (x + 145 * k, y))
+            draw.text(
+                (x, y + 111),
+                f"{idx:03d} {e['id'][:8]}   held {e['held_cosine']:.2f}   native {e['native_cosine']:.2f}",
+                fill="white",
+            )
+        board.save(destination / f"neighbours-{j // 10 + 1:02d}.jpg", quality=94)
     put(destination / "index.json", entries)
     put(
         destination / "receipt.json",
@@ -137,6 +195,8 @@ def inspect(destination):
             "model_hash": BACKBONE,
             "bank_sha256": BANK_SHA,
             "source_count": len(entries),
+            "nearest_neighbour_triples": len(high),
+            "subjects_sha256": {p.name: sha(p) for p in sorted(destination.glob("*.jpg"))},
             "review_code_sha256": sha(__file__),
         },
     )
@@ -163,6 +223,8 @@ def publish(review, decisions):
             continue
         if entry["decoder_warning"] or sha(entry["outcome"]) != entry["outcome_sha256"]:
             raise ValueError("Invalid native source")
+        if entry["held_cosine"] >= 0.94:
+            raise ValueError("High similarity to held-out content")
         r = json.loads(Path(entry["outcome"]).read_text())
         if sha(r["cache"]) != r["cache_sha256"]:
             raise ValueError("Native source cache changed")
