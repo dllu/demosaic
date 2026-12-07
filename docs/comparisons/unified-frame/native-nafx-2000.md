@@ -26,6 +26,8 @@ The repeat-SNR gap widens from 1.03 dB at low gain to 7.52 dB at high gain. Qual
 
 On 96 uniform or sloping synthetic surfaces, high-pass residuals average 154.0 DN16 in green and 128.8 DN16 in chroma for NAF-X. Quality measures 3.91 and 3.75 DN16. The native residual crops show coarse grain on the second and third surfaces even where their target has a smooth gradient or constant color. The boundary and wire-crossing leakage tests are queued. [Native flat-field residuals](../../results/native-nafx-warm-002000/flat-nulls.png) · [Two independent noise draws per surface](../../results/native-nafx-warm-002000/flat-nulls.json)
 
+The real-sky test adds a periodic signal to one side of the RAW and keeps all photosites on the other side identical. Across six orientations and phases per scene, changes 6–12 pixels into untouched sky average 1.40 DN16 on the platform and 0.23 DN16 at IFC for NAF-X. Circular-pupil gives 36.80 and 4.97 DN16. Inside the patterned area, NAF-X also has a weaker response, 108.28 and 26.91 DN16 versus 211.53 and 50.01 DN16. Both baseline replays matched their saved crops exactly. The early hybrid transfers less neighboring texture in these two scenes, even as it leaves more ordinary noise on flat surfaces. [Native sky perturbations and distance bands](../../results/native-nafx-warm-002000/real-sky-transfer.json)
+
 ## Development photos and camera crops
 
 | Subset, PSNR in dB | Warm NAF-X 500 | Warm NAF-X 2,000 | Circular-pupil |
