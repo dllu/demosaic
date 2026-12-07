@@ -1,0 +1,68 @@
+{
+  "inputs": {
+    "nafx-000500-optical/optical.json": "b8380387b92542506e95faffbdd415d550de8734b54188f214ef2057efa5b23b",
+    "nafx-warm-000500-optical/optical.json": "81733aca57e1902c81b8fd2b32f46dc64835724f14ddd49a48f73d86026f9c6c"
+  },
+  "metric": "Per-source camera-linear PSNR, calibrated displacement, default optical target",
+  "method": "Paired mean differences, 20000 bootstrap resamples with replacement across sources, NumPy default_rng(39615), reset for each interval.",
+  "groups": {
+    "photo": {
+      "original": {
+        "units": 128,
+        "wins": 55,
+        "delta_db": 0.1505586802959442,
+        "paired_95pct_db": [
+          -0.09996531791985035,
+          0.3958454083651303
+        ]
+      },
+      "Quality + geometric": {
+        "units": 128,
+        "wins": 52,
+        "delta_db": 0.7194299101829529,
+        "paired_95pct_db": [
+          -0.27411385662853716,
+          1.7664862565696218
+        ]
+      },
+      "zero field": {
+        "units": 128,
+        "wins": 102,
+        "delta_db": 1.2107962742447853,
+        "paired_95pct_db": [
+          0.9385581178590655,
+          1.5205711947754026
+        ]
+      }
+    },
+    "procedural": {
+      "original": {
+        "units": 48,
+        "wins": 28,
+        "delta_db": 0.5197307666142782,
+        "paired_95pct_db": [
+          -0.6276584247748057,
+          1.5963534603516256
+        ]
+      },
+      "Quality + geometric": {
+        "units": 48,
+        "wins": 8,
+        "delta_db": -10.865082750717798,
+        "paired_95pct_db": [
+          -15.070781724900007,
+          -6.590959928929832
+        ]
+      },
+      "zero field": {
+        "units": 48,
+        "wins": 38,
+        "delta_db": 0.5156226952870687,
+        "paired_95pct_db": [
+          0.32451937297979994,
+          0.753056782484054
+        ]
+      }
+    }
+  }
+}

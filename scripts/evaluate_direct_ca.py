@@ -246,12 +246,15 @@ def ca_panel(model, binding, out, *, spectral=False, unified=False):
             for name, mm in rr[0][key].items()
         }
 
+    initialization = (
+        "DRUNet teacher transfer and fitted sensor and RGB projections" if unified
+        else "Quality backbone and new measurement path" if spectral else "random"
+    )
+    if binding.get("architecture") == "NativeSensorBackbone":
+        initialization = f"Native {binding['backbone']} with independent RGB donor weights"
     report = {
         "checkpoint": binding,
-        "initialization": (
-            "DRUNet teacher transfer and fitted sensor and RGB projections" if unified
-            else "Quality backbone and new measurement path" if spectral else "random"
-        ),
+        "initialization": initialization,
         "quality_control_sha256": MODES["quality"].sha256,
         "manifest_sha256": cfg["manifest_sha256"],
         "matched32": means(rows),
@@ -329,7 +332,8 @@ def main():
         if state["step"] != args.step:
             parser.error("Requested step differs from the unified checkpoint")
         with safe_open(args.checkpoint, framework="pt") as f:
-            weight_kind = f.metadata()["weights"]
+            metadata = f.metadata()
+            weight_kind = metadata["weights"]
     elif args.spectral:
         from demosaic.spectral_ca import build_spectral
 
@@ -338,6 +342,13 @@ def main():
     else:
         model, digest = load_direct(args.checkpoint, "cuda")
     binding = {"sha256": digest, "step": args.step, "weights": weight_kind}
+    if args.unified and metadata["architecture"] == "NativeSensorBackbone":
+        binding.update(
+            architecture=metadata["architecture"],
+            backbone=metadata["backbone"],
+            donor_sha256=metadata["donor"],
+            recipe_sha256=metadata.get("recipe"),
+        )
     with torch.inference_mode(), ieee_fp32():
         if args.panel == "primary":
             start = time.monotonic()
