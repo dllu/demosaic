@@ -1,0 +1,276 @@
+{
+  "script_sha256": "4c1a5a2ce21c0362eb59c64c05d445eeb3c47cb783c3da3a312081a7178f5421",
+  "scope": "CPU float64 sums over all trainable weights and biases in each parameter group. The same grouping is applied to the original single-rate controls.",
+  "checkpoints": {
+    "nafx-000500": {
+      "checkpoint_sha256": "34bd5e110ecd50c22fe2be7377be5691476d4fd17439469cd24ca0ee588d786f",
+      "recipe_sha256": "167f213a89799b99b8566f8664f51e9848546417c8b69355f35528ce8315a605",
+      "step": 500,
+      "donor_sha256": "0e29639ef455cd0630af5191d1c11fc571ab66fd21944a118a64bee1d9b67a7d",
+      "initial_rgb_sha256": null,
+      "groups": {
+        "trunk": {
+          "parameters": 19238608,
+          "initial_rms": 0.08000851837364857,
+          "ema_rms": 0.08000287687204814,
+          "change_rms": 0.0008205385952353486,
+          "change_over_initial_norm": 0.010255640423227727
+        },
+        "adapter": {
+          "parameters": 1020256,
+          "initial_rms": 0.051752171559166046,
+          "ema_rms": 0.0517791835406401,
+          "change_rms": 0.0012332040235733097,
+          "change_over_initial_norm": 0.023829029515475313
+        },
+        "rgb": {
+          "parameters": 867,
+          "initial_rms": 0.0,
+          "ema_rms": 0.0012157785857416438,
+          "change_rms": 0.0012157785857416438,
+          "change_over_initial_norm": null
+        }
+      }
+    },
+    "nafx-warm-000500": {
+      "checkpoint_sha256": "fe782e304053afa5a13fa258c854ccf499adcf3571ab87a8467ff71091eac5df",
+      "recipe_sha256": "ffba34597c1bcdffec6812b31bd5fae05fddeec982e60fd31ca1d70b7f966818",
+      "step": 500,
+      "donor_sha256": "0e29639ef455cd0630af5191d1c11fc571ab66fd21944a118a64bee1d9b67a7d",
+      "initial_rgb_sha256": "05aad024992d401065ba884cb723381c219c5e99d076266a4e2230132dacb4c3",
+      "groups": {
+        "trunk": {
+          "parameters": 19238608,
+          "initial_rms": 0.08000851837364857,
+          "ema_rms": 0.08000051321427934,
+          "change_rms": 0.0006570436725985226,
+          "change_over_initial_norm": 0.008212171478167569
+        },
+        "adapter": {
+          "parameters": 1020256,
+          "initial_rms": 0.051752171559166046,
+          "ema_rms": 0.052585796183368755,
+          "change_rms": 0.008954788911488805,
+          "change_over_initial_norm": 0.17303213839541357
+        },
+        "rgb": {
+          "parameters": 867,
+          "initial_rms": 0.0018807994421508295,
+          "ema_rms": 0.00890729939902325,
+          "change_rms": 0.00828543216493591,
+          "change_over_initial_norm": 4.4052714921378975
+        }
+      }
+    },
+    "nafnet-000500": {
+      "checkpoint_sha256": "db03e182d5e507bddab31ccc73d5ae1893c2704c591616cd9c7815e3ffdde642",
+      "recipe_sha256": "13508e8c9026b346ae5b59db15025ef92c3594066931bd40b36a8d515d0ebe9d",
+      "step": 500,
+      "donor_sha256": "cd685efaae01f7c4e9951f2deab05780079c8eb1e49ed664b72f6db04dabb445",
+      "initial_rgb_sha256": null,
+      "groups": {
+        "trunk": {
+          "parameters": 115981184,
+          "initial_rms": 0.12466783007229913,
+          "ema_rms": 0.1246678710241011,
+          "change_rms": 0.0008881351743680515,
+          "change_over_initial_norm": 0.007124012456565512
+        },
+        "adapter": {
+          "parameters": 1792,
+          "initial_rms": 0.0,
+          "ema_rms": 0.0018836573278690927,
+          "change_rms": 0.0018836573278690927,
+          "change_over_initial_norm": null
+        },
+        "rgb": {
+          "parameters": 1731,
+          "initial_rms": 0.0,
+          "ema_rms": 0.0020346419856684898,
+          "change_rms": 0.0020346419856684898,
+          "change_over_initial_norm": null
+        }
+      }
+    },
+    "nafnet-warm-000500": {
+      "checkpoint_sha256": "4d5f98448941175e6ca4981b6bfc5dd10948aef2e12c7e305c9b43064bae75a2",
+      "recipe_sha256": "3475a7b0b0e990ed039d0fe182d6de38adda77203ea8e75dff6ac29e44bcc7cc",
+      "step": 500,
+      "donor_sha256": "cd685efaae01f7c4e9951f2deab05780079c8eb1e49ed664b72f6db04dabb445",
+      "initial_rgb_sha256": "e40750ba3060985e2aeb7fe157f871c4c113179b8049af617daa2ed128bcb9d9",
+      "groups": {
+        "trunk": {
+          "parameters": 115981184,
+          "initial_rms": 0.12466783007229913,
+          "ema_rms": 0.12466596889734433,
+          "change_rms": 0.0008604297502944071,
+          "change_over_initial_norm": 0.006901778508500666
+        },
+        "adapter": {
+          "parameters": 1792,
+          "initial_rms": 0.0,
+          "ema_rms": 0.005950440746869665,
+          "change_rms": 0.005950440746869665,
+          "change_over_initial_norm": null
+        },
+        "rgb": {
+          "parameters": 1731,
+          "initial_rms": 0.0044839325035715485,
+          "ema_rms": 0.021217665429263,
+          "change_rms": 0.0185869770913695,
+          "change_over_initial_norm": 4.145240160632341
+        }
+      }
+    },
+    "nafx-two-000500": {
+      "checkpoint_sha256": "a7027b56488facd533b920fe1c55afe85eb0be3485d7e2d8ed5e5343dc4f0121",
+      "recipe_sha256": "249d4bcce9bf253623ba5fee91ca45030a93feab3a34a7bc9886d2192ba70594",
+      "step": 500,
+      "donor_sha256": "0e29639ef455cd0630af5191d1c11fc571ab66fd21944a118a64bee1d9b67a7d",
+      "initial_rgb_sha256": "05aad024992d401065ba884cb723381c219c5e99d076266a4e2230132dacb4c3",
+      "groups": {
+        "trunk": {
+          "parameters": 19238608,
+          "initial_rms": 0.08000851837364857,
+          "ema_rms": 0.08000048300678751,
+          "change_rms": 0.0006098939250858387,
+          "change_over_initial_norm": 0.007622862383697284
+        },
+        "adapter": {
+          "parameters": 1233632,
+          "initial_rms": 0.06165642810706247,
+          "ema_rms": 0.06269643645800202,
+          "change_rms": 0.00953689868063159,
+          "change_over_initial_norm": 0.15467809234864158
+        },
+        "rgb": {
+          "parameters": 867,
+          "initial_rms": 0.0018807994421508295,
+          "ema_rms": 0.008828765506508103,
+          "change_rms": 0.008231372428265228,
+          "change_over_initial_norm": 4.376528535574246
+        }
+      }
+    },
+    "nafnet-asinh-000500": {
+      "checkpoint_sha256": "1d4f92c63acd1dc55e39bee1fd33715847181fb2e811bb88ec0be4e8e39868cc",
+      "recipe_sha256": "880481fb465ca8d707fcde4bb8378aba48f53ccfb679099bf5279dd704b24fdd",
+      "step": 500,
+      "donor_sha256": "cd685efaae01f7c4e9951f2deab05780079c8eb1e49ed664b72f6db04dabb445",
+      "initial_rgb_sha256": "6869999b1d959c688fa4a9892d33a4d7e14a57af4515ee08db5bd43e656e2b89",
+      "groups": {
+        "trunk": {
+          "parameters": 115981184,
+          "initial_rms": 0.12466783007229913,
+          "ema_rms": 0.1246663975272078,
+          "change_rms": 0.000883482536814932,
+          "change_over_initial_norm": 0.00708669218275934
+        },
+        "adapter": {
+          "parameters": 1792,
+          "initial_rms": 0.0,
+          "ema_rms": 0.006783561068342522,
+          "change_rms": 0.006783561068342522,
+          "change_over_initial_norm": null
+        },
+        "rgb": {
+          "parameters": 1731,
+          "initial_rms": 0.002462290169154457,
+          "ema_rms": 0.01888740966459807,
+          "change_rms": 0.01711398789483231,
+          "change_over_initial_norm": 6.9504350499475045
+        }
+      }
+    },
+    "nafx-warm-002000": {
+      "checkpoint_sha256": "1d3bc26c74aadd8cd6d274eb53e0e691e8e2911e3880e4863e97f4569753e23c",
+      "recipe_sha256": "ffba34597c1bcdffec6812b31bd5fae05fddeec982e60fd31ca1d70b7f966818",
+      "step": 2000,
+      "donor_sha256": "0e29639ef455cd0630af5191d1c11fc571ab66fd21944a118a64bee1d9b67a7d",
+      "initial_rgb_sha256": "05aad024992d401065ba884cb723381c219c5e99d076266a4e2230132dacb4c3",
+      "groups": {
+        "trunk": {
+          "parameters": 19238608,
+          "initial_rms": 0.08000851837364857,
+          "ema_rms": 0.07998566419848419,
+          "change_rms": 0.0029957003669786268,
+          "change_over_initial_norm": 0.03744226774689636
+        },
+        "adapter": {
+          "parameters": 1020256,
+          "initial_rms": 0.051752171559166046,
+          "ema_rms": 0.05374535358220238,
+          "change_rms": 0.01569833281653454,
+          "change_over_initial_norm": 0.30333669764151455
+        },
+        "rgb": {
+          "parameters": 867,
+          "initial_rms": 0.0018807994421508295,
+          "ema_rms": 0.01619271090138811,
+          "change_rms": 0.015719375329100786,
+          "change_over_initial_norm": 8.357815818535414
+        }
+      }
+    },
+    "xrestormer-000050": {
+      "checkpoint_sha256": "a10a5a06c430356097f6425abd1d783229028683a36efd405b9b74a1c04dfd2d",
+      "recipe_sha256": "1d8c004d8e98a3f517153dd9fca3900dd88abbe4e0d74db23cfcc89261752df2",
+      "step": 50,
+      "donor_sha256": "0e29639ef455cd0630af5191d1c11fc571ab66fd21944a118a64bee1d9b67a7d",
+      "initial_rgb_sha256": null,
+      "groups": {
+        "trunk": {
+          "parameters": 26038616,
+          "initial_rms": 0.07730902879175806,
+          "ema_rms": 0.077308992626916,
+          "change_rms": 2.7541277200593015e-05,
+          "change_over_initial_norm": 0.0003562491681893849
+        },
+        "adapter": {
+          "parameters": 1344,
+          "initial_rms": 0.0,
+          "ema_rms": 2.936418524160176e-05,
+          "change_rms": 2.936418524160176e-05,
+          "change_over_initial_norm": null
+        },
+        "rgb": {
+          "parameters": 2592,
+          "initial_rms": 0.0,
+          "ema_rms": 4.965999423065514e-05,
+          "change_rms": 4.965999423065514e-05,
+          "change_over_initial_norm": null
+        }
+      }
+    },
+    "xrestormer-warm-000050": {
+      "checkpoint_sha256": "8b3473028e430ab5f94e59a668698ea5ab98753af88fe83cd61141544bcf39ff",
+      "recipe_sha256": "4965316626835567eeb6f963fe7d759908e44343ebd162bacc954040de2edbc0",
+      "step": 50,
+      "donor_sha256": "0e29639ef455cd0630af5191d1c11fc571ab66fd21944a118a64bee1d9b67a7d",
+      "initial_rgb_sha256": "14f9f6a285fa04d0f27ed276c05d6c377c6c308701bd00322c972942a6cbfe0c",
+      "groups": {
+        "trunk": {
+          "parameters": 26038616,
+          "initial_rms": 0.07730902879175806,
+          "ema_rms": 0.07730911967480014,
+          "change_rms": 2.6699832030513866e-05,
+          "change_over_initial_norm": 0.0003453649909693387
+        },
+        "adapter": {
+          "parameters": 1344,
+          "initial_rms": 0.0,
+          "ema_rms": 0.0008495819777533793,
+          "change_rms": 0.0008495819777533793,
+          "change_over_initial_norm": null
+        },
+        "rgb": {
+          "parameters": 2592,
+          "initial_rms": 0.012913058311950004,
+          "ema_rms": 0.013698132314868015,
+          "change_rms": 0.002411973761289294,
+          "change_over_initial_norm": 0.18678563226630865
+        }
+      }
+    }
+  }
+}
