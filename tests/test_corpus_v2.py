@@ -1,0 +1,119 @@
+import json
+
+import numpy as np
+import pytest
+from corpus_v2_freeze import license_agrees, probabilities, train_unique
+from corpus_v2_holdouts import Holdouts, hashes
+from corpus_v2_prepare import bands, classify
+from corpus_v2_queue import factor, priority, sha
+from corpus_v2_sampling import CorpusPhotos
+from PIL import Image
+
+
+def test_adaptive_factor_preserves_native_patch_size():
+    assert factor(9000, 6000) == 8
+    assert factor(12000, 3000) == 4
+    assert factor(6000, 4000) == 6
+    assert factor(20000, 1900) is None
+    assert priority(1, "one", 0) < priority(1, "two", 1) < priority(2, "one", 0)
+
+
+def test_area_average_is_in_linear_light():
+    pixels = np.zeros((4, 4, 3), np.uint8)
+    pixels[:2] = 255
+    target = bands(Image.fromarray(pixels), 4)
+    assert target.shape == (1, 1, 3)
+    assert np.all(target == 32768)
+
+
+def test_partially_changed_perceptual_hash_and_rotation(tmp_path):
+    thumb = np.random.default_rng(17).integers(0, 256, (32, 32, 3), dtype=np.uint8)
+    path = tmp_path / "refs.json"
+    path.write_text(
+        json.dumps(
+            {
+                "photos": [
+                    {
+                        "id": "hold",
+                        "hashes": hashes(thumb),
+                        "author": "a",
+                        "date": "",
+                        "title": "File:Scene.jpg",
+                    }
+                ]
+            }
+        )
+    )
+    assert Holdouts(path).match(np.rot90(thumb)[:, ::-1]) == ("hold", 0)
+    # Every block differs. Querying only exact blocks would miss this neighbour.
+    close = sum(1 << (16 * k) for k in range(4))
+    rows = [
+        {"id": str(x), "_out": {"hashes": [a, b]}} for x, a, b in [(1, 0, 1), (2, close, 2**64 - 1)]
+    ]
+    keep, dups = train_unique(rows)
+    assert len(keep) == 1 and dups == [("2", "1")]
+
+
+def test_author_cap_after_quality_and_cluster_weights():
+    authors = ["prolific"] * 300 + [f"a-{i}" for i in range(230)]
+    p, *_, cap = probabilities(
+        authors, np.ones(len(authors)), np.arange(len(authors)) % 8, ["Commons QI"] * len(authors)
+    )
+    assert p[:300].sum() == pytest.approx(cap)
+    assert p.sum() == pytest.approx(1)
+    assert p.min() > 0
+
+
+def test_rights_mismatch_and_iso_requires_residual_noise():
+    assert not license_agrees(
+        {"license": "CC BY 4.0", "license_url": "https://creativecommons.org/licenses/by-nc/4.0/"}
+    )
+    assert license_agrees(
+        {
+            "license": "CC BY-SA 3.0 de",
+            "license_url": "https://creativecommons.org/licenses/by-sa/3.0/de/",
+        }
+    )
+    m = {
+        "chroma_p95": 0.5,
+        "white": 0.0,
+        "black": 0.0,
+        "sharpness_p90": 0.01,
+        "noise_y": 0.0,
+        "noise_c": 0.0,
+        "binned_noise_y": 0.001,
+        "binned_noise_c": 0.001,
+        "edge_count": 0,
+    }
+    exif = {"iso": 3200, "software": "Camera"}
+    assert classify(m, exif, 0.5, True) == ([], ["high ISO"])
+    m["binned_noise_y"] = 0.012
+    assert classify(m, exif, 0.5, True)[0] == ["high ISO with residual binned noise"]
+
+
+def test_sampler_replays_and_checks_cache_integrity(tmp_path):
+    image = np.arange(16 * 16 * 3, dtype=np.uint16).reshape(16, 16, 3)
+    cache = tmp_path / "image.npy"
+    np.save(cache, image)
+    row = {
+        "id": "id",
+        "cache": cache.name,
+        "cache_sha256": sha(cache),
+        "sampling_probability": 1,
+        "shape": list(image.shape),
+        "split": "train",
+        "dtype": "uint16",
+        "color_space": "linear-sRGB",
+    }
+    manifest = tmp_path / "manifest.jsonl"
+    manifest.write_text(json.dumps(row) + "\n")
+    (tmp_path / "receipt.json").write_text(
+        json.dumps({"photos": 1, "files": {"manifest.jsonl": sha(manifest)}})
+    )
+    sampler = CorpusPhotos(tmp_path, 42)
+    _, first = sampler.patch(42, 8)
+    sampler.patch(1, 8)
+    assert np.array_equal(first, CorpusPhotos(tmp_path, 42).patch(42, 8)[1])
+    np.save(cache, image + 1)
+    with pytest.raises(ValueError, match="Changed target"):
+        sampler.patch(42, 8)

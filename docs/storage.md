@@ -1,5 +1,9 @@
 # Storage maintenance
 
+## December 7 pre-Quality evaluation cleanup
+
+The corpus-v2 build reclaimed **140.4 GiB** of allocated SSD blocks. It removed 153 historical display TIFFs (87.2 GiB) after checking their corresponding linear files. It also moved 88 distinct linear renders (50.2 GiB) and seven early checkpoint payloads (3.1 GiB) to `/mnt/dataz/scratch/demosaic-pre-quality-20261207`. All 178 old linear/weight paths resolve to independently rehashed cold copies, including the V84 initializer used by two historical recipes. Old crop boards and score receipts remain in their original locations. The SSD ledger records each removed file and its digest. [Storage receipt](results/corpus-v2-20261207/storage.json) · [Corpus build](corpus-v2.md)
+
 ## December 4 external checkpoint retirement
 
 The external project occupied **2.720 TiB** before pruning. Retiring **466.5 GiB**

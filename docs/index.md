@@ -20,7 +20,7 @@
 | Inspect known targets, other cameras or timings | [Fast benchmark](native-corpus-budget.md) · [Quality benchmark](full-corpus-long100k.md) · [PSNR history](performance-history.md) |
 | Inspect the full platform or cab-fence reviews | [Platform, foliage, sky and chain link](gfx-qualitative.md) · [Cab fence and camera JPEGs](gfx-green-mesh.md) |
 | Trace a Wikimedia photograph to its creator and license | [Image credits](credits/README.md) |
-| Understand the model or reproduce the training data | [Overview diagrams](../README.md#how-it-works) · [Data preparation and sampling](training-pipeline.md) |
+| Understand the model or reproduce the training data | [Overview diagrams](../README.md#how-it-works) · [Data preparation and sampling](training-pipeline.md) · [Corpus-v2 build](corpus-v2.md) |
 | Export a linear DNG for darktable | [DNG export](dng-export.md) |
 | Reproduce research | [Research checkout](../research/README.md) · [Experiment status](experiments.md) · [Full report index](research-index.md) |
 | Find archived experiment artifacts or place a new run on the external SSD | [Workstation storage layout](storage.md) |
