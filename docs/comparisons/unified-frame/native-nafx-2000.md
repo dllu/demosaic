@@ -12,7 +12,9 @@ Warm NAF-X improves on its 500-update checkpoint across all five development gro
 
 Quality leads on all 427 independent photo averages, by 5.447 dB (paired 95% interval 5.320 to 5.574 dB), and on every measured camera scene. Across the five ordinary noisy conditions NAF-X scores 32.402 dB, a 5.043 dB deficit. Its highlight and ADC-only scores are 29.244 and 31.348 dB. All three panels use the same frozen observations, one exposure and CUDA IEEE FP32. These scores belong to the 2,000-update EMA. [Canonical measurements](../../results/native-nafx-warm-002000/primary.json) · [Paired source and condition differences](../../results/native-nafx-warm-002000/paired-primary.json) · [PSNR history](../../performance-history.md)
 
-The 512-photo SNR, PixelShift, flat-field and leakage checks for this checkpoint are queued. The last model in this comparison with those completed measurements is [circular-pupil](shared-decoder.md).
+On held-out Sony four-exposure targets, the hybrid reaches 38.00, 37.83, 36.94 and 34.57 dB rendered sRGB under the four noise profiles. Quality scores 42.07, 42.26, 41.07 and 39.22 dB. These targets can contain residual sensor noise and motion. [320 paired PixelShift observations](../../results/native-nafx-warm-002000/pixelshift.json) · [Quality on the same observations](../../results/unified-native-sensor-v10/pixelshift-quality.json)
+
+The 512-photo SNR, flat-field and leakage checks for this checkpoint are queued. The last model in this comparison with those completed measurements is [circular-pupil](shared-decoder.md).
 
 ## Development photos and camera crops
 

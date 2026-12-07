@@ -13,6 +13,10 @@ from safetensors import safe_open
 
 
 def publish(path, data):
+    # Independent reviews can read safetensors metadata in a different key order.
+    # Preserve the original published bytes that the performance registry hashes.
+    if path.is_file() and json.loads(path.read_text()) == data:
+        return
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n")
     tmp.replace(path)
@@ -42,7 +46,7 @@ def bind(checkpoint, directory, experiment, *, update_budget=None):
     if not step <= budget <= recipe["steps"]:
         raise ValueError("Training budget is inconsistent with the checkpoint and LR schedule")
     with safe_open(checkpoint, framework="pt") as f:
-        metadata = f.metadata()
+        metadata = dict(sorted(f.metadata().items()))
     if (
         sha != snapshot["sha256"]
         or digest(recipe_path) != snapshot["recipe"]

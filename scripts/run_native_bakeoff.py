@@ -81,6 +81,7 @@ def evaluate_panel(family, step, ck):
                 DONORS[json.loads((ck.parent / "recipe.json").read_text())["family"]],
             ],
             log,
+            gpu_required=False,
         )
     if not (out / "pixelshift.json").is_file():
         run(
@@ -102,8 +103,6 @@ def evaluate_panel(family, step, ck):
                 ".cache/spectral-boundary-v1/confirm-snr.npz",
                 ck,
                 out / "confirm-snr.json",
-                "--quality-reference",
-                "docs/results/spectral-ca-boundary-v1/confirm-snr.json",
                 "--target-domains",
                 out / "target-domains.json",
             ],

@@ -7,6 +7,7 @@ from unittest.mock import patch
 import pytest
 import torch
 from backbone_training_data import VerifiedPhotos, digest
+from bind_native_backbone_endpoint import publish
 from torch import nn
 
 from demosaic.backbones.native_warm import configure
@@ -16,6 +17,16 @@ from demosaic.cfa import malvar, mosaic
 from demosaic.naf_engine import load_native_patch_engines, native_trunk_sources
 from demosaic.unified_backbone import DONORS, NativeSensorBackbone
 from demosaic.unified_gat import signed_gat
+
+
+def test_repeated_review_preserves_receipt_hash(tmp_path):
+    path = tmp_path / "checkpoint.json"
+    publish(path, {"metadata": {"weights": "EMA", "backbone": "nafx"}})
+    original = path.read_bytes()
+    publish(path, {"metadata": {"backbone": "nafx", "weights": "EMA"}})
+    assert path.read_bytes() == original
+    publish(path, {"metadata": {"weights": "EMA", "backbone": "nafnet"}})
+    assert json.loads(path.read_text())["metadata"]["backbone"] == "nafnet"
 
 
 def test_photo_digest_reuse_across_resumes_and_same_size_edits(tmp_path):
