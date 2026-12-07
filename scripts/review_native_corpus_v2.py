@@ -58,6 +58,31 @@ def tensor(row):
     return linear_to_srgb(rgb.clamp(0, 1)).permute(2, 0, 1)
 
 
+def native_patches(row):
+    m = row["metadata"]
+    a = orient(np.load(row["cache"], mmap_mode="r"), m["flip"])
+    h, w = a.shape[:2]
+    width, height = 84, 100
+    wb = np.asarray(m["white_balance"], dtype=np.float32)
+    matrix = np.asarray(m["camera_to_srgb"], dtype=np.float32)
+    patches = []
+    for y in np.linspace(0, h - height, 5, dtype=int):
+        for x in np.linspace(0, w - width, 5, dtype=int):
+            display = linear_to_srgb(
+                ((a[y : y + height, x : x + width] * wb) @ matrix.T).clip(0, 1)
+            )
+            luma = display @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+            gradient = float(
+                np.abs(np.diff(luma, axis=0)).mean() + np.abs(np.diff(luma, axis=1)).mean()
+            )
+            clipped = float(np.mean((luma <= 0.015) | (luma >= 0.985)))
+            pixels = Image.fromarray(np.rint(display * 255).astype(np.uint8))
+            patches.append((gradient, clipped, [int(x), int(y), width, height], pixels))
+    usable = [p for p in patches if p[1] < 0.15] or patches
+    flat, detail = min(usable, key=lambda p: p[0]), max(usable, key=lambda p: p[0])
+    return [flat[2], detail[2]], [flat[3], detail[3]]
+
+
 @torch.inference_mode()
 def inspect(destination):
     if destination.exists():
@@ -146,6 +171,8 @@ def render_review(destination):
     for j in range(0, len(entries), 24):
         board = Image.new("RGB", (6 * 172, 4 * 164), (36, 36, 36))
         draw = ImageDraw.Draw(board)
+        crops = Image.new("RGB", (6 * 172, 4 * 123), (36, 36, 36))
+        caption = ImageDraw.Draw(crops)
         for i, e in enumerate(entries[j : j + 24]):
             with Image.open(e["preview"]) as im:
                 im.thumbnail((170, 118))
@@ -159,7 +186,13 @@ def render_review(destination):
                 f"held {e['held_cosine']:.2f}  group {e['native_cosine']:.2f}",
                 fill="white",
             )
+            e["binned_rois_flat_detail"], tiles = native_patches(all_rows[j + i])
+            cx, cy = (i % 6) * 172, (i // 6) * 123
+            for k, tile in enumerate(tiles):
+                crops.paste(tile, (cx + k * 84, cy))
+            caption.text((cx + 2, cy + 101), f"{j + i:03d} {e['id'][:8]}", fill="white")
         board.save(destination / f"sheet-{j // 24 + 1:02d}.jpg", quality=94)
+        crops.save(destination / f"native-crops-{j // 24 + 1:02d}.png")
     high = [
         (i, e)
         for i, e in enumerate(entries)
@@ -209,7 +242,12 @@ def render_review(destination):
             "bank_sha256": BANK_SHA,
             "source_count": len(entries),
             "nearest_neighbour_triples": len(high),
-            "subjects_sha256": {p.name: sha(p) for p in sorted(destination.glob("*.jpg"))},
+            "native_crop_policy": "Paired 84x100 unscaled binned patches, flat/detail, drawn from a 5x5 grid in display orientation, matched camera WB/matrix and 0 EV sRGB.",
+            "subjects_sha256": {
+                p.name: sha(p)
+                for p in sorted(destination.iterdir())
+                if p.suffix in (".jpg", ".png")
+            },
             "review_code_sha256": sha(__file__),
         },
     )

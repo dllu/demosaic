@@ -3,6 +3,7 @@
 import argparse
 import collections
 import csv
+import gzip
 import hashlib
 import json
 import subprocess
@@ -115,13 +116,16 @@ def publish(db, review):
         "patch_size": 320,
         "verified_draws": examples,
     }
-    tmp = ROOT / ".completion.json.tmp"
-    tmp.write_text(json.dumps(receipt, indent=2, allow_nan=False) + "\n")
-    tmp.replace(ROOT / "completion.json")
+    measurements = ROOT / "source-checks.jsonl.gz"
+    tmp = ROOT / ".source-checks.tmp"
+    with (
+        tmp.open("wb") as f,
+        gzip.GzipFile(filename="", fileobj=f, mode="wb", compresslevel=3, mtime=0) as stream,
+    ):
+        distribution = describe(directory, db, evidence=stream)
+    tmp.replace(measurements)
     tmp = ROOT / ".distribution.json.tmp"
-    tmp.write_text(
-        json.dumps(describe(directory, db), indent=2, ensure_ascii=False, allow_nan=False) + "\n"
-    )
+    tmp.write_text(json.dumps(distribution, indent=2, ensure_ascii=False, allow_nan=False) + "\n")
     tmp.replace(ROOT / "distribution.json")
     for name in ("manifest.jsonl", "attribution.csv", "receipt.json"):
         link = ROOT / name
@@ -129,6 +133,10 @@ def publish(db, review):
         if link.is_symlink() and link.readlink() == target:
             continue
         link.symlink_to(target)
+    receipt["audit_files"] = {p.name: sha(p) for p in (measurements, ROOT / "distribution.json")}
+    tmp = ROOT / ".completion.json.tmp"
+    tmp.write_text(json.dumps(receipt, indent=2, allow_nan=False) + "\n")
+    tmp.replace(ROOT / "completion.json")
 
 
 def finish(watch, review):

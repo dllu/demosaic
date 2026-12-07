@@ -18,7 +18,7 @@ The 250-source pilot revealed usable night scenes among the ISO-only rejects. In
 
 Of 50 technically accepted images in that stratified review, five were paintings, a stamp reproduction or night-vision imagery. The additional live Commons check caught all five and a Tokyo photograph with a pending license review. For every candidate that passes the pixel screen, the publication step checks current file identity, rights, attribution and subject categories. Rights changes and explicit signs of art reproduction, synthetic imagery and night-vision capture are withheld. The reviewed sample also contains legitimate studio product photography and a rotation study of a solid object. Center crops, Commons tags and estimated noise each have limited coverage.
 
-The first **352-photo preview** contains 320 photographers, 266 QI files, 51 targeted Commons photos and 35 government photographs. Its effective sample size is 320.3 and its maximum photographer share is 0.5%. Every array was rehashed during publication. A seeded draw reproduced a native 320×320 RGB16 patch. This preview serves as an integration test while the larger download continues. [Snapshot receipt](results/corpus-v2-20261207/preview-352.json) · [Original corpus audit](results/corpus-v2-20261207/source-audit.json)
+The current **4,208-photo preview** spans 3,333 photographers and contains 3,036 QI files, 811 targeted regional files and 361 government photographs. It already includes 819 originals at ≥36 MP, compared with 366 in the entire historical training split. Its effective sample size is 3,500.5, and its largest photographer share is 0.093%. Every admitted array and the accompanying source-check export were verified. A seeded draw reproduced the same native 320×320 RGB16 patch. This is an interim snapshot while the full queue runs. [Reviewed snapshot receipt](results/corpus-v2-20261207/reviewed-preview-4208.json) · [Original corpus audit](results/corpus-v2-20261207/source-audit.json)
 
 ## Holds and sampler
 
@@ -32,7 +32,7 @@ From the repository root, the existing environment can read the queue and draw a
 
 ```bash
 PYTHONPATH=src .venv/bin/python scripts/corpus_v2_queue.py status
-PYTHONPATH=src .venv/bin/python scripts/corpus_v2_sampling.py /mnt/external/corpus-v2/preview-20261207-a --position 0 --size 320
+PYTHONPATH=src .venv/bin/python scripts/corpus_v2_sampling.py /mnt/external/corpus-v2/reviewed-preview-20261207-b --position 0 --size 320
 python3 scripts/monitor_corpus_v2.py
 ```
 

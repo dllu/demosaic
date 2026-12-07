@@ -21,7 +21,7 @@ def resolution(w, h):
     )
 
 
-def describe(snapshot, db):
+def describe(snapshot, db, *, evidence=None):
     counts = collections.defaultdict(collections.Counter)
     mass = collections.defaultdict(collections.Counter)
     metrics = collections.defaultdict(list)
@@ -40,6 +40,35 @@ def describe(snapshot, db):
                 raise ValueError("Cache recipe differs")
             meta = json.loads(row["metadata"])
             exif = out["exif"]
+            if evidence is not None:
+                review = db.execute(
+                    """select c.neighbour,c.neighbour_pool,c.cosine,c.withheld,
+                    m.utc,m.decision,m.categories from content c join media_review m using(id)
+                    where c.id=?""",
+                    (r["id"],),
+                ).fetchone()
+                if not review or review["withheld"] or review["decision"] != "eligible":
+                    raise ValueError("Incomplete final source admission")
+                record = {
+                    "id": r["id"],
+                    "source_sha256": out["source_sha256"],
+                    "cache_sha256": out["cache_sha256"],
+                    "recipe": out["version"],
+                    "bits": out["bits"],
+                    "exif": {k: v for k, v in exif.items() if k != "gps"},
+                    "measurements": out["metrics"],
+                    "flags": out["soft"],
+                    "hamming": out["hamming"],
+                    "nearest_heldout": out["nearest_heldout"],
+                    "semantic_neighbour": review["neighbour"],
+                    "semantic_pool": review["neighbour_pool"],
+                    "semantic_cosine": review["cosine"],
+                    "commons_verified_utc": review["utc"],
+                    "commons_categories": json.loads(review["categories"]),
+                }
+                evidence.write(
+                    (json.dumps(record, ensure_ascii=False, allow_nan=False) + "\n").encode("utf-8")
+                )
             iso = exif["iso"]
             if isinstance(iso, list):
                 iso = iso[0] if iso else None
