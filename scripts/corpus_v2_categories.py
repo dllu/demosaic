@@ -9,11 +9,67 @@ import sqlite3
 import sys
 import time
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from corpus_v2_queue import ROOT, SCENES, SOURCE, database, factor, lock, priority
 from quarantine_commons_series import matching_rules, validate_policy
 
 from demosaic.prepare import free_license, split_for
+
+# Require the originating agency in the author credit and its own source link.
+# Government collections also contain third-party work, including contractors.
+AGENCIES = {
+    "NASA": (
+        "nasa.gov",
+        r"\b(?:NASA|National Aeronautics and Space Administration)\b",
+        ("engineer", "technician", "clean room", "control room", "hangar", "workshop"),
+    ),
+    "NIH": (
+        "nih.gov",
+        r"\b(?:NIH|National Institutes? of Health|National Cancer Institute|NIAID)\b",
+        ("laboratory", "clinic", "researcher", "building"),
+    ),
+    "USGS": (
+        "usgs.gov",
+        r"\b(?:USGS|U\.?\s*S\.? Geological Survey|United States Geological Survey)\b",
+        ("field work", "streamgage", "crew", "landslide", "volcano"),
+    ),
+    "LoC": ("loc.gov", r"\bLibrary of Congress\b", ("book festival", "concert", "reading room")),
+    "Smithsonian": ("si.edu", r"\bSmithsonian\b", ("conservator", "museum hall", "garden")),
+}
+
+
+def agency_source(row, agency):
+    domain, artist, _ = AGENCIES[agency]
+    if row["license"] != ("CC0" if agency == "Smithsonian" else "Public domain"):
+        return False
+    if not re.search(artist, row.get("author") or "", re.IGNORECASE):
+        return False
+    credit = " ".join(row.get(k) or "" for k in ("author", "credit", "attribution"))
+    if re.search(
+        r"courtesy|contractor|third.party|all rights reserved|\b(?:JPL|Caltech|ESA|SpaceX|Boeing|Lockheed|Northrop|Reuters|Getty)\b",
+        credit,
+        re.IGNORECASE,
+    ):
+        return False
+    if re.search(
+        r"illustration|artist.s (?:concept|impression)|rendering|artist rendition|"
+        r"satellite (?:image|mosaic)|micrograph|digitiz|diagram|lithograph",
+        row["title"],
+        re.IGNORECASE,
+    ):
+        return False
+    links = re.findall(
+        r"""https?://[^\s"'<>]+""", (row.get("credit_html") or "") + " " + (row.get("credit") or "")
+    )
+    for url in links:
+        try:
+            host = urlsplit(url).hostname or ""
+        except ValueError:
+            continue
+        if host == domain or host.endswith("." + domain):
+            return True
+    return False
 
 
 def categories():
@@ -41,6 +97,9 @@ def categories():
                 "Japan",
                 "South Korea",
                 "Taiwan",
+                "China",
+                "Hong Kong",
+                "Singapore",
                 "Indonesia",
                 "Thailand",
                 "Vietnam",
@@ -57,7 +116,12 @@ def categories():
 
 
 def searches(client, db, government, collections):
-    yield from itertools.chain(government, collections)
+    civilian = (
+        (f"{agency} {topic}", f'insource:"{domain}" "{topic}" filetype:bitmap')
+        for agency, (domain, _, topics) in AGENCIES.items()
+        for topic in topics
+    )
+    yield from itertools.chain(government, civilian, collections)
     # Umbrella categories for night markets and railway stations can contain
     # only subcategories. Follow real Commons category links to the individual
     # markets, performances and stations. Bind sampled branches across restarts.
@@ -195,8 +259,11 @@ def discover(pupphoto, target):
             seen += len(pages)
             for page in pages:
                 row = record_from_page(page, 1)
-                is_gov = category.startswith("DVIDS ")
-                if is_gov:
+                agency = category.partition(" ")[0]
+                is_gov = agency == "DVIDS" or agency in AGENCIES
+                if agency in AGENCIES and not agency_source(row, agency):
+                    continue
+                if agency == "DVIDS":
                     metadata = json.dumps(row.get("extmetadata_json") or "").casefold()
                     if (
                         row["license"] != "Public domain"

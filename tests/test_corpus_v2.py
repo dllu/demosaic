@@ -60,6 +60,32 @@ def test_child_collections_are_bound_across_restarts(monkeypatch):
     assert first == list(corpus_v2_categories.searches(None, db, [], []))
 
 
+def test_civilian_government_credits_and_institutional_grants():
+    photo = {
+        "title": "File:Field crew at work.jpg",
+        "license": "Public domain",
+        "author": "NASA/Jane Example",
+        "credit_html": '<a href="https://images.nasa.gov/details/field">Source</a>',
+    }
+    eligible = corpus_v2_categories.agency_source
+    assert eligible(photo, "NASA")
+    for changes in [
+        {"author": "Contractor working for NASA"},
+        {"author": "NASA/JPL-Caltech"},
+        {"author": "Contributor"},
+        {"license": "CC BY 4.0"},
+        {"title": "File:Artist’s concept.jpg"},
+        {"credit_html": "https://nasa.gov.example.com/x"},
+        {"credit_html": "https://[broken"},
+    ]:
+        assert not eligible(dict(photo, **changes), "NASA")
+    smithsonian = dict(
+        photo, author="Smithsonian Institution", credit_html="https://www.si.edu/object/test"
+    )
+    assert not eligible(smithsonian, "Smithsonian")
+    assert eligible(dict(smithsonian, license="CC0"), "Smithsonian")
+
+
 def test_missing_exif_gps_rationals_are_valid_json():
     value = (TiffImagePlugin.IFDRational(0, 0), float("inf"), TiffImagePlugin.IFDRational(3, 2))
     assert json.dumps(scalar(value), allow_nan=False) == "[null, null, 1.5]"
