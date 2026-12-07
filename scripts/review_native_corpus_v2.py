@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -61,7 +62,15 @@ def tensor(row):
 def inspect(destination):
     if destination.exists():
         raise FileExistsError(destination)
-    destination.mkdir(parents=True, mode=0o700)
+    with tempfile.TemporaryDirectory(dir=destination.parent, prefix=".native-review-") as work:
+        # Rename an inner directory so temporary-directory cleanup is safe after publication.
+        tmp = Path(work) / "review"
+        tmp.mkdir(mode=0o700)
+        render_review(tmp)
+        tmp.rename(destination)
+
+
+def render_review(destination):
     torch.set_num_threads(1)
     all_rows = gathered()
     if sha(BANK / "input-rows.jsonl") != ROWS_SHA or sha(BANK / "unit-vectors-f32.npy") != BANK_SHA:

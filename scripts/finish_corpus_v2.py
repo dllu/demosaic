@@ -15,6 +15,7 @@ from corpus_v2_queue import ROOT, database, lock, sha
 from corpus_v2_sampling import CorpusPhotos
 from monitor_corpus_v2 import status
 from retry_corpus_v2_downloads import recover
+from summarize_corpus_v2 import describe
 
 
 def category_complete(db):
@@ -117,6 +118,11 @@ def publish(db, review):
     tmp = ROOT / ".completion.json.tmp"
     tmp.write_text(json.dumps(receipt, indent=2, allow_nan=False) + "\n")
     tmp.replace(ROOT / "completion.json")
+    tmp = ROOT / ".distribution.json.tmp"
+    tmp.write_text(
+        json.dumps(describe(directory, db), indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+    )
+    tmp.replace(ROOT / "distribution.json")
     for name in ("manifest.jsonl", "attribution.csv", "receipt.json"):
         link = ROOT / name
         target = Path(directory.name) / name
