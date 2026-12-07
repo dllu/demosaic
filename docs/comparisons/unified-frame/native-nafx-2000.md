@@ -14,7 +14,15 @@ Quality leads on all 427 independent photo averages, by 5.447 dB (paired 95% int
 
 On held-out Sony four-exposure targets, the hybrid reaches 38.00, 37.83, 36.94 and 34.57 dB rendered sRGB under the four noise profiles. Quality scores 42.07, 42.26, 41.07 and 39.22 dB. These targets can contain residual sensor noise and motion. [320 paired PixelShift observations](../../results/native-nafx-warm-002000/pixelshift.json) · [Quality on the same observations](../../results/unified-native-sensor-v10/pixelshift-quality.json)
 
-The 512-photo SNR, flat-field and leakage checks for this checkpoint are queued. The last model in this comparison with those completed measurements is [circular-pupil](shared-decoder.md).
+On 512 fresh photographs, Quality and NAF-X received the same six Bayer noise draws at each of three gains on the GB10. Physical-radiance total SNR measures error against the unbounded camera target. Repeat SNR measures the output variance between those six draws. [All 9,216 observations and device binding](../../results/native-nafx-warm-002000/confirm-snr.json) · [Physical and common bounded targets](../../results/native-nafx-warm-002000/target-domains.json)
+
+| Gain | Physical total SNR, NAF-X / Quality (dB) | Repeat SNR, NAF-X / Quality (dB) |
+| --- | ---: | ---: |
+| Low | 27.11 / 33.10 | 45.29 / 46.32 |
+| Middle | 25.00 / 30.74 | 34.10 / 38.42 |
+| High | 21.42 / 27.72 | 25.71 / 33.24 |
+
+The repeat-SNR gap widens from 1.03 dB at low gain to 7.52 dB at high gain. Quality has higher physical total SNR on all 512 middle- and high-gain photographs. Flat-field and leakage measurements for this checkpoint are queued. The last model here with completed leakage measurements is [circular-pupil](shared-decoder.md).
 
 ## Development photos and camera crops
 
