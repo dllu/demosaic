@@ -942,6 +942,96 @@
       }
     },
     {
+      "family": "nafx-warm",
+      "step": 2000,
+      "examples": 64000,
+      "active_seconds": 2162.0921313300496,
+      "checkpoint": "1d3bc26c74aadd8cd6d274eb53e0e691e8e2911e3880e4863e97f4569753e23c",
+      "optimizer": {
+        "head": "backbone.output.weight",
+        "ema_rgb_weight_rms": 0.01622060741518275,
+        "per_output_rms": [
+          0.015831466549860538,
+          0.01412487017887883,
+          0.018416759325758463
+        ],
+        "summed_learning_rates": {
+          "trunk": 0.1625256756512985,
+          "adapter": 0.6351287947139149,
+          "rgb": 1.537647532839148
+        },
+        "median_unclipped_grad_norm": 2.4993547201156616,
+        "fraction_clipped_below_0.2": 0.0,
+        "updates_prefix_sha256": "dd99f01137a81717d5ed89e089954212e58181762854defb82a296340f859db4",
+        "photo_update_timing": {
+          "through_update": 2000,
+          "updates_prefix_sha256": "dd99f01137a81717d5ed89e089954212e58181762854defb82a296340f859db4",
+          "by_forward_batch": {
+            "4": {
+              "photo_updates": 195,
+              "median_seconds": 2.0005180719308555,
+              "p25_p75_seconds": [
+                1.9787584705045447,
+                2.0515755705418997
+              ]
+            },
+            "8": {
+              "photo_updates": 1269,
+              "median_seconds": 0.659779463079758,
+              "p25_p75_seconds": [
+                0.6463355519808829,
+                0.6800664579495788
+              ]
+            }
+          }
+        }
+      },
+      "preview_sha256": "f017f911cc7c1cacda53c73c24ea83aecfe23b956b1dc5ff3658f734d8cca854",
+      "observations": "nafx-warm-preview-002000.json",
+      "summary": {
+        "adc-only": {
+          "count": 16,
+          "candidate": 31.416705012321472,
+          "circular_pupil": 38.59122014045715,
+          "quality": 38.20265197753906,
+          "delta_vs_quality": -6.78594696521759,
+          "delta_vs_circular": -7.174515128135681
+        },
+        "ordinary": {
+          "count": 80,
+          "candidate": 32.57856707572937,
+          "circular_pupil": 37.62035732269287,
+          "quality": 37.604486274719235,
+          "delta_vs_quality": -5.025919198989868,
+          "delta_vs_circular": -5.041790246963501
+        },
+        "highlights": {
+          "count": 16,
+          "candidate": 29.474188208580017,
+          "circular_pupil": 35.239006876945496,
+          "quality": 35.34075891971588,
+          "delta_vs_quality": -5.866570711135864,
+          "delta_vs_circular": -5.7648186683654785
+        },
+        "known": {
+          "count": 16,
+          "candidate": 52.87831211090088,
+          "circular_pupil": 55.08531641960144,
+          "quality": 55.14498233795166,
+          "delta_vs_quality": -2.2666702270507812,
+          "delta_vs_circular": -2.2070043087005615
+        },
+        "unseen": {
+          "count": 20,
+          "candidate": 49.26018238067627,
+          "circular_pupil": 52.67764167785644,
+          "quality": 52.65717658996582,
+          "delta_vs_quality": -3.396994209289552,
+          "delta_vs_circular": -3.417459297180173
+        }
+      }
+    },
+    {
       "family": "nafnet-warm",
       "step": 50,
       "examples": 1600,

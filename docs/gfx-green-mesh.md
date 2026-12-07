@@ -1,5 +1,7 @@
 # Fine green fence beside the red train
 
+From 500 to 2,000 updates the warm NAF-X nominal left wire contrasts fall from 47.6% / 45.9% to 27.2% / 34.0%. The independent ISO 100 exposure shows the crossings still missing under both noise priors. [Matched cab comparison](results/native-nafx-warm-002000/ochanomizu/cab.png) · [2,000-update native review](comparisons/unified-frame/native-nafx-2000.md)
+
 At 500 updates, warm NAFNet retains 5.3% and 6.6% of the two nominal left cab-wire contrasts. Warm NAF-X retains 47.6% and 45.9%, with substantial chroma noise. The station fit gives NAF-X 54.3% and 53.7%. [Both warm models, both priors and camera JPEGs](results/v11-backbone-gate0/ochanomizu-warm-000500/cab.png) · [Matched review](comparisons/unified-frame/native-optimizer.md#matched-500-update-checkpoints)
 
 The two-block NAF-X shifts the nominal left wire contrasts to 38.4% and 48.9%. The asinh NAFNet retains 4.2% and 5.5%. The registered crops show mottling between the hybrid’s wires and isolated dots in the NAFNet cab. [One and two hybrid blocks](results/v11-backbone-gate0/ochanomizu-hybrid-depth-000500/cab.png) · [Tanh and asinh](results/v11-backbone-gate0/ochanomizu-naf-range-000500/cab.png)
