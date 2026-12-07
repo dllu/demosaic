@@ -290,7 +290,7 @@ Even with `200k` binned photos, synthetic Poisson-Gaussian noise misses subtle r
 4. Keep `manifest4.jsonl` and its 9 directories intact until the final validation receipts and `corpus-v2` promotion check are complete.
 
 ### 8.4 Parallel timeline during the 18-day window
-- **Day 0 (today):** Run read-only reference audit of `/mnt/external/demosaic`; safely reclaim audited historical payloads (144.4 GiB verified on December 7) under `ionice -c 3`; start `Tier 1` (`≥ 36 MP` + TIFFs) priority QI stream-binning.
+- **Day 0 (today):** Run read-only reference audit of `/mnt/external/demosaic`; safely reclaim audited historical payloads (159.2 GiB verified on December 7) under `ionice -c 3`; start `Tier 1` (`≥ 36 MP` + TIFFs) priority QI stream-binning.
 - **Days 1–3:** Finish `Tier 1 + Tier 2` (`≥ 20 MP`, `2018+`) Commons QI ingestion with Phase-2 CPU quality gates; calibrate thresholds via 150-image visual review (reviewable over Tailscale SSH).
 - **Days 3–6 (planning estimate):** Audit and admit `raw.pixls.us` and non-protected low-ISO personal RAWs, together with regional Commons collections and Commons-hosted DVIDS photographs.
 - **Day 6–7:** Run `pHash` val-dedup + author/semantic clustering weights; freeze `corpus-v2/manifest.jsonl`; make the frozen dataset available for a separately scheduled Stage-1B comparison. A change to the sensor-noise model would require independent calibration data.
