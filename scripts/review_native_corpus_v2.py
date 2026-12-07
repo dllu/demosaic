@@ -131,6 +131,10 @@ def render_review(destination):
             "held_cache_sha256": held["cache_sha256"],
             "native_neighbour": all_rows[int(new_indices[i])]["source"]["id"],
             "native_cosine": float(new_scores[i]),
+            "similar_native_sources": {
+                all_rows[j]["source"]["id"]: float(similarities[i, j])
+                for j in torch.where(similarities[i] >= 0.92)[0].tolist()
+            },
             "preview": r["preview"],
             "preview_sha256": sha(r["preview"]),
             "decoder_warning": any(
@@ -234,6 +238,8 @@ def publish(review, decisions):
             raise ValueError("Invalid native source")
         if entry["held_cosine"] >= 0.94:
             raise ValueError("High similarity to held-out content")
+        if any(s >= 0.98 and k in accepted for k, s in entry["similar_native_sources"].items()):
+            raise ValueError("Near-identical native views selected together")
         r = json.loads(Path(entry["outcome"]).read_text())
         if sha(r["cache"]) != r["cache_sha256"]:
             raise ValueError("Native source cache changed")

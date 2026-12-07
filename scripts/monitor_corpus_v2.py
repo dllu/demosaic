@@ -65,10 +65,25 @@ def status():
             else {}
         )
     native = collections.Counter()
+    native_counts = {}
     for loc in ("outcomes", "owner"):
+        count = 0
         for f in (ROOT / "raw" / loc).glob("*.json"):
             if f.name != "selection.json":
                 native[json.loads(f.read_text())["status"]] += 1
+                count += 1
+        native_counts[loc] = count
+    raw = ROOT / "raw"
+    public = (
+        json.loads((raw / "selection.json").read_text())
+        if (raw / "selection.json").is_file()
+        else {}
+    )
+    private = (
+        json.loads((raw / "owner/selection.json").read_text())
+        if (raw / "owner/selection.json").is_file()
+        else None
+    )
     active = units()
     for state in ("pending", "local", "ready"):
         states.setdefault(state, 0)
@@ -102,6 +117,15 @@ def status():
         "targeted_category_candidates": categories,
         "searches_finished": categories_done,
         "native_outcomes": dict(native),
+        "raw_completion": {
+            "public_and_prior_expected": len(public.get("approved", []))
+            + len(public.get("new", [])),
+            "public_and_prior_observed": native_counts["outcomes"],
+            "additional_private_expected": len(private) if private is not None else None,
+            "additional_private_observed": native_counts["owner"],
+            "visual_review_boards": (raw / "content-review-v1/receipt.json").is_file(),
+            "published": (raw / "release-v1/receipt.json").is_file(),
+        },
         "free_gib": round(shutil.disk_usage(ROOT).free / 2**30, 2),
         "units": active,
         "problems": deficits,
@@ -129,9 +153,10 @@ def watch():
         tmp.replace(ROOT / "status.json")
         with log.open("a") as f:
             f.write(json.dumps(row) + "\n")
-        if row["photo_queue_drained"] and not any(
-            k.endswith(("-categories.service", "-owner.service", "-native.service"))
-            for k in row["units"]
+        if (
+            row["photo_queue_drained"]
+            and row["raw_completion"]["published"]
+            and (ROOT / "completion.json").is_file()
         ):
             break
         time.sleep(120)

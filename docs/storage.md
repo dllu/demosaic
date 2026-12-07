@@ -2,7 +2,7 @@
 
 ## December 7 pre-Quality evaluation cleanup
 
-The corpus-v2 build reclaimed **143.4 GiB** of allocated SSD blocks. The first pass removed 153 redundant display TIFFs (87.2 GiB) and archived 88 linear renders (50.2 GiB) and seven older checkpoint payloads (3.1 GiB), including V84. A second pass moved V101, V104, V112, V119, V121 and V143 (2.9 GiB). All 241 historical paths for archived payloads resolve to checksum-verified cold copies under `/mnt/dataz/scratch/demosaic-pre-quality-20261207`. V120 is the current Quality parent and stays on the SSD alongside the V43 and V102 reference copies. [Evaluation and early-weight receipt](results/corpus-v2-20261207/storage.json) · [Six named model groups](results/corpus-v2-20261207/storage-models.json) · [Corpus build](corpus-v2.md)
+The corpus-v2 build reclaimed **144.4 GiB** of allocated SSD blocks. The first pass removed 153 redundant display TIFFs (87.2 GiB) and archived 88 linear renders (50.2 GiB) and seven older checkpoint payloads (3.1 GiB), including V84. A second pass moved V101, V104, V112, V119, V121 and V143 (2.9 GiB). Two further SSD copies of retired weights, including V84, matched the archive byte for byte (1.0 GiB). All 289 historical paths for archived payloads resolve to checksum-verified cold copies under `/mnt/dataz/scratch/demosaic-pre-quality-20261207`. V120 is the current Quality parent and stays on the SSD alongside the V43 and V102 reference copies. [Evaluation and early-weight receipt](results/corpus-v2-20261207/storage.json) · [Six named model groups](results/corpus-v2-20261207/storage-models.json) · [Duplicate payloads](results/corpus-v2-20261207/storage-duplicates.json) · [Corpus build](corpus-v2.md)
 
 ## December 4 external checkpoint retirement
 
