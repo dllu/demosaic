@@ -208,6 +208,7 @@ def evaluate_panel(family, step, ck):
                 out,
             ],
             log,
+            gpu_required=False,
         )
     if not (out / "cab-contrast.json").exists():
         run(
@@ -226,10 +227,13 @@ def evaluate_panel(family, step, ck):
                 out / "cab-contrast.json",
             ],
             log,
+            gpu_required=False,
         )
     if not (out / "cab-color.json").exists():
         run(
-            ["scripts/audit_cab_color.py", out / "cab-color.json", "circular-pupil-576", label], log
+            ["scripts/audit_cab_color.py", out / "cab-color.json", "circular-pupil-576", label],
+            log,
+            gpu_required=False,
         )
     if not (out / "native-checks.json").exists():
         run(
@@ -245,11 +249,29 @@ def evaluate_panel(family, step, ck):
                 out / "cab-contrast.json",
             ],
             log,
+            gpu_required=False,
         )
-    if not (out / "plaque-profiles.json").exists():
-        run(["scripts/report_unified_plaque.py", label, out, "--display-profiles"], log)
-    if not (out / "calibrated-plaque.json").exists():
-        run(["scripts/replay_native_backbone_plaque.py", ck, out], log)
+    # The embedded-prior profile board has the same basename as the fixed gallery board.
+    embedded = out / "embedded-plaque"
+    if not (embedded / "plaque-profiles.json").exists():
+        run(
+            [
+                "scripts/report_unified_plaque.py",
+                label,
+                embedded,
+                "--display-profiles",
+                "--candidate-label",
+                label,
+            ],
+            log,
+            gpu_required=False,
+        )
+    calibrated = PREVIEWS / f"{family}-{step:06d}" if step == 2000 else out
+    plaque_receipt = calibrated / "calibrated-plaque.json"
+    if not plaque_receipt.exists():
+        run(["scripts/replay_native_backbone_plaque.py", ck, calibrated], log)
+    if json.loads(plaque_receipt.read_text())["checkpoint"] != digest(ck):
+        raise ValueError(f"Calibrated plaque belongs to a different checkpoint: {plaque_receipt}")
     if not (out / "flat-nulls.json").exists():
         run(["scripts/audit_spectral_nulls.py", out / "flat-nulls.json", ck], log)
     if not (out / "real-sky-transfer.json").exists():

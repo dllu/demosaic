@@ -66,6 +66,7 @@ def registered_detail(output, curves, jpeg, bindings, wb, matrix, case):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("label")
+    parser.add_argument("--candidate-label", default="Unified GAT", help="Name shown in the plots and receipt")
     parser.add_argument("output", type=Path)
     parser.add_argument(
         "--detail-only",
@@ -92,7 +93,7 @@ def main():
     spec = json.loads(REGISTRY.read_text())["scenes"]["plaque"]["regions"]["celebration"]
     key = "plaque/plaque-fit/celebration"
     curves, panels, bindings = {}, {}, {}
-    for title, label in [("Optical Joint", "ca-optical-joint-v1"), ("Unified GAT", args.label)]:
+    for title, label in [("Optical Joint", "ca-optical-joint-v1"), (args.candidate_label, args.label)]:
         run = CACHE / "runs" / label
         receipt = json.loads((run / "receipt.json").read_text())
         case = receipt["cases"][key]
@@ -145,7 +146,7 @@ def main():
                 "DSCF3689   native sensor pixels   RAW +2 EV",
                 [
                     (name, panels[name])
-                    for name in ("Quality + EXIF CA", "Unified GAT", "Camera JPEG")
+                    for name in ("Quality + EXIF CA", args.candidate_label, "Camera JPEG")
                 ],
             )
         ],
@@ -154,7 +155,7 @@ def main():
     row = star["row_in_crop"]
     columns = np.array(historical["profile_grid_x"])
     profiles, edges = {}, {}
-    names = ["Quality + EXIF CA", "Optical Joint", "Unified GAT"]
+    names = ["Quality + EXIF CA", "Optical Joint", args.candidate_label]
     fig, axes = plt.subplots(
         len(names), 1, figsize=(9, 5.6), sharex=True, sharey=True, layout="constrained"
     )
@@ -195,7 +196,7 @@ def main():
         "png_sha256": sha(args.output / "plaque.png"),
     }
     if args.display_profiles:
-        display_names = ["Quality + EXIF CA", "Unified GAT", "Camera JPEG"]
+        display_names = ["Quality + EXIF CA", args.candidate_label, "Camera JPEG"]
         display_curves = {}
         fig, axes = plt.subplots(
             len(display_names), 1, figsize=(9, 5.6), sharex=True, sharey=True, layout="constrained"
@@ -238,7 +239,7 @@ def main():
         # Same sensor coordinates as the original README board, cropped without resampling.
         left, top, width, height = 8944, 3567, 146, 78
         box = (left - x, top - y, left - x + width, top - y + height)
-        names = ("Quality + EXIF CA", "Direct CA", "Unified GAT", "Camera JPEG")
+        names = ("Quality + EXIF CA", "Direct CA", args.candidate_label, "Camera JPEG")
         preview = args.output / "readme-plaque.png"
         board(
             preview,
