@@ -22,7 +22,9 @@ On 512 fresh photographs, Quality and NAF-X received the same six Bayer noise dr
 | Middle | 25.00 / 30.74 | 34.10 / 38.42 |
 | High | 21.42 / 27.72 | 25.71 / 33.24 |
 
-The repeat-SNR gap widens from 1.03 dB at low gain to 7.52 dB at high gain. Quality has higher physical total SNR on all 512 middle- and high-gain photographs. Flat-field and leakage measurements for this checkpoint are queued. The last model here with completed leakage measurements is [circular-pupil](shared-decoder.md).
+The repeat-SNR gap widens from 1.03 dB at low gain to 7.52 dB at high gain. Quality has higher physical total SNR on all 512 middle- and high-gain photographs. 
+
+On 96 uniform or sloping synthetic surfaces, high-pass residuals average 154.0 DN16 in green and 128.8 DN16 in chroma for NAF-X. Quality measures 3.91 and 3.75 DN16. The native residual crops show coarse grain on the second and third surfaces even where their target has a smooth gradient or constant color. The boundary and wire-crossing leakage tests are queued. [Native flat-field residuals](../../results/native-nafx-warm-002000/flat-nulls.png) · [Two independent noise draws per surface](../../results/native-nafx-warm-002000/flat-nulls.json)
 
 ## Development photos and camera crops
 
