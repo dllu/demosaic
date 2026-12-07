@@ -1106,6 +1106,170 @@
       }
     },
     {
+      "family": "nafnet-warm",
+      "step": 500,
+      "examples": 16000,
+      "active_seconds": 934.974277512054,
+      "checkpoint": "4d5f98448941175e6ca4981b6bfc5dd10948aef2e12c7e305c9b43064bae75a2",
+      "optimizer": {
+        "head": "backbone.ending.weight",
+        "ema_rgb_weight_rms": 0.021235904361841765,
+        "per_output_rms": [
+          0.022093970127969438,
+          0.019815675258792145,
+          0.021727549337611854
+        ],
+        "summed_learning_rates": {
+          "trunk": 0.0167,
+          "adapter": 0.17587655000000002,
+          "rgb": 0.45984215
+        },
+        "median_unclipped_grad_norm": 2.2831180095672607,
+        "fraction_clipped_below_0.2": 0.014,
+        "updates_prefix_sha256": "47ba090378071fb16c34b102185b127557dcc38318aa381996d456dc0818c0e0",
+        "photo_update_timing": {
+          "through_update": 500,
+          "updates_prefix_sha256": "47ba090378071fb16c34b102185b127557dcc38318aa381996d456dc0818c0e0",
+          "by_forward_batch": {
+            "4": {
+              "photo_updates": 357,
+              "median_seconds": 1.4185955019202083,
+              "p25_p75_seconds": [
+                1.399632006068714,
+                1.4736830330220982
+              ]
+            }
+          }
+        }
+      },
+      "preview_sha256": "4484946d9e5b86c0bce179e3c0431c1950fa542288f0ba33847ec3ff0372a5c3",
+      "observations": "nafnet-warm-preview-000500.json",
+      "summary": {
+        "adc-only": {
+          "count": 16,
+          "candidate": 32.96142899990082,
+          "circular_pupil": 38.59122014045715,
+          "quality": 38.20265197753906,
+          "delta_vs_quality": -5.241222977638245,
+          "delta_vs_circular": -5.6297911405563354
+        },
+        "ordinary": {
+          "count": 80,
+          "candidate": 34.00219964981079,
+          "circular_pupil": 37.62035732269287,
+          "quality": 37.604486274719235,
+          "delta_vs_quality": -3.6022866249084444,
+          "delta_vs_circular": -3.6181576728820772
+        },
+        "highlights": {
+          "count": 16,
+          "candidate": 29.94439685344696,
+          "circular_pupil": 35.239006876945496,
+          "quality": 35.34075891971588,
+          "delta_vs_quality": -5.396362066268921,
+          "delta_vs_circular": -5.294610023498535
+        },
+        "known": {
+          "count": 16,
+          "candidate": 54.28306293487549,
+          "circular_pupil": 55.08531641960144,
+          "quality": 55.14498233795166,
+          "delta_vs_quality": -0.8619194030761719,
+          "delta_vs_circular": -0.8022534847259521
+        },
+        "unseen": {
+          "count": 20,
+          "candidate": 51.683046913146974,
+          "circular_pupil": 52.67764167785644,
+          "quality": 52.65717658996582,
+          "delta_vs_quality": -0.9741296768188477,
+          "delta_vs_circular": -0.9945947647094684
+        }
+      }
+    },
+    {
+      "family": "xrestormer-warm",
+      "step": 50,
+      "examples": 1600,
+      "active_seconds": 574.1566704239231,
+      "checkpoint": "8b3473028e430ab5f94e59a668698ea5ab98753af88fe83cd61141544bcf39ff",
+      "optimizer": {
+        "head": "backbone.output.weight",
+        "ema_rgb_weight_rms": 0.013698132314868014,
+        "per_output_rms": [
+          0.0140604641731464,
+          0.012978929630428052,
+          0.014027373939228873
+        ],
+        "summed_learning_rates": {
+          "trunk": 0.00017,
+          "adapter": 0.006757075,
+          "rgb": 0.037736525
+        },
+        "median_unclipped_grad_norm": 8.713494300842285,
+        "fraction_clipped_below_0.2": 0.06,
+        "updates_prefix_sha256": "6bd94f25c71f2e08a3604d4de8b5fc3d85bd05ea223fadcf98270c5a28aac4f6",
+        "photo_update_timing": {
+          "through_update": 50,
+          "updates_prefix_sha256": "6bd94f25c71f2e08a3604d4de8b5fc3d85bd05ea223fadcf98270c5a28aac4f6",
+          "by_forward_batch": {
+            "4": {
+              "photo_updates": 28,
+              "median_seconds": 9.600374286528677,
+              "p25_p75_seconds": [
+                9.490727390657412,
+                9.815006452292437
+              ]
+            }
+          }
+        }
+      },
+      "preview_sha256": "95bff03ebe2e8090afbd80e970944f3b3cfbea57663801417b716cc0c9422a8a",
+      "observations": "xrestormer-warm-preview-000050.json",
+      "summary": {
+        "adc-only": {
+          "count": 16,
+          "candidate": 31.23495388031006,
+          "circular_pupil": 38.59122014045715,
+          "quality": 38.20265197753906,
+          "delta_vs_quality": -6.967698097229004,
+          "delta_vs_circular": -7.356266260147095
+        },
+        "ordinary": {
+          "count": 80,
+          "candidate": 32.4252489566803,
+          "circular_pupil": 37.62035732269287,
+          "quality": 37.604486274719235,
+          "delta_vs_quality": -5.179237318038936,
+          "delta_vs_circular": -5.195108366012569
+        },
+        "highlights": {
+          "count": 16,
+          "candidate": 29.29527175426483,
+          "circular_pupil": 35.239006876945496,
+          "quality": 35.34075891971588,
+          "delta_vs_quality": -6.04548716545105,
+          "delta_vs_circular": -5.943735122680664
+        },
+        "known": {
+          "count": 16,
+          "candidate": 50.03532028198242,
+          "circular_pupil": 55.08531641960144,
+          "quality": 55.14498233795166,
+          "delta_vs_quality": -5.109662055969238,
+          "delta_vs_circular": -5.0499961376190186
+        },
+        "unseen": {
+          "count": 20,
+          "candidate": 47.31121311187744,
+          "circular_pupil": 52.67764167785644,
+          "quality": 52.65717658996582,
+          "delta_vs_quality": -5.345963478088379,
+          "delta_vs_circular": -5.366428565979
+        }
+      }
+    },
+    {
       "family": "nafx-two",
       "step": 50,
       "examples": 1600,
@@ -1488,6 +1652,28 @@
       "paired_95_percent_interval_db": [
         2.2246307355165484,
         3.1682992762327187
+      ]
+    },
+    {
+      "reference": "nafnet",
+      "candidate": "nafnet-warm",
+      "step": 500,
+      "mean_delta_db": 1.1864729642868044,
+      "improved_photos": 16,
+      "paired_95_percent_interval_db": [
+        0.9808040940761567,
+        1.4012137448787687
+      ]
+    },
+    {
+      "reference": "xrestormer",
+      "candidate": "xrestormer-warm",
+      "step": 50,
+      "mean_delta_db": 2.54836106300354,
+      "improved_photos": 16,
+      "paired_95_percent_interval_db": [
+        2.3051043522357944,
+        2.8013470596075054
       ]
     },
     {

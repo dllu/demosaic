@@ -31,13 +31,16 @@ def copy_verified(source, destination, expected):
         tmp.replace(destination)
 
 
-def bind(checkpoint, directory, experiment):
+def bind(checkpoint, directory, experiment, *, update_budget=None):
     directory.mkdir(parents=True, exist_ok=True)
     snapshot = json.loads(checkpoint.with_suffix(".json").read_text())
     recipe_path = checkpoint.parent / "recipe.json"
     recipe = json.loads(recipe_path.read_text())
     sha = digest(checkpoint)
     step = snapshot["step"]
+    budget = recipe["steps"] if update_budget is None else update_budget
+    if not step <= budget <= recipe["steps"]:
+        raise ValueError("Training budget is inconsistent with the checkpoint and LR schedule")
     with safe_open(checkpoint, framework="pt") as f:
         metadata = f.metadata()
     if (
@@ -149,6 +152,9 @@ def bind(checkpoint, directory, experiment):
         "step": step,
         "examples": snapshot["examples"],
         "full_schedule_complete": snapshot["complete"],
+        "planned_optimizer_updates": budget,
+        "planned_examples": budget * recipe["batch"],
+        "optimizer_budget_complete": step == budget,
         "training_seconds": snapshot["active_seconds"],
         "training_time_scope": "Active optimizer segments including data preparation, forward/backward, AdamW and periodic saves",
         "initialization_donor_sha256": recipe["donor"],
@@ -203,8 +209,14 @@ def main():
     ap.add_argument("checkpoint", type=Path)
     ap.add_argument("directory", type=Path)
     ap.add_argument("experiment")
+    ap.add_argument(
+        "--update-budget", type=int, help="Pilot budget on the checkpoint's full LR schedule"
+    )
     a = ap.parse_args()
-    publish(a.directory / "checkpoint.json", bind(a.checkpoint, a.directory, a.experiment))
+    publish(
+        a.directory / "checkpoint.json",
+        bind(a.checkpoint, a.directory, a.experiment, update_budget=a.update_budget),
+    )
 
 
 if __name__ == "__main__":

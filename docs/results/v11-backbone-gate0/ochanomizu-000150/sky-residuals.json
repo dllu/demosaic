@@ -1,0 +1,59 @@
+{
+  "fixed_sha256": "70df94bace9672909586bd10c16fea1340fc61a433132684d75796804ceda996",
+  "source_sha256": "305af4c3aaf46418cb39221492c3abe4eca139b72c0017750da9e8fd99fc0a26",
+  "case": "platform/station-fit/overcast-sky",
+  "units": "Normalized camera-linear sensor RGB times 65535, before exposure or rendering.",
+  "method": "Subtract a per-channel Gaussian smooth of sigma 6 with reflected boundaries. Estimate periodic RGB offsets on one 80-row half and test on the other, then reverse halves. Report 1 minus the mean test MSE divided by the original high-pass energy.",
+  "results": {
+    "Quality": {
+      "checkpoint": "9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09",
+      "sensor_chw_sha256": "f6c30f7f3f4d2e4e61fb4508b561813ede832f1611270cac4eda8a81e3c6e3ea",
+      "highpass_rms_dn16": 0.3308226337186898,
+      "phase_explained_fraction": {
+        "2": -0.1415229724064575,
+        "4": -0.13874692599376393,
+        "8": -0.12697797140236
+      }
+    },
+    "Circular-pupil": {
+      "checkpoint": "037b600b2847bffae3ef5df0df3bc12f2a4eb6b3d67ddc0a246b2f5873c6ba4b",
+      "sensor_chw_sha256": "64e2034ac50c1dcafdc12d531fccd7a6dead5e65dd47bbaa621b9e933eee71e2",
+      "highpass_rms_dn16": 2.1680377105403155,
+      "phase_explained_fraction": {
+        "2": 0.002900068729377092,
+        "4": 0.006491983868080031,
+        "8": 0.007861061138951797
+      }
+    },
+    "X-Restormer": {
+      "checkpoint": "1ecd97dc8e226caab2ac7fbfc5260eea57ad8ccf4e7c33a7a15b9b0760783fb4",
+      "sensor_chw_sha256": "86e4d34d99aaad456c93f30bfa4e757c4508db6515e3651a12db5c22bc6b9293",
+      "highpass_rms_dn16": 289.87890703526114,
+      "phase_explained_fraction": {
+        "2": 9.914227927598773e-05,
+        "4": -0.0006226161317510748,
+        "8": -0.0034450549689246657
+      }
+    },
+    "NAFNet": {
+      "checkpoint": "3ad084a5385c9e68c149ff531dd1ab4d643f20cd55e75df2725c925ade4639cb",
+      "sensor_chw_sha256": "2bd26f967e0b58076d84f1a2c5c409d48c01a0f1d92068a977e52a6c28d28369",
+      "highpass_rms_dn16": 293.8117683120083,
+      "phase_explained_fraction": {
+        "2": 8.974039196474326e-05,
+        "4": -0.0006316405990030027,
+        "8": -0.0034264110420494376
+      }
+    },
+    "NAF-X": {
+      "checkpoint": "89999983c48191a4766bf75c435eca03ff82a3ad332419b14ee02ee4d417f2b8",
+      "sensor_chw_sha256": "d53f6caa47df997cec241222613e9e5b488fdc3fac2294dc46860af857fdcc93",
+      "highpass_rms_dn16": 294.65516708627194,
+      "phase_explained_fraction": {
+        "2": 0.00010503166720599033,
+        "4": -0.0006221201048983716,
+        "8": -0.003375767365213944
+      }
+    }
+  }
+}

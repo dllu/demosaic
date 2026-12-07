@@ -54,7 +54,7 @@ def evaluate_panel(family, step, ck):
     work = ROOT / family / "evaluation" / str(step)
     work.mkdir(parents=True, exist_ok=True)
     log = work / "evaluation.log"
-    publish(out / "checkpoint.json", bind(ck, out, label))
+    publish(out / "checkpoint.json", bind(ck, out, label, update_budget=RUNS[family][2]))
     if not (out / "primary.json").is_file():
         run(
             [
@@ -384,6 +384,16 @@ def review_fences(families, step, directory):
             log,
             gpu_required=False,
         )
+    if not (directory / "sky-residuals.json").exists():
+        run(
+            [
+                "scripts/measure_native_sky_residual.py",
+                directory / "fixed.json",
+                directory / "sky-residuals.json",
+            ],
+            log,
+            gpu_required=False,
+        )
 
 
 # Full schedules continue independently. The extra-block and asinh controls have a
@@ -422,7 +432,7 @@ def progress(name):
     return {"step": 0, "active_seconds": 0}
 
 
-def slice_updates(name, architecture):
+def slice_updates(name, architecture, remaining):
     from collections import deque
     from statistics import median
 
@@ -435,7 +445,12 @@ def slice_updates(name, architecture):
             fallback = median(
                 b["active_seconds"] - a["active_seconds"] for a, b in itertools.pairwise(rows)
             )
-    return max(3, min(250, round(240 / max(0.1, fallback))))
+    seconds_per_update = max(0.1, fallback)
+    quantum = max(3, min(250, round(240 / seconds_per_update)))
+    # Finishing a short tail here avoids a second load of the optimizer and EMA.
+    if 0 < remaining - quantum <= 60 / seconds_per_update:
+        return remaining
+    return min(remaining, quantum)
 
 
 def review(name, step, ck):
@@ -550,7 +565,7 @@ def train_all(enqueue):
         family, _share, limit, options = RUNS[name]
         previous = states[name]["step"]
         until = next(s for s in CHECKS if s > previous)
-        quantum = slice_updates(name, family)
+        quantum = slice_updates(name, family, until - previous)
         print(datetime.now(UTC).isoformat(), name, previous, until, "slice", quantum, flush=True)
         run(
             [

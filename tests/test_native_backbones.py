@@ -301,3 +301,13 @@ def test_slow_checkpoint_review_allows_another_learner_to_finish(tmp_path, monke
     monkeypatch.setattr(queue, "run", train)
     queue.main()
     assert completed == [("xrestormer", 50), ("nafx", 50)]
+
+
+def test_optimizer_slice_finishes_only_a_short_tail(tmp_path, monkeypatch):
+    import run_native_bakeoff as queue
+
+    monkeypatch.setattr(queue, "ROOT", tmp_path)
+    # At the twelve-second fallback an X-Restormer slice normally takes 20 updates.
+    assert queue.slice_updates("xrestormer", "xrestormer", 3) == 3
+    assert queue.slice_updates("xrestormer", "xrestormer", 25) == 25
+    assert queue.slice_updates("xrestormer", "xrestormer", 26) == 20
