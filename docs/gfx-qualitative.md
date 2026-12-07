@@ -2,6 +2,8 @@
 
 At 500 updates the warm NAFNet and NAF-X have 14.6 and 145.2 DN16 of high-pass variation in the overcast sky, compared with 2.2 for circular-pupil. NAFNet softens the small braces and leaf tips. NAF-X retains visible color grain. [Matched native platform](results/v11-backbone-gate0/ochanomizu-warm-000500/platform.png) · [Exact-target and IFC review](comparisons/unified-frame/native-optimizer.md#matched-500-update-checkpoints)
 
+At 500 updates the asinh NAFNet sky measures 13.9 DN16 and the two-block NAF-X sky measures 141.5 DN16. NAFNet smooths away brace openings while the hybrid retains color grain across the wall. [Tanh and asinh](results/v11-backbone-gate0/ochanomizu-naf-range-000500/platform.png) · [One and two hybrid blocks](results/v11-backbone-gate0/ochanomizu-hybrid-depth-000500/platform.png)
+
 At 150 updates, the warm-start NAFNet reduces platform sky high-pass RMS to 65 DN16, versus 267 for warm NAF-X and 2.2 for circular-pupil. On the same sky, changing the NAFNet tail to asinh gives 87 DN16 and adding a second shallow NAF-X block gives 265 DN16. Each board includes the building, foliage and chain-link fence. [Warm starts](comparisons/unified-frame/native-optimizer.md#nafnet-and-naf-x-at-150-updates) · [Tanh and asinh](results/v11-backbone-gate0/ochanomizu-naf-range-000150/platform.png) · [One and two blocks](results/v11-backbone-gate0/ochanomizu-hybrid-depth-000150/platform.png)
 
 At 150 updates, the three local native backbones show colored noise in the platform sky, fence and foliage. Circular-pupil produces the cleaner standing comparison. [Native station board and training progress](comparisons/unified-frame/native-backbones.md#ochanomizu-at-150-updates)

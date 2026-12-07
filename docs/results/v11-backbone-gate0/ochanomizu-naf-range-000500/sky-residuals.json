@@ -1,0 +1,49 @@
+{
+  "fixed_sha256": "40e88b4d7e24e152e45874439b406503cc3b4699239b512688264ba568fda239",
+  "source_sha256": "305af4c3aaf46418cb39221492c3abe4eca139b72c0017750da9e8fd99fc0a26",
+  "case": "platform/station-fit/overcast-sky",
+  "units": "Normalized camera-linear sensor RGB times 65535, before exposure or rendering.",
+  "method": "Subtract a per-channel Gaussian smooth of sigma 6 with reflected boundaries. Estimate periodic RGB offsets on one 80-row half and test on the other, then reverse halves. Report 1 minus the mean test MSE divided by the original high-pass energy.",
+  "results": {
+    "Quality": {
+      "checkpoint": "9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09",
+      "sensor_chw_sha256": "f6c30f7f3f4d2e4e61fb4508b561813ede832f1611270cac4eda8a81e3c6e3ea",
+      "highpass_rms_dn16": 0.3308226337186898,
+      "phase_explained_fraction": {
+        "2": -0.1415229724064575,
+        "4": -0.13874692599376393,
+        "8": -0.12697797140236
+      }
+    },
+    "Circular-pupil": {
+      "checkpoint": "037b600b2847bffae3ef5df0df3bc12f2a4eb6b3d67ddc0a246b2f5873c6ba4b",
+      "sensor_chw_sha256": "64e2034ac50c1dcafdc12d531fccd7a6dead5e65dd47bbaa621b9e933eee71e2",
+      "highpass_rms_dn16": 2.1680377105403155,
+      "phase_explained_fraction": {
+        "2": 0.002900068729377092,
+        "4": 0.006491983868080031,
+        "8": 0.007861061138951797
+      }
+    },
+    "NAFNet warm": {
+      "checkpoint": "4d5f98448941175e6ca4981b6bfc5dd10948aef2e12c7e305c9b43064bae75a2",
+      "sensor_chw_sha256": "3d3ce6cdb69378df312b635f209ddb44d2d8cb619592ca3cd322fa15cb9e33c7",
+      "highpass_rms_dn16": 14.585338561782583,
+      "phase_explained_fraction": {
+        "2": 0.013156939735387452,
+        "4": 0.013144991630294034,
+        "8": 0.010624398274786007
+      }
+    },
+    "NAFNet asinh": {
+      "checkpoint": "1d4f92c63acd1dc55e39bee1fd33715847181fb2e811bb88ec0be4e8e39868cc",
+      "sensor_chw_sha256": "b369aebbab52ce19a85a0dc27144341ec3d2be58f01f81168859bd187520b242",
+      "highpass_rms_dn16": 13.906712170156732,
+      "phase_explained_fraction": {
+        "2": 0.01695077448413529,
+        "4": 0.01713888345677206,
+        "8": 0.01442019774584613
+      }
+    }
+  }
+}

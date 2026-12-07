@@ -2,6 +2,8 @@
 
 At 500 updates, warm NAFNet retains 5.3% and 6.6% of the two nominal left cab-wire contrasts. Warm NAF-X retains 47.6% and 45.9%, with substantial chroma noise. The station fit gives NAF-X 54.3% and 53.7%. [Both warm models, both priors and camera JPEGs](results/v11-backbone-gate0/ochanomizu-warm-000500/cab.png) · [Matched review](comparisons/unified-frame/native-optimizer.md#matched-500-update-checkpoints)
 
+The two-block NAF-X shifts the nominal left wire contrasts to 38.4% and 48.9%. The asinh NAFNet retains 4.2% and 5.5%. The registered crops show mottling between the hybrid’s wires and isolated dots in the NAFNet cab. [One and two hybrid blocks](results/v11-backbone-gate0/ochanomizu-hybrid-depth-000500/cab.png) · [Tanh and asinh](results/v11-backbone-gate0/ochanomizu-naf-range-000500/cab.png)
+
 At 150 updates, the revised NAFNet denoises the ISO 6400 cab more strongly and leaves only 11% and 16% of the two left wire contrasts. Changing its tail to asinh retains 15% and 20%. Both shallow NAF-X depths retain about 57% and 60% with conspicuous chroma noise. [Warm starts and camera JPEGs](comparisons/unified-frame/native-optimizer.md#nafnet-and-naf-x-at-150-updates) · [Tanh and asinh](results/v11-backbone-gate0/ochanomizu-naf-range-000150/cab.png) · [One and two blocks](results/v11-backbone-gate0/ochanomizu-hybrid-depth-000150/cab.png)
 
 At 150 updates, the local X-Restormer, NAFNet and NAF-X runs retain over half of the nominal cab-wire signal, while color noise still obscures the crossings. Both noise profiles and both camera JPEGs are shown. [Native cab boards and contrast](comparisons/unified-frame/native-backbones.md#ochanomizu-at-150-updates)
