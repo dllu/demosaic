@@ -42,7 +42,34 @@ FILTERS = (
             re.IGNORECASE,
         ),
     ),
+    (
+        "archival print, illustrated cover or map",
+        re.compile(
+            r"^(?:ukiyo-e (?:of|by)|(?:\d{4}s? )?(?:woodcuts|woodblock prints|lithographs|"
+            r"etchings|engravings) (?:of|in|from|by)|(?:actor |warrior |fine )?prints (?:by|from|in)|"
+            r"print series by|album d['’]estampes|kabuki scenes by utagawa|hashira-e by|"
+            r"(?:\d{4} )?magazine covers(?:$| (?:of|from|by))|(?:geological|topographic) maps of)\b",
+            re.IGNORECASE,
+        ),
+    ),
 )
+
+
+def subject_decision(categories, title):
+    for reason, pattern in FILTERS:
+        if any(pattern.search(category) for category in categories):
+            return reason
+    if "Kabuki in art" in categories and re.search(r"\bestampe\b", title, re.IGNORECASE):
+        return "archival print, illustrated cover or map"
+    if any(re.match(r"Album met .*foto", c, re.IGNORECASE) for c in categories) and any(
+        re.search(r"\bin the (?:17|18)\d{2}s?\b", c, re.IGNORECASE) for c in categories
+    ):
+        return "scanned historical photographic album"
+    if "Images from the Library of Congress" in categories and any(
+        re.match(r"PD-old-\d+(?:-expired)?$", c, re.IGNORECASE) for c in categories
+    ):
+        return "historical Library of Congress reproduction"
+    return "eligible"
 
 
 def decision(previous, record, categories, rules):
@@ -60,10 +87,7 @@ def decision(previous, record, categories, rules):
         return "rights or attribution changed"
     if SCENES.search(record["title"]) or matching_rules(record["title"], rules):
         return "reserved series"
-    for reason, pattern in FILTERS:
-        if any(pattern.search(category) for category in categories):
-            return reason
-    return "eligible"
+    return subject_decision(categories, record["title"])
 
 
 def run(pupphoto):

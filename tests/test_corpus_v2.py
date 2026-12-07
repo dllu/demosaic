@@ -12,7 +12,7 @@ from corpus_v2_sampling import CorpusPhotos
 from correct_corpus_v2_dng import crop_bounds
 from PIL import Image, TiffImagePlugin
 from retry_corpus_v2_downloads import eligible
-from screen_corpus_v2_media import decision
+from screen_corpus_v2_media import decision, subject_decision
 
 
 def test_dng_crop_uses_active_area_and_preserves_the_cfa_lattice():
@@ -84,6 +84,42 @@ def test_civilian_government_credits_and_institutional_grants():
     )
     assert not eligible(smithsonian, "Smithsonian")
     assert eligible(dict(smithsonian, license="CC0"), "Smithsonian")
+
+
+def test_distinguish_archive_prints_from_live_photography():
+    for category in (
+        "Ukiyo-e of Koi Nyōbō Somewake Tazuna",
+        "Woodblock prints of Japan in a museum",
+        "Album d'estampes de kabuki",
+        "1875 woodcuts of Japan",
+        "1935 magazine covers",
+        "Geological maps of Puerto Rico",
+    ):
+        assert (
+            subject_decision([category], "File:Example.jpg")
+            == "archival print, illustrated cover or map"
+        )
+    assert subject_decision(["Kabuki in art"], "File:Scène de kabuki - estampe.jpg").startswith(
+        "archival print"
+    )
+    assert subject_decision(
+        ["Kyoto in the 1890s", "Album met 69 foto's"], "File:Old street.tif"
+    ).startswith("scanned historical")
+    assert (
+        subject_decision(
+            ["Kabuki actors", "Woodcut artists", "Geology of Puerto Rico"], "File:Rehearsal.jpg"
+        )
+        == "eligible"
+    )
+
+
+def test_historical_loc_item_and_current_concert_have_separate_decisions():
+    cats = ["Images from the Library of Congress", "Concerts in Berlin"]
+    assert subject_decision(cats, "File:Concert.jpg") == "eligible"
+    assert (
+        subject_decision([*cats, "PD-old-70-expired"], "File:Concert.tif")
+        == "historical Library of Congress reproduction"
+    )
 
 
 def test_missing_exif_gps_rationals_are_valid_json():

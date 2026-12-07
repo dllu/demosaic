@@ -8,7 +8,7 @@ The live Stage One trainer uses its original 90,778-photo training split, bound 
 | --- | ---: | --- |
 | Retained Commons QI | 35,620 previous training rows at ≥12 MP | Verify original SHA1 and size, rescreen the original. Reuse a bound bin4 target only when its hash and dimensions match. |
 | New Commons QI | 91,750 queued originals, about 1.57 TiB before binning | Explicit free license and attribution, 12–120 MP, ≥512 px after a 4×, 6× or 8× linear bin. Prefer TIFFs and ≥36 MP photographs, then ≥20 MP with upload timestamps from 2018 onward. Shuffle authors within each round. |
-| Additional Commons collections | Discovery in progress | Country-specific Folklore, Earth and Monuments collections, markets, textiles, night and transit. Several umbrella categories yielded no direct photographs. The crawler follows and records sampled subcategory branches for individual markets, stations and performances, under the same 15,000-candidate cap. DVIDS-backed files on Commons require an explicit public-domain record, DVIDS credit and US military authorship. Searches also cover NASA, NIH, USGS, Library of Congress and Smithsonian collections, plus China, Hong Kong and Singapore campaign categories. |
+| Additional Commons collections | 10,523 candidates after 605 searches | Country-specific Folklore, Earth and Monuments collections, markets, textiles, night and transit. Several umbrella categories yielded no direct photographs. The crawler follows and records sampled subcategory branches for individual markets, stations and performances, under the same 15,000-candidate cap. DVIDS-backed files on Commons require an explicit public-domain record, DVIDS credit and US military authorship. Searches also cover NASA, NIH, USGS, Library of Congress and Smithsonian collections, plus China, Hong Kong and Singapore campaign categories. |
 | Camera-native targets | 93 previously admitted CC0 and 22 previously admitted private RAWs reprocessed, plus 128 additional owner captures | Retain phase-aligned float32 camera RGB, black/white levels, CFA, white balance, color matrix and sensor clipping. Keep private originals and previews local. |
 | Additional public RAWs | Fresh catalog has 2,020 entries, including 1,874 explicitly CC0. Selected 518 additional originals across eligible make/model entries. | Preserve publisher SHA256 and license. Apply actual ISO, Bayer decode, clipping and visual/content checks. A downloaded RAW does not itself qualify for training. |
 
@@ -20,7 +20,9 @@ The 250-source pilot revealed usable night scenes among the ISO-only rejects. In
 
 Of 50 technically accepted images in that stratified review, five were paintings, a stamp reproduction or night-vision imagery. The additional live Commons check caught all five and a Tokyo photograph with a pending license review. For every candidate that passes the pixel screen, the publication step checks current file identity, rights, attribution and subject categories. Rights changes and explicit signs of art reproduction, synthetic imagery and night-vision capture are withheld. The reviewed sample also contains legitimate studio product photography and a rotation study of a solid object. Center crops, Commons tags and estimated noise each have limited coverage.
 
-The current **4,208-photo preview** spans 3,333 photographers and contains 3,036 QI files, 811 targeted regional files and 361 government photographs. It already includes 819 originals at ≥36 MP, compared with 366 in the entire historical training split. Its effective sample size is 3,500.5, and its largest photographer share is 0.093%. Every admitted array and the accompanying source-check export were verified. A seeded draw reproduced the same native 320×320 RGB16 patch. This is an interim snapshot while the full queue runs. [Reviewed snapshot receipt](results/corpus-v2-20261207/reviewed-preview-4208.json) · [Original corpus audit](results/corpus-v2-20261207/source-audit.json)
+Searches of Japanese theatre collections also reached museums’ digitized woodblock prints. A follow-up review inspected 44 proposed exclusions, along with modern NASA, DVIDS and USGS photographs. It confirmed the prints, a landslide map, illustrated covers and historical scans. All 18,941 then-eligible Commons decisions were checked against the corrected rules. One engraving had appeared in the earlier 4,208-photo snapshot. [Collection review and source bindings](results/corpus-v2-20261207/archival-print-review.json)
+
+The current **18,447-photo preview** spans 4,457 photographers. It includes 13,996 QI files, 2,582 targeted regional files and 1,869 government photographs. It has 1,781 originals at ≥36 MP, compared with 366 in the historical training split. Its effective sample size is 8,290.0 and its largest photographer share is 0.074%. Every array and source record was verified, all 44 reviewed exclusions were absent, and three seeded native 320×320 RGB16 draws reproduced exactly. The full queue continues independently. [Snapshot receipt](results/corpus-v2-20261207/reviewed-preview-18447.json) · [Superseded 4,208-photo snapshot](results/corpus-v2-20261207/reviewed-preview-4208.json) · [Original corpus audit](results/corpus-v2-20261207/source-audit.json)
 
 ## Camera-linear RAW release
 
@@ -42,7 +44,7 @@ From the repository root, the existing environment can read the queue and draw a
 
 ```bash
 PYTHONPATH=src .venv/bin/python scripts/corpus_v2_queue.py status
-PYTHONPATH=src .venv/bin/python scripts/corpus_v2_sampling.py /mnt/external/corpus-v2/reviewed-preview-20261207-b --position 0 --size 320
+PYTHONPATH=src .venv/bin/python scripts/corpus_v2_sampling.py /mnt/external/corpus-v2/reviewed-preview-20261207-c --position 0 --size 320
 python3 scripts/monitor_corpus_v2.py
 ```
 
