@@ -10,7 +10,6 @@ import sys
 import time
 from pathlib import Path
 
-from corpus_v2_categories import categories
 from corpus_v2_freeze import freeze
 from corpus_v2_queue import ROOT, database, lock, sha
 from corpus_v2_sampling import CorpusPhotos
@@ -19,9 +18,12 @@ from retry_corpus_v2_downloads import recover
 
 
 def category_complete(db):
-    count = db.execute("select count(*) from category_sources").fetchone()[0]
-    completed = db.execute("select count(*) from categories where finished=1").fetchone()[0]
-    return count >= 15000 or completed == 15 + len(list(categories()))
+    marker = db.execute("select value from settings where key='categories-complete'").fetchone()
+    return bool(
+        marker
+        and json.loads(marker[0])["candidates"]
+        == db.execute("select count(*) from category_sources").fetchone()[0]
+    )
 
 
 def start_roles(roles):

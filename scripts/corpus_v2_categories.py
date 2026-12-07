@@ -1,6 +1,8 @@
 """Discover licensed photographic originals in underrepresented Commons collections."""
 
 import argparse
+import hashlib
+import itertools
 import json
 import re
 import sqlite3
@@ -54,6 +56,80 @@ def categories():
                 yield f"Images from Wiki Loves {contest} {year} in {country}"
 
 
+def searches(client, db, government, collections):
+    yield from itertools.chain(government, collections)
+    # Umbrella categories for night markets and railway stations can contain
+    # only subcategories. Follow real Commons category links to the individual
+    # markets, performances and stations. Bind sampled branches across restarts.
+    parents = list(itertools.islice(categories(), 15)) + [
+        "Neon signs in Japan",
+        "Street markets in Hong Kong",
+        "Street food in Thailand",
+        "Weaving in Guatemala",
+        "Textile arts of Ghana",
+        "Kabuki",
+        "Indian classical dance",
+        "Markets in the Philippines",
+        "Traditional clothing of Nigeria",
+    ]
+    visited = set(parents)
+    for depth in range(3):
+        candidates = []
+        for parent in parents:
+            saved = db.execute(
+                "select children from category_branches where parent=?", (parent,)
+            ).fetchone()
+            if saved:
+                children = json.loads(saved[0])
+            else:
+                response = client.request(
+                    action="query",
+                    list="categorymembers",
+                    cmtitle="Category:" + parent,
+                    cmtype="subcat",
+                    cmlimit=200,
+                )
+                names = {
+                    p["title"].removeprefix("Category:")
+                    for p in response.get("query", {}).get("categorymembers", [])
+                    if p.get("ns") == 14 and '"' not in p["title"] and not SCENES.search(p["title"])
+                }
+                # Diversify within each parent before the next depth.
+                children = sorted(
+                    names, key=lambda name: hashlib.sha256((parent + "/" + name).encode()).digest()
+                )[: 12 if depth == 0 else 5]
+                db.execute(
+                    "insert into category_branches values (?,?,?)",
+                    (parent, depth, json.dumps(children, ensure_ascii=False)),
+                )
+                db.commit()
+                time.sleep(4)
+            for child in children:
+                if child in visited:
+                    continue
+                visited.add(child)
+                yield child, f'incategory:"{child}" filetype:bitmap'
+                candidates.append(child)
+        if depth == 0:
+            for topic in (
+                "humanitarian assistance",
+                "medical clinic",
+                "musician",
+                "athlete",
+                "family day",
+                "tailor",
+                "school visit",
+                "construction crew",
+                "interpreter",
+                "dancer",
+                "community kitchen",
+                "engineering workshop",
+                "photographer",
+            ):
+                yield f"DVIDS {topic}", f'insource:"dvidshub.net" "{topic}" filetype:bitmap'
+        parents = sorted(candidates, key=lambda name: hashlib.sha256(name.encode()).digest())[:100]
+
+
 def discover(pupphoto, target):
     sys.path.insert(0, str(pupphoto.resolve()))
     from download_quality_images import EXTMETADATA_FIELDS, client_from_config, record_from_page
@@ -69,6 +145,7 @@ def discover(pupphoto, target):
             examined int not null, admitted int not null, finished int not null);
         create table if not exists category_sources(id text primary key, category text, author text);
         create index if not exists category_author on category_sources(category,author);
+        create table if not exists category_branches(parent text primary key,depth int not null,children text not null);
     """)
     total = db.execute("select count(*) from category_sources").fetchone()[0]
     topics = (
@@ -92,7 +169,9 @@ def discover(pupphoto, target):
         (f"DVIDS {topic}", f'insource:"dvidshub.net" {topic} filetype:bitmap') for topic in topics
     ]
     collections = [(name, f'incategory:"{name}" filetype:bitmap') for name in categories()]
-    for category, search in government + collections:
+    for category, search in searches(client, db, government, collections):
+        if total >= target:
+            break
         checkpoint = db.execute("select * from categories where category=?", (category,)).fetchone()
         if checkpoint and checkpoint["finished"]:
             continue
@@ -201,6 +280,11 @@ def discover(pupphoto, target):
                 break
         if total >= target:
             break
+    db.execute(
+        "insert or replace into settings values ('categories-complete',?)",
+        (json.dumps({"target": target, "candidates": total}),),
+    )
+    db.commit()
     client.close()
 
 

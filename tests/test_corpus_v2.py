@@ -1,5 +1,7 @@
 import json
+import sqlite3
 
+import corpus_v2_categories
 import numpy as np
 import pytest
 from corpus_v2_freeze import license_agrees, probabilities, train_unique
@@ -10,6 +12,33 @@ from corpus_v2_sampling import CorpusPhotos
 from PIL import Image, TiffImagePlugin
 from retry_corpus_v2_downloads import eligible
 from screen_corpus_v2_media import decision
+
+
+def test_child_collections_are_bound_across_restarts(monkeypatch):
+    db = sqlite3.connect(":memory:")
+    db.execute("create table category_branches(parent text primary key, depth int, children text)")
+    monkeypatch.setattr(corpus_v2_categories.time, "sleep", lambda _: None)
+    monkeypatch.setattr(
+        corpus_v2_categories, "categories", lambda: iter(["Night markets in Taiwan"])
+    )
+
+    class API:
+        def request(self, **args):
+            names = {
+                "Category:Night markets in Taiwan": ["Shilin Night Market", "DSCF3879"],
+                "Category:Shilin Night Market": ["Food at Shilin Night Market"],
+            }.get(args["cmtitle"], [])
+            return {
+                "query": {"categorymembers": [{"title": "Category:" + n, "ns": 14} for n in names]}
+            }
+
+    first = list(corpus_v2_categories.searches(API(), db, [], []))
+    assert (
+        "Food at Shilin Night Market",
+        'incategory:"Food at Shilin Night Market" filetype:bitmap',
+    ) in first
+    assert not any("DSCF3879" in s for s, _ in first)
+    assert first == list(corpus_v2_categories.searches(None, db, [], []))
 
 
 def test_missing_exif_gps_rationals_are_valid_json():
