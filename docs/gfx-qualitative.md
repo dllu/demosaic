@@ -1,6 +1,6 @@
 # GFX100S qualitative comparisons
 
-At 150 updates, the warm-start NAFNet reduces platform sky high-pass RMS to 65 DN16, versus 267 for warm NAF-X and 2.2 for circular-pupil. The matched native board includes the building, foliage and chain-link fence. [Warm-start platform review](comparisons/unified-frame/native-optimizer.md#nafnet-and-naf-x-at-150-updates)
+At 150 updates, the warm-start NAFNet reduces platform sky high-pass RMS to 65 DN16, versus 267 for warm NAF-X and 2.2 for circular-pupil. On the same sky, changing the NAFNet tail to asinh gives 87 DN16 and adding a second shallow NAF-X block gives 265 DN16. Each board includes the building, foliage and chain-link fence. [Warm starts](comparisons/unified-frame/native-optimizer.md#nafnet-and-naf-x-at-150-updates) · [Tanh and asinh](results/v11-backbone-gate0/ochanomizu-naf-range-000150/platform.png) · [One and two blocks](results/v11-backbone-gate0/ochanomizu-hybrid-depth-000150/platform.png)
 
 At 150 updates, the three local native backbones show colored noise in the platform sky, fence and foliage. Circular-pupil produces the cleaner standing comparison. [Native station board and training progress](comparisons/unified-frame/native-backbones.md#ochanomizu-at-150-updates)
 

@@ -135,6 +135,44 @@ def quality_scores():
     return scores, digest(publication)
 
 
+def matched_photos(observations):
+    pairs = (
+        ("nafx", "nafx-warm"),
+        ("nafnet", "nafnet-warm"),
+        ("xrestormer", "xrestormer-warm"),
+        ("nafx-warm", "nafx-two"),
+        ("nafnet-warm", "nafnet-asinh"),
+    )
+    result = []
+    for (name, step), rows in observations.items():
+        for reference, candidate in pairs:
+            if name != candidate or (reference, step) not in observations:
+                continue
+            groups = defaultdict(list)
+            for r, c in zip(observations[reference, step], rows, strict=True):
+                if (r["id"], r["input_sha256"]) != (c["id"], c["input_sha256"]):
+                    raise ValueError("Mismatched observations in paired development comparison")
+                if r["stage"] == "photo" and r["condition"] not in ("adc-only", "highlights"):
+                    groups[r["id"]].append(c["candidate"] - r["candidate"])
+            if len(groups) != 16 or any(len(g) != 5 for g in groups.values()):
+                raise ValueError("Incomplete ordinary photo conditions")
+            values = np.asarray([np.mean(g) for g in groups.values()])
+            samples = np.random.default_rng(68154329).choice(values, (20000, len(values)))
+            result.append(
+                {
+                    "reference": reference,
+                    "candidate": candidate,
+                    "step": step,
+                    "mean_delta_db": float(values.mean()),
+                    "improved_photos": int((values > 0).sum()),
+                    "paired_95_percent_interval_db": np.percentile(
+                        samples.mean(1), [2.5, 97.5]
+                    ).tolist(),
+                }
+            )
+    return result
+
+
 def plot(checkpoints, starts, destination):
     import matplotlib
 
@@ -186,6 +224,7 @@ def main():
     a = p.parse_args()
     quality, quality_receipt = quality_scores()
     results = []
+    observations = {}
     a.output.parent.mkdir(parents=True, exist_ok=True)
     control = a.output.parent / "zero-head-control.json"
     anchor = json.loads(control.read_text()) if control.is_file() else None
@@ -268,6 +307,7 @@ def main():
                     )
                 )
             grouped = {}
+            observations[family, step] = preview["rows"]
             for group, values in buckets.items():
                 candidate, circular, baseline = np.mean(values, axis=0)
                 grouped[group] = {
@@ -304,6 +344,8 @@ def main():
                 "zero_head_control_sha256": digest(control) if anchor is not None else None,
                 "optimizer_starts": starts,
                 "checkpoints": results,
+                "matched_ordinary_photos": matched_photos(observations),
+                "paired_interval_method": "20,000 source-level percentile bootstrap replicates, seed 68154329. Each source averages its five frozen noisy conditions.",
             },
             indent=2,
         )

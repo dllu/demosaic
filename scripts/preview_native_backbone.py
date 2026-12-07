@@ -72,6 +72,11 @@ def main():
         action="store_true",
         help="Bypass the six second NAF-X blocks at otherwise identical trained weights",
     )
+    p.add_argument(
+        "--restore-initial",
+        choices=("rgb", "features"),
+        help="Restore the warm-start RGB weights or the weights upstream of them",
+    )
     a = p.parse_args()
     if digest(CANONICAL) != INDEX_SHA:
         raise ValueError("Canonical observation manifest changed")
@@ -115,6 +120,47 @@ def main():
             intervention = "training-only calibrated RGB residual before optimizer updates"
     else:
         model, binding, _ = load_unified(a.checkpoint, digest(a.checkpoint), device=a.device)
+    if a.restore_initial:
+        from backbone_training_data import SEED
+        from safetensors.torch import load_file
+
+        from demosaic.backbones.native_warm import configure
+
+        if a.rgb_donor or a.without_added_blocks or a.zero_head:
+            p.error("--restore-initial requires an otherwise unmodified trained checkpoint")
+        recipe_path = a.checkpoint.parent / "recipe.json"
+        recipe = json.loads(recipe_path.read_text())
+        snapshot = json.loads(a.checkpoint.with_suffix(".json").read_text())
+        if (
+            snapshot["recipe"] != digest(recipe_path)
+            or snapshot["sha256"] != binding["loaded_sha256"]
+            or "headfit_sha256" not in recipe
+        ):
+            raise ValueError("Checkpoint and warm-start recipe differ")
+        fit = ROOT / "warm-calibration" / f"{model.family}-{recipe['naf_tail']}.json"
+        head_file = fit.with_suffix(".safetensors")
+        if (
+            digest(fit) != recipe["headfit_sha256"]
+            or digest(head_file) != recipe["head_weight_sha256"]
+        ):
+            raise ValueError("Initial head differs from the original warm start")
+        name = "ending" if model.family == "nafnet" else "output"
+        if a.restore_initial == "rgb":
+            getattr(model.backbone, name).load_state_dict(load_file(head_file))
+        else:
+            torch.manual_seed(SEED)
+            initial, _ = initialize(model.family, device=a.device)
+            configure(initial, naf_tail=recipe["naf_tail"], shallow_blocks=recipe["shallow_blocks"])
+            getattr(initial.backbone, name).load_state_dict(
+                getattr(model.backbone, name).state_dict()
+            )
+            model = initial.eval()
+        binding.update(
+            initialization_donor_sha256=recipe["donor"],
+            initial_head_sha256=digest(head_file),
+            training_recipe_sha256=digest(recipe_path),
+        )
+        intervention = f"restore initial {a.restore_initial} weights at fixed EMA"
     if a.without_added_blocks:
         if (
             not isinstance(model, NativeSensorBackbone)

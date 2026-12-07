@@ -1,6 +1,6 @@
 # Fine green fence beside the red train
 
-At 150 updates, the revised NAFNet denoises the ISO 6400 cab more strongly and leaves only 11% and 16% of the two left wire contrasts. The revised NAF-X retains 57% and 60% with conspicuous chroma noise. [Native warm-start comparison with both JPEGs](comparisons/unified-frame/native-optimizer.md#nafnet-and-naf-x-at-150-updates)
+At 150 updates, the revised NAFNet denoises the ISO 6400 cab more strongly and leaves only 11% and 16% of the two left wire contrasts. Changing its tail to asinh retains 15% and 20%. Both shallow NAF-X depths retain about 57% and 60% with conspicuous chroma noise. [Warm starts and camera JPEGs](comparisons/unified-frame/native-optimizer.md#nafnet-and-naf-x-at-150-updates) · [Tanh and asinh](results/v11-backbone-gate0/ochanomizu-naf-range-000150/cab.png) · [One and two blocks](results/v11-backbone-gate0/ochanomizu-hybrid-depth-000150/cab.png)
 
 At 150 updates, the local X-Restormer, NAFNet and NAF-X runs retain over half of the nominal cab-wire signal, while color noise still obscures the crossings. Both noise profiles and both camera JPEGs are shown. [Native cab boards and contrast](comparisons/unified-frame/native-backbones.md#ochanomizu-at-150-updates)
 
