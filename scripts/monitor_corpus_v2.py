@@ -1,0 +1,146 @@
+"""Write local progress, throughput and completion evidence without touching the trainer."""
+
+import argparse
+import collections
+import json
+import shutil
+import sqlite3
+import subprocess
+import time
+from datetime import UTC, datetime
+from pathlib import Path
+
+ROOT = Path("/mnt/external/corpus-v2")
+
+
+def units():
+    proc = subprocess.run(
+        [
+            "systemctl",
+            "--user",
+            "show",
+            "demosaic-corpus-v2-*.service",
+            "-p",
+            "Id",
+            "-p",
+            "ActiveState",
+            "-p",
+            "SubState",
+            "-p",
+            "NRestarts",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    result = {}
+    for section in proc.stdout.strip().split("\n\n"):
+        fields = dict(line.split("=", 1) for line in section.splitlines() if "=" in line)
+        if "Id" in fields:
+            result[fields.pop("Id")] = fields
+    return result
+
+
+def status():
+    with sqlite3.connect(f"file:{ROOT}/queue.sqlite3?mode=ro", uri=True, timeout=30) as db:
+        db.execute("begin")
+        states = dict(db.execute("select state,count(*) from jobs group by state"))
+        embedded, held = db.execute(
+            "select count(*),coalesce(sum(withheld),0) from content"
+        ).fetchone()
+        fetched, bytes_fetched = db.execute(
+            "select count(*),coalesce(sum(bytes),0) from jobs where original like ?",
+            (str(ROOT / "staging") + "/%",),
+        ).fetchone()
+        categories = db.execute("select count(*) from category_sources").fetchone()[0]
+        categories_done = db.execute("select count(*) from categories where finished=1").fetchone()[
+            0
+        ]
+        has_media = db.execute(
+            "select 1 from sqlite_master where type='table' and name='media_review'"
+        ).fetchone()
+        media = (
+            dict(db.execute("select decision,count(*) from media_review group by decision"))
+            if has_media
+            else {}
+        )
+    native = collections.Counter()
+    for loc in ("outcomes", "owner"):
+        for f in (ROOT / "raw" / loc).glob("*.json"):
+            if f.name != "selection.json":
+                native[json.loads(f.read_text())["status"]] += 1
+    active = units()
+    for state in ("pending", "local", "ready"):
+        states.setdefault(state, 0)
+    deficits = []
+    for role, need in (
+        ("fetch", states["pending"]),
+        ("prepare", sum(states[n] for n in ("ready", "local"))),
+        ("content", states.get("prepared", 0) - embedded),
+        ("media", states.get("prepared", 0) - sum(media.values())),
+    ):
+        unit = active.get(f"demosaic-corpus-v2-{role}.service")
+        if need and (not unit or unit["ActiveState"] not in ("active", "activating")):
+            deficits.append(f"{role}: {need} remaining without active unit")
+        elif need and unit and unit["SubState"] == "auto-restart":
+            deficits.append(f"{role}: {unit['NRestarts']} restarts, last invocation exited")
+    done = (
+        not deficits
+        and not any(states[k] for k in ("pending", "local", "ready"))
+        and embedded == states.get("prepared", 0)
+        and sum(media.values()) == embedded
+    )
+    return {
+        "utc": datetime.now(UTC).isoformat(timespec="seconds"),
+        "unix_time": time.time(),
+        "states": states,
+        "verified_remote_originals": fetched,
+        "verified_remote_bytes": bytes_fetched,
+        "semantic_screened": embedded,
+        "semantic_withheld": held,
+        "commons_media_reviews": media,
+        "targeted_category_candidates": categories,
+        "searches_finished": categories_done,
+        "native_outcomes": dict(native),
+        "free_gib": round(shutil.disk_usage(ROOT).free / 2**30, 2),
+        "units": active,
+        "problems": deficits,
+        "photo_queue_drained": done,
+    }
+
+
+def watch():
+    log = ROOT / "progress.jsonl"
+    first = status()
+    while True:
+        row = status()
+        minutes = (row["unix_time"] - first["unix_time"]) / 60
+        if minutes >= 10:
+            rate = (row["verified_remote_originals"] - first["verified_remote_originals"]) / (
+                minutes * 60
+            )
+            row["observed_fetches_per_second"] = round(rate, 3)
+            if rate > 0:
+                row["estimated_remaining_fetch_hours_at_observed_rate"] = round(
+                    row["states"]["pending"] / (rate * 3600), 1
+                )
+        tmp = ROOT / "status.json.tmp"
+        tmp.write_text(json.dumps(row, indent=2) + "\n")
+        tmp.replace(ROOT / "status.json")
+        with log.open("a") as f:
+            f.write(json.dumps(row) + "\n")
+        if row["photo_queue_drained"] and not any(
+            k.endswith(("-categories.service", "-owner.service", "-native.service"))
+            for k in row["units"]
+        ):
+            break
+        time.sleep(120)
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--watch", action="store_true")
+    if ap.parse_args().watch:
+        watch()
+    else:
+        print(json.dumps(status(), indent=2))

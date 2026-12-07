@@ -133,11 +133,24 @@ def freeze(root, label, final):
     db = database(root)
     db.execute("begin")
     states = dict(db.execute("select state,count(*) from jobs group by state"))
+    media_exists = db.execute(
+        "select 1 from sqlite_master where type='table' and name='media_review'"
+    ).fetchone()
+    media_count = (
+        db.execute("select count(*) from media_review").fetchone()[0] if media_exists else 0
+    )
     sql = """select jobs.id,jobs.metadata,jobs.factor,jobs.outcome,jobs.author,content.vector,content.cache_sha256,
-           content.withheld from jobs join content on jobs.id=content.id where jobs.state='prepared' order by jobs.id"""
+           content.withheld,MEDIA_DECISION as media_decision from jobs join content on jobs.id=content.id
+           MEDIA_JOIN where jobs.state='prepared' order by jobs.id"""
+    sql = sql.replace(
+        "MEDIA_JOIN", "left join media_review on media_review.id=jobs.id" if media_exists else ""
+    ).replace("MEDIA_DECISION", "media_review.decision" if media_exists else "'unreviewed'")
     rows = []
     blocked = collections.Counter()
     for item in db.execute(sql):
+        if media_exists and item["media_decision"] != "eligible":
+            blocked[item["media_decision"] or "media review pending"] += 1
+            continue
         meta = json.loads(item["metadata"])
         out = json.loads(item["outcome"])
         if item["withheld"]:
@@ -164,6 +177,8 @@ def freeze(root, label, final):
     if final and (
         any(states.get(s, 0) for s in ("ready", "local", "pending"))
         or embedded != states.get("prepared", 0)
+        or not media_exists
+        or media_count != states.get("prepared", 0)
     ):
         raise ValueError("Both acquisition and source checks must finish for a final freeze")
     if not rows:
@@ -247,6 +262,7 @@ def freeze(root, label, final):
             "settings": settings,
             "observed_queue": states,
             "embedded": embedded,
+            "current_commons_media_reviews": media_count,
             "held_out_by_freeze": blocked,
             "near_duplicates": len(duplicates),
             "photos": len(rows),

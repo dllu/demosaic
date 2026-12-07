@@ -30,7 +30,7 @@ AI = re.compile(
     r"topaz|gigapixel|photo ai|waifu2x|real.esrgan|upscayl|super resolution|luminar ai",
     re.IGNORECASE,
 )
-VERSION = "qi-linear-v2.2"
+VERSION = "qi-linear-v2.3"
 REVIEW_LOCK = threading.Lock()
 
 
@@ -39,12 +39,14 @@ def scalar(value):
         return value.decode("utf-8", errors="replace").rstrip("\0")
     if isinstance(value, (tuple, list)):
         return [scalar(v) for v in value]
-    if value is None or isinstance(value, (str, int, float)):
+    if value is None or isinstance(value, (str, int)):
         return value
     try:
-        return float(value)
+        number = float(value)
     except (ValueError, TypeError, ZeroDivisionError):
         return str(value)
+    # Some cameras write 0/0 for every GPS component when location is disabled.
+    return number if math.isfinite(number) else None
 
 
 def metadata(image):
@@ -255,7 +257,11 @@ def classify(m, exif, bytes_per_pixel, is_jpeg):
     if isinstance(iso, list):
         iso = iso[0] if iso else None
     if isinstance(iso, (int, float)) and iso > 800:
-        if max(m["binned_noise_y"] or 0, m["binned_noise_c"] or 0) > 0.006:
+        # Leaf litter and branches can fill even the flattest binned tile.
+        # Require independent evidence in the original before hard rejection.
+        source_noise = max(m["noise_y"] or 0, m["noise_c"] or 0)
+        binned_noise = max(m["binned_noise_y"] or 0, m["binned_noise_c"] or 0)
+        if source_noise > 0.012 and binned_noise > 0.006:
             hard.append("high ISO with residual binned noise")
         else:
             soft.append("high ISO")

@@ -1,0 +1,102 @@
+{
+  "utc": "2026-12-07T19:23:38.639821+00:00",
+  "reviewer": "Codex visual inspection",
+  "human_review": "Owner explicitly chose the documented assistant review for this build on 2026-12-07.",
+  "audit_receipt_sha256": "d133631b402bddd689470bbefc03ac19742cf4a8b95a805711d0fe8122147af4",
+  "sample": "50 each, stratified by source pool, MIME, precision, flags and EXIF availability from the early production reservoir. Rates below describe this audit sample.",
+  "reviewed_boards": [
+    "accept-1.png",
+    "accept-2.png",
+    "accept-3.png",
+    "accept-4.png",
+    "accept-5.png",
+    "borderline-1.png",
+    "borderline-2.png",
+    "borderline-3.png",
+    "borderline-4.png",
+    "borderline-5.png",
+    "reject-1.png",
+    "reject-2.png",
+    "reject-3.png",
+    "reject-4.png",
+    "reject-5.png"
+  ],
+  "flags": {
+    "accept": {},
+    "borderline": {
+      "flat-patch noise": 7,
+      "edge overshoot": 17,
+      "low JPEG byte density": 20,
+      "large clipped area": 8,
+      "color fringe": 3,
+      "high ISO": 12,
+      "low peak detail": 1
+    },
+    "reject": {
+      "high ISO with residual binned noise": 41,
+      "near monochrome": 8,
+      "low JPEG byte density": 13,
+      "large clipped area": 4,
+      "edge overshoot": 14,
+      "enhancement software": 1,
+      "flat-patch noise": 14
+    }
+  },
+  "findings": [
+    "Accepted portraits, textiles, architecture, rivers and night scenes supplied useful color/detail. Five accepted sources were paintings, a stamp reproduction or a night-vision image. Current per-file Commons subject categories exclude all five. An additional accepted Tokyo night photo has a pending Commons license review and is withheld.",
+    "The borderline sample contains real masonry, a manhole cover, patterned fabric, musicians and mixed-light interiors. Edge and JPEG-density flags often coexist with useful scene detail and remain sampling penalties.",
+    "Eight rejected sources were near-monochrome; one had explicit enhancement metadata. Forty-one tripped the pilot high-ISO residual rule. Museum paintings, lit uniforms and dark performance scenes showed native grain in several inspected crops.",
+    "Four post-bin comparisons show that three high-ISO forest views resolve individual leaves and branches without obvious objectionable noise. Original flat-patch estimates are low, while even the flattest binned regions contain structure. The fourth image is a painting reproduction. Production v2.3 requires corroboration from both original and binned estimates for a hard ISO/noise exclusion.",
+    "In the frozen 50-reject sample, 27 of the 41 earlier high-ISO rejects are eligible for softer treatment under v2.3. They still face source checks and deduplication. Forty-two production decisions changed at migration time; all were requeued. The sample contains an object turntable and studio product photos that can still enter at lower sampling weight. Source tags and centered visual crops do not cover every image defect."
+  ],
+  "verified_media_examples": {
+    "04e1ed4ae7056c043b8a13d44cc0a0e683e23362": {
+      "title": "File:Drogheda Highlanes Gallery “View of Drogheda from Ball's Grove” by Gabrielle Ricciardelli 2024 08 23.jpg",
+      "stratum": "accept",
+      "current_commons_decision": "reproduction of a two-dimensional work"
+    },
+    "3d7d083ffd15093d0c5ba347f2356a329afb3ecb": {
+      "title": "File:Night Range (9414453).jpg",
+      "stratum": "accept",
+      "current_commons_decision": "night-vision or infrared rendering"
+    },
+    "11e6cf1cc9ce9f80477b7bf5003403dd8cb1d293": {
+      "title": "File:Zacharie Vincent and his son Cyprien by Zacharie Vincent 1852-1853.tif",
+      "stratum": "accept",
+      "current_commons_decision": "reproduction of a two-dimensional work"
+    },
+    "43c9590f6e002cce74101c483232a4db045825c4": {
+      "title": "File:Olé ! by Clarence Gagnon 1906.tif",
+      "stratum": "accept",
+      "current_commons_decision": "reproduction of a two-dimensional work"
+    },
+    "591a13374bd5b638f4617010ca491baf8341ed45": {
+      "title": "File:Stamp. USSR. Revenue stamps of the Soviet Union. img 01.jpg",
+      "stratum": "accept",
+      "current_commons_decision": "reproduction of a two-dimensional work"
+    },
+    "0f2968e1a220552526e46f235e5f3be28d368ab9": {
+      "title": "File:Lost in the Lights. (Unsplash).jpg",
+      "stratum": "accept",
+      "current_commons_decision": "pending Commons rights review"
+    },
+    "610dd70f085578450a9236b90b36e524e659a9ea": {
+      "title": "File:Annunciation Adriaen Van de Velde Rijksmuseum Amsterdam.jpg",
+      "stratum": "borderline",
+      "current_commons_decision": "reproduction of a two-dimensional work"
+    }
+  },
+  "postbin": {
+    "rejected-postbin.png": "975f414c60813500b8b88ed2f3115cc8b1111a482757dbd2044c6868fe2f5a2d",
+    "rejected-postbin.json": "1d8d33a528f011cc1b90cde3dc9ebb8d6b6e1e0c8caf4a7982060ce73f6e68c2"
+  },
+  "migration": {
+    "utc": "2026-12-07T19:23:14.081784+00:00",
+    "before_sha256": "dbf34072cbbc2dec1d5fcdf9555e0c2e031cc6379dd36f7be6f10a81d7d2b88b",
+    "after_sha256": "acb8a686fdf9881f1fbb0a46056997ee105c80c80621ab679016e14256b7da1a",
+    "reason": "Binned Haar measurements can respond strongly to clean foliage. Corroborate the residual estimate with original-scale evidence before excluding a high-ISO source. Requeue all changed decisions, retain all original records.",
+    "replay_count": 42,
+    "ledger_sha256": "4000ea7071638718f787c7b280ed7078298453e08413dc2446c595a700931320"
+  },
+  "local_review": "/mnt/external/corpus-v2/audit/technical-review-150"
+}

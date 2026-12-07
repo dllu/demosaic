@@ -4,10 +4,50 @@ import numpy as np
 import pytest
 from corpus_v2_freeze import license_agrees, probabilities, train_unique
 from corpus_v2_holdouts import Holdouts, hashes
-from corpus_v2_prepare import bands, classify
+from corpus_v2_prepare import bands, classify, scalar
 from corpus_v2_queue import factor, priority, sha
 from corpus_v2_sampling import CorpusPhotos
-from PIL import Image
+from PIL import Image, TiffImagePlugin
+from retry_corpus_v2_downloads import eligible
+from screen_corpus_v2_media import decision
+
+
+def test_missing_exif_gps_rationals_are_valid_json():
+    value = (TiffImagePlugin.IFDRational(0, 0), float("inf"), TiffImagePlugin.IFDRational(3, 2))
+    assert json.dumps(scalar(value), allow_nan=False) == "[null, null, 1.5]"
+
+
+def test_transfer_reconciliation_preserves_frozen_source_and_rights():
+    row = {
+        "page_id": 123,
+        "sha1_hex": "a" * 40,
+        "byte_size": 10000,
+        "width": 2000,
+        "height": 1000,
+        "author": "Author",
+        "title": "File:Portrait.jpg",
+        "eligible": 1,
+        "mime_type": "image/jpeg",
+        "original_url": "https://upload.wikimedia.org/wikipedia/commons/a/b/source.jpg",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    }
+    assert eligible(row, dict(row, title="File:New title.jpg"), []) == "requeued"
+    assert eligible(row, dict(row, title="File:DSCF3879.jpg"), []) == "reserved series"
+    for key in ("sha1_hex", "license", "credit", "author", "width", "page_id"):
+        assert (
+            eligible(row, dict(row, **{key: "changed"}), [])
+            == "identity, attribution or rights changed"
+        )
+    for categories, expected in [
+        (["Night in Tokyo", "Street photography"], "eligible"),
+        (["Night vision photographs of people"], "night-vision or infrared rendering"),
+        (["Paintings in Ireland"], "reproduction of a two-dimensional work"),
+        (["Photographs of paintings by A"], "reproduction of a two-dimensional work"),
+        (["Images from Unsplash (review needed)"], "pending Commons rights review"),
+    ]:
+        assert decision(row, row, categories, []) == expected
+    assert decision(row, dict(row, sha1_hex="different"), [], []) == "current original differs"
 
 
 def test_adaptive_factor_preserves_native_patch_size():
@@ -88,6 +128,8 @@ def test_rights_mismatch_and_iso_requires_residual_noise():
     exif = {"iso": 3200, "software": "Camera"}
     assert classify(m, exif, 0.5, True) == ([], ["high ISO"])
     m["binned_noise_y"] = 0.012
+    assert classify(m, exif, 0.5, True) == ([], ["high ISO"])
+    m["noise_y"] = 0.018
     assert classify(m, exif, 0.5, True)[0] == ["high ISO with residual binned noise"]
 
 

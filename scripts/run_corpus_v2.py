@@ -1,5 +1,6 @@
 """Start or resume isolated corpus-v2 workstation jobs with a shared resource budget."""
 
+import argparse
 import json
 import shutil
 import subprocess
@@ -15,15 +16,20 @@ WORKERS = {
     "prepare": ("prepare", [], 240),
     "categories": ("categories", [], 55),
     "content": ("content", [], 95),
+    "media": ("screen_corpus_v2_media", [], 25),
     "native": ("native", [], 95),
     "owner": ("owner", [], 55),
 }
 
 
-def start():
+def start(roles):
     frozen = ROOT / "recipes/production"
     frozen.mkdir(parents=True, exist_ok=True)
-    for src in sorted((REPO / "scripts").glob("corpus_v2_*.py")):
+    sources = [
+        *sorted((REPO / "scripts").glob("corpus_v2_*.py")),
+        REPO / "scripts/screen_corpus_v2_media.py",
+    ]
+    for src in sources:
         dst = frozen / src.name
         if dst.exists() and sha(src) != sha(dst):
             raise RuntimeError(f"Existing production recipe differs from checkout: {src.name}")
@@ -47,7 +53,9 @@ def start():
         REPO / "src/demosaic" / (n + ".py") for n in ("prepare", "raw_clean", "color", "io")
     ]
     dependencies += [REPO.parent / "pupphoto/download_quality_images.py"]
-    binding = {str(p): sha(p) for p in sorted([*frozen.glob("corpus_v2_*.py"), *dependencies])}
+    binding = {
+        str(p): sha(p) for p in sorted([*(frozen / src.name for src in sources), *dependencies])
+    }
     path = frozen / "source-binding.json"
     if path.exists() and json.loads(path.read_text()) != binding:
         raise ValueError("Dependency source binding changed")
@@ -68,6 +76,8 @@ def start():
         check=True,
     )
     for label, (source, args, cpu) in WORKERS.items():
+        if roles and label not in roles:
+            continue
         unit = f"demosaic-corpus-v2-{label}"
         if (
             subprocess.run(
@@ -76,7 +86,8 @@ def start():
             == 0
         ):
             continue
-        command = [sys.executable, "-u", str(frozen / f"corpus_v2_{source}.py"), *args]
+        script = f"{source}.py" if label == "media" else f"corpus_v2_{source}.py"
+        command = [sys.executable, "-u", str(frozen / script), *args]
         if label in ("native", "owner"):
             # Decoding a 102 MP RAW requires several full-sensor floating-point
             # buffers. Serialize the native jobs while Commons continues.
@@ -117,5 +128,7 @@ def start():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--only", nargs="+", choices=sorted(WORKERS))
     with lock(ROOT / "launch.lock"):
-        start()
+        start(parser.parse_args().only)

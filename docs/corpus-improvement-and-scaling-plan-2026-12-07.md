@@ -6,7 +6,7 @@ All work in Phases 0–4 is **CPU/network/I/O only** and designed to run concurr
 
 ---
 
-**December 7 implementation review.** The [corpus-v2 build report](corpus-v2.md) records the measured queue, disk recovery, source screens, sampling recipe and outstanding reviews. Counts in the staged mix below are planning estimates. Use the build receipts for actual transfers and admission. The running trainer owns its original manifest and GPU schedule.
+**December 7 implementation review.** The [corpus-v2 build report](corpus-v2.md) records the measured queue, disk recovery, source screens, sampling recipe and outstanding reviews. Counts in the staged mix below are planning estimates. Use the build receipts for actual transfers and admission. The requested build covers Wikimedia QI, regional and US-government collections on Commons, and public and private RAWs. Open Images, other providers and a training continuation are outside this build. The running trainer owns its original manifest and GPU schedule.
 
 ## 1. Executive Summary & Audit of the Current Corpus
 
@@ -145,7 +145,7 @@ Before scraping any new website, pull the **`~123k` pending `≥ 20 MP` Commons 
    | `20–36 MP` *(e.g. 24–33 MP)* | **`6×6`** | 36 | **+2.6 bits** | `1000 × 667` (`~3.8 MiB`) |
    | `12–20 MP` *(e.g. 16 MP)* | **`4×4`** | 16 | **+2.0 bits** | `1200 × 800` (`~5.5 MiB`) |
 
-   *Minimum post-binning short side:* keep `≥ 512 px` (so even `320×320` late-stage random crops + rotations/homographies have ample room without border padding or stretching that undoes binning). Note: an `8×8` box-filter also reduces residual pre-existing camera noise standard deviation by **8× (`+18 dB` SNR)**, wipes out Bayer demosaicing zippering, suppresses mild 1–2 px lateral CA, and can attenuate block boundaries. The ideal 8× noise reduction assumes independent noise. Correlated noise, sharpening halos, clipping and JPEG blocking may survive.
+   *Minimum post-binning short side:* keep `≥ 512 px` (so even `320×320` late-stage random crops + rotations/homographies have ample room without border padding or stretching that undoes binning). An `8×8` area average reduces the standard deviation of independent, equal-variance pixel noise by a factor of **8** (about **18 dB**). It can attenuate zippering, fine lateral CA and block boundaries. Correlation reduces the noise benefit, and clipping and wide halos can survive binning.
 
 4. **Polite Wikimedia rate & wall-time estimate:**
    Use the Pupphoto shared pacer at **at most 0.5 starts/s with three workers**. A queue of 91,750 new originals needs at least **51 hours** just to start the requests. Throughput, server backoff, retries, staging space and CPU preparation extend this lower bound. Read separate fetch and preparation counters before estimating completion.
@@ -237,7 +237,7 @@ Per [PROMPT.md](../PROMPT.md), **every external image must be freely licensed in
 
 ### 6.3 Real measured camera & dark-tail upgrades
 Even with `200k` binned photos, synthetic Poisson-Gaussian noise misses subtle real-sensor traits:
-- **Negative read-noise outlier calibration:** Commit `d1761735` confirmed that `27 of 33` (nominal) and `25 of 25` (station-fit) dark specks on `DSCF3842` cab crops came from a tiny tail of strongly negative raw samples (`41–74` out of `51,200` pixels = **`0.08–0.14%`**). Measure empirical heavy-tail read-noise / cold-pixel rates on independent dark/shadow frames (`raw.pixls.us` + non-eval calibration captures) and inject realistic Student-t / mixture impulse tails during training (plus avoid blinding the network to negative values at the input stem).
+- **Negative read-noise outlier calibration:** Commit `d1761735` confirmed that `27 of 33` (nominal) and `25 of 25` (station-fit) dark specks on `DSCF3842` cab crops came from a tiny tail of strongly negative raw samples (`41–74` out of `51,200` pixels = **`0.08–0.14%`**). Measure empirical heavy-tail read-noise / cold-pixel rates on independent, exposure- and temperature-characterized dark calibration frames and inject realistic Student-t / mixture impulse tails during training (plus avoid blinding the network to negative values at the input stem).
 - **Grow real paired & PixelShift pools:** Check for additional `CC0`/`CC-BY` multi-exposure ISO stacks (e.g., `NIND` is `CC BY-SA 4.0`) and additional Sony/Fuji PixelShift multi-shot sets outside the 5 held-out test scenes.
 
 ---
@@ -276,7 +276,7 @@ Even with `200k` binned photos, synthetic Poisson-Gaussian noise misses subtle r
 | Targeted non-QI Commons (Asia, concerts/portraits, night, FP) | `~20k` | `4×–8×` | `10%` |
 | Open Images V7 full-res Flickr originals (`CC BY 2.0`, people/Asia/indoor/night/text/mesh) | `~40k` | `4×–6×` | `20%` |
 | U.S. Gov PD portraits (`DVIDS` / `NASA` / `NIH` / `Smithsonian`) | `~20k` | `6×–8×` | `10%` |
-| True 16-bit linear HDR RAWs (`raw.pixls.us` + owner's non-protected ISO-100 RAWs) | `~3k–8k` | `4×` superpixel | **`10%`** *(high weight for HDR highlights!)* |
+| Camera-linear float targets from sensor RAWs (`raw.pixls.us` + owner's non-protected ISO-100 RAWs) | `~3k–8k` | `4×` superpixel | **`10%`** *(proposed, subject to native-bank size and a matched training study)* |
 | Procedural linear HDR (meshes, micro-text, `2×–20×` lights) | on-the-fly | native | `3%` |
 
 *Total estimated hot SSD footprint on `/mnt/external/corpus-v2/binned`: **`~450–650 GiB` uncompressed uint16 `.npy`** (or **`~280–400 GiB`** zstd-compressed).*
@@ -292,8 +292,8 @@ Even with `200k` binned photos, synthetic Poisson-Gaussian noise misses subtle r
 ### 8.4 Parallel timeline during the 18-day window
 - **Day 0 (today):** Run read-only reference audit of `/mnt/external/demosaic`; safely reclaim audited historical payloads (140.4 GiB verified on December 7) under `ionice -c 3`; start `Tier 1` (`≥ 36 MP` + TIFFs) priority QI stream-binning.
 - **Days 1–3:** Finish `Tier 1 + Tier 2` (`≥ 20 MP`, `2018+`) Commons QI ingestion with Phase-2 CPU quality gates; calibrate thresholds via 150-image visual review (reviewable over Tailscale SSH).
-- **Days 3–6:** Ingest `raw.pixls.us` + non-protected ISO-100 personal RAWs (`4×4` true linear HDR) + targeted `Open Images V7` original-res `CC-BY` subsets (people + Asia + night/indoor/text) + `DVIDS` portraits.
-- **Day 6–7:** Run `pHash` val-dedup + author/semantic clustering weights; freeze `corpus-v2/manifest.jsonl`; hand off `nafnet-warm` into Stage-1B (`corpus-v2` + negative-tail dark noise calibration) for the remaining `10–11` days (plus final `1–2` days of Stage-2 optical/diffraction sharpening).
+- **Days 3–6 (planning estimate):** Audit and admit `raw.pixls.us` and non-protected low-ISO personal RAWs, together with regional Commons collections and Commons-hosted DVIDS photographs.
+- **Day 6–7:** Run `pHash` val-dedup + author/semantic clustering weights; freeze `corpus-v2/manifest.jsonl`; make the frozen dataset available for a separately scheduled Stage-1B comparison. A change to the sensor-noise model would require independent calibration data.
 
 ---
 
