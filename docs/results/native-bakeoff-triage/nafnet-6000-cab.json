@@ -1,0 +1,330 @@
+{
+  "joint_ca": true,
+  "component_sha256": null,
+  "mode": "unified",
+  "checkpoint_sha256": "c4bb6733b2f10141026e1d4e5f2a016b05f72a42b8868f6895c3afba9f0fb2fa",
+  "policy": {
+    "tile": 512,
+    "overlap": 128,
+    "batch_size": 2,
+    "device": "cuda",
+    "precision": "float16"
+  },
+  "implementation_sha256": {
+    "unified_gat.py": "1b677519cf3c091620f67b1d6a5a9a069f56233177b3f48f3a42a7e223c895f9",
+    "unified_inference.py": "b5f68285afa360d6d503d525b67194b552362504f567e46f84ccdcb9c53e5e2a",
+    "bayer_geometry.py": "b96d83ff687b402bb3f30d84fd5a13a0859648873965038d8d4bd514b5a26542",
+    "inference.py": "39f4b3ef0fd04cfeb8a1eee988fd1d2fd9f939468a87c0a6de348bb98fe96ceb",
+    "optical_calibration.py": "07e23244ff598c3236ccc859e8a54f8e1b2296e1b91e6be754f49d38b6548334",
+    "lateral_ca.py": "81d409da585a540a55e7f09b008a8f30024d1d25fb5c27678bf688201a6cdefa",
+    "unified_backbone.py": "898aae75320701c5507abe653c4d02d4c31d786ef94a22d3ebc8963b096ed534",
+    "backbones/restormer.py": "96f6197af24237c7ab6a4d340e8ef9fe03b96424ba930042420e55efaf34a8a1",
+    "backbones/native_nafnet.py": "3e4fc9fff3c9cdb100d5ad588562de4a3748949001b6a4538f356138468f1aca",
+    "backbones/native_nafx.py": "1d4557ff369db4577d4b30b178729291097d94b37c85063abd7bdf7908678858",
+    "unified_radiometry.py": "19c9ba97d59527d0de773533c8c5902c5bbbd62003660ff5842afb1c60d92ebe",
+    "unified_frame.py": "28bd6d2deae37ddc1466237d87fa9d2cecc3fe04176d2faa54d23578befc708a",
+    "noiseless_optics.py": "fe4157ffed2edac773882b15ad8df99286a349c3976b859f322b955a2389ef2d",
+    "cfa.py": "f67d40d179bf0836c8bd617cd3ee0f946b5ce98f353959021dea226a99ff8b34"
+  },
+  "renderer_sha256": "8822a2d63cf43e4ff305e0388c0fc2a4772835c8cbf607626361fbdf0fd6e66c",
+  "registry_sha256": "69d2e41327c982bf58735439b22141e0acf32b9082f735837440d18c5212eccc",
+  "references_sha256": "d594e5cc51a48a31b8a69f99ff0fc0cc9b9644303df2a91ba4fb238691dbc5dc",
+  "cases": {
+    "cab/iso6400/fine-green-mesh-left": {
+      "sensor_xywh": [
+        806,
+        6489,
+        160,
+        160
+      ],
+      "display_ev": 4,
+      "noise": {
+        "shot": 0.0012799999999999999,
+        "read": 6.5535999999999985e-06
+      },
+      "png_sha256": "ea4f0dc903d80d96854eb192f52dc52b600f51fb0806627a3233e9e165c3fa20",
+      "sensor_chw_sha256": "b189bed8fb52f7f1131b937c72ce550642fe4b6dbb0cb37569b24588a42dd5fa",
+      "joint_ca": {
+        "method": "unified-gat",
+        "prior": "embedded",
+        "source": "Fuji nine-knot table with central extension",
+        "profile": {
+          "radii": [
+            0.0,
+            0.3535648995,
+            0.5001828154,
+            0.6124314442,
+            0.7071297989,
+            0.7904936015,
+            0.866179159,
+            0.9352833638,
+            1.0,
+            1.060694698
+          ],
+          "red": [
+            9.155273438e-05,
+            9.155273438e-05,
+            0.0001220703125,
+            0.0001525878906,
+            0.0001525878906,
+            0.0001220703125,
+            0.0001220703125,
+            9.155273438e-05,
+            0.0,
+            -3.051757812e-05
+          ],
+          "blue": [
+            -6.103515625e-05,
+            -6.103515625e-05,
+            -9.155273438e-05,
+            -6.103515625e-05,
+            -6.103515625e-05,
+            -3.051757812e-05,
+            0.0,
+            3.051757812e-05,
+            0.0001525878906,
+            0.000244140625
+          ]
+        },
+        "blur": {
+          "source": "aperture and pixel pitch",
+          "pitch_um": 3.760302197802198,
+          "f_number": 1.7,
+          "sigma_rgb_px": [
+            0.12248962337899542,
+            0.10668451068493151,
+            0.09087939799086757
+          ]
+        },
+        "saturation_cutoffs_per_phase": [
+          0.999991861581783,
+          0.9999918617142485,
+          0.9999918607868992,
+          0.9999918607868992
+        ]
+      }
+    },
+    "cab/iso6400/fine-green-mesh-right": {
+      "sensor_xywh": [
+        1026,
+        6449,
+        160,
+        160
+      ],
+      "display_ev": 4,
+      "noise": {
+        "shot": 0.0012799999999999999,
+        "read": 6.5535999999999985e-06
+      },
+      "png_sha256": "e860150c12ac880b024b978588d733f3d1c1c37a510d4215ee86b94642b17e7c",
+      "sensor_chw_sha256": "1fc6f43b0bf8bf71b329e61f2c1a819c1e01e4566530d0f7a5817c055c9297d5",
+      "joint_ca": {
+        "method": "unified-gat",
+        "prior": "embedded",
+        "source": "Fuji nine-knot table with central extension",
+        "profile": {
+          "radii": [
+            0.0,
+            0.3535648995,
+            0.5001828154,
+            0.6124314442,
+            0.7071297989,
+            0.7904936015,
+            0.866179159,
+            0.9352833638,
+            1.0,
+            1.060694698
+          ],
+          "red": [
+            9.155273438e-05,
+            9.155273438e-05,
+            0.0001220703125,
+            0.0001525878906,
+            0.0001525878906,
+            0.0001220703125,
+            0.0001220703125,
+            9.155273438e-05,
+            0.0,
+            -3.051757812e-05
+          ],
+          "blue": [
+            -6.103515625e-05,
+            -6.103515625e-05,
+            -9.155273438e-05,
+            -6.103515625e-05,
+            -6.103515625e-05,
+            -3.051757812e-05,
+            0.0,
+            3.051757812e-05,
+            0.0001525878906,
+            0.000244140625
+          ]
+        },
+        "blur": {
+          "source": "aperture and pixel pitch",
+          "pitch_um": 3.760302197802198,
+          "f_number": 1.7,
+          "sigma_rgb_px": [
+            0.12248962337899542,
+            0.10668451068493151,
+            0.09087939799086757
+          ]
+        },
+        "saturation_cutoffs_per_phase": [
+          0.999991861581783,
+          0.9999918617142485,
+          0.9999918607868992,
+          0.9999918607868992
+        ]
+      }
+    },
+    "cab/station-fit/fine-green-mesh-left": {
+      "sensor_xywh": [
+        806,
+        6489,
+        160,
+        160
+      ],
+      "display_ev": 4,
+      "noise": {
+        "shot": 0.0014635775921166604,
+        "read": 1.0715704128646712e-06
+      },
+      "png_sha256": "e075826a3764922a8795d08e1f5334829999f64e8d20fd01ab14749d8653aae5",
+      "sensor_chw_sha256": "990af56d0aacb7aad25b70dddbf39115b68c856d982eaad5229b144ee8e5ee65",
+      "joint_ca": {
+        "method": "unified-gat",
+        "prior": "embedded",
+        "source": "Fuji nine-knot table with central extension",
+        "profile": {
+          "radii": [
+            0.0,
+            0.3535648995,
+            0.5001828154,
+            0.6124314442,
+            0.7071297989,
+            0.7904936015,
+            0.866179159,
+            0.9352833638,
+            1.0,
+            1.060694698
+          ],
+          "red": [
+            9.155273438e-05,
+            9.155273438e-05,
+            0.0001220703125,
+            0.0001525878906,
+            0.0001525878906,
+            0.0001220703125,
+            0.0001220703125,
+            9.155273438e-05,
+            0.0,
+            -3.051757812e-05
+          ],
+          "blue": [
+            -6.103515625e-05,
+            -6.103515625e-05,
+            -9.155273438e-05,
+            -6.103515625e-05,
+            -6.103515625e-05,
+            -3.051757812e-05,
+            0.0,
+            3.051757812e-05,
+            0.0001525878906,
+            0.000244140625
+          ]
+        },
+        "blur": {
+          "source": "aperture and pixel pitch",
+          "pitch_um": 3.760302197802198,
+          "f_number": 1.7,
+          "sigma_rgb_px": [
+            0.12248962337899542,
+            0.10668451068493151,
+            0.09087939799086757
+          ]
+        },
+        "saturation_cutoffs_per_phase": [
+          0.999991861581783,
+          0.9999918617142485,
+          0.9999918607868992,
+          0.9999918607868992
+        ]
+      }
+    },
+    "cab/station-fit/fine-green-mesh-right": {
+      "sensor_xywh": [
+        1026,
+        6449,
+        160,
+        160
+      ],
+      "display_ev": 4,
+      "noise": {
+        "shot": 0.0014635775921166604,
+        "read": 1.0715704128646712e-06
+      },
+      "png_sha256": "3aeb8eca73f8173f21622e413646322c1470aa74f3b8c7b3148f311f811839df",
+      "sensor_chw_sha256": "abcc1024dd1d5d8509058cd8e2fca17bdfba4886ee5d6c7940b323d482fe3201",
+      "joint_ca": {
+        "method": "unified-gat",
+        "prior": "embedded",
+        "source": "Fuji nine-knot table with central extension",
+        "profile": {
+          "radii": [
+            0.0,
+            0.3535648995,
+            0.5001828154,
+            0.6124314442,
+            0.7071297989,
+            0.7904936015,
+            0.866179159,
+            0.9352833638,
+            1.0,
+            1.060694698
+          ],
+          "red": [
+            9.155273438e-05,
+            9.155273438e-05,
+            0.0001220703125,
+            0.0001525878906,
+            0.0001525878906,
+            0.0001220703125,
+            0.0001220703125,
+            9.155273438e-05,
+            0.0,
+            -3.051757812e-05
+          ],
+          "blue": [
+            -6.103515625e-05,
+            -6.103515625e-05,
+            -9.155273438e-05,
+            -6.103515625e-05,
+            -6.103515625e-05,
+            -3.051757812e-05,
+            0.0,
+            3.051757812e-05,
+            0.0001525878906,
+            0.000244140625
+          ]
+        },
+        "blur": {
+          "source": "aperture and pixel pitch",
+          "pitch_um": 3.760302197802198,
+          "f_number": 1.7,
+          "sigma_rgb_px": [
+            0.12248962337899542,
+            0.10668451068493151,
+            0.09087939799086757
+          ]
+        },
+        "saturation_cutoffs_per_phase": [
+          0.999991861581783,
+          0.9999918617142485,
+          0.9999918607868992,
+          0.9999918607868992
+        ]
+      }
+    }
+  }
+}

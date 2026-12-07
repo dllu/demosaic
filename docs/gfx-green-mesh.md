@@ -1,5 +1,7 @@
 # Fine green fence beside the red train
 
+Warm NAFNet at 6k retains 18.1% / 21.4% of the independent ISO 100 left cab contrast and 27.9% / 29.9% on the right under nominal ISO 6400 conditioning. The 14k warm hybrid retains 4.2% / 7.9% and 9.3% / 12.4%. A RAW-copy intervention reduced dark-speck counts from 33 to 6 and 52 to 18 respectively across the two regions. [Native speck comparison](results/native-bakeoff-triage/cab-specks.png) · [Camera JPEGs and independent reference](results/native-bakeoff-triage/fixed/cab.png) · [Methods and both priors](comparisons/unified-frame/native-bakeoff-triage.md#ochanomizu-specks-and-mesh-crossings)
+
 From 500 to 2,000 updates the warm NAF-X nominal left wire contrasts fall from 47.6% / 45.9% to 27.2% / 34.0%. The independent ISO 100 exposure shows the crossings still missing under both noise priors. [Matched cab comparison](results/native-nafx-warm-002000/ochanomizu/cab.png) · [2,000-update native review](comparisons/unified-frame/native-nafx-2000.md)
 
 At 500 updates, warm NAFNet retains 5.3% and 6.6% of the two nominal left cab-wire contrasts. Warm NAF-X retains 47.6% and 45.9%, with substantial chroma noise. The station fit gives NAF-X 54.3% and 53.7%. [Both warm models, both priors and camera JPEGs](results/v11-backbone-gate0/ochanomizu-warm-000500/cab.png) · [Matched review](comparisons/unified-frame/native-optimizer.md#matched-500-update-checkpoints)

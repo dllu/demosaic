@@ -2,7 +2,7 @@
 
 The original 500-update NAFNet EMA reaches 32.816 dB on the ordinary subset, up from 29.918 at 150 updates. The one-block NAF-X reaches 30.182 dB at 500. Quality and circular-pupil score 37.604 and 37.620 dB on these same 16 photographs and five noisy conditions. On the two exact native crops, NAFNet has started to suppress color noise in the stone façade and train. The roof, windows and branches still have visible grain. Each crop uses the full 256-pixel observation and the same 128-pixel display region at 0 EV. [NAFNet crops](../../results/v11-backbone-gate0/photo-crops-nafnet-000500.png) · [NAF-X crops](../../results/v11-backbone-gate0/photo-crops-nafx-000500.png) · [Full crop provenance](../../results/v11-backbone-gate0/photo-crops-nafnet-000500.json) · [All development measurements](../../results/v11-backbone-gate0/development.json)
 
-The one-block hybrid has since reached 2,000 updates on its independent 80k schedule. [Photo scores, plaque, meshes and sky](native-nafx-2000.md)
+The one-block hybrid reached 10,000 updates with full photo and camera panels. Warm NAFNet leads and now receives all optimizer time. [2k hybrid review](native-nafx-2000.md) · [Pilot endpoints, 10k hybrid and cab specks](native-bakeoff-triage.md)
 
 ## Optimizer and initialization
 

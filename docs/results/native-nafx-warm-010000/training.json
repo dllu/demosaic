@@ -1,0 +1,1326 @@
+{
+  "experiment": "native-nafx-warm-010000",
+  "checkpoint_sha256": "ab7d4dfd4d12c421cc7ac66d910298b0a00c600b6089f7512501ce3ee1404536",
+  "step": 10000,
+  "examples": 320000,
+  "full_schedule_complete": false,
+  "planned_optimizer_updates": 80000,
+  "planned_examples": 2560000,
+  "optimizer_budget_complete": false,
+  "training_seconds": 9382.883165747044,
+  "training_time_scope": "Active optimizer segments including data preparation, forward/backward, AdamW and periodic saves",
+  "initialization_donor_sha256": "0e29639ef455cd0630af5191d1c11fc571ab66fd21944a118a64bee1d9b67a7d",
+  "weights": "EMA",
+  "recipe": {
+    "family": "nafx",
+    "donor": "0e29639ef455cd0630af5191d1c11fc571ab66fd21944a118a64bee1d9b67a7d",
+    "sources": {
+      "photo": "73bb83775dbd586037af779c4acf39319fd95ac5851bd4ef4c3facb1d3c73c63",
+      "paired": "4bdcf864b7f12dcd5794b92d5cf17cb019f1ed8bbe8a84d3ef7123ec654bdcfd",
+      "native": "6a4e4dcee8a2d71516bd94258d0c637f2992980b3ea3f140cf8e609d8e3ddac7",
+      "pixelshift": "6fddddc34c0895df592734c2de31d13cb8ce5043e264422c3b0e8651ede2d8d9"
+    },
+    "seed": 68154329,
+    "steps": 80000,
+    "batch": 32,
+    "micro": 4,
+    "calibration": {
+      "sensor_radiometry": "[[0.0, -0.020576531998813152, 0.6819233000278473], [0.0007, -0.008587776683270931, 0.731606662273407], [0.002, -0.007179854903370142, 0.7150238454341888], [0.005, -0.017070956528186798, 0.5941960513591766], [0.01, -0.05291702225804329, 0.5234053730964661], [0.018, -0.11329036578536034, 0.5876568853855133], [0.03, -0.20217683911323547, 0.9824612140655518], [0.055, -0.20004937797784805, 1.0403705835342407], [0.1, -0.20004937797784805, 1.0403705835342407]]",
+      "electron_anchors": "[[1e-05, 2e-09], [4e-05, 1e-08], [0.00016, 8e-08], [0.00045, 4e-07], [0.0011, 2e-06], [0.0018, 8e-06], [0.0035, 1.9e-05]]"
+    },
+    "ema_decay": 0.9995,
+    "initialization": "3x3 ridge on the existing new RGB head",
+    "curriculum": "native patches 192, 256, 320 at 0%, 40%, 80%; camera banks at native size",
+    "learning_rate": [
+      0.0001,
+      5e-06
+    ],
+    "warmup": 750,
+    "objective": "stage-one-v1",
+    "run_name": "nafx-warm",
+    "headfit_sha256": "a58c287026b9676b4e83524ec82842b727277a54a4bdb01b050e5fe19d16ba34",
+    "head_weight_sha256": "05aad024992d401065ba884cb723381c219c5e99d076266a4e2230132dacb4c3",
+    "naf_tail": "tanh",
+    "shallow_blocks": 1,
+    "learning_rate_groups": {
+      "peaks": {
+        "trunk": 0.0001,
+        "adapter": 0.0004,
+        "rgb": 0.001
+      },
+      "warmup": {
+        "trunk": 750,
+        "adapter": 75,
+        "rgb": 25
+      },
+      "multiplier_decay_updates": 4000
+    }
+  },
+  "counts": {
+    "paired": 48000,
+    "photo": 240000,
+    "pixelshift": 9600,
+    "flat": 6400,
+    "native": 16000
+  },
+  "segments": [
+    {
+      "from": 0,
+      "until": 50,
+      "implementation": {
+        "manifest": "154d097a434b0a1f8f672e495bda8720f234cda787817fcbca4cd019e737d5b8",
+        "archive": ".cache/unified-v11/frozen-sources/154d097a434b0a1f8f672e495bda8720f234cda787817fcbca4cd019e737d5b8.tar.xz",
+        "archive_sha256": "9172e9a232b125ff5f25ee8e6a71594cf23240336e585350169a26bfd76cd8ae"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 50
+    },
+    {
+      "from": 50,
+      "until": 150,
+      "implementation": {
+        "manifest": "0bbf5a3752dcb0f643aae118b6ed32e331d6393645fab3d32300b7c575ba5f4d",
+        "archive": ".cache/unified-v11/frozen-sources/0bbf5a3752dcb0f643aae118b6ed32e331d6393645fab3d32300b7c575ba5f4d.tar.xz",
+        "archive_sha256": "9dd5aa9abb5761d716187e23a61148f6b57aefdbb9efb8153a3d195761a5aaa6"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 150
+    },
+    {
+      "from": 150,
+      "until": 269,
+      "implementation": {
+        "manifest": "0bbf5a3752dcb0f643aae118b6ed32e331d6393645fab3d32300b7c575ba5f4d",
+        "archive": ".cache/unified-v11/frozen-sources/0bbf5a3752dcb0f643aae118b6ed32e331d6393645fab3d32300b7c575ba5f4d.tar.xz",
+        "archive_sha256": "9dd5aa9abb5761d716187e23a61148f6b57aefdbb9efb8153a3d195761a5aaa6"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 269
+    },
+    {
+      "from": 269,
+      "until": 390,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 390
+    },
+    {
+      "from": 390,
+      "until": 500,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 500
+    },
+    {
+      "from": 500,
+      "until": 750,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 750
+    },
+    {
+      "from": 750,
+      "until": 1000,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 1000
+    },
+    {
+      "from": 1000,
+      "until": 1250,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 1250
+    },
+    {
+      "from": 1250,
+      "until": 1500,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 1500
+    },
+    {
+      "from": 1500,
+      "until": 1750,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 1750
+    },
+    {
+      "from": 1750,
+      "until": 2000,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 2000
+    },
+    {
+      "from": 2000,
+      "until": 2250,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 2250
+    },
+    {
+      "from": 2250,
+      "until": 2500,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 2500
+    },
+    {
+      "from": 2500,
+      "until": 2750,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 2750
+    },
+    {
+      "from": 2750,
+      "until": 3000,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 3000
+    },
+    {
+      "from": 3000,
+      "until": 3250,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 3250
+    },
+    {
+      "from": 3250,
+      "until": 3500,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 3500
+    },
+    {
+      "from": 3500,
+      "until": 3750,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 3750
+    },
+    {
+      "from": 3750,
+      "until": 4000,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 4000
+    },
+    {
+      "from": 4000,
+      "until": 4250,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 4250
+    },
+    {
+      "from": 4250,
+      "until": 4500,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 4500
+    },
+    {
+      "from": 4500,
+      "until": 4750,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 4500
+    },
+    {
+      "from": 4500,
+      "until": 4750,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 4750
+    },
+    {
+      "from": 4750,
+      "until": 5000,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 5000
+    },
+    {
+      "from": 5000,
+      "until": 5163,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 5163
+    },
+    {
+      "from": 5163,
+      "until": 5413,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 5413
+    },
+    {
+      "from": 5413,
+      "until": 5663,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 5663
+    },
+    {
+      "from": 5663,
+      "until": 5913,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 5913
+    },
+    {
+      "from": 5913,
+      "until": 6000,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 6000
+    },
+    {
+      "from": 6000,
+      "until": 6250,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 6250
+    },
+    {
+      "from": 6250,
+      "until": 6500,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 6500
+    },
+    {
+      "from": 6500,
+      "until": 6750,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 6750
+    },
+    {
+      "from": 6750,
+      "until": 7000,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 7000
+    },
+    {
+      "from": 7000,
+      "until": 7250,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 7250
+    },
+    {
+      "from": 7250,
+      "until": 7500,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 7500
+    },
+    {
+      "from": 7500,
+      "until": 7750,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 7750
+    },
+    {
+      "from": 7750,
+      "until": 8000,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 8000
+    },
+    {
+      "from": 8000,
+      "until": 8250,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 8250
+    },
+    {
+      "from": 8250,
+      "until": 8500,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 8500
+    },
+    {
+      "from": 8500,
+      "until": 8750,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 8750
+    },
+    {
+      "from": 8750,
+      "until": 9000,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 9000
+    },
+    {
+      "from": 9000,
+      "until": 9250,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 9250
+    },
+    {
+      "from": 9250,
+      "until": 9500,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 9500
+    },
+    {
+      "from": 9500,
+      "until": 9750,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 9750
+    },
+    {
+      "from": 9750,
+      "until": 10000,
+      "implementation": {
+        "manifest": "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2",
+        "archive": ".cache/unified-v11/frozen-sources/778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2.tar.xz",
+        "archive_sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+      },
+      "training_kernels": {
+        "compiled": true,
+        "strict_casts": false,
+        "gated_only": true,
+        "ffn_only": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+            "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+          }
+        ]
+      },
+      "photo192_forward_batch": 8,
+      "forward_batch_evidence": "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0",
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA GB10",
+      "through": 10000
+    }
+  ],
+  "source_archives": {
+    "154d097a434b0a1f8f672e495bda8720f234cda787817fcbca4cd019e737d5b8": {
+      "file": "sources/154d097a434b0a1f8f672e495bda8720f234cda787817fcbca4cd019e737d5b8.tar.xz",
+      "sha256": "9172e9a232b125ff5f25ee8e6a71594cf23240336e585350169a26bfd76cd8ae"
+    },
+    "0bbf5a3752dcb0f643aae118b6ed32e331d6393645fab3d32300b7c575ba5f4d": {
+      "file": "sources/0bbf5a3752dcb0f643aae118b6ed32e331d6393645fab3d32300b7c575ba5f4d.tar.xz",
+      "sha256": "9dd5aa9abb5761d716187e23a61148f6b57aefdbb9efb8153a3d195761a5aaa6"
+    },
+    "778676b26ea5161cf6c4c247c030f1f5936ffd52ae8379fcb559264d3e6388e2": {
+      "file": "training-source.tar.xz",
+      "sha256": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+    }
+  },
+  "updates_sha256": "41da8f9b25f19bd463066aac814e79524a64087de9ef273e8359dc467e63318c",
+  "compressed_updates_sha256": "3cf1353e4f6d6cda066c44352096bb721644cbc960fee2f64a808970f7f0afe4",
+  "binding": {
+    "sources": {
+      "scripts/backbone_training_data.py": "37945c4cc56b52eff43e6a2c53029bcb1091377378b425a16a7dbd5a63844679",
+      "scripts/benchmark_sensor_backbones.py": "5c2908dd834ae6efb32a9384fb56c2e521220b525703cb638c95cb15b25e0ba7",
+      "scripts/fixed_qualitative.py": "8822a2d63cf43e4ff305e0388c0fc2a4772835c8cbf607626361fbdf0fd6e66c",
+      "scripts/naf_sensor_training.py": "7876c02d239e7b08fbfe588a53755fbc2d536f1a4a57bb8b895df3478090bf5d",
+      "scripts/pixelshift_training.py": "940ba07648cb013a07712e7f4d4a37e47ce67965bfa5582ff11028cdb0294ee9",
+      "scripts/prepare_ca_scenes.py": "14765f65462f00077520d1ed94de49c230d2a6f0c5a3fd5d32ca2dc59f3351d4",
+      "scripts/prepare_pixelshift_bank.py": "d26b2d191dfb51a9a48ae4e83943d64b1867568944edbacff25fb82532fb80af",
+      "scripts/spectral_interventions.py": "e5ae2084f51ed570cc72228b74b95ee2aa87c5d33e9c03fe13bbd4bcc9c62ed6",
+      "scripts/train_direct_ca.py": "15c9b4a59cd90716ce831587514f44073ec7bc731e6ffc0a08eb6babb6748a3b",
+      "scripts/train_native_backbone.py": "7502582a5cb77486a48be372f70256db7688fd6a653397f5586cca39033d1ff1",
+      "scripts/train_spectral_ca.py": "a35c2115b5bb2b94112cb02f642cf0bdde4b1ab23aa39e7dbe81291fe3d54aa5",
+      "scripts/train_supported_ca.py": "804bfe863c9a543c896e94a11f34374b14ae0b3b473917fd40b4dda0a884b510",
+      "scripts/train_unified_gat.py": "76ab43a26e0f09cdd64d395d02d110d36dc1addc28981367d60835870fc26e5b",
+      "scripts/train_unified_materials.py": "02848e4eb0c28be4a0d327eec798a124651de003e157f32fb788436c6e55fae8",
+      "scripts/unified_factorial_training.py": "c398293f6ab5174cb1ea33fea38f3afa971ac4da98cc01298a4ac8a6aacb3eee",
+      "scripts/unified_frame_training.py": "8a71e1256771402f4baa96ede7051ab38bf605d1f70774300db98814d3860e03",
+      "scripts/unified_repeat_training.py": "b347ddb318082c2b5c21b03f2b8345895b165b7aa4b1cd5369fc9ba783985467",
+      "scripts/unified_training_data.py": "26227f7376ecf03f2b861df9dbf045e900737e06fe7c46adf481d99fc646cd56",
+      "scripts/unified_training_optics.py": "f275a434b41d1115155fba4b97fbf1dec610cb686e2658c5d18d1225c1a9f0ef",
+      "scripts/unified_wide_training.py": "f1706dfa560679a99be8ebcb654fb123d57ee7a1570e82f86d5ede68473a8aad",
+      "src/demosaic/__init__.py": "faab2add0ebebf34c8f0ddfcd73fd5e9d1d84cb37a2439384c6246f442af4337",
+      "src/demosaic/backbones/__init__.py": "aa4f40f49c8ecc5da4d87e7751c4cea79b4c703a1298ee8419ac738e0f512daa",
+      "src/demosaic/backbones/native_nafnet.py": "3e4fc9fff3c9cdb100d5ad588562de4a3748949001b6a4538f356138468f1aca",
+      "src/demosaic/backbones/native_nafx.py": "1d4557ff369db4577d4b30b178729291097d94b37c85063abd7bdf7908678858",
+      "src/demosaic/backbones/native_warm.py": "be96f1d789cea7d8ab698d9e4ca76aef795b7e7e85f2c975cb48cdf387e0f7c8",
+      "src/demosaic/backbones/restormer.py": "96f6197af24237c7ab6a4d340e8ef9fe03b96424ba930042420e55efaf34a8a1",
+      "src/demosaic/bayer_geometry.py": "b96d83ff687b402bb3f30d84fd5a13a0859648873965038d8d4bd514b5a26542",
+      "src/demosaic/ca_direct.py": "e6b83118affc846c13e6144c2d8eb30486fa417eb6fe4b9cd69866d69615e940",
+      "src/demosaic/ca_network.py": "06c603ee8f9fb5df628196e5f992b114aa2542a4475a997cca1607ee0ae0c09e",
+      "src/demosaic/ca_optics.py": "4f0cd6645d162aa05e8d4230a33410cfb2ad44dc698284e19ba3c929d8107dad",
+      "src/demosaic/cfa.py": "f67d40d179bf0836c8bd617cd3ee0f946b5ce98f353959021dea226a99ff8b34",
+      "src/demosaic/color.py": "384fae2250c3893b3552eea3d8217629a7a67b9ed37cb901a2bb68ff5449ad57",
+      "src/demosaic/data.py": "67e660f87aab39fa2ac2d3599464819adcbb5671d235a0043a9b76432f5eca74",
+      "src/demosaic/detail_loss.py": "e3b50def1463258d4703cd803b6c600130a93903a6afb4bc4e7809a43c37c59f",
+      "src/demosaic/formats.py": "ba95dee2b014bf809305ba2e127e0fe0110148e24e10e87ad658c270eabd8387",
+      "src/demosaic/frame_geometry.py": "43eda3c7a50f92461edde67c4e0c4c589cded2c59c127cab6f2ab67b7aba7ded",
+      "src/demosaic/inference.py": "39f4b3ef0fd04cfeb8a1eee988fd1d2fd9f939468a87c0a6de348bb98fe96ceb",
+      "src/demosaic/inputs.py": "f7e72cb266a9504e32e8a155e89a129c8cc2c94dc4881d8abaa5c75ae00e1164",
+      "src/demosaic/io.py": "0d58ce37613721629a79a9993a30dc5c658c8cb4b8ae9f128f5445f136733e01",
+      "src/demosaic/losses.py": "f53b1a20850d2c11a52164e8325d7550573fd7fe5b194d32a346a6de8242cf20",
+      "src/demosaic/native_spectrum.py": "01e25536346faf4be177026388aea338b3b51a50b4f7b693f623ff12edf2d97e",
+      "src/demosaic/noise.py": "35d4a0fb8ee050818c513516419c8e0507f4df3ac8a38a504d878fc4b27384ce",
+      "src/demosaic/noiseless_optics.py": "fe4157ffed2edac773882b15ad8df99286a349c3976b859f322b955a2389ef2d",
+      "src/demosaic/paired.py": "2aee3c8ebdd51defd34e669d3c16a35be6a3a9d74c26b46c00363a80acefc36d",
+      "src/demosaic/paired_admission.py": "85a0953c1a9b44cc135e2e61b7f2306ebc4688c5323f1cacf550b19cc43c8825",
+      "src/demosaic/paired_training.py": "bb0c9f45bf50e880eefc13de6d168b9a382a319dccda7db0d8d187d2023502a5",
+      "src/demosaic/photo_epoch_order.py": "f2109b5bd74ca5f1165a7a4f4f7d08445e064f0b33965e5ff8eb8c766e649220",
+      "src/demosaic/photo_sampling.py": "7638dc5914ff97dfbed758567223f62a4949596e7a9656d90eac8817db7a1d04",
+      "src/demosaic/precision.py": "5a9c81dfc6d5eadb65090e0ea83c362e7609ffceb970ba675e3d0a2f1171ff2f",
+      "src/demosaic/pretrained_rgb.py": "5b83c800f453adc354c9b9842bf662dab8f6336b0d1f0681096d311463c5a6ed",
+      "src/demosaic/prior.py": "bf1fb6fc02ee02f1c6e579f74294da6ff1cf0fff20fa46089faee5c7c4a22e4a",
+      "src/demosaic/release_models.py": "aef52425ab9baf2981eb6f74fbbdd4b46ce118a4914c7163dd037c6c93e88e5a",
+      "src/demosaic/restore.py": "2d1ade27fc75e040d9fcde4165888b64569875c6d807571feda3e90257998d51",
+      "src/demosaic/reviewed_rois.py": "c1f4ce7d6d46d65a447903913fd8555ae9fdb511f1f8b1fc415446daba2c7cf4",
+      "src/demosaic/safety.py": "f5e98290393141c57e187f998d1f8b8ceaefd51b79c479e8e8fdd8d05b06c58c",
+      "src/demosaic/sensor_optics.py": "1aa0f643dd0ac61044f15386c500bb5df8e71f83fbe3217576d470c83e24a9e8",
+      "src/demosaic/shadow_exposure.py": "a3d5c3385bad3bc98375aeb578ecaf820d12e84b21184790368efb03ec89d49d",
+      "src/demosaic/spectral_ca.py": "f50c9b639d1dcd772114093224f2c2afbc421bb90000e0e3b5bf39ecead51d2e",
+      "src/demosaic/spectral_support.py": "8624deabad32f340b9e3ac02b34796a355ca61efc7c4ed8cd9b5dcf1f82525dc",
+      "src/demosaic/textures.py": "9cbeb6d2bc746c5deb5ca4c9165ee1f9200699b121642e280d7307db4bd08ac5",
+      "src/demosaic/unified_backbone.py": "898aae75320701c5507abe653c4d02d4c31d786ef94a22d3ebc8963b096ed534",
+      "src/demosaic/unified_frame.py": "28bd6d2deae37ddc1466237d87fa9d2cecc3fe04176d2faa54d23578befc708a",
+      "src/demosaic/unified_gat.py": "1b677519cf3c091620f67b1d6a5a9a069f56233177b3f48f3a42a7e223c895f9",
+      "src/demosaic/unified_naf.py": "83b3885b73847f6b5438649291d50092789e95f76ee3b3bf347445543703dde0",
+      "src/demosaic/unified_radiometry.py": "19c9ba97d59527d0de773533c8c5902c5bbbd62003660ff5842afb1c60d92ebe",
+      "src/demosaic/vst.py": "e774580e612892fa6d88ad7c9245a31e914bcb0a94988e164c6a1ed4810788e0"
+    },
+    "source": "efe8bdf870ecd7eeae0932fd0de8a5fca89d39f8e21244ee36f74c03dc832562"
+  },
+  "forward_batch_evidence": {
+    "bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0": "sources/forward-batch-bb0d55016fcf4e316165ceb96a9c6f22528c46affd4e2e0d9e47806e3a4126f0.json"
+  },
+  "rgb_initialization": {
+    "fit": "head-calibration.json",
+    "weights": "initial-rgb-head.safetensors"
+  }
+}

@@ -33,6 +33,22 @@ def test_repeated_review_preserves_receipt_hash(tmp_path):
     assert json.loads(path.read_text())["metadata"]["backbone"] == "nafnet"
 
 
+def test_paused_learner_keeps_its_reviews_without_blocking_the_active_budget(tmp_path, monkeypatch):
+    import run_native_bakeoff as runner
+
+    (tmp_path / "configs").mkdir()
+    (tmp_path / "configs/native-bakeoff-schedule.json").write_text('{"active_runs":["leader"]}')
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(runner, "ROOT", tmp_path)
+    monkeypatch.setattr(
+        runner, "RUNS", {"leader": ("nafnet", 1, 50, ()), "paused": ("nafx", 1, 150, ())}
+    )
+    monkeypatch.setattr(runner, "progress", lambda _: {"step": 50, "active_seconds": 10})
+    queued = []
+    runner.train_all(lambda name, step: queued.append((name, step)))
+    assert queued == [("leader", 50), ("paused", 50)]
+
+
 def test_stalled_checkpoint_yields_without_losing_committed_state(tmp_path):
     (tmp_path / "resume.pt").write_bytes(b"complete")
     program = """
@@ -323,6 +339,11 @@ def test_slow_checkpoint_review_allows_another_learner_to_finish(tmp_path, monke
     review_started, trained = Event(), Event()
     completed = []
     steps = {"xrestormer": 50, "nafx": 0}
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "configs").mkdir()
+    (tmp_path / "configs/native-bakeoff-schedule.json").write_text(
+        json.dumps({"active_runs": list(steps)})
+    )
     monkeypatch.setattr(queue, "ROOT", tmp_path)
     monkeypatch.setattr(queue, "RUNS", {name: (name, 1, 50, ()) for name in steps})
     monkeypatch.setattr(queue, "progress", lambda name: {"step": steps[name], "active_seconds": 0})

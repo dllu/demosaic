@@ -1,5 +1,7 @@
 # GFX100S qualitative comparisons
 
+Warm NAFNet at 2k preserves more platform wire crossings and has a smoother overcast sky than the two-block hybrid at the same update. The matched board includes the 10k warm hybrid, independent ISO 100 capture, both camera JPEGs, foliage and the building. [Native platform](results/native-bakeoff-triage/fixed/platform.png) · [Photo, cab and IFC review](comparisons/unified-frame/native-bakeoff-triage.md)
+
 Overcast-sky high-pass RMS for the one-block warm NAF-X falls from 145.2 DN16 at 500 updates to 87.6 at 2,000. Color grain persists in the sky and the small building braces remain soft. [Matched native platform](results/native-nafx-warm-002000/ochanomizu/platform.png) · [2,000-update native review](comparisons/unified-frame/native-nafx-2000.md)
 
 At 500 updates the warm NAFNet and NAF-X have 14.6 and 145.2 DN16 of high-pass variation in the overcast sky, compared with 2.2 for circular-pupil. NAFNet softens the small braces and leaf tips. NAF-X retains visible color grain. [Matched native platform](results/v11-backbone-gate0/ochanomizu-warm-000500/platform.png) · [Exact-target and IFC review](comparisons/unified-frame/native-optimizer.md#matched-500-update-checkpoints)

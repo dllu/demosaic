@@ -1,0 +1,205 @@
+{
+  "quality_sha256": "54c733a0b129b417624eae71cb4294fdc1d37f7032d05580046bda70c1d11416",
+  "quality_cameras_sha256": "c92f3a3698f6cfc6281f6befd98b9beb47e8c2a43219231a671a56d6f5b1062b",
+  "evaluator_sha256": "4a6546d1efc4bbdb54f861587b6f7c068381f084f9df30f65b132c4e2b2272ec",
+  "units": "427 independent sources, 4 known and 5 unseen camera scenes",
+  "endpoints": {
+    "circular-pupil-576": {
+      "parent": "Quality",
+      "rows_sha256": "cbaae69b4b5c0180d0c03c67ec57732afe931a92f732cc0f6daa69e03e878268",
+      "checkpoint": {
+        "sha256": "037b600b2847bffae3ef5df0df3bc12f2a4eb6b3d67ddc0a246b2f5873c6ba4b",
+        "step": 576,
+        "weights": "EMA"
+      },
+      "canonical_means": {
+        "photo": 37.2679680289533,
+        "known": 54.294735537634956,
+        "unseen": 53.89253294203017
+      },
+      "against_quality": {
+        "photo": {
+          "units": 427,
+          "wins": 298,
+          "mean_delta_db": 0.02049437618925635,
+          "paired_95pct": [
+            0.009365661110755269,
+            0.031227089302641203
+          ]
+        },
+        "known": {
+          "units": 4,
+          "wins": 1,
+          "mean_delta_db": -0.04233969582451458,
+          "paired_95pct": [
+            -0.08498885896470654,
+            -7.947285967091489e-06
+          ]
+        },
+        "unseen": {
+          "units": 5,
+          "wins": 2,
+          "mean_delta_db": -0.08572853936089757,
+          "paired_95pct": [
+            -0.19196501837836594,
+            0.020507939656570783
+          ]
+        }
+      },
+      "against_parent": {
+        "photo": {
+          "units": 427,
+          "wins": 298,
+          "mean_delta_db": 0.02049437618925635,
+          "paired_95pct": [
+            0.009365661110755269,
+            0.031227089302641203
+          ]
+        },
+        "known": {
+          "units": 4,
+          "wins": 1,
+          "mean_delta_db": -0.04233969582451458,
+          "paired_95pct": [
+            -0.08498885896470654,
+            -7.947285967091489e-06
+          ]
+        },
+        "unseen": {
+          "units": 5,
+          "wins": 2,
+          "mean_delta_db": -0.08572853936089757,
+          "paired_95pct": [
+            -0.19196501837836594,
+            0.020507939656570783
+          ]
+        }
+      },
+      "condition_deltas_vs_quality": {
+        "adc-only": 0.2668543241621464,
+        "iso100-prior": 0.008535377314828452,
+        "iso1600-prior": -0.004531580056188034,
+        "iso12800-prior": -0.008736911925552704,
+        "shadows": 0.00030700495985769294,
+        "highlights": -0.11195923740467606,
+        "legacy-noise": -0.007008343725630084
+      },
+      "camera_scene_deltas_vs_quality": {
+        "known": {
+          "2pilesofplates": 0.020740085177955336,
+          "7D-1": -0.062252044677734375,
+          "MuseeL-CopteArch-C500D": -0.021792517768005837,
+          "D60-2": -0.10605430603027344
+        },
+        "unseen": {
+          "LucieB_3apples": -0.0437547895643462,
+          "LucieB_Coulicoco": 0.04312705993651633,
+          "LucieB_bedroom_tapestry": -0.25123850504557055,
+          "LucieB_stick_figurine": 0.030020183987083726,
+          "LucieB_top_of_Expedit": -0.20679664611817117
+        }
+      }
+    },
+    "native-nafnet-asinh-002000": {
+      "rows_sha256": "fbae1d97bd334ce4a13ca01fdef8fafec70fad69ce7e8ed3a34ebc8e2a4a7432",
+      "checkpoint": {
+        "sha256": "ae4e37cc728519bd73a72fc5a4643277e56b990ac8082bc8b32a47169c3c617d",
+        "step": 2000,
+        "weights": "EMA",
+        "architecture": "NativeSensorBackbone",
+        "backbone": "nafnet",
+        "donor_sha256": "cd685efaae01f7c4e9951f2deab05780079c8eb1e49ed664b72f6db04dabb445",
+        "recipe_sha256": "880481fb465ca8d707fcde4bb8378aba48f53ccfb679099bf5279dd704b24fdd"
+      },
+      "canonical_means": {
+        "photo": 34.31274481831126,
+        "known": 53.74286762873332,
+        "unseen": 53.68094126383463
+      },
+      "against_quality": {
+        "photo": {
+          "units": 427,
+          "wins": 0,
+          "mean_delta_db": -2.9347288344527773,
+          "paired_95pct": [
+            -3.0304114145712533,
+            -2.8410905391566135
+          ]
+        },
+        "known": {
+          "units": 4,
+          "wins": 0,
+          "mean_delta_db": -0.5942076047261526,
+          "paired_95pct": [
+            -1.0792385207282162,
+            -0.16083855099147826
+          ]
+        },
+        "unseen": {
+          "units": 5,
+          "wins": 0,
+          "mean_delta_db": -0.2973202175564268,
+          "paired_95pct": [
+            -0.46011572943793483,
+            -0.14513240390354412
+          ]
+        }
+      },
+      "condition_deltas_vs_quality": {
+        "adc-only": -3.639007358417018,
+        "iso100-prior": -2.885768017110003,
+        "iso1600-prior": -3.3019688302515817,
+        "iso12800-prior": -1.800094690479213,
+        "shadows": -1.3123389228445532,
+        "highlights": -4.491758324223326,
+        "legacy-noise": -3.112165697843743
+      },
+      "camera_scene_deltas_vs_quality": {
+        "known": {
+          "2pilesofplates": -0.28731452094183396,
+          "7D-1": -1.343213187323677,
+          "MuseeL-CopteArch-C500D": -0.03436258104112255,
+          "D60-2": -0.711940129597977
+        },
+        "unseen": {
+          "LucieB_3apples": -0.5756454467773438,
+          "LucieB_Coulicoco": -0.04416020711263968,
+          "LucieB_bedroom_tapestry": -0.30002827114529396,
+          "LucieB_stick_figurine": -0.2931531270345076,
+          "LucieB_top_of_Expedit": -0.2736140357123489
+        }
+      },
+      "initialization_donor_sha256": "cd685efaae01f7c4e9951f2deab05780079c8eb1e49ed664b72f6db04dabb445",
+      "comparison_reference": "circular-pupil-576",
+      "against_reference": {
+        "photo": {
+          "units": 427,
+          "wins": 0,
+          "mean_delta_db": -2.9552232106420337,
+          "paired_95pct": [
+            -3.052266307386039,
+            -2.861238133317055
+          ]
+        },
+        "known": {
+          "units": 4,
+          "wins": 0,
+          "mean_delta_db": -0.5518679089016381,
+          "paired_95pct": [
+            -1.0377345085144043,
+            -0.160312334696453
+          ]
+        },
+        "unseen": {
+          "units": 5,
+          "wins": 0,
+          "mean_delta_db": -0.2115916781955292,
+          "paired_95pct": [
+            -0.3971325344509523,
+            -0.06370031568739165
+          ]
+        }
+      }
+    }
+  }
+}

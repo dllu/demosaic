@@ -1,0 +1,112 @@
+{
+  "xrestormer": {
+    "checkpoint_sha256": "02600108a662e2a96a910af997fe30b2744a7f3a7c359e3c7d9661730a47017f",
+    "durable_step": 172,
+    "zip_members": 3151,
+    "saved_bytes": 417745388,
+    "verified_cpu_roundtrip_tensors": 3145,
+    "optimizer_states": 629,
+    "roundtrip_bytes": 417760973,
+    "stall_count": 3,
+    "stalls": [
+      {
+        "run": "xrestormer",
+        "partial_bytes": 4288064,
+        "idle_seconds": 314.7212030887604,
+        "wall_seconds": 690.5941133499146,
+        "uncommitted_seconds": 603.6759827136993,
+        "recorded_utc": "2026-12-07T09:21:29.942284+00:00",
+        "resume_step": 150
+      },
+      {
+        "run": "xrestormer",
+        "partial_bytes": 4288064,
+        "idle_seconds": 300.711385011673,
+        "wall_seconds": 630.4586803913116,
+        "uncommitted_seconds": 602.8964931964874,
+        "recorded_utc": "2026-12-07T12:51:25.255147+00:00",
+        "resume_step": 172
+      },
+      {
+        "run": "xrestormer",
+        "partial_bytes": 4288064,
+        "idle_seconds": 304.16753339767456,
+        "wall_seconds": 630.5203678607941,
+        "uncommitted_seconds": 627.2386388778687,
+        "recorded_utc": "2026-12-07T15:15:39.984353+00:00",
+        "resume_step": 172
+      }
+    ],
+    "partial_bytes": 4288064,
+    "preceding_raw_storage": [
+      4190144,
+      97920,
+      "backbone.encoder_level2.3.spatial_ffn.project_out.weight"
+    ],
+    "next_raw_storage": [
+      4288192,
+      768,
+      "backbone.encoder_level3.0.norm1.body.weight"
+    ]
+  },
+  "xrestormer-warm": {
+    "checkpoint_sha256": "ac7d9bf270ecad464ac80f203394d2d22719c8a45c65c5a22fd9f73d03373f82",
+    "durable_step": 104,
+    "zip_members": 3151,
+    "saved_bytes": 417746156,
+    "verified_cpu_roundtrip_tensors": 3145,
+    "optimizer_states": 629,
+    "roundtrip_bytes": 417778584,
+    "stall_count": 4,
+    "stalls": [
+      {
+        "run": "xrestormer-warm",
+        "partial_bytes": 4288832,
+        "idle_seconds": 415.7,
+        "wall_seconds": 720.1935186386108,
+        "resume_step": 50,
+        "recorded_utc": "2026-12-07T02:01:00.766692+00:00",
+        "evidence": ".cache/unified-v11/checkpoint-incidents/xrestormer-warm-75/receipt.json"
+      },
+      {
+        "run": "xrestormer-warm",
+        "partial_bytes": 4288832,
+        "idle_seconds": 308.85644030570984,
+        "wall_seconds": 600.5411286354065,
+        "uncommitted_seconds": 597.4003944396973,
+        "recorded_utc": "2026-12-07T11:11:51.668925+00:00",
+        "resume_step": 104
+      },
+      {
+        "run": "xrestormer-warm",
+        "partial_bytes": 4288832,
+        "idle_seconds": 301.9471023082733,
+        "wall_seconds": 600.5724146366119,
+        "uncommitted_seconds": 596.8720815181732,
+        "recorded_utc": "2026-12-07T14:05:30.701166+00:00",
+        "resume_step": 104
+      },
+      {
+        "run": "xrestormer-warm",
+        "partial_bytes": 4288832,
+        "idle_seconds": 306.97255206108093,
+        "wall_seconds": 615.4878242015839,
+        "uncommitted_seconds": 612.3789494037628,
+        "recorded_utc": "2026-12-07T16:13:16.323227+00:00",
+        "resume_step": 104
+      }
+    ],
+    "partial_bytes": 4288832,
+    "preceding_raw_storage": [
+      4190912,
+      97920,
+      "backbone.encoder_level2.3.spatial_ffn.project_out.weight"
+    ],
+    "next_raw_storage": [
+      4288960,
+      768,
+      "backbone.encoder_level3.0.norm1.body.weight"
+    ]
+  },
+  "scope": "Reopened the last committed optimizer of each paused run, checked every ZIP member CRC, saved with tensors on the CPU and compared every reloaded tensor bit-for-bit and every non-tensor value. No optimizer updates or GPU serialization were performed in this test. The partial archive byte offset does not establish the operation at which the writer blocked."
+}

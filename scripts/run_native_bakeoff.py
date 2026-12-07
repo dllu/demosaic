@@ -632,6 +632,16 @@ def train_all(enqueue):
         for item in map(json.loads, stalls.read_text().splitlines()):
             lost_seconds[item["run"]] += item.get("uncommitted_seconds", item["wall_seconds"])
     while True:
+        active = json.loads(Path("configs/native-bakeoff-schedule.json").read_text())["active_runs"]
+        if (
+            not isinstance(active, list)
+            or not active
+            or len(set(active)) != len(active)
+            or set(active) - RUNS.keys()
+        ):
+            raise ValueError(
+                "Expected a nonempty list of unique, known active native training runs"
+            )
         states = {name: progress(name) for name in RUNS}
         for name, state in states.items():
             for step in CHECKS:
@@ -641,7 +651,8 @@ def train_all(enqueue):
                     enqueue(name, step)
                     queued.add((name, step))
         eligible = []
-        for name, (family, share, limit, options) in RUNS.items():
+        for name in active:
+            family, _share, limit, options = RUNS[name]
             if states[name]["step"] >= limit:
                 continue
             tail = "asinh" if name == "nafnet-asinh" else "tanh"
@@ -649,7 +660,7 @@ def train_all(enqueue):
                 continue
             eligible.append(name)
         if not eligible:
-            if any(states[n]["step"] < data[2] for n, data in RUNS.items()):
+            if any(states[n]["step"] < RUNS[n][2] for n in active):
                 raise RuntimeError("A warm-start calibration is missing")
             break
         name = min(

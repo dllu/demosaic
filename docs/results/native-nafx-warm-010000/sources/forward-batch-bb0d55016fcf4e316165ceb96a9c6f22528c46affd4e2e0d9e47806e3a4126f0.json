@@ -1,0 +1,122 @@
+{
+  "checkpoint_sha256": "efb55e4fa1cf8eccb015bf62dd0a2d5b0981ddf2cb701ed68f10e5ff58235bef",
+  "recipe_sha256": "ffba34597c1bcdffec6812b31bd5fae05fddeec982e60fd31ca1d70b7f966818",
+  "source_sha256": "356a2e960774f97e195877fdbb50139fca62ea2064b6c03a15c82f034b5b82b7",
+  "trainer_sha256": "7502582a5cb77486a48be372f70256db7688fd6a653397f5586cca39033d1ff1",
+  "kernel_policy": {
+    "compiled": true,
+    "strict_casts": false,
+    "gated_only": true,
+    "ffn_only": false,
+    "evidence": [
+      {
+        "benchmark": "docs/results/v11-backbone-gate0/nafx-training-kernels-gated.json",
+        "sha256": "06b4492807a5baf67347bceecfc893bdad462f314ba78a5a50c01866de4d3b15"
+      }
+    ]
+  },
+  "device": "NVIDIA GB10",
+  "torch": "2.14.1+cu130",
+  "training_sources": {
+    "photo": "73bb83775dbd586037af779c4acf39319fd95ac5851bd4ef4c3facb1d3c73c63",
+    "paired": "4bdcf864b7f12dcd5794b92d5cf17cb019f1ed8bbe8a84d3ef7123ec654bdcfd",
+    "native": "6a4e4dcee8a2d71516bd94258d0c637f2992980b3ea3f140cf8e609d8e3ddac7",
+    "pixelshift": "6fddddc34c0895df592734c2de31d13cb8ce5043e264422c3b0e8651ede2d8d9"
+  },
+  "scope": "Resident 32-image, 192px photo batches. Fixed EMA, no AdamW update. Four-image data draws and per-draw losses throughout. Four/eight/four forward/backward timing excludes data generation, warmup and CPU gradient comparison.",
+  "cases": {
+    "positive_noise": {
+      "step": 152,
+      "zero_noise_examples": 0,
+      "speedup": 3.1735597383385628,
+      "rows": [
+        {
+          "forward_examples": 4,
+          "first_seconds": 9.349718757905066,
+          "warm_seconds": [
+            1.918421629932709,
+            1.9856822389410809,
+            2.43957537796814
+          ],
+          "loss": 0.8787205815315247,
+          "peak_allocated_gb": 1.738684928
+        },
+        {
+          "forward_examples": 8,
+          "first_seconds": 2.582030785968527,
+          "warm_seconds": [
+            0.6328295619459823,
+            0.6238555610179901,
+            0.6021551799494773
+          ],
+          "loss": 0.8787224292755127,
+          "peak_allocated_gb": 3.137549312,
+          "relative_gradient_l2": 0.0007761250651379144,
+          "output_rms_signed_gat": 4.270158751751296e-05,
+          "relative_objective": 2.1027662568950944e-06
+        },
+        {
+          "forward_examples": 4,
+          "first_seconds": 2.1580479399999604,
+          "warm_seconds": [
+            2.082945378962904,
+            1.9736782630207017,
+            1.97984289098531
+          ],
+          "loss": 0.8787205815315247,
+          "peak_allocated_gb": 1.740649984,
+          "relative_gradient_l2": 2.606497694965673e-05,
+          "output_rms_signed_gat": 0.0,
+          "relative_objective": 0.0
+        }
+      ]
+    },
+    "mixed_adc": {
+      "step": 153,
+      "zero_noise_examples": 4,
+      "speedup": 3.638180267966844,
+      "rows": [
+        {
+          "forward_examples": 4,
+          "first_seconds": 2.0000414099777117,
+          "warm_seconds": [
+            2.180716634960845,
+            2.063490145956166,
+            2.094921969110146
+          ],
+          "loss": 1.0031605958938599,
+          "peak_allocated_gb": 1.743002624
+        },
+        {
+          "forward_examples": 8,
+          "first_seconds": 0.6519262649817392,
+          "warm_seconds": [
+            0.575815879041329,
+            0.5640326531138271,
+            0.5929196689976379
+          ],
+          "loss": 1.0031564235687256,
+          "peak_allocated_gb": 3.144123392,
+          "relative_gradient_l2": 0.0016878741043602514,
+          "output_rms_signed_gat": 3.898037175531499e-05,
+          "relative_objective": 4.159179648133282e-06
+        },
+        {
+          "forward_examples": 4,
+          "first_seconds": 1.9514134170021862,
+          "warm_seconds": [
+            2.1060645630350336,
+            2.13348274002783,
+            2.247728779911995
+          ],
+          "loss": 1.0031605958938599,
+          "peak_allocated_gb": 1.743002624,
+          "relative_gradient_l2": 6.28470631724976e-05,
+          "output_rms_signed_gat": 0.0,
+          "relative_objective": 0.0
+        }
+      ]
+    }
+  },
+  "use_eight": true
+}
