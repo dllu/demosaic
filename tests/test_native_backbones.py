@@ -42,10 +42,11 @@ with open('resume.pt.tmp', 'wb', buffering=0) as output:
     output.write(b'partial')
     time.sleep(20)
 """
-    started = time.time()
+    started = time.time() - 60
     with subprocess.Popen([sys.executable, "-c", program], cwd=tmp_path) as process:
         result = wait_for_optimizer(process, tmp_path, started, timeout=0.15, poll=0.04, grace=0.05)
     assert result["partial_bytes"] == 7
+    assert result["wall_seconds"] - result["uncommitted_seconds"] >= 59
     assert (tmp_path / "resume.pt").read_bytes() == b"complete"
     assert next(tmp_path.glob("stalled-*.pt.partial")).read_bytes() == b"partial"
 

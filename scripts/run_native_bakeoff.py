@@ -57,11 +57,21 @@ def wait_for_optimizer(process, directory, started, *, timeout=300, poll=15, gra
                     partial.rename(directory / f"stalled-{info.st_mtime_ns}.pt.partial")
                 except FileNotFoundError:
                     pass
+                # Exclude waiting for the GPU and updates already charged to a durable save.
+                segment = directory / "segments.jsonl"
+                last_committed = (directory / "resume.pt").stat().st_mtime
+                charge_from = max(
+                    started,
+                    last_committed,
+                    segment.stat().st_mtime if segment.exists() else started,
+                )
+                finished = time.time()
                 return {
                     "run": directory.name,
                     "partial_bytes": info.st_size,
                     "idle_seconds": idle,
-                    "wall_seconds": time.time() - started,
+                    "wall_seconds": finished - started,
+                    "uncommitted_seconds": max(0.0, finished - charge_from),
                 }
         if code:
             raise subprocess.CalledProcessError(code, process.args)
@@ -620,7 +630,7 @@ def train_all(enqueue):
     lost_seconds = Counter()
     if stalls.exists():
         for item in map(json.loads, stalls.read_text().splitlines()):
-            lost_seconds[item["run"]] += item["wall_seconds"]
+            lost_seconds[item["run"]] += item.get("uncommitted_seconds", item["wall_seconds"])
     while True:
         states = {name: progress(name) for name in RUNS}
         for name, state in states.items():
@@ -670,7 +680,7 @@ def train_all(enqueue):
             )
             with stalls.open("a") as log:
                 log.write(json.dumps(stalled) + "\n")
-            lost_seconds[name] += stalled["wall_seconds"]
+            lost_seconds[name] += stalled["uncommitted_seconds"]
             print("Interrupted checkpoint write", stalled, flush=True)
             continue
         if progress(name)["step"] <= previous:
