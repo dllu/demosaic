@@ -85,7 +85,9 @@ def selection():
         camera = row[1].casefold()
         if key in denied or camera in cameras or protected_identity(row[0] + row[1], row[:5]):
             continue
-        if re.search(r"sraw|mraw|pixel.?shift|high.?res.?shot|monochrom|downsampled", row[2], re.IGNORECASE):
+        if re.search(
+            r"sraw|mraw|pixel.?shift|high.?res.?shot|monochrom|downsampled", row[2], re.IGNORECASE
+        ):
             continue
         suffix = Path(urlsplit(url).path).suffix.lower()
         if suffix not in (".nef", ".arw", ".dng", ".cr2", ".cr3", ".raf", ".orf", ".rw2", ".pef"):
@@ -154,12 +156,26 @@ def download(session, entry):
             )
 
 
-def make(entry, path, bank):
+def make(entry, path, bank, *, output=OUT, sensor_roi=None):
     if sha(path) != entry["id"]:
         raise ValueError("Original SHA256 differs")
     raw, meta = read_raw(path)
     if not meta.iso or meta.iso > 200 or protected_identity(meta.camera, dataclasses.asdict(meta)):
         return {"status": "excluded", "reason": "ISO or protected camera family", "iso": meta.iso}
+    if sensor_roi is not None:
+        x, y, w, h = sensor_roi
+        if (
+            x % 4
+            or y % 4
+            or w % 4
+            or h % 4
+            or min(x, y) < 0
+            or min(w, h) <= 0
+            or y + h > raw.shape[0]
+            or x + w > raw.shape[1]
+        ):
+            raise ValueError("Invalid phase-aligned camera crop")
+        raw = raw[y : y + h, x : x + w]
     if min(raw.shape) // 4 - 2 < 512:
         return {"status": "excluded", "reason": "small Bayer grid"}
     rgb = bin_bayer(raw, meta.pattern, factor=4)
@@ -189,14 +205,14 @@ def make(entry, path, bank):
     }
     if distance <= 6 or native_near_white > 0.001:
         return {**record, "status": "excluded", "reason": "held-out match or camera clipping"}
-    cache = OUT / "camera-linear" / (entry["id"] + ".npy")
+    cache = output / "camera-linear" / (entry["id"] + ".npy")
     cache.parent.mkdir(exist_ok=True)
     tmp = cache.with_suffix(".tmp")
     with tmp.open("wb") as f:
         np.save(f, rgb, allow_pickle=False)
     tmp.replace(cache)
     # Previews of authorized private sources are kept on this workstation.
-    preview = OUT / "previews" / (entry["id"] + ".jpg")
+    preview = output / "previews" / (entry["id"] + ".jpg")
     preview.parent.mkdir(exist_ok=True)
     image = Image.fromarray(
         np.uint8(

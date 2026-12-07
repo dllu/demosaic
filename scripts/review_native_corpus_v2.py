@@ -22,6 +22,8 @@ from demosaic.io import orient
 
 
 def gathered():
+    corrections = OUT / "default-crop-v2"
+    corrected = json.loads((corrections / "receipt.json").read_text())["outcomes"]
     plan = json.loads((OUT / "selection.json").read_text())
     for folder, selection in (
         (OUT / "outcomes", plan["approved"] + plan["new"]),
@@ -34,6 +36,14 @@ def gathered():
         if path.name == "selection.json":
             continue
         r = json.loads(path.read_text())
+        if path.stem in corrected:
+            marker = corrections / "outcomes" / path.name
+            amended = json.loads(marker.read_text())
+            if sha(marker) != corrected[path.stem] or amended["parent_sha256"] != sha(path):
+                raise ValueError("Default-crop evidence differs")
+            if amended["status"] != "unchanged":
+                r = amended
+                path = marker
         if r["status"] in ("prior-admission", "needs-content-review"):
             r.update(outcome_path=str(path), outcome_sha256=sha(path))
             records.append(r)
@@ -132,7 +142,17 @@ def render_review(destination):
     held_indices = [i for i, a in enumerate(anchors) if a["pool"] != "native150"]
     held_scores, held_pos = retrieval[:, held_indices].max(1)
     entries = []
-    warnings = Path("/mnt/external/corpus-v2/native-production.log").read_text()
+    warning_lines = [
+        line
+        for p in (
+            OUT.parent / "native-production.log",
+            OUT.parent / "owner-production.log",
+            OUT / "default-crop.log",
+        )
+        if p.exists()
+        for line in p.read_text().splitlines()
+        if "corrupt" in line.lower()
+    ]
     for i, r in enumerate(all_rows):
         src = r["source"]
         nearest = anchors[int(indices[i])]
@@ -163,7 +183,7 @@ def render_review(destination):
             "preview": r["preview"],
             "preview_sha256": sha(r["preview"]),
             "decoder_warning": any(
-                src["id"] in s and "corrupt" in s.lower() for s in warnings.splitlines()
+                src["id"] in line or src["path"] in line for line in warning_lines
             ),
         }
         entries.append(entry)
@@ -266,8 +286,11 @@ def publish(review, decisions):
     ):
         raise ValueError("Review decisions refer to another index")
     accepted = set(selected["accepted"])
-    if not accepted.issubset({e["id"] for e in index}) or not accepted:
+    withheld = set(selected["withheld"])
+    if accepted & withheld or accepted | withheld != {e["id"] for e in index} or not accepted:
         raise ValueError("Invalid RAW selection")
+    if any(sha(review / name) != digest for name, digest in ref["subjects_sha256"].items()):
+        raise ValueError("Altered visual review board")
     rows = []
     for entry in index:
         if entry["id"] not in accepted:
@@ -292,6 +315,7 @@ def publish(review, decisions):
                 "dtype": "float32",
                 "color_space": "linear-camera-RGB",
                 "bin_factor": 4,
+                "sensor_roi_xywh_before_bin": r.get("sensor_roi_xywh"),
                 "shape": r["shape"],
                 "cache": r["cache"],
                 "cache_sha256": r["cache_sha256"],
@@ -314,6 +338,13 @@ def publish(review, decisions):
             "review_index": ref["index_sha256"],
             "decisions_sha256": sha(decisions),
             "sources": len(rows),
+            "reviewed_candidates": len(index),
+            "visual_withholds": len(withheld),
+            "grants": {
+                "owner_permission_sha256": sha("PROMPT.md"),
+                "cc0_catalog_sha256": sha(OUT / "catalog.json"),
+            },
+            "default_crop_receipt_sha256": sha(OUT / "default-crop-v2/receipt.json"),
             "files": {p.name: sha(p) for p in tmp.glob("*.jsonl")},
         },
     )

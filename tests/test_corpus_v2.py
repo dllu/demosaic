@@ -9,9 +9,28 @@ from corpus_v2_holdouts import Holdouts, hashes
 from corpus_v2_prepare import bands, classify, scalar
 from corpus_v2_queue import factor, priority, sha
 from corpus_v2_sampling import CorpusPhotos
+from correct_corpus_v2_dng import crop_bounds
 from PIL import Image, TiffImagePlugin
 from retry_corpus_v2_downloads import eligible
 from screen_corpus_v2_media import decision
+
+
+def test_dng_crop_uses_active_area_and_preserves_the_cfa_lattice():
+    q2 = {
+        "ActiveArea": "0 0 5632 8392",
+        "DefaultCropOrigin": "12 24",
+        "DefaultCropSize": "8368 5584",
+    }
+    assert crop_bounds(q2, [0, 0, 5632, 8392], [5632, 8424]) == [12, 24, 8368, 5584]
+    shifted = {
+        "ActiveArea": "4 8 604 808",
+        "DefaultCropOrigin": "11 13",
+        "DefaultCropSize": "700 500",
+    }
+    assert crop_bounds(shifted, [8, 12, 596, 796], [610, 815]) == [8, 12, 696, 496]
+    assert crop_bounds({}, [0, 0, 400, 400], [400, 400]) is None
+    with pytest.raises(ValueError, match="contradicts"):
+        crop_bounds(dict(q2, DefaultCropSize="9999 5584"), [0, 0, 5632, 8392], [5632, 8424])
 
 
 def test_child_collections_are_bound_across_restarts(monkeypatch):
