@@ -4,6 +4,7 @@ import argparse
 import collections
 import csv
 import json
+import re
 import shutil
 import tempfile
 from datetime import UTC, datetime
@@ -33,6 +34,31 @@ def license_agrees(row):
         return url.path.startswith("/publicdomain/zero/1.0")
     words = name.lower().split()
     return url.path.rstrip("/").split("/")[:4] == ["", "licenses", words[1], words[2]]
+
+
+def author_text(text):
+    # The author and all surrounding reuse instructions must agree verbatim.
+    # These two editorial changes occurred in Commons' live credit templates.
+    text = text.replace(
+        "terms of the licenses listed here not appropriate.",
+        "terms of the licenses listed here are not appropriate.",
+    )
+    return re.sub(r"\(CC-BY(-SA)?-(\d\.\d)\)", r"(CC BY\1 \2)", text)
+
+
+def attribution_agrees(old, new):
+    if any(old.get(k) != new.get(k) for k in ("license", "license_url", "attribution", "credit")):
+        return False
+    a, b = old.get("author"), new.get("author")
+    return bool(a and b and (a == b or author_text(a) == author_text(b)))
+
+
+def current_source(meta, evidence):
+    if any(meta[k] != evidence[k] for k in ("page_id", "sha1_hex")) or not attribution_agrees(
+        meta, evidence
+    ):
+        raise ValueError("Current Commons source or author does not match the acquisition record")
+    return {**meta, **{k: evidence[k] for k in ("author", "title", "page_url")}}
 
 
 def train_unique(rows):
@@ -139,12 +165,18 @@ def freeze(root, label, final):
     media_count = (
         db.execute("select count(*) from media_review").fetchone()[0] if media_exists else 0
     )
-    sql = """select jobs.id,jobs.metadata,jobs.factor,jobs.outcome,jobs.author,content.vector,content.cache_sha256,
-           content.withheld,MEDIA_DECISION as media_decision from jobs join content on jobs.id=content.id
+    sql = """select jobs.id,jobs.metadata,jobs.factor,jobs.outcome,content.vector,content.cache_sha256,
+           content.withheld,MEDIA_DECISION as media_decision, MEDIA_EVIDENCE as live_source
+           from jobs join content on jobs.id=content.id
            MEDIA_JOIN where jobs.state='prepared' order by jobs.id"""
-    sql = sql.replace(
-        "MEDIA_JOIN", "left join media_review on media_review.id=jobs.id" if media_exists else ""
-    ).replace("MEDIA_DECISION", "media_review.decision" if media_exists else "'unreviewed'")
+    sql = (
+        sql.replace(
+            "MEDIA_JOIN",
+            "left join media_review on media_review.id=jobs.id" if media_exists else "",
+        )
+        .replace("MEDIA_DECISION", "media_review.decision" if media_exists else "'unreviewed'")
+        .replace("MEDIA_EVIDENCE", "media_review.page_evidence" if media_exists else "null")
+    )
     rows = []
     blocked = collections.Counter()
     for item in db.execute(sql):
@@ -152,6 +184,8 @@ def freeze(root, label, final):
             blocked[item["media_decision"] or "media review pending"] += 1
             continue
         meta = json.loads(item["metadata"])
+        if media_exists:
+            meta = current_source(meta, json.loads(item["live_source"]))
         out = json.loads(item["outcome"])
         if item["withheld"]:
             blocked["content-neighbour"] += 1
@@ -166,7 +200,7 @@ def freeze(root, label, final):
                 "id": item["id"],
                 "_metadata": meta,
                 "_out": out,
-                "_author": item["author"],
+                "_author": " ".join(meta["author"].casefold().split()),
                 "bin_factor": item["factor"],
                 "_vector": item["vector"],
             }

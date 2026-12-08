@@ -8,7 +8,7 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
-from corpus_v2_freeze import license_agrees
+from corpus_v2_freeze import attribution_agrees, license_agrees
 from corpus_v2_queue import ROOT, SCENES, database, lock, sha
 from quarantine_commons_series import matching_rules, validate_policy
 
@@ -24,7 +24,9 @@ FILTERS = (
     ),
     (
         "night-vision or infrared rendering",
-        re.compile(r"^(?:night[- ]vision|infrared|thermal) (?:images|photograph(?:s|y))\b", re.IGNORECASE),
+        re.compile(
+            r"^(?:night[- ]vision|infrared|thermal) (?:images|photograph(?:s|y))\b", re.IGNORECASE
+        ),
     ),
     (
         "synthetic source",
@@ -80,10 +82,11 @@ def decision(previous, record, categories, rules):
         for k in ("page_id", "sha1_hex", "byte_size", "width", "height", "mime_type")
     ):
         return "current original differs"
-    if not license_agrees(record) or any(
-        previous.get(k) != record.get(k)
-        for k in ("author", "attribution", "credit", "license", "license_url")
-    ):
+    return after_identity(previous, record, categories, rules)
+
+
+def after_identity(previous, record, categories, rules):
+    if not license_agrees(record) or not attribution_agrees(previous, record):
         return "rights or attribution changed"
     if SCENES.search(record["title"]) or matching_rules(record["title"], rules):
         return "reserved series"
@@ -97,7 +100,12 @@ def run(pupphoto):
     policy = Path("configs/commons-development-series-exclusions-20261017.json")
     rules = validate_policy(json.loads(policy.read_text()))
     recipe = json.dumps(
-        {"code_sha256": sha(__file__), "policy_sha256": sha(policy)}, sort_keys=True
+        {
+            "code_sha256": sha(__file__),
+            "policy_sha256": sha(policy),
+            "attribution_code_sha256": sha(attribution_agrees.__code__.co_filename),
+        },
+        sort_keys=True,
     )
     db = database(ROOT)
     db.execute("""create table if not exists media_review (id text primary key, utc text not null,

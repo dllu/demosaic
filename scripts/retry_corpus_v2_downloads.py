@@ -9,7 +9,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from corpus_v2_freeze import license_agrees
+from corpus_v2_freeze import attribution_agrees, license_agrees
 from corpus_v2_queue import ROOT, SCENES, database, lock
 from quarantine_commons_series import matching_rules, validate_policy
 
@@ -24,13 +24,8 @@ def eligible(old, fresh, rules):
         "width",
         "height",
         "mime_type",
-        "author",
-        "license",
-        "license_url",
-        "credit",
-        "attribution",
     )
-    if any(old.get(k) != fresh.get(k) for k in keys):
+    if any(old.get(k) != fresh.get(k) for k in keys) or not attribution_agrees(old, fresh):
         return "identity, attribution or rights changed"
     u = urlsplit(fresh.get("original_url") or "")
     if (

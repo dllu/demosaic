@@ -4,7 +4,13 @@ import sqlite3
 import corpus_v2_categories
 import numpy as np
 import pytest
-from corpus_v2_freeze import license_agrees, probabilities, train_unique
+from corpus_v2_freeze import (
+    attribution_agrees,
+    current_source,
+    license_agrees,
+    probabilities,
+    train_unique,
+)
 from corpus_v2_holdouts import Holdouts, hashes
 from corpus_v2_prepare import bands, classify, scalar
 from corpus_v2_queue import factor, priority, sha
@@ -158,6 +164,42 @@ def test_transfer_reconciliation_preserves_frozen_source_and_rights():
     ]:
         assert decision(row, row, categories, []) == expected
     assert decision(row, dict(row, sha1_hex="different"), [], []) == "current original differs"
+
+
+def test_current_author_text_preserves_the_grant_and_exported_attribution():
+    previous = {
+        "page_id": 5,
+        "sha1_hex": "a" * 40,
+        "title": "File:Older.jpg",
+        "page_url": "old",
+        "author": "Photographer A: if applicable terms of the licenses listed here not appropriate.",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "attribution": "A",
+        "credit": "Own work",
+    }
+    live = dict(
+        previous,
+        title="File:Renamed.jpg",
+        page_url="new",
+        author=previous["author"].replace("here not", "here are not"),
+    )
+    assert attribution_agrees(previous, live)
+    revised = current_source(previous, live)
+    assert revised["author"] == live["author"] and revised["page_url"] == "new"
+    assert attribution_agrees(
+        dict(previous, author="A (CC-BY-SA-3.0)"), dict(live, author="A (CC BY-SA 3.0)")
+    )
+    for changes in (
+        {"author": live["author"].replace("A:", "B:")},
+        {"credit": "Other"},
+        {"attribution": "Unknown"},
+        {"license": "CC BY 3.0"},
+        {"author": live["author"] + " Noncommercial."},
+    ):
+        assert not attribution_agrees(previous, dict(live, **changes))
+    with pytest.raises(ValueError, match="does not match"):
+        current_source(previous, dict(live, sha1_hex="b" * 40))
 
 
 def test_adaptive_factor_preserves_native_patch_size():
