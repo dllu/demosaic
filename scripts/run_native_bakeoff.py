@@ -112,14 +112,16 @@ def verified_endpoint(family, step):
     return path
 
 
-def evaluate_panel(family, step, ck):
+def evaluate_panel(family, step, ck, *, matched_parent=None):
     label = f"native-{family}-{step:06d}"
     out = Path("docs/results") / label
     out.mkdir(parents=True, exist_ok=True)
     work = ROOT / family / "evaluation" / str(step)
     work.mkdir(parents=True, exist_ok=True)
     log = work / "evaluation.log"
-    publish(out / "checkpoint.json", bind(ck, out, label, update_budget=RUNS[family][2]))
+    budget = RUNS[family][2] if family in RUNS else None
+    publish(out / "checkpoint.json", bind(ck, out, label, update_budget=budget))
+    reference = matched_parent or "circular-pupil-576"
     if not (out / "primary.json").is_file():
         run(
             [
@@ -140,10 +142,12 @@ def evaluate_panel(family, step, ck):
             [
                 "scripts/report_spectral_quality.py",
                 out / "paired-primary.json",
-                "circular-pupil-576",
+                reference,
                 label,
-                "--independent-donor",
-                DONORS[json.loads((ck.parent / "recipe.json").read_text())["family"]],
+                *([] if matched_parent else [
+                    "--independent-donor",
+                    DONORS[json.loads((ck.parent / "recipe.json").read_text())["family"]],
+                ]),
             ],
             log,
             gpu_required=False,
@@ -207,9 +211,9 @@ def evaluate_panel(family, step, ck):
                 "--direct",
                 "direct-ca-v1-release",
                 "--previous-spectral",
-                "circular-pupil-576",
+                reference,
                 "--reference-label",
-                "Circular pupil",
+                "Matched parent" if matched_parent else "Circular pupil",
                 "--spectral",
                 label,
                 "--candidate-label",

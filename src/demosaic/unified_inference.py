@@ -87,7 +87,14 @@ def load_unified(path, expected_sha256, device=None):
             raise ValueError("Unexpected native sensor backbone donor binding")
         if not {"sensor_radiometry", "electron_anchors"} <= metadata.keys():
             raise ValueError("Missing native backbone exposure calibration")
-        model = NativeSensorBackbone(family)
+        if "native_optical_readout" in metadata:
+            from .native_optical import OpticalNAFNet
+
+            if metadata["native_optical_readout"] != "local-derivatives-v1":
+                raise ValueError("Unknown native optical readout")
+            model = OpticalNAFNet(family)
+        else:
+            model = NativeSensorBackbone(family)
         if "native_naf_tail" in metadata or "native_shallow_blocks" in metadata:
             from .backbones.native_warm import configure
 

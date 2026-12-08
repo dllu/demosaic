@@ -171,6 +171,10 @@ def bind(checkpoint, directory, experiment, *, update_budget=None):
         "compressed_updates_sha256": digest(history),
         "binding": {"sources": sources, "source": endpoint_code["archive_sha256"]},
     }
+    if "parent_ema_sha256" in recipe:
+        if metadata.get("parent_ema_sha256") != recipe["parent_ema_sha256"]:
+            raise ValueError("Continuation parent differs from the exported EMA")
+        training["parent_ema_sha256"] = recipe["parent_ema_sha256"]
     if forward_evidence:
         training["forward_batch_evidence"] = forward_evidence
     if "headfit_sha256" in recipe:
@@ -204,7 +208,9 @@ def bind(checkpoint, directory, experiment, *, update_budget=None):
             "fixed": "CUDA FP16, 512/128, batch two, automatic embedded CA prior",
             "calibrated_plaque": "frozen full-sensor radial field, 512/128, batch two",
         },
-        "reference_checkpoint": "037b600b2847bffae3ef5df0df3bc12f2a4eb6b3d67ddc0a246b2f5873c6ba4b",
+        "reference_checkpoint": recipe.get(
+            "parent_ema_sha256", "037b600b2847bffae3ef5df0df3bc12f2a4eb6b3d67ddc0a246b2f5873c6ba4b"
+        ),
     }
 
 

@@ -1,0 +1,37 @@
+{
+  "parent": "nafnet-warm",
+  "parent_step": 80000,
+  "parent_recipe_sha256": "3475a7b0b0e990ed039d0fe182d6de38adda77203ea8e75dff6ac29e44bcc7cc",
+  "corpus": "/mnt/external/corpus-v2",
+  "release": "release-v1",
+  "tail_calibration": "docs/results/unified-native-sensor-v10/training-tail-calibration.json",
+  "tail_calibration_sha256": "eacb80053a6414ecd2863d3641fe6a922a917f57755a54e89a6f334457794319",
+  "stage1b": {
+    "run_name": "nafnet-warm-corpus-v2",
+    "steps": 240000,
+    "patch_schedule": [[120000, 256], [240000, 320]],
+    "batch": 32,
+    "micro": 4,
+    "warmup": 1000,
+    "decay_start": 180000,
+    "lr_peak": 0.0001,
+    "lr_floor": 0.000005,
+    "save_every": 500,
+    "snapshot_every": 10000,
+    "seed": 20261207
+  },
+  "stage2": {
+    "run_name": "nafnet-corpus-v2-optics",
+    "steps": 24000,
+    "patch_schedule": [[24000, 256]],
+    "batch": 16,
+    "micro": 4,
+    "warmup": 500,
+    "decay_start": 16000,
+    "lr_peak": 0.0002,
+    "lr_floor": 0.00001,
+    "save_every": 500,
+    "snapshot_every": 4000,
+    "seed": 20261208
+  }
+}

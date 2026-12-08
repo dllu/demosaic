@@ -37,7 +37,7 @@ class SensorTailCalibration:
         ):
             raise ValueError("Invalid signed dark-site tail distribution")
 
-    def apply(self, batch, generator):
+    def apply(self, batch, generator, *, negative_only=False):
         domain = batch["domain"]
         if batch.get("optical_pair"):
             mean = batch["detector_expectation"]
@@ -68,7 +68,7 @@ class SensorTailCalibration:
         units = torch.where(negative, -units, units)
         # The same site and signed quantile in related acquisitions preserve unchanged
         # observations exactly. The marginal deviation scales with the local signal.
-        active = uniform < pneg + ppos
+        active = negative if negative_only else uniform < pneg + ppos
         if adjacent_reads:
             active = active.repeat_interleave(2, 0)
             units = units.repeat_interleave(2, 0)

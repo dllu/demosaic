@@ -1,0 +1,19 @@
+[Unit]
+Description=NAFNet corpus-v2 continuation on the local GB10
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=%h/proj/demosaic
+Environment=PYTHONPATH=src:scripts
+Environment=PYTHONUNBUFFERED=1
+Environment=OMP_NUM_THREADS=3
+Environment=OPENBLAS_NUM_THREADS=1
+Environment=MPLCONFIGDIR=%h/proj/demosaic/.cache/unified-v11/matplotlib
+ExecStart=%h/proj/demosaic/.venv/bin/python scripts/run_nafnet_continuation.py --source .cache/unified-v11/continuation/source
+Restart=on-failure
+RestartSec=5min
+TimeoutStopSec=5min
+
+[Install]
+WantedBy=default.target

@@ -252,6 +252,8 @@ def ca_panel(model, binding, out, *, spectral=False, unified=False):
     )
     if binding.get("architecture") == "NativeSensorBackbone":
         initialization = f"Native {binding['backbone']} with independent RGB donor weights"
+    if "parent_ema_sha256" in binding:
+        initialization = f"Native {binding['backbone']} continued from EMA {binding['parent_ema_sha256']}"
     report = {
         "checkpoint": binding,
         "initialization": initialization,
@@ -349,6 +351,8 @@ def main():
             donor_sha256=metadata["donor"],
             recipe_sha256=metadata.get("recipe"),
         )
+    if args.unified and "parent_ema_sha256" in metadata:
+        binding["parent_ema_sha256"] = metadata["parent_ema_sha256"]
     with torch.inference_mode(), ieee_fp32():
         if args.panel == "primary":
             start = time.monotonic()
@@ -391,7 +395,9 @@ def main():
                     sources.append(package / "detector_prox.py")
                 if architecture == "PackedSensorNAF":
                     sources.append(package / "unified_packed_naf.py")
-                if architecture == "NativeSensorBackbone":
+                if args.unified and "native_optical_readout" in metadata:
+                    sources.append(package / "native_optical.py")
+                if architecture in ("NativeSensorBackbone", "OpticalNAFNet"):
                     sources.extend(package / n for n in (
                         "unified_backbone.py", "backbones/restormer.py", "backbones/native_nafnet.py", "backbones/native_nafx.py",
                         "unified_radiometry.py", "unified_frame.py", "noiseless_optics.py",

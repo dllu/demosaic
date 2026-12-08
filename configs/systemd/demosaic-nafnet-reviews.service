@@ -1,0 +1,14 @@
+[Unit]
+Description=Resume authorized NAFNet endpoint reviews in the original Codex thread
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=%h/proj/demosaic
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/python3 scripts/watch_nafnet_reviews.py
+Restart=on-failure
+RestartSec=5min
+
+[Install]
+WantedBy=default.target

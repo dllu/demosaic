@@ -63,7 +63,8 @@ def main():
         runs[name] = (base, receipt, model, f"{model.family} {state['step']:,}")
 
     rows = []
-    for key in next(iter(runs.values()))[1]["cases"]:
+    keys = {f"cab/{profile}/{region}" for profile in scene["profiles"] for region in scene["regions"]}
+    for key in sorted(keys):
         _, profile, region = key.split("/")
         case = next(iter(runs.values()))[1]["cases"][key]
         x, y, w, h = case["sensor_xywh"]
