@@ -135,14 +135,29 @@ def status():
 
 def watch():
     log = ROOT / "progress.jsonl"
-    first = status()
+    # At two-minute intervals a little over an hour of history is sufficient.
+    history = collections.deque(maxlen=32)
+    cutoff = time.time() - 3720
+    if log.exists():
+        with log.open() as f:
+            for line in f:
+                try:
+                    recorded = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if recorded["unix_time"] >= cutoff:
+                    history.append((recorded["unix_time"], recorded["verified_remote_originals"]))
     while True:
         row = status()
-        minutes = (row["unix_time"] - first["unix_time"]) / 60
+        now, fetched = row["unix_time"], row["verified_remote_originals"]
+        history.append((now, fetched))
+        while len(history) > 1 and history[1][0] <= now - 3600:
+            history.popleft()
+        start, previous = history[0]
+        minutes = (now - start) / 60
+        row["rate_window_minutes"] = round(minutes, 1)
         if minutes >= 10:
-            rate = (row["verified_remote_originals"] - first["verified_remote_originals"]) / (
-                minutes * 60
-            )
+            rate = (fetched - previous) / (now - start)
             row["observed_fetches_per_second"] = round(rate, 3)
             if rate > 0:
                 row["estimated_remaining_fetch_hours_at_observed_rate"] = round(
