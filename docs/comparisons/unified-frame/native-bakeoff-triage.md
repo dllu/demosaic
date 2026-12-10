@@ -1,6 +1,8 @@
 # Warm NAFNet leads the local native-backbone trials
 
-Warm NAFNet now receives all GB10 optimizer time. At 6,000 updates it reaches 35.928 dB on the fixed 16-photo ordinary-noise subset. The one-block warm NAF-X reaches 33.414 dB at the same update and 34.275 dB at 14,000. Quality scores 37.604 dB on this subset. The leader also resolves more real cab wire contrast than the later hybrid, although both leave isolated dark specks. [Development measurements](../../results/v11-backbone-gate0/development.json) · [Active schedule](../../../configs/native-bakeoff-schedule.json)
+The warm NAFNet later completed 80k. [Final photo and camera panels, native review and 102 MP timing](../../results/native-nafnet-warm-080000/report.md)
+
+At this allocation decision, warm NAFNet received all GB10 optimizer time. At 6,000 updates it reaches 35.928 dB on the fixed 16-photo ordinary-noise subset. The one-block warm NAF-X reaches 33.414 dB at the same update and 34.275 dB at 14,000. Quality scores 37.604 dB on this subset. The leader also resolves more real cab wire contrast than the later hybrid, although both leave isolated dark specks. [Development measurements](../../results/v11-backbone-gate0/development.json) · [Active schedule](../../../configs/native-bakeoff-schedule.json)
 
 ## Full photo and camera panels
 

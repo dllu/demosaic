@@ -1,0 +1,55 @@
+{
+  "source_sha256": {
+    "native-nafnet-warm-002000": "9d50cb466c9ade816c76192d0def46686008d86ccfddf37cf83009ea30dcf129",
+    "native-nafnet-warm-080000": "d27ac8cf59bb9491bcad7077d1bba5bc9e0117c8662201c7587f0e919e20ed94"
+  },
+  "checkpoints": [
+    {
+      "sha256": "75dbe2d8dcfe31ef03527e2f29eb1ef0e3ea4551366aee74e5ecd62c42228f2c",
+      "step": 2000,
+      "weights": "EMA",
+      "architecture": "NativeSensorBackbone",
+      "backbone": "nafnet",
+      "donor_sha256": "cd685efaae01f7c4e9951f2deab05780079c8eb1e49ed664b72f6db04dabb445",
+      "recipe_sha256": "3475a7b0b0e990ed039d0fe182d6de38adda77203ea8e75dff6ac29e44bcc7cc"
+    },
+    {
+      "sha256": "9a55d847a76330133f6d5fd1191a5dabb65d994a9d75b2aea6be625b8d8d3955",
+      "step": 80000,
+      "weights": "EMA",
+      "architecture": "NativeSensorBackbone",
+      "backbone": "nafnet",
+      "donor_sha256": "cd685efaae01f7c4e9951f2deab05780079c8eb1e49ed664b72f6db04dabb445",
+      "recipe_sha256": "3475a7b0b0e990ed039d0fe182d6de38adda77203ea8e75dff6ac29e44bcc7cc"
+    }
+  ],
+  "quality_control_sha256": "9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09",
+  "method": "128 matched held-out photo optics simulations, paired by source ID. Same optical, sensor and crop parameters. Camera-linear PSNR in dB. Bootstrap resamples photographs.",
+  "vs_2k": {
+    "units": 128,
+    "wins": 81,
+    "mean_delta_db": -0.3125730734318495,
+    "paired_95pct": [
+      -0.8387267509009689,
+      0.19493095455691217
+    ]
+  },
+  "vs_blind_80k": {
+    "units": 128,
+    "wins": 96,
+    "mean_delta_db": 1.4010396003723145,
+    "paired_95pct": [
+      1.049539616983384,
+      1.7918350176885725
+    ]
+  },
+  "vs_geometric_quality": {
+    "units": 128,
+    "wins": 59,
+    "mean_delta_db": -0.16896037571132183,
+    "paired_95pct": [
+      -0.47931928690522907,
+      0.12672740514390168
+    ]
+  }
+}

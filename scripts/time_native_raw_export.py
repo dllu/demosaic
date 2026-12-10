@@ -1,4 +1,4 @@
-"""Compare a validated native-backbone TensorRT export with Quality on the same cab RAF."""
+"""Time repeated full-frame RGB16 exports on the same cached GFX100S RAW as Quality."""
 
 import argparse
 import json
@@ -19,25 +19,32 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--eager", action="store_true", help="Use the checkpoint's default PyTorch inference policy")
+    parser.add_argument("--scene", choices=("cab", "platform"), default="cab")
     a = parser.parse_args()
     binding = digest(a.checkpoint)
     directory = ROOT / "trt" / binding
     evidence = directory / "benchmark.json"
-    validation = json.loads(evidence.read_text())
-    if validation["checkpoint_sha256"] != binding or validation["size"] != 1024:
-        raise ValueError("No matched whole-tile benchmark")
     registry = json.loads(REGISTRY.read_text())
-    src = registry["sources"][registry["scenes"]["cab"]["input"]]
+    src = registry["sources"][registry["scenes"][a.scene]["input"]]
     raw = checked(CACHE / "sources" / Path(src["path"]).name, src["sha256"])
     report = {
         "checkpoint": binding,
         "source_sha256": src["sha256"],
         "source": str(raw),
-        "benchmark_sha256": digest(evidence),
+        "backend": "eager" if a.eager else "TensorRT",
+        "scene": a.scene,
         "timer_sha256": digest(__file__),
         "exports": [],
     }
-    if any(not 0 <= row["engine"]["rms"] <= 0.001 for row in validation["rows"]):
+    precision_ok = True
+    if not a.eager:
+        validation = json.loads(evidence.read_text())
+        if validation["checkpoint_sha256"] != binding or validation["size"] != 1024:
+            raise ValueError("No matched whole-tile benchmark")
+        report["benchmark_sha256"] = digest(evidence)
+        precision_ok = all(0 <= row["engine"]["rms"] <= 0.001 for row in validation["rows"])
+    if not precision_ok:
         report["status"] = "FP16 precision target missed; no whole-image time measured"
     else:
         with tempfile.TemporaryDirectory(dir=ROOT) as temporary:
@@ -52,9 +59,9 @@ def main():
                     mode,
                 ]
                 if mode == "unified":
-                    argv.extend(
-                        ["--checkpoint", str(a.checkpoint), "--unified-engine-dir", str(directory)]
-                    )
+                    argv.extend(["--checkpoint", str(a.checkpoint)])
+                    if not a.eager:
+                        argv.extend(["--unified-engine-dir", str(directory)])
                 start = monotonic()
                 subprocess.run(argv, check=True)
                 elapsed = monotonic() - start
@@ -62,7 +69,7 @@ def main():
                 expected = binding if mode == "unified" else MODES["quality"].sha256
                 if meta["checkpoint_sha256"] != expected:
                     raise ValueError("The CLI restored the wrong model")
-                if mode == "unified":
+                if mode == "unified" and not a.eager:
                     use = meta["unified_neural_engine"]
                     if use["sha256"] != digest(evidence) or use["tiles"] != meta["tiles"] * 16:
                         raise ValueError("Some of the full-frame native patches bypassed TensorRT")

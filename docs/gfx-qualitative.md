@@ -1,5 +1,7 @@
 # GFX100S qualitative comparisons
 
+At 80k, warm NAFNet retains the large platform fence diamonds. Their openings look rougher than Quality, and colored specks remain in the overcast sky. Sky high-pass RMS is 7.49 DN16 versus 0.33 for Quality. [DSCF3879/3880 board](results/native-nafnet-warm-080000/platform.png) · [80k review](results/native-nafnet-warm-080000/report.md)
+
 Warm NAFNet at 2k preserves more platform wire crossings and has a smoother overcast sky than the two-block hybrid at the same update. The matched board includes the 10k warm hybrid, independent ISO 100 capture, both camera JPEGs, foliage and the building. [Native platform](results/native-bakeoff-triage/fixed/platform.png) · [Photo, cab and IFC review](comparisons/unified-frame/native-bakeoff-triage.md)
 
 Overcast-sky high-pass RMS for the one-block warm NAF-X falls from 145.2 DN16 at 500 updates to 87.6 at 2,000. Color grain persists in the sky and the small building braces remain soft. [Matched native platform](results/native-nafx-warm-002000/ochanomizu/platform.png) · [2,000-update native review](comparisons/unified-frame/native-nafx-2000.md)

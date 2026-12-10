@@ -1,6 +1,6 @@
 # NAFNet continuation on corpus-v2
 
-The local GB10 queue waits for the completed `nafnet-warm-080000` EMA and the corpus producer's `completion.json`. It checks the parent's recipe, step, embedded metadata and SHA256. It verifies the final release receipt, attribution, manifest, holdout list and sample replays. Both the parent training and corpus download have their own schedules. Quality is the photographic reference at **37.247 dB** across the seven conditions of the fixed 427-photo panel. The continuation's scores and native images are pending. [Quality evaluation](full-corpus-long100k.md) · [Corpus preparation and exclusions](corpus-v2.md)
+The 80k parent finished training and evaluation. It scores 36.744 dB on 427 photos against 37.247 dB for Quality. The local GB10 queue is waiting for the corpus producer's final completion and release receipts. It verifies the parent EMA, final release, attribution, manifest, holdout list and sample replays before starting Stage 1B. [80k native review and full-frame timings](results/native-nafnet-warm-080000/report.md) · [Quality evaluation](full-corpus-long100k.md) · [Corpus preparation and exclusions](corpus-v2.md)
 
 | Stage | Data, updates and optimizer |
 | --- | --- |
@@ -11,9 +11,13 @@ Stage 1B uses the frozen release's weighted photo sampler. The parent's domain m
 
 ## DSCF3842 shadow specks
 
-Before the first 1B update the queue renders both fine-green-mesh regions with the 80k parent at nominal ISO 6400 and the station fit. At the registered +4 EV it counts connected dark marks using the earlier 35-code green-channel threshold. It checks the original linear crops, then rerenders copies with unusually negative same-phase samples replaced by their local medians. Quality, both camera JPEGs and the independent ISO 100 view provide comparison. [Earlier native diagnosis and thresholds](comparisons/unified-frame/native-bakeoff-triage.md#ochanomizu-specks-and-mesh-crossings)
+The handoff replayed both fine-green-mesh regions with the 80k parent at nominal ISO 6400 and the station fit. At the registered +4 EV it counted connected dark marks using the earlier 35-code green-channel threshold. It verified the original linear crops, then rerendered copies with unusually negative same-phase samples replaced by their local medians. Quality, both camera JPEGs and the independent ISO 100 view provide comparison. [Earlier native diagnosis and thresholds](comparisons/unified-frame/native-bakeoff-triage.md#ochanomizu-specks-and-mesh-crossings)
 
-If any of the four unmodified parent crops exceeds Quality's speck count for that crop, the queue enables a negative read-noise tail on synthetic dark, noisy detector sites before quantization. The independent paired **training** bank supplied the rate (3.56 per 100,000 eligible sites) and empirical amplitudes. Stage 2 shares the tail draw across its two optical views. The training recipe binds the 80k decision, audit, model and calibration hashes. The protected cab frames and capture siblings stay out of the sampler. [Independent calibration](results/unified-native-sensor-v10/training-tail-calibration.json)
+All four unmodified parent crops exceeded Quality’s zero specks. The 80k EMA had 10 left and 15 right at nominal ISO and 11 left and 14 right with the station fit. All four diagnostic copies scored zero. [Originals and diagnostic copies](results/native-nafnet-warm-080000/shadow-specks/cab-specks.png) · [Decision receipt](results/native-nafnet-warm-080000/shadow-specks/training-decision.json)
+
+A separate matched test on synthetic dark flats found a median local green drop of 90.9 DN16 around the injected sites with NAFNet and 4.8 DN16 with Quality. [80k dark-flat baseline](results/native-nafnet-warm-080000/report.md#sensitivity-to-negative-sensor-samples)
+
+The queue therefore enables a negative read-noise tail on synthetic dark, noisy detector sites before quantization. The independent paired **training** bank supplied the rate (3.56 per 100,000 eligible sites) and empirical amplitudes. Stage 2 shares the tail draw across its two optical views. The training recipe binds the 80k decision, audit, model and calibration hashes. The protected cab frames and capture siblings stay out of the sampler. [Independent calibration](results/unified-native-sensor-v10/training-tail-calibration.json)
 
 At 1B 20k, 120k and 240k, and at the optical endpoint, the queue repeats the original-versus-edited diagnostic and records the original counts beside the 80k counts. Native review also checks for lost crossings, chroma errors and splotches. The cab can show whether the symptoms improve during continuation. Isolating the augmentation's contribution would require a matched training control.
 

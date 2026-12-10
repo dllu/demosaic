@@ -4,7 +4,7 @@ The circular-pupil model is the research baseline. It beat Quality on 298 of 427
 
 ## Full training comparison
 
-Warm NAFNet now receives all optimizer time. The five other full runs remain resumable. The two-block hybrid and asinh NAFNet completed their 2,000-update pilots. [Current scores, qualitative review and checkpoint states](native-bakeoff-triage.md)
+Warm NAFNet completed its 80,000-update schedule. It reached 36.744 dB on 427 photos and remains the parent for Stage 1B. The five other full runs are paused. The two-block hybrid and asinh NAFNet completed their 2,000-update pilots. [80k native review and 102 MP benchmark](../../results/native-nafnet-warm-080000/report.md) · [Earlier checkpoint comparisons](native-bakeoff-triage.md)
 
 The original three independent local schedules target 80,000 AdamW updates and 2.56 million examples **each**. X-Restormer combines windowed transposed channel attention with overlapping 8-by-8 query and 12-by-12 key/value windows. Native NAFNet uses depthwise gated convolutions, skip connections and local channel statistics. NAF-X uses gated convolutions at native, half and quarter resolution. Its eighth- and sixteenth-resolution levels inherit the official X-Restormer encoder, decoder and latent attention blocks. All three retain native-resolution encoder and decoder features. Restormer provides a hardware control for the channel-attention-only architecture. The donor checkpoint and code license are recorded for each family. The published RGB weights are research initializations. [X-Restormer](../../../third_party/xrestormer/README.md) · [NAFNet](../../../third_party/nafnet/README.md) · [Restormer](../../../third_party/restormer/README.md)
 
