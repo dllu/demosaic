@@ -4,6 +4,10 @@
 
 Both networks trained for 100,000 updates with 16 targets per update. About half the batches draw from the Commons and procedural branch, one quarter from low-noise camera RAW targets with simulated noise, and one quarter from registered noisy/low-noise RAW pairs. The ordinary photo set comprises 90,778 training images. The nine-block Fast retrain visited every one at least five times. The two Ochanomizu capture families and their siblings were held out. [Exact source coverage](results/native-corpus-100k/step100000/coverage.json) · [All Commons credits](credits/README.md) · [Overview diagram](../README.md#what-it-learned-from)
 
+## Corpus-v2 for the NAFNet continuation
+
+Stage 1B uses a frozen weighted manifest of 117,213 Commons photos, including regional and government collections. Its ordinary photo loader verifies the final receipt and reproduces native 320×320 draws. The camera-linear intake has separate manifests for 197 public CC0 and 80 owner-private sources. [Corpus-v2 release and sampling](corpus-v2.md) · [Continuation recipe](nafnet-continuation.md)
+
 ## Standalone Unified training
 
 The 32.95M unified model starts from transferred DRUNet weights and fits its signed-GAT sensor input and residual output to teacher observations. All layers then train together. The optical simulator warps red and blue before Bayer sampling, integrates finite pixel area, varies channel blur and applies Poisson–Gaussian noise and ADC clipping. A censored detector likelihood supervises clipped observations. Registered camera pairs use their measured-site validity masks. [Original training and comparisons](comparisons/unified-physics/README.md)

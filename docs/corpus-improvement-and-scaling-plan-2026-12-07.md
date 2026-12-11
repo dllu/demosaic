@@ -6,7 +6,7 @@ All work in Phases 0–4 is **CPU/network/I/O only** and designed to run concurr
 
 ---
 
-**December 7 implementation review.** The [corpus-v2 build report](corpus-v2.md) records the measured queue, disk recovery, source screens, sampling recipe and outstanding reviews. Counts in the staged mix below are planning estimates. Use the build receipts for actual transfers and admission. The requested build covers Wikimedia QI, regional and US-government collections on Commons, and public and private RAWs. Open Images, other providers and a training continuation are outside this build. The running trainer owns its original manifest and GPU schedule.
+**Implementation completed December 10.** The scoped release admits **117,213 Wikimedia photographs and 277 camera-linear RAW targets**. Of the photographs, 5,959 came from targeted regional categories and 3,689 from US government collections. There are 27,292 originals at ≥36 MP, up from 366 in the historical train split. The 150–200k staged mix in §8 includes additional providers and remains a planning scenario. The cleanup freed 159.2 GiB. The original trainer completed all 80,000 updates, and the separate continuation subsequently loaded the frozen corpus. [Release and exclusions](corpus-v2.md) · [Verified release receipt](results/corpus-v2-20261207/release.json)
 
 ## 1. Executive Summary & Audit of the Current Corpus
 
