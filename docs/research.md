@@ -1,6 +1,6 @@
 # Research directions and literature
 
-Reviewed November 17, 2026. The central problem is recovering measured weak
+The central problem is recovering measured weak
 structure without adding texture to quiet regions. More recovered amplitude
 has repeatedly come with extra flat-region error or false color. The
 [experiment index](experiments.md) summarizes the completed evidence;
@@ -8,7 +8,16 @@ has repeatedly come with extra flat-region error or false color. The
 
 The November quality and speed review now has trained packed-Bayer, FP8 and flow endpoints, a calibrated-input interface, and measured TensorRT and scene-detail comparisons. [Measured outcomes and open questions](packed-unfolded-review.md) · [Original proposal](project-review-quality-speed-2026-11-29.md)
 
-## Priorities
+## Fine structure after the Stage 1B restart
+
+The [December 11 interim review](results/native-nafnet-warm-corpus-v2-020000/review.md) shows the tradeoff. Photo PSNR improved and the stars held steady, but all eight cab wire measurements weakened. At 48–96 pixels past an interrupted strand, the average change in reconstructed green was still 2.96 DN16 against Quality’s 1.34. The following are proposed controlled experiments after the scheduled run.
+
+1. **Teach where a strand ends.** Use independent training photos to make aligned triplets with a continuous strand, a real gap and a shifted or differently colored strand. Keep the crossing strand in place. Vary gap length, angle, Bayer phase, blur and noise. Use the [shared photon noise construction](../scripts/audit_spectral_leakage.py) in a separate training renderer. Keep the evaluation geometries, backgrounds and seeds held out. Supervise the signed change inside the strand and penalize *all* RGB changes outside its optical footprint where detector samples match. Validate on photographs as well as simulations. Compare false bridges at matched intact-wire recall, plus false color, sky residuals and ordinary PSNR. Earlier [separate penalties](comparisons/unified-frame/material-partition.md) suppressed real wires too.
+2. **Calibrate when to sharpen.** Generate pairs of plausible color or line patterns whose projected Bayer means are nearly indistinguishable under the measured noise. Also include high-SNR pairs with a clearly identifiable phase. Fit a small readout to estimate the risk that each proposed directional correction gets the phase, color or endpoint wrong. Train with exact targets and calibrate the strength cutoff on separate scene families. Reduce the optional correction where evidence is ambiguous. Measure false connections and missed strands by SNR and camera on a fresh split. A match to the observed mosaic alone leaves ambiguity in the missing colors. This adapts ideas from [measurement and null-space analysis](https://arxiv.org/abs/2012.00646) and [calibrated image regression](https://proceedings.mlr.press/v162/angelopoulos22a.html) to structure-level errors.
+3. **Use the new RAW bank in a matched trial.** Start two short runs from the same EMA with identical optimizer, schedule, photo draws and 5% native sampling share. Compare the parent’s 106-source native index with a newly built index from the [277 released camera-linear targets](corpus-v2.md#camera-linear-raw-release). Check crop geometry, negative values, clipping and source-family exclusions when building the index. Compare held-out high-ISO shadows, leaves, wires, letters and false color by camera. The standing GFX captures, their siblings and reference JPEGs stay excluded.
+4. **Distinguish detector outliers from fine dark marks.** In a separate ablation, inject measured negative events on top of the same noisy flat, narrow line or tiny printed stroke. Include real dark structures at similar local intensity. Score the change around the injected site and the loss of unmodified strokes separately. At +20k every detected cab speck coincided with a negative-outlier site. The [diagnostic RAW edits](results/native-nafnet-warm-corpus-v2-020000/shadow-specks/cab-specks.png) isolate those sites but give no assurance that median replacement preserves genuine detail elsewhere.
+
+## November 17 research priorities
 
 1. **Supply whole-photograph context.** Existing V120 DINO features see the local
    tile. A shared spatial scene encoding could distinguish sky from a fence-rich

@@ -1,0 +1,39 @@
+{
+  "fixed_sha256": "ca8a802077f7e57ae49f86929c7620b05f4330e64afc72a87b0c059852ece14a",
+  "source_sha256": "305af4c3aaf46418cb39221492c3abe4eca139b72c0017750da9e8fd99fc0a26",
+  "case": "platform/station-fit/overcast-sky",
+  "units": "Normalized camera-linear sensor RGB times 65535, before exposure or rendering.",
+  "method": "Subtract a per-channel Gaussian smooth of sigma 6 with reflected boundaries. Estimate periodic RGB offsets on one 80-row half and test on the other, then reverse halves. Report 1 minus the mean test MSE divided by the original high-pass energy.",
+  "results": {
+    "Quality": {
+      "checkpoint": "9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09",
+      "sensor_chw_sha256": "f6c30f7f3f4d2e4e61fb4508b561813ede832f1611270cac4eda8a81e3c6e3ea",
+      "highpass_rms_dn16": 0.3308226337186898,
+      "phase_explained_fraction": {
+        "2": -0.1415229724064575,
+        "4": -0.13874692599376393,
+        "8": -0.12697797140236
+      }
+    },
+    "NAFNet 80k": {
+      "checkpoint": "9a55d847a76330133f6d5fd1191a5dabb65d994a9d75b2aea6be625b8d8d3955",
+      "sensor_chw_sha256": "9634a5ab03e482a18b986789d5f94ba7c1de86fb3fc618916cfca171be0e5dfd",
+      "highpass_rms_dn16": 7.457404416027985,
+      "phase_explained_fraction": {
+        "2": 0.013451781325027112,
+        "4": 0.012895144658377822,
+        "8": 0.008309573154953509
+      }
+    },
+    "Stage 1B +20k": {
+      "checkpoint": "85ff90a39876ce3950c80ddba048f7c5167b940a6fa115462bd1681e1d4fed41",
+      "sensor_chw_sha256": "496c516c21377f949e7e915277d9f9c79b7689e9edd4455cf1e99f3932df46e1",
+      "highpass_rms_dn16": 7.543726828653388,
+      "phase_explained_fraction": {
+        "2": 0.006770539985760271,
+        "4": 0.006668778172849388,
+        "8": 0.0012278791384812138
+      }
+    }
+  }
+}

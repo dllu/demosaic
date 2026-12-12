@@ -1,0 +1,108 @@
+{
+  "canonical_sha256": "64cacba459e09a90eb2727bf85b876f295ab21e13135585cbc501cc7738e3b09",
+  "precision": "CPU FP32",
+  "display": "Shared 0 EV WB, matrix and sRGB transfer, clipped. Malvar for noisy input. Exact simulated target.",
+  "selection": "Largest mean absolute horizontal sRGB gradient in the central 128 pixels of the clean targets, first development quartet at ISO 1600 and second at ISO 12800.",
+  "checkpoints": {
+    "Quality": "9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09",
+    "NAFNet 80k": "9a55d847a76330133f6d5fd1191a5dabb65d994a9d75b2aea6be625b8d8d3955",
+    "Stage 1B +20k": "85ff90a39876ce3950c80ddba048f7c5167b940a6fa115462bd1681e1d4fed41"
+  },
+  "rows": [
+    {
+      "source": "0c2fbb92330a2eb48a25f720b7f6ae434d10b029",
+      "canonical_array_sha256": "ef7c1c154cb31fd0a2b96faab6cfee9993f3eb9939e21b00426f21f09dac5f83",
+      "batch": 961,
+      "index": 0,
+      "pattern": "BGGR",
+      "condition": {
+        "name": "iso1600-prior",
+        "shot": 0.00032,
+        "read": 4.096e-07,
+        "exposure": 1.0
+      },
+      "display_ev": 0,
+      "wb": [
+        2.0,
+        1.0,
+        1.5
+      ],
+      "matrix": [
+        [
+          1.1176470518112183,
+          -0.05882352963089943,
+          -0.05882352963089943
+        ],
+        [
+          -0.05882352963089943,
+          1.1176470518112183,
+          -0.05882352963089943
+        ],
+        [
+          -0.05882352963089943,
+          -0.05882352963089943,
+          1.1176470518112183
+        ]
+      ],
+      "roi_in_256px_input": [
+        64,
+        64,
+        128,
+        128
+      ],
+      "cpu_replay_srgb_psnr_on_240px": {
+        "Quality": 34.303340911865234,
+        "NAFNet 80k": 33.9939079284668,
+        "Stage 1B +20k": 34.06241989135742
+      }
+    },
+    {
+      "source": "258a00e41ecaccb8a27c4b8893b9002dcb78327a",
+      "canonical_array_sha256": "09946178f846012a3f1954db2cc1759e5c101c814e9dcacab9028dce0c3cb928",
+      "batch": 2506,
+      "index": 0,
+      "pattern": "GRBG",
+      "condition": {
+        "name": "iso12800-prior",
+        "shot": 0.00256,
+        "read": 2.62144e-05,
+        "exposure": 1.0
+      },
+      "display_ev": 0,
+      "wb": [
+        2.0,
+        1.0,
+        1.5
+      ],
+      "matrix": [
+        [
+          1.1176470518112183,
+          -0.05882352963089943,
+          -0.05882352963089943
+        ],
+        [
+          -0.05882352963089943,
+          1.1176470518112183,
+          -0.05882352963089943
+        ],
+        [
+          -0.05882352963089943,
+          -0.05882352963089943,
+          1.1176470518112183
+        ]
+      ],
+      "roi_in_256px_input": [
+        64,
+        64,
+        128,
+        128
+      ],
+      "cpu_replay_srgb_psnr_on_240px": {
+        "Quality": 32.1168212890625,
+        "NAFNet 80k": 31.681554794311523,
+        "Stage 1B +20k": 31.743206024169922
+      }
+    }
+  ],
+  "board_sha256": "87099d8549cb367920e34ccb4919688dff195c088f0fb87e3eb5283cd5c99958"
+}

@@ -1,6 +1,6 @@
 # NAFNet continuation on corpus-v2
 
-The 80k parent finished training and evaluation. It scores 36.744 dB on 427 photos against 37.247 dB for Quality. The local GB10 queue is waiting for the corpus producer's final completion and release receipts. It verifies the parent EMA, final release, attribution, manifest, holdout list and sample replays before starting Stage 1B. [80k native review and full-frame timings](results/native-nafnet-warm-080000/report.md) · [Quality evaluation](full-corpus-long100k.md) · [Corpus preparation and exclusions](corpus-v2.md)
+Stage 1B started on the local GB10 on December 10 after verifying the 80k EMA, final corpus release, attribution, manifest, holdout list and sample replays. At +20k the ordinary-noise development mean rose from 37.036 to 37.150 dB. Plaque-star widths held steady and the cab lost some contrast in both wire directions. The latest completed 427-photo evaluation is the 80k parent at 36.744 dB against 37.247 dB for Quality. [Stage 1B +20k interim review](results/native-nafnet-warm-corpus-v2-020000/review.md) · [80k review and full-frame timings](results/native-nafnet-warm-080000/report.md) · [Quality evaluation](full-corpus-long100k.md) · [Corpus release](corpus-v2.md)
 
 | Stage | Data, updates and optimizer |
 | --- | --- |

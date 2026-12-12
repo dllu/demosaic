@@ -1,0 +1,4771 @@
+{
+  "baseline": "docs/results/native-nafnet-warm-080000/crossing-leakage.json",
+  "baseline_sha256": "d90fee7ae5fd3af84c9436a075303ff4900b5b0fe5fdb70ec39964496a601604",
+  "evaluator_sha256": "b62aa03827995c58c7d6bd554893359626391c1c08a75e2d067d4ec07b55eb50",
+  "precision": "CPU FP32, one pair at a time",
+  "torch": "2.14.1+cu130",
+  "checkpoint_sha256": "85ff90a39876ce3950c80ddba048f7c5167b940a6fa115462bd1681e1d4fed41",
+  "noise": [
+    0.0012,
+    3.2e-06
+  ],
+  "coupled_photons": true,
+  "continuing_cross_wire": true,
+  "rows": [
+    {
+      "seed": 452190,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.026173239673790562,
+          "counterfactual_rms_dn16": 3.0458702322327884,
+          "counterfactual_highpass_dn16": 2.27584171295166,
+          "error_rms_dn16": 40.53861631951068
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.0039282448306687005,
+          "counterfactual_rms_dn16": 1.1288713213103914,
+          "counterfactual_highpass_dn16": 0.740955650806427,
+          "error_rms_dn16": 27.693986943856036,
+          "exterior_highpass_dn16": 0.7436419725418091
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.00111456414864607,
+          "counterfactual_rms_dn16": 0.9819563662858595,
+          "counterfactual_highpass_dn16": 0.5727102756500244,
+          "error_rms_dn16": 28.44753884870245,
+          "exterior_highpass_dn16": 0.5723919868469238
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.0004141330866858992,
+          "counterfactual_rms_dn16": 0.5977176291788001,
+          "counterfactual_highpass_dn16": 0.33708664774894714,
+          "error_rms_dn16": 28.81329825666461,
+          "exterior_highpass_dn16": 0.33708664774894714
+        },
+        "outside-48-96": {
+          "signed_transfer": 7.48025328045461e-05,
+          "counterfactual_rms_dn16": 0.3117348733576269,
+          "counterfactual_highpass_dn16": 0.17661699652671814,
+          "error_rms_dn16": 28.772755132128673,
+          "exterior_highpass_dn16": 0.17661699652671814
+        },
+        "blank": {
+          "residual_highpass_dn16": 17.153888702392578,
+          "rmse_dn16": 27.963619232177734
+        }
+      }
+    },
+    {
+      "seed": 452191,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.09090115085904797,
+          "counterfactual_rms_dn16": 8.610584505384718,
+          "counterfactual_highpass_dn16": 7.5197577476501465,
+          "error_rms_dn16": 54.10525337400295
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.0005742954829851073,
+          "counterfactual_rms_dn16": 1.8067125642325188,
+          "counterfactual_highpass_dn16": 1.1559138298034668,
+          "error_rms_dn16": 43.39304796310461,
+          "exterior_highpass_dn16": 1.1163300275802612
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.0015270825059166267,
+          "counterfactual_rms_dn16": 1.1553433712466865,
+          "counterfactual_highpass_dn16": 0.8200882077217102,
+          "error_rms_dn16": 43.149516146495074,
+          "exterior_highpass_dn16": 0.8194950222969055
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.0003905955145072253,
+          "counterfactual_rms_dn16": 0.7607603566490664,
+          "counterfactual_highpass_dn16": 0.5281757712364197,
+          "error_rms_dn16": 41.598995689036684,
+          "exterior_highpass_dn16": 0.5281757712364197
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.0005353058964168107,
+          "counterfactual_rms_dn16": 0.5524168294713377,
+          "counterfactual_highpass_dn16": 0.3450027108192444,
+          "error_rms_dn16": 40.50611589216292,
+          "exterior_highpass_dn16": 0.3450027108192444
+        },
+        "blank": {
+          "residual_highpass_dn16": 28.155399322509766,
+          "rmse_dn16": 41.492984771728516
+        }
+      }
+    },
+    {
+      "seed": 452192,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.7519575598233987,
+          "counterfactual_rms_dn16": 90.16356669327446,
+          "counterfactual_highpass_dn16": 63.701053619384766,
+          "error_rms_dn16": 64.4895496351624
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.0074544955977110874,
+          "counterfactual_rms_dn16": 26.473316744701552,
+          "counterfactual_highpass_dn16": 17.897409439086914,
+          "error_rms_dn16": 64.96012011042929,
+          "exterior_highpass_dn16": 15.685669898986816
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.01572341470138378,
+          "counterfactual_rms_dn16": 11.703225700635404,
+          "counterfactual_highpass_dn16": 9.140408515930176,
+          "error_rms_dn16": 65.98119632073512,
+          "exterior_highpass_dn16": 9.132737159729004
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.004442177321879964,
+          "counterfactual_rms_dn16": 7.1371240868736585,
+          "counterfactual_highpass_dn16": 5.1348371505737305,
+          "error_rms_dn16": 68.56147559139411,
+          "exterior_highpass_dn16": 5.1348371505737305
+        },
+        "outside-48-96": {
+          "signed_transfer": -2.838687604660491e-05,
+          "counterfactual_rms_dn16": 2.829982008072134,
+          "counterfactual_highpass_dn16": 2.1874563694000244,
+          "error_rms_dn16": 62.31208089819267,
+          "exterior_highpass_dn16": 2.1874563694000244
+        },
+        "blank": {
+          "residual_highpass_dn16": 48.38328170776367,
+          "rmse_dn16": 62.73603439331055
+        }
+      }
+    },
+    {
+      "seed": 452193,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.0662330908523052,
+          "counterfactual_rms_dn16": 5.060285160055779,
+          "counterfactual_highpass_dn16": 3.538267135620117,
+          "error_rms_dn16": 51.49870331714215
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.0002739208177900668,
+          "counterfactual_rms_dn16": 2.003782081024201,
+          "counterfactual_highpass_dn16": 0.9553388953208923,
+          "error_rms_dn16": 37.97325358926509,
+          "exterior_highpass_dn16": 0.9476937651634216
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.0015317254233053318,
+          "counterfactual_rms_dn16": 1.3158652525665973,
+          "counterfactual_highpass_dn16": 0.6896209716796875,
+          "error_rms_dn16": 37.34107619313982,
+          "exterior_highpass_dn16": 0.6893096566200256
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.0003533027724959932,
+          "counterfactual_rms_dn16": 0.8204538020187349,
+          "counterfactual_highpass_dn16": 0.456100732088089,
+          "error_rms_dn16": 37.216513698436586,
+          "exterior_highpass_dn16": 0.456100732088089
+        },
+        "outside-48-96": {
+          "signed_transfer": -6.4421452488259e-06,
+          "counterfactual_rms_dn16": 0.5390682241399767,
+          "counterfactual_highpass_dn16": 0.15617644786834717,
+          "error_rms_dn16": 37.843348559163566,
+          "exterior_highpass_dn16": 0.15617644786834717
+        },
+        "blank": {
+          "residual_highpass_dn16": 35.84596633911133,
+          "rmse_dn16": 37.5192756652832
+        }
+      }
+    },
+    {
+      "seed": 452194,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.7175567832578129,
+          "counterfactual_rms_dn16": 77.61271862686223,
+          "counterfactual_highpass_dn16": 61.13898468017578,
+          "error_rms_dn16": 68.38968558975519
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.010266039997565238,
+          "counterfactual_rms_dn16": 27.483227500429127,
+          "counterfactual_highpass_dn16": 24.380998611450195,
+          "error_rms_dn16": 65.78963509722827,
+          "exterior_highpass_dn16": 23.935123443603516
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.0007991877924622271,
+          "counterfactual_rms_dn16": 27.1067728720987,
+          "counterfactual_highpass_dn16": 22.069307327270508,
+          "error_rms_dn16": 60.792967750188886,
+          "exterior_highpass_dn16": 22.06589698791504
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.021632720022072366,
+          "counterfactual_rms_dn16": 18.820087434966702,
+          "counterfactual_highpass_dn16": 16.372817993164062,
+          "error_rms_dn16": 56.39266490418511,
+          "exterior_highpass_dn16": 16.372817993164062
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.0010712379382490482,
+          "counterfactual_rms_dn16": 11.212225398443046,
+          "counterfactual_highpass_dn16": 9.67943000793457,
+          "error_rms_dn16": 50.12677830597994,
+          "exterior_highpass_dn16": 9.67943000793457
+        },
+        "blank": {
+          "residual_highpass_dn16": 41.01018524169922,
+          "rmse_dn16": 46.43522644042969
+        }
+      }
+    },
+    {
+      "seed": 452195,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.25283641790328,
+          "counterfactual_rms_dn16": 25.396910475710012,
+          "counterfactual_highpass_dn16": 20.752931594848633,
+          "error_rms_dn16": 52.05324320983607
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.030294063257572446,
+          "counterfactual_rms_dn16": 14.24729823322368,
+          "counterfactual_highpass_dn16": 10.858043670654297,
+          "error_rms_dn16": 54.02097481119506,
+          "exterior_highpass_dn16": 10.60604190826416
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.0044825550866477454,
+          "counterfactual_rms_dn16": 12.090442821825494,
+          "counterfactual_highpass_dn16": 9.399151802062988,
+          "error_rms_dn16": 52.67612306518739,
+          "exterior_highpass_dn16": 9.389644622802734
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.003529028443904343,
+          "counterfactual_rms_dn16": 6.0504681301533925,
+          "counterfactual_highpass_dn16": 4.742332935333252,
+          "error_rms_dn16": 50.50616227573896,
+          "exterior_highpass_dn16": 4.742332935333252
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.002762585304930657,
+          "counterfactual_rms_dn16": 2.958206771133604,
+          "counterfactual_highpass_dn16": 2.180161476135254,
+          "error_rms_dn16": 52.274202415107055,
+          "exterior_highpass_dn16": 2.180161476135254
+        },
+        "blank": {
+          "residual_highpass_dn16": 32.732452392578125,
+          "rmse_dn16": 51.65937805175781
+        }
+      }
+    },
+    {
+      "seed": 452196,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.2686049067747074,
+          "counterfactual_rms_dn16": 21.58451026397678,
+          "counterfactual_highpass_dn16": 16.763153076171875,
+          "error_rms_dn16": 58.63683510053192
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.014486447595290762,
+          "counterfactual_rms_dn16": 8.48480269817807,
+          "counterfactual_highpass_dn16": 6.0272979736328125,
+          "error_rms_dn16": 43.412805566880714,
+          "exterior_highpass_dn16": 5.915668487548828
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.014464005378357243,
+          "counterfactual_rms_dn16": 7.537417947003641,
+          "counterfactual_highpass_dn16": 5.460646629333496,
+          "error_rms_dn16": 43.08330731656181,
+          "exterior_highpass_dn16": 5.455699920654297
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.001795287211251314,
+          "counterfactual_rms_dn16": 5.962731007369926,
+          "counterfactual_highpass_dn16": 4.686177730560303,
+          "error_rms_dn16": 40.56960022570205,
+          "exterior_highpass_dn16": 4.686177730560303
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.000687080829511018,
+          "counterfactual_rms_dn16": 3.2640023960565014,
+          "counterfactual_highpass_dn16": 2.261737823486328,
+          "error_rms_dn16": 44.98238032513673,
+          "exterior_highpass_dn16": 2.261737823486328
+        },
+        "blank": {
+          "residual_highpass_dn16": 35.4312858581543,
+          "rmse_dn16": 43.141178131103516
+        }
+      }
+    },
+    {
+      "seed": 452197,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.6016392832248689,
+          "counterfactual_rms_dn16": 43.05036210423195,
+          "counterfactual_highpass_dn16": 36.4326286315918,
+          "error_rms_dn16": 59.175635088159005
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.003493660133832565,
+          "counterfactual_rms_dn16": 5.191535238390859,
+          "counterfactual_highpass_dn16": 3.951568365097046,
+          "error_rms_dn16": 55.15269030158236,
+          "exterior_highpass_dn16": 3.736415386199951
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.0028452556917411545,
+          "counterfactual_rms_dn16": 2.9919038611351114,
+          "counterfactual_highpass_dn16": 2.4782564640045166,
+          "error_rms_dn16": 54.23388331179881,
+          "exterior_highpass_dn16": 2.4778850078582764
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.0003755904256546512,
+          "counterfactual_rms_dn16": 2.1861824312436524,
+          "counterfactual_highpass_dn16": 1.434501051902771,
+          "error_rms_dn16": 53.456902865326015,
+          "exterior_highpass_dn16": 1.434501051902771
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.000455062032845069,
+          "counterfactual_rms_dn16": 1.7556347357938462,
+          "counterfactual_highpass_dn16": 0.7553121447563171,
+          "error_rms_dn16": 54.426538985653536,
+          "exterior_highpass_dn16": 0.7553121447563171
+        },
+        "blank": {
+          "residual_highpass_dn16": 52.472816467285156,
+          "rmse_dn16": 54.157344818115234
+        }
+      }
+    },
+    {
+      "seed": 452198,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.17068746867392653,
+          "counterfactual_rms_dn16": 11.455816697502438,
+          "counterfactual_highpass_dn16": 7.993006229400635,
+          "error_rms_dn16": 52.72625773919821
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.00851595730643986,
+          "counterfactual_rms_dn16": 4.868617321043217,
+          "counterfactual_highpass_dn16": 2.682612180709839,
+          "error_rms_dn16": 52.77718314367726,
+          "exterior_highpass_dn16": 2.6658902168273926
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.006660617051260146,
+          "counterfactual_rms_dn16": 4.402084243886305,
+          "counterfactual_highpass_dn16": 2.432020664215088,
+          "error_rms_dn16": 53.557669415228034,
+          "exterior_highpass_dn16": 2.4297220706939697
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.0010892912243672312,
+          "counterfactual_rms_dn16": 4.581624922538373,
+          "counterfactual_highpass_dn16": 2.550632953643799,
+          "error_rms_dn16": 48.26881570515415,
+          "exterior_highpass_dn16": 2.550632953643799
+        },
+        "outside-48-96": {
+          "signed_transfer": -5.501782188814962e-05,
+          "counterfactual_rms_dn16": 2.8747333899398226,
+          "counterfactual_highpass_dn16": 1.4179437160491943,
+          "error_rms_dn16": 48.62825908841972,
+          "exterior_highpass_dn16": 1.4179437160491943
+        },
+        "blank": {
+          "residual_highpass_dn16": 41.46308898925781,
+          "rmse_dn16": 49.124027252197266
+        }
+      }
+    },
+    {
+      "seed": 452199,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.750374697574263,
+          "counterfactual_rms_dn16": 88.51120320953302,
+          "counterfactual_highpass_dn16": 78.0828857421875,
+          "error_rms_dn16": 72.64861080269172
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.01966321696967804,
+          "counterfactual_rms_dn16": 30.749632755210712,
+          "counterfactual_highpass_dn16": 27.70644187927246,
+          "error_rms_dn16": 56.22835359169812,
+          "exterior_highpass_dn16": 26.90646743774414
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.007061744203069649,
+          "counterfactual_rms_dn16": 22.892260324770564,
+          "counterfactual_highpass_dn16": 20.142812728881836,
+          "error_rms_dn16": 52.71322103269955,
+          "exterior_highpass_dn16": 20.142677307128906
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.009249413124653102,
+          "counterfactual_rms_dn16": 13.60260721753428,
+          "counterfactual_highpass_dn16": 11.289764404296875,
+          "error_rms_dn16": 47.45341563447606,
+          "exterior_highpass_dn16": 11.289764404296875
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.00043981260784455327,
+          "counterfactual_rms_dn16": 6.177170667917715,
+          "counterfactual_highpass_dn16": 5.197876453399658,
+          "error_rms_dn16": 45.74315578071139,
+          "exterior_highpass_dn16": 5.197876453399658
+        },
+        "blank": {
+          "residual_highpass_dn16": 40.06159973144531,
+          "rmse_dn16": 44.81232833862305
+        }
+      }
+    },
+    {
+      "seed": 452200,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.7354693380202965,
+          "counterfactual_rms_dn16": 58.95202468105053,
+          "counterfactual_highpass_dn16": 41.36031723022461,
+          "error_rms_dn16": 51.91019589743186
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.008850896362265834,
+          "counterfactual_rms_dn16": 15.307643306547359,
+          "counterfactual_highpass_dn16": 13.715006828308105,
+          "error_rms_dn16": 57.62879746382911,
+          "exterior_highpass_dn16": 13.292037010192871
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.0032485152056289054,
+          "counterfactual_rms_dn16": 11.45400540612481,
+          "counterfactual_highpass_dn16": 10.070457458496094,
+          "error_rms_dn16": 48.046037876765375,
+          "exterior_highpass_dn16": 10.068342208862305
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.0008166176411237991,
+          "counterfactual_rms_dn16": 7.978537447693611,
+          "counterfactual_highpass_dn16": 6.699974536895752,
+          "error_rms_dn16": 44.56668199611913,
+          "exterior_highpass_dn16": 6.699974536895752
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.00012667979205975712,
+          "counterfactual_rms_dn16": 6.855766407780992,
+          "counterfactual_highpass_dn16": 5.958225727081299,
+          "error_rms_dn16": 37.197801417450435,
+          "exterior_highpass_dn16": 5.958225727081299
+        },
+        "blank": {
+          "residual_highpass_dn16": 37.236488342285156,
+          "rmse_dn16": 41.384552001953125
+        }
+      }
+    },
+    {
+      "seed": 452201,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.09691699613239722,
+          "counterfactual_rms_dn16": 16.862033616029517,
+          "counterfactual_highpass_dn16": 15.239023208618164,
+          "error_rms_dn16": 77.23348804444446
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.0013945821276832812,
+          "counterfactual_rms_dn16": 6.068230547743043,
+          "counterfactual_highpass_dn16": 5.037158966064453,
+          "error_rms_dn16": 63.11565225072856,
+          "exterior_highpass_dn16": 4.942376613616943
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.0006949188830324279,
+          "counterfactual_rms_dn16": 5.4646895279989325,
+          "counterfactual_highpass_dn16": 4.561894416809082,
+          "error_rms_dn16": 63.681828698676576,
+          "exterior_highpass_dn16": 4.558347702026367
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.0011257512691542242,
+          "counterfactual_rms_dn16": 3.943522115472999,
+          "counterfactual_highpass_dn16": 3.3373186588287354,
+          "error_rms_dn16": 60.40286053268864,
+          "exterior_highpass_dn16": 3.3373186588287354
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.0002225418461634719,
+          "counterfactual_rms_dn16": 2.8418057779477612,
+          "counterfactual_highpass_dn16": 2.339311122894287,
+          "error_rms_dn16": 60.070791672790456,
+          "exterior_highpass_dn16": 2.339311122894287
+        },
+        "blank": {
+          "residual_highpass_dn16": 43.751930236816406,
+          "rmse_dn16": 60.13112258911133
+        }
+      }
+    },
+    {
+      "seed": 452202,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.5630396864897069,
+          "counterfactual_rms_dn16": 57.16754875599658,
+          "counterfactual_highpass_dn16": 53.22870635986328,
+          "error_rms_dn16": 83.39551114644175
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.010538508514292227,
+          "counterfactual_rms_dn16": 13.717161779207697,
+          "counterfactual_highpass_dn16": 12.727386474609375,
+          "error_rms_dn16": 68.79400416654191,
+          "exterior_highpass_dn16": 12.633030891418457
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.0037667634737201996,
+          "counterfactual_rms_dn16": 11.460775092072986,
+          "counterfactual_highpass_dn16": 10.714022636413574,
+          "error_rms_dn16": 65.17336003109223,
+          "exterior_highpass_dn16": 10.713690757751465
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.0007143357692006763,
+          "counterfactual_rms_dn16": 6.77864368866832,
+          "counterfactual_highpass_dn16": 6.350531578063965,
+          "error_rms_dn16": 71.5358010772952,
+          "exterior_highpass_dn16": 6.350531578063965
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.00032060525953160206,
+          "counterfactual_rms_dn16": 2.7734796601055023,
+          "counterfactual_highpass_dn16": 2.5984699726104736,
+          "error_rms_dn16": 73.1240682710154,
+          "exterior_highpass_dn16": 2.5984699726104736
+        },
+        "blank": {
+          "residual_highpass_dn16": 72.03495788574219,
+          "rmse_dn16": 73.8654556274414
+        }
+      }
+    },
+    {
+      "seed": 452203,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.03960282230536292,
+          "counterfactual_rms_dn16": 7.265799985801453,
+          "counterfactual_highpass_dn16": 6.257048606872559,
+          "error_rms_dn16": 84.72502746368838
+        },
+        "outside-6-12": {
+          "signed_transfer": 6.26425998235395e-05,
+          "counterfactual_rms_dn16": 1.9276729651385454,
+          "counterfactual_highpass_dn16": 1.0153474807739258,
+          "error_rms_dn16": 63.00484988584973,
+          "exterior_highpass_dn16": 0.9948099255561829
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.00022814119367922103,
+          "counterfactual_rms_dn16": 1.4554785877215424,
+          "counterfactual_highpass_dn16": 0.8641597032546997,
+          "error_rms_dn16": 61.16047937035913,
+          "exterior_highpass_dn16": 0.8628569841384888
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.00035677547690416084,
+          "counterfactual_rms_dn16": 0.9635660080900094,
+          "counterfactual_highpass_dn16": 0.6524771451950073,
+          "error_rms_dn16": 61.17587958027374,
+          "exterior_highpass_dn16": 0.6524771451950073
+        },
+        "outside-48-96": {
+          "signed_transfer": -1.5948752673390018e-05,
+          "counterfactual_rms_dn16": 0.6784468853124483,
+          "counterfactual_highpass_dn16": 0.501602053642273,
+          "error_rms_dn16": 61.65481958657482,
+          "exterior_highpass_dn16": 0.501602053642273
+        },
+        "blank": {
+          "residual_highpass_dn16": 57.83134078979492,
+          "rmse_dn16": 61.257049560546875
+        }
+      }
+    },
+    {
+      "seed": 452204,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.3868450736001898,
+          "counterfactual_rms_dn16": 30.907880016781515,
+          "counterfactual_highpass_dn16": 25.53186798095703,
+          "error_rms_dn16": 49.95594853918532
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.03065902633258137,
+          "counterfactual_rms_dn16": 16.088430633260828,
+          "counterfactual_highpass_dn16": 12.092584609985352,
+          "error_rms_dn16": 45.8093230440607,
+          "exterior_highpass_dn16": 11.83703899383545
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.011282263723926374,
+          "counterfactual_rms_dn16": 12.72184377988288,
+          "counterfactual_highpass_dn16": 9.564410209655762,
+          "error_rms_dn16": 47.242987626119664,
+          "exterior_highpass_dn16": 9.556227684020996
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.0030134734448811064,
+          "counterfactual_rms_dn16": 7.745603476958627,
+          "counterfactual_highpass_dn16": 5.900064468383789,
+          "error_rms_dn16": 45.11691301373066,
+          "exterior_highpass_dn16": 5.900064468383789
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.0015506891054699683,
+          "counterfactual_rms_dn16": 3.08980824160573,
+          "counterfactual_highpass_dn16": 2.35642671585083,
+          "error_rms_dn16": 47.0084611367546,
+          "exterior_highpass_dn16": 2.35642671585083
+        },
+        "blank": {
+          "residual_highpass_dn16": 32.5010986328125,
+          "rmse_dn16": 45.61324691772461
+        }
+      }
+    },
+    {
+      "seed": 452205,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.019680608769427566,
+          "counterfactual_rms_dn16": 15.200651119820652,
+          "counterfactual_highpass_dn16": 12.268837928771973,
+          "error_rms_dn16": 74.26620230136203
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.003598217134593634,
+          "counterfactual_rms_dn16": 9.573700842914084,
+          "counterfactual_highpass_dn16": 7.917629718780518,
+          "error_rms_dn16": 45.6530719053193,
+          "exterior_highpass_dn16": 7.751224040985107
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.0035604921255539216,
+          "counterfactual_rms_dn16": 7.236465156917732,
+          "counterfactual_highpass_dn16": 5.67071533203125,
+          "error_rms_dn16": 38.56347409882661,
+          "exterior_highpass_dn16": 5.665764331817627
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.0011337944612782097,
+          "counterfactual_rms_dn16": 4.0822780270863115,
+          "counterfactual_highpass_dn16": 3.1339833736419678,
+          "error_rms_dn16": 36.65238953721363,
+          "exterior_highpass_dn16": 3.1339833736419678
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.00018125459041364096,
+          "counterfactual_rms_dn16": 1.9097332171896557,
+          "counterfactual_highpass_dn16": 1.5059667825698853,
+          "error_rms_dn16": 41.004411525151696,
+          "exterior_highpass_dn16": 1.5059667825698853
+        },
+        "blank": {
+          "residual_highpass_dn16": 31.068492889404297,
+          "rmse_dn16": 39.3393440246582
+        }
+      }
+    },
+    {
+      "seed": 452206,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.8997437995975246,
+          "counterfactual_rms_dn16": 96.51157572280465,
+          "counterfactual_highpass_dn16": 79.0963134765625,
+          "error_rms_dn16": 50.63556910894415
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.007899477148176213,
+          "counterfactual_rms_dn16": 29.572393861491133,
+          "counterfactual_highpass_dn16": 22.626628875732422,
+          "error_rms_dn16": 57.693174284258575,
+          "exterior_highpass_dn16": 21.87723159790039
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.01265003406562858,
+          "counterfactual_rms_dn16": 18.402721374384882,
+          "counterfactual_highpass_dn16": 15.899202346801758,
+          "error_rms_dn16": 52.84110581392806,
+          "exterior_highpass_dn16": 15.890094757080078
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.003830107328334119,
+          "counterfactual_rms_dn16": 10.931940077868957,
+          "counterfactual_highpass_dn16": 8.69314193725586,
+          "error_rms_dn16": 34.87523658690002,
+          "exterior_highpass_dn16": 8.69314193725586
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.0021381642338654293,
+          "counterfactual_rms_dn16": 5.407465110761893,
+          "counterfactual_highpass_dn16": 4.125802516937256,
+          "error_rms_dn16": 29.379048774000285,
+          "exterior_highpass_dn16": 4.125802516937256
+        },
+        "blank": {
+          "residual_highpass_dn16": 27.144147872924805,
+          "rmse_dn16": 34.31924819946289
+        }
+      }
+    },
+    {
+      "seed": 452207,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.0388512653151113,
+          "counterfactual_rms_dn16": 3.4408108995506064,
+          "counterfactual_highpass_dn16": 2.4515061378479004,
+          "error_rms_dn16": 51.068763363415584
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.0034475725100113737,
+          "counterfactual_rms_dn16": 1.7992380405685426,
+          "counterfactual_highpass_dn16": 1.1288906335830688,
+          "error_rms_dn16": 47.970348028545466,
+          "exterior_highpass_dn16": 1.1243579387664795
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.0033054332581971793,
+          "counterfactual_rms_dn16": 1.6871778951867462,
+          "counterfactual_highpass_dn16": 1.0204018354415894,
+          "error_rms_dn16": 46.43862992666674,
+          "exterior_highpass_dn16": 1.0189365148544312
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.0005905357759030045,
+          "counterfactual_rms_dn16": 1.3983300165558186,
+          "counterfactual_highpass_dn16": 0.7897658348083496,
+          "error_rms_dn16": 44.03620467778984,
+          "exterior_highpass_dn16": 0.7897658348083496
+        },
+        "outside-48-96": {
+          "signed_transfer": 6.274733767370485e-05,
+          "counterfactual_rms_dn16": 1.3086868903328146,
+          "counterfactual_highpass_dn16": 0.7446849942207336,
+          "error_rms_dn16": 44.17073764269185,
+          "exterior_highpass_dn16": 0.7446849942207336
+        },
+        "blank": {
+          "residual_highpass_dn16": 37.87787628173828,
+          "rmse_dn16": 44.348567962646484
+        }
+      }
+    },
+    {
+      "seed": 452208,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.8875762014458716,
+          "counterfactual_rms_dn16": 68.91902085863089,
+          "counterfactual_highpass_dn16": 47.87382888793945,
+          "error_rms_dn16": 49.13298462584257
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.01188103929656576,
+          "counterfactual_rms_dn16": 9.074856088052872,
+          "counterfactual_highpass_dn16": 7.584718227386475,
+          "error_rms_dn16": 29.10921445290147,
+          "exterior_highpass_dn16": 7.290647029876709
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.016395667155739813,
+          "counterfactual_rms_dn16": 8.375766450524882,
+          "counterfactual_highpass_dn16": 7.031370639801025,
+          "error_rms_dn16": 34.56439335555724,
+          "exterior_highpass_dn16": 7.032366752624512
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.0003746371141949436,
+          "counterfactual_rms_dn16": 6.577593857401082,
+          "counterfactual_highpass_dn16": 5.2928690910339355,
+          "error_rms_dn16": 30.639861904776797,
+          "exterior_highpass_dn16": 5.2928690910339355
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.0012614772908742262,
+          "counterfactual_rms_dn16": 3.568556040053045,
+          "counterfactual_highpass_dn16": 2.79136061668396,
+          "error_rms_dn16": 34.06463876116982,
+          "exterior_highpass_dn16": 2.79136061668396
+        },
+        "blank": {
+          "residual_highpass_dn16": 28.659706115722656,
+          "rmse_dn16": 33.15518569946289
+        }
+      }
+    },
+    {
+      "seed": 452209,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.4031659803102011,
+          "counterfactual_rms_dn16": 26.707396962298198,
+          "counterfactual_highpass_dn16": 22.193740844726562,
+          "error_rms_dn16": 46.817933146498206
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.0037050949014622763,
+          "counterfactual_rms_dn16": 3.014701108266667,
+          "counterfactual_highpass_dn16": 2.320385217666626,
+          "error_rms_dn16": 44.57280842831745,
+          "exterior_highpass_dn16": 2.151907205581665
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.0017099823665483022,
+          "counterfactual_rms_dn16": 2.24189343015233,
+          "counterfactual_highpass_dn16": 1.7351497411727905,
+          "error_rms_dn16": 42.42425978397554,
+          "exterior_highpass_dn16": 1.7341240644454956
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.00024590679428105895,
+          "counterfactual_rms_dn16": 1.6815372617627031,
+          "counterfactual_highpass_dn16": 1.3634971380233765,
+          "error_rms_dn16": 42.06548674819337,
+          "exterior_highpass_dn16": 1.3634971380233765
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.00010142416409497327,
+          "counterfactual_rms_dn16": 1.0056500670845678,
+          "counterfactual_highpass_dn16": 0.7817732095718384,
+          "error_rms_dn16": 42.56611039487638,
+          "exterior_highpass_dn16": 0.7817732095718384
+        },
+        "blank": {
+          "residual_highpass_dn16": 30.9112606048584,
+          "rmse_dn16": 41.48027801513672
+        }
+      }
+    },
+    {
+      "seed": 452210,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.13050106063268663,
+          "counterfactual_rms_dn16": 14.701478983223636,
+          "counterfactual_highpass_dn16": 13.088118553161621,
+          "error_rms_dn16": 70.03105877369237
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.0016983602274672268,
+          "counterfactual_rms_dn16": 7.51940819228571,
+          "counterfactual_highpass_dn16": 5.760746002197266,
+          "error_rms_dn16": 49.797301700676165,
+          "exterior_highpass_dn16": 5.370657920837402
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.0046996453512225134,
+          "counterfactual_rms_dn16": 4.749023212269885,
+          "counterfactual_highpass_dn16": 3.675493001937866,
+          "error_rms_dn16": 52.67994919952004,
+          "exterior_highpass_dn16": 3.6740336418151855
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.00018754089708849977,
+          "counterfactual_rms_dn16": 3.3445365526315274,
+          "counterfactual_highpass_dn16": 2.6052775382995605,
+          "error_rms_dn16": 49.674765893013124,
+          "exterior_highpass_dn16": 2.6052775382995605
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.00015788029583508345,
+          "counterfactual_rms_dn16": 1.491552719896901,
+          "counterfactual_highpass_dn16": 1.1582047939300537,
+          "error_rms_dn16": 47.52372781654945,
+          "exterior_highpass_dn16": 1.1582047939300537
+        },
+        "blank": {
+          "residual_highpass_dn16": 37.28301239013672,
+          "rmse_dn16": 48.03440856933594
+        }
+      }
+    },
+    {
+      "seed": 452211,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.324383676767373,
+          "counterfactual_rms_dn16": 24.54361236747987,
+          "counterfactual_highpass_dn16": 21.974756240844727,
+          "error_rms_dn16": 43.668994859236946
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.009412494147989722,
+          "counterfactual_rms_dn16": 5.575403644521229,
+          "counterfactual_highpass_dn16": 4.0832014083862305,
+          "error_rms_dn16": 22.4716432281735,
+          "exterior_highpass_dn16": 3.9684290885925293
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.003952845511841372,
+          "counterfactual_rms_dn16": 4.038270317703404,
+          "counterfactual_highpass_dn16": 3.153320789337158,
+          "error_rms_dn16": 20.748619792570107,
+          "exterior_highpass_dn16": 3.1525166034698486
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.0019935710250461474,
+          "counterfactual_rms_dn16": 2.6198031284682637,
+          "counterfactual_highpass_dn16": 2.187649965286255,
+          "error_rms_dn16": 20.437475803630377,
+          "exterior_highpass_dn16": 2.187649965286255
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.000753981119992532,
+          "counterfactual_rms_dn16": 1.159198868020141,
+          "counterfactual_highpass_dn16": 0.8769830465316772,
+          "error_rms_dn16": 21.645567756157813,
+          "exterior_highpass_dn16": 0.8769830465316772
+        },
+        "blank": {
+          "residual_highpass_dn16": 15.096248626708984,
+          "rmse_dn16": 20.685192108154297
+        }
+      }
+    },
+    {
+      "seed": 452212,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.772627214436181,
+          "counterfactual_rms_dn16": 85.64977888246145,
+          "counterfactual_highpass_dn16": 80.78868865966797,
+          "error_rms_dn16": 81.95326153287792
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.003904365119428691,
+          "counterfactual_rms_dn16": 18.343184368415955,
+          "counterfactual_highpass_dn16": 17.087430953979492,
+          "error_rms_dn16": 77.26143484400261,
+          "exterior_highpass_dn16": 16.712556838989258
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.001744259148508543,
+          "counterfactual_rms_dn16": 13.482025135484445,
+          "counterfactual_highpass_dn16": 12.938682556152344,
+          "error_rms_dn16": 80.94809324218696,
+          "exterior_highpass_dn16": 12.93820858001709
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.004710294158855691,
+          "counterfactual_rms_dn16": 8.966994801406514,
+          "counterfactual_highpass_dn16": 8.602348327636719,
+          "error_rms_dn16": 80.15778796679389,
+          "exterior_highpass_dn16": 8.602348327636719
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.0004478966973542757,
+          "counterfactual_rms_dn16": 4.958693719112909,
+          "counterfactual_highpass_dn16": 4.647759437561035,
+          "error_rms_dn16": 81.04939855438121,
+          "exterior_highpass_dn16": 4.647759437561035
+        },
+        "blank": {
+          "residual_highpass_dn16": 77.421630859375,
+          "rmse_dn16": 79.41435241699219
+        }
+      }
+    },
+    {
+      "seed": 452213,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.8111847419190003,
+          "counterfactual_rms_dn16": 86.54338572922167,
+          "counterfactual_highpass_dn16": 75.67449951171875,
+          "error_rms_dn16": 54.273414221215646
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.010116657087132995,
+          "counterfactual_rms_dn16": 16.426692013852406,
+          "counterfactual_highpass_dn16": 14.12523365020752,
+          "error_rms_dn16": 43.90027892225485,
+          "exterior_highpass_dn16": 13.664251327514648
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.012039079211284118,
+          "counterfactual_rms_dn16": 13.94919526727546,
+          "counterfactual_highpass_dn16": 11.27444839477539,
+          "error_rms_dn16": 47.24101063682979,
+          "exterior_highpass_dn16": 11.264021873474121
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.001787939607873778,
+          "counterfactual_rms_dn16": 6.828603059134389,
+          "counterfactual_highpass_dn16": 5.666204452514648,
+          "error_rms_dn16": 44.82885957423037,
+          "exterior_highpass_dn16": 5.666204452514648
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.0001448503805475169,
+          "counterfactual_rms_dn16": 2.5060408161164007,
+          "counterfactual_highpass_dn16": 1.9796255826950073,
+          "error_rms_dn16": 41.42158679208242,
+          "exterior_highpass_dn16": 1.9796255826950073
+        },
+        "blank": {
+          "residual_highpass_dn16": 32.379276275634766,
+          "rmse_dn16": 42.961647033691406
+        }
+      }
+    },
+    {
+      "seed": 452214,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.8140793972520746,
+          "counterfactual_rms_dn16": 87.86813928640062,
+          "counterfactual_highpass_dn16": 70.39808654785156,
+          "error_rms_dn16": 52.674984028403124
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.04190597947490109,
+          "counterfactual_rms_dn16": 19.159148668964335,
+          "counterfactual_highpass_dn16": 15.604843139648438,
+          "error_rms_dn16": 31.213207025126856,
+          "exterior_highpass_dn16": 14.709108352661133
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.0024516644894881424,
+          "counterfactual_rms_dn16": 13.183969505671396,
+          "counterfactual_highpass_dn16": 11.062919616699219,
+          "error_rms_dn16": 28.902733916505923,
+          "exterior_highpass_dn16": 11.052740097045898
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.003285268789121081,
+          "counterfactual_rms_dn16": 7.1900708934461575,
+          "counterfactual_highpass_dn16": 6.232259273529053,
+          "error_rms_dn16": 25.586316846128025,
+          "exterior_highpass_dn16": 6.232259273529053
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.001241078650907714,
+          "counterfactual_rms_dn16": 3.268924901307217,
+          "counterfactual_highpass_dn16": 2.7616724967956543,
+          "error_rms_dn16": 25.328756143692058,
+          "exterior_highpass_dn16": 2.7616724967956543
+        },
+        "blank": {
+          "residual_highpass_dn16": 17.776634216308594,
+          "rmse_dn16": 24.05143165588379
+        }
+      }
+    },
+    {
+      "seed": 452215,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.7138162880131939,
+          "counterfactual_rms_dn16": 82.21531037097216,
+          "counterfactual_highpass_dn16": 67.6705551147461,
+          "error_rms_dn16": 81.96567479916105
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.011963770993836404,
+          "counterfactual_rms_dn16": 21.229415377303816,
+          "counterfactual_highpass_dn16": 15.937679290771484,
+          "error_rms_dn16": 79.24184969255231,
+          "exterior_highpass_dn16": 15.274741172790527
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.005590778018393396,
+          "counterfactual_rms_dn16": 11.449266313745136,
+          "counterfactual_highpass_dn16": 9.249735832214355,
+          "error_rms_dn16": 77.7163217299809,
+          "exterior_highpass_dn16": 9.249676704406738
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.0015631180149120714,
+          "counterfactual_rms_dn16": 7.473297642071431,
+          "counterfactual_highpass_dn16": 6.307665824890137,
+          "error_rms_dn16": 81.76040300477891,
+          "exterior_highpass_dn16": 6.307665824890137
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.00011788132676326722,
+          "counterfactual_rms_dn16": 5.4322425314278195,
+          "counterfactual_highpass_dn16": 4.692366600036621,
+          "error_rms_dn16": 81.27746052191,
+          "exterior_highpass_dn16": 4.692366600036621
+        },
+        "blank": {
+          "residual_highpass_dn16": 73.21836853027344,
+          "rmse_dn16": 77.15119171142578
+        }
+      }
+    },
+    {
+      "seed": 452216,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.3263985323458192,
+          "counterfactual_rms_dn16": 27.289855169223127,
+          "counterfactual_highpass_dn16": 24.21504783630371,
+          "error_rms_dn16": 49.89899016664182
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.003188195255974002,
+          "counterfactual_rms_dn16": 11.097103562392236,
+          "counterfactual_highpass_dn16": 8.623407363891602,
+          "error_rms_dn16": 48.636646279101285,
+          "exterior_highpass_dn16": 8.482612609863281
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.013178508794682981,
+          "counterfactual_rms_dn16": 8.464206887351846,
+          "counterfactual_highpass_dn16": 6.598111629486084,
+          "error_rms_dn16": 47.313122751844915,
+          "exterior_highpass_dn16": 6.588531494140625
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.0028867179893686274,
+          "counterfactual_rms_dn16": 5.011482812730453,
+          "counterfactual_highpass_dn16": 3.9322092533111572,
+          "error_rms_dn16": 46.048330541049154,
+          "exterior_highpass_dn16": 3.9322092533111572
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.004176093305713107,
+          "counterfactual_rms_dn16": 2.6207112411239395,
+          "counterfactual_highpass_dn16": 2.043288469314575,
+          "error_rms_dn16": 47.38615887253632,
+          "exterior_highpass_dn16": 2.043288469314575
+        },
+        "blank": {
+          "residual_highpass_dn16": 33.65058898925781,
+          "rmse_dn16": 46.99064636230469
+        }
+      }
+    },
+    {
+      "seed": 452217,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.014449348610893276,
+          "counterfactual_rms_dn16": 2.098178927591993,
+          "counterfactual_highpass_dn16": 1.519248604774475,
+          "error_rms_dn16": 47.084615085481055
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.00033501467224082937,
+          "counterfactual_rms_dn16": 0.8568746708891773,
+          "counterfactual_highpass_dn16": 0.4104374051094055,
+          "error_rms_dn16": 31.8836842230828,
+          "exterior_highpass_dn16": 0.39419716596603394
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.0005536986665741612,
+          "counterfactual_rms_dn16": 0.6593268567397774,
+          "counterfactual_highpass_dn16": 0.2946127653121948,
+          "error_rms_dn16": 32.1513052851761,
+          "exterior_highpass_dn16": 0.2942574918270111
+        },
+        "outside-24-48": {
+          "signed_transfer": -8.639281383030417e-05,
+          "counterfactual_rms_dn16": 0.3563615082412659,
+          "counterfactual_highpass_dn16": 0.1756751835346222,
+          "error_rms_dn16": 31.438008224442054,
+          "exterior_highpass_dn16": 0.1756751835346222
+        },
+        "outside-48-96": {
+          "signed_transfer": -5.014815014508047e-05,
+          "counterfactual_rms_dn16": 0.2526617680054326,
+          "counterfactual_highpass_dn16": 0.11257731169462204,
+          "error_rms_dn16": 30.668966502210516,
+          "exterior_highpass_dn16": 0.11257731169462204
+        },
+        "blank": {
+          "residual_highpass_dn16": 20.025360107421875,
+          "rmse_dn16": 31.40062141418457
+        }
+      }
+    },
+    {
+      "seed": 452218,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.7089514207262827,
+          "counterfactual_rms_dn16": 72.79024030020331,
+          "counterfactual_highpass_dn16": 66.44924926757812,
+          "error_rms_dn16": 54.569006303699695
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.001030745632086492,
+          "counterfactual_rms_dn16": 12.199558222923722,
+          "counterfactual_highpass_dn16": 10.233953475952148,
+          "error_rms_dn16": 41.38879178956,
+          "exterior_highpass_dn16": 9.791613578796387
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.005009537826133571,
+          "counterfactual_rms_dn16": 8.314904504016058,
+          "counterfactual_highpass_dn16": 7.08103084564209,
+          "error_rms_dn16": 35.85093395522956,
+          "exterior_highpass_dn16": 7.078822612762451
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.007301870852865591,
+          "counterfactual_rms_dn16": 5.648779721687626,
+          "counterfactual_highpass_dn16": 4.8164825439453125,
+          "error_rms_dn16": 34.29602795614668,
+          "exterior_highpass_dn16": 4.8164825439453125
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.0005003485349585584,
+          "counterfactual_rms_dn16": 2.564109564347228,
+          "counterfactual_highpass_dn16": 2.004359722137451,
+          "error_rms_dn16": 29.976792137587946,
+          "exterior_highpass_dn16": 2.004359722137451
+        },
+        "blank": {
+          "residual_highpass_dn16": 23.623329162597656,
+          "rmse_dn16": 29.898670196533203
+        }
+      }
+    },
+    {
+      "seed": 452219,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.7497270964275148,
+          "counterfactual_rms_dn16": 64.54980859463578,
+          "counterfactual_highpass_dn16": 45.493064880371094,
+          "error_rms_dn16": 52.05043075936417
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.04678533823213673,
+          "counterfactual_rms_dn16": 26.513076161241187,
+          "counterfactual_highpass_dn16": 20.115894317626953,
+          "error_rms_dn16": 53.06088133193829,
+          "exterior_highpass_dn16": 19.908039093017578
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.015346748477738566,
+          "counterfactual_rms_dn16": 20.62990797381947,
+          "counterfactual_highpass_dn16": 15.77560806274414,
+          "error_rms_dn16": 42.97915531942984,
+          "exterior_highpass_dn16": 15.749526023864746
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.006677547630183014,
+          "counterfactual_rms_dn16": 13.36566263933764,
+          "counterfactual_highpass_dn16": 9.805545806884766,
+          "error_rms_dn16": 42.06843546267314,
+          "exterior_highpass_dn16": 9.805545806884766
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.0031218800289801473,
+          "counterfactual_rms_dn16": 6.138550222198565,
+          "counterfactual_highpass_dn16": 4.8312153816223145,
+          "error_rms_dn16": 41.73034016351906,
+          "exterior_highpass_dn16": 4.8312153816223145
+        },
+        "blank": {
+          "residual_highpass_dn16": 31.358064651489258,
+          "rmse_dn16": 42.60303497314453
+        }
+      }
+    },
+    {
+      "seed": 452220,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.34730517907121383,
+          "counterfactual_rms_dn16": 37.824834678025745,
+          "counterfactual_highpass_dn16": 33.4101676940918,
+          "error_rms_dn16": 74.29378699964786
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.011587384301786617,
+          "counterfactual_rms_dn16": 7.859750595559144,
+          "counterfactual_highpass_dn16": 6.520082950592041,
+          "error_rms_dn16": 52.8943464301306,
+          "exterior_highpass_dn16": 6.29866886138916
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.008714133462758483,
+          "counterfactual_rms_dn16": 8.229647768993834,
+          "counterfactual_highpass_dn16": 6.032223224639893,
+          "error_rms_dn16": 53.57634080018709,
+          "exterior_highpass_dn16": 6.029606342315674
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.0011649358284033773,
+          "counterfactual_rms_dn16": 4.353776686807918,
+          "counterfactual_highpass_dn16": 3.291452169418335,
+          "error_rms_dn16": 57.91313027722023,
+          "exterior_highpass_dn16": 3.291452169418335
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.0006186015536730802,
+          "counterfactual_rms_dn16": 1.8145315601146648,
+          "counterfactual_highpass_dn16": 1.3110774755477905,
+          "error_rms_dn16": 52.55866307327843,
+          "exterior_highpass_dn16": 1.3110774755477905
+        },
+        "blank": {
+          "residual_highpass_dn16": 48.28825378417969,
+          "rmse_dn16": 53.17770767211914
+        }
+      }
+    },
+    {
+      "seed": 452221,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.6501673493496919,
+          "counterfactual_rms_dn16": 47.917469939418424,
+          "counterfactual_highpass_dn16": 37.33565902709961,
+          "error_rms_dn16": 60.868395100033254
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.008460578029310198,
+          "counterfactual_rms_dn16": 7.63060095563252,
+          "counterfactual_highpass_dn16": 5.143972396850586,
+          "error_rms_dn16": 57.55638657706523,
+          "exterior_highpass_dn16": 5.020434856414795
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.006408128291543555,
+          "counterfactual_rms_dn16": 3.5738243185825587,
+          "counterfactual_highpass_dn16": 2.478362560272217,
+          "error_rms_dn16": 52.6823293500459,
+          "exterior_highpass_dn16": 2.471313714981079
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.002687250830933737,
+          "counterfactual_rms_dn16": 2.966467805369865,
+          "counterfactual_highpass_dn16": 1.7319433689117432,
+          "error_rms_dn16": 53.23369450950096,
+          "exterior_highpass_dn16": 1.7319433689117432
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.002119197170343321,
+          "counterfactual_rms_dn16": 1.8481441209602067,
+          "counterfactual_highpass_dn16": 1.410990595817566,
+          "error_rms_dn16": 50.84309381635396,
+          "exterior_highpass_dn16": 1.410990595817566
+        },
+        "blank": {
+          "residual_highpass_dn16": 46.564205169677734,
+          "rmse_dn16": 51.711708068847656
+        }
+      }
+    },
+    {
+      "seed": 452222,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.8226421754935311,
+          "counterfactual_rms_dn16": 50.80433351936435,
+          "counterfactual_highpass_dn16": 34.30876541137695,
+          "error_rms_dn16": 54.65808853275885
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.01107647220322226,
+          "counterfactual_rms_dn16": 21.83126356909448,
+          "counterfactual_highpass_dn16": 17.8062801361084,
+          "error_rms_dn16": 60.79861948209237,
+          "exterior_highpass_dn16": 17.7534236907959
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.015887558506892357,
+          "counterfactual_rms_dn16": 14.943865545154036,
+          "counterfactual_highpass_dn16": 11.855517387390137,
+          "error_rms_dn16": 59.12021166968759,
+          "exterior_highpass_dn16": 11.841350555419922
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.006048717634126973,
+          "counterfactual_rms_dn16": 8.091029059121054,
+          "counterfactual_highpass_dn16": 5.981221675872803,
+          "error_rms_dn16": 56.697799197262434,
+          "exterior_highpass_dn16": 5.981221675872803
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.0015964532167874234,
+          "counterfactual_rms_dn16": 4.125807905152833,
+          "counterfactual_highpass_dn16": 2.8726587295532227,
+          "error_rms_dn16": 55.628422510037154,
+          "exterior_highpass_dn16": 2.8726587295532227
+        },
+        "blank": {
+          "residual_highpass_dn16": 50.44597625732422,
+          "rmse_dn16": 55.59886169433594
+        }
+      }
+    },
+    {
+      "seed": 452223,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.022642562955010423,
+          "counterfactual_rms_dn16": 2.155600080176585,
+          "counterfactual_highpass_dn16": 1.6807092428207397,
+          "error_rms_dn16": 46.604671423997196
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.00018605168944512494,
+          "counterfactual_rms_dn16": 0.6292681785230707,
+          "counterfactual_highpass_dn16": 0.4155387282371521,
+          "error_rms_dn16": 33.48042216345382,
+          "exterior_highpass_dn16": 0.4153278172016144
+        },
+        "outside-12-24": {
+          "signed_transfer": 2.6454871080703528e-05,
+          "counterfactual_rms_dn16": 0.5791941413615995,
+          "counterfactual_highpass_dn16": 0.31228452920913696,
+          "error_rms_dn16": 33.380515272180425,
+          "exterior_highpass_dn16": 0.3119301497936249
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.0002927848008002101,
+          "counterfactual_rms_dn16": 0.5020607859446353,
+          "counterfactual_highpass_dn16": 0.22462786734104156,
+          "error_rms_dn16": 33.698005011360756,
+          "exterior_highpass_dn16": 0.22462786734104156
+        },
+        "outside-48-96": {
+          "signed_transfer": 8.580761714220703e-06,
+          "counterfactual_rms_dn16": 0.18688494126492955,
+          "counterfactual_highpass_dn16": 0.0690913125872612,
+          "error_rms_dn16": 33.844625253263466,
+          "exterior_highpass_dn16": 0.0690913125872612
+        },
+        "blank": {
+          "residual_highpass_dn16": 32.465545654296875,
+          "rmse_dn16": 33.815460205078125
+        }
+      }
+    },
+    {
+      "seed": 452224,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.6262682378822786,
+          "counterfactual_rms_dn16": 81.96496776651816,
+          "counterfactual_highpass_dn16": 75.10474395751953,
+          "error_rms_dn16": 70.68580961959982
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.006002460117207517,
+          "counterfactual_rms_dn16": 26.601291113581585,
+          "counterfactual_highpass_dn16": 21.612934112548828,
+          "error_rms_dn16": 54.01257623263499,
+          "exterior_highpass_dn16": 19.84946060180664
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.009433695717837703,
+          "counterfactual_rms_dn16": 17.23363366658305,
+          "counterfactual_highpass_dn16": 14.169939994812012,
+          "error_rms_dn16": 52.67514897310027,
+          "exterior_highpass_dn16": 14.154144287109375
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.004853900516544753,
+          "counterfactual_rms_dn16": 10.804154584128733,
+          "counterfactual_highpass_dn16": 8.404424667358398,
+          "error_rms_dn16": 41.42460006170647,
+          "exterior_highpass_dn16": 8.404424667358398
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.00030424413850233277,
+          "counterfactual_rms_dn16": 5.719114597351423,
+          "counterfactual_highpass_dn16": 4.256922245025635,
+          "error_rms_dn16": 36.18775021317057,
+          "exterior_highpass_dn16": 4.256922245025635
+        },
+        "blank": {
+          "residual_highpass_dn16": 24.80364418029785,
+          "rmse_dn16": 36.21407699584961
+        }
+      }
+    },
+    {
+      "seed": 452225,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.5847588443977211,
+          "counterfactual_rms_dn16": 58.89134403480752,
+          "counterfactual_highpass_dn16": 46.520694732666016,
+          "error_rms_dn16": 58.89081039402431
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.027611480706156117,
+          "counterfactual_rms_dn16": 25.80976199393876,
+          "counterfactual_highpass_dn16": 20.98074722290039,
+          "error_rms_dn16": 55.393457160854325,
+          "exterior_highpass_dn16": 20.38139533996582
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.006659954095850865,
+          "counterfactual_rms_dn16": 21.77128882888626,
+          "counterfactual_highpass_dn16": 16.020374298095703,
+          "error_rms_dn16": 55.34344569826172,
+          "exterior_highpass_dn16": 16.00542640686035
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.023183969644928182,
+          "counterfactual_rms_dn16": 13.817177731986192,
+          "counterfactual_highpass_dn16": 9.969083786010742,
+          "error_rms_dn16": 55.30233678696427,
+          "exterior_highpass_dn16": 9.969083786010742
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.0019344692999466975,
+          "counterfactual_rms_dn16": 5.827643407305573,
+          "counterfactual_highpass_dn16": 4.536665439605713,
+          "error_rms_dn16": 54.63932084621967,
+          "exterior_highpass_dn16": 4.536665439605713
+        },
+        "blank": {
+          "residual_highpass_dn16": 37.98442840576172,
+          "rmse_dn16": 54.91282653808594
+        }
+      }
+    },
+    {
+      "seed": 452226,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.11697868462677502,
+          "counterfactual_rms_dn16": 13.623170501319047,
+          "counterfactual_highpass_dn16": 11.537178993225098,
+          "error_rms_dn16": 56.87682060117191
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.0027279992281839392,
+          "counterfactual_rms_dn16": 6.748428781761285,
+          "counterfactual_highpass_dn16": 5.4242262840271,
+          "error_rms_dn16": 36.63846439012769,
+          "exterior_highpass_dn16": 5.243076801300049
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.004375205702474017,
+          "counterfactual_rms_dn16": 5.54805555504197,
+          "counterfactual_highpass_dn16": 4.008752346038818,
+          "error_rms_dn16": 36.240573364290825,
+          "exterior_highpass_dn16": 4.006652355194092
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.001636354553569668,
+          "counterfactual_rms_dn16": 3.3815342345098722,
+          "counterfactual_highpass_dn16": 2.274998903274536,
+          "error_rms_dn16": 34.27833042348927,
+          "exterior_highpass_dn16": 2.274998903274536
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.0005734559291555734,
+          "counterfactual_rms_dn16": 1.627842248481809,
+          "counterfactual_highpass_dn16": 1.0889089107513428,
+          "error_rms_dn16": 34.154073028557676,
+          "exterior_highpass_dn16": 1.0889089107513428
+        },
+        "blank": {
+          "residual_highpass_dn16": 26.577205657958984,
+          "rmse_dn16": 34.95408630371094
+        }
+      }
+    },
+    {
+      "seed": 452227,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.8407881919934216,
+          "counterfactual_rms_dn16": 97.00843512903627,
+          "counterfactual_highpass_dn16": 75.02893829345703,
+          "error_rms_dn16": 66.78075782429622
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.0023707977966309934,
+          "counterfactual_rms_dn16": 18.99116356778889,
+          "counterfactual_highpass_dn16": 14.640235900878906,
+          "error_rms_dn16": 57.10821667000942,
+          "exterior_highpass_dn16": 14.224387168884277
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.00701552696480506,
+          "counterfactual_rms_dn16": 14.448036333719138,
+          "counterfactual_highpass_dn16": 11.684922218322754,
+          "error_rms_dn16": 52.55000511502791,
+          "exterior_highpass_dn16": 11.683244705200195
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.0016589588187643346,
+          "counterfactual_rms_dn16": 8.168537194334078,
+          "counterfactual_highpass_dn16": 6.419041156768799,
+          "error_rms_dn16": 46.395840725831825,
+          "exterior_highpass_dn16": 6.419041156768799
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.0006632723238876742,
+          "counterfactual_rms_dn16": 4.952954551804868,
+          "counterfactual_highpass_dn16": 3.62911057472229,
+          "error_rms_dn16": 41.015223817113906,
+          "exterior_highpass_dn16": 3.62911057472229
+        },
+        "blank": {
+          "residual_highpass_dn16": 31.857826232910156,
+          "rmse_dn16": 42.48827362060547
+        }
+      }
+    },
+    {
+      "seed": 452228,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.054983852087375225,
+          "counterfactual_rms_dn16": 4.367075278280184,
+          "counterfactual_highpass_dn16": 3.5404937267303467,
+          "error_rms_dn16": 41.718891105549844
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.0029958178347646957,
+          "counterfactual_rms_dn16": 3.0617695560923583,
+          "counterfactual_highpass_dn16": 1.9048341512680054,
+          "error_rms_dn16": 37.024058436981335,
+          "exterior_highpass_dn16": 1.8349409103393555
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.002137634275104271,
+          "counterfactual_rms_dn16": 2.4213979693327117,
+          "counterfactual_highpass_dn16": 1.5816923379898071,
+          "error_rms_dn16": 34.9515453432693,
+          "exterior_highpass_dn16": 1.5800144672393799
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.0026204670341709374,
+          "counterfactual_rms_dn16": 2.218221238430609,
+          "counterfactual_highpass_dn16": 1.5510395765304565,
+          "error_rms_dn16": 33.71035756207005,
+          "exterior_highpass_dn16": 1.5510395765304565
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.0007814831284579614,
+          "counterfactual_rms_dn16": 1.3671645379974384,
+          "counterfactual_highpass_dn16": 0.9365694522857666,
+          "error_rms_dn16": 32.827093159847365,
+          "exterior_highpass_dn16": 0.9365694522857666
+        },
+        "blank": {
+          "residual_highpass_dn16": 19.845800399780273,
+          "rmse_dn16": 32.71013259887695
+        }
+      }
+    },
+    {
+      "seed": 452229,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.3646732323847399,
+          "counterfactual_rms_dn16": 33.450645360188574,
+          "counterfactual_highpass_dn16": 24.84916114807129,
+          "error_rms_dn16": 45.70350218165187
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.03228851217606587,
+          "counterfactual_rms_dn16": 13.83079649804644,
+          "counterfactual_highpass_dn16": 10.210442543029785,
+          "error_rms_dn16": 27.957105631533295,
+          "exterior_highpass_dn16": 10.00413990020752
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.026808118686625033,
+          "counterfactual_rms_dn16": 10.81557852563064,
+          "counterfactual_highpass_dn16": 7.697017669677734,
+          "error_rms_dn16": 24.0894577143027,
+          "exterior_highpass_dn16": 7.686855316162109
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.0054351753525735584,
+          "counterfactual_rms_dn16": 6.948440838215083,
+          "counterfactual_highpass_dn16": 5.130026817321777,
+          "error_rms_dn16": 21.40849409028955,
+          "exterior_highpass_dn16": 5.130026817321777
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.0019223430022563678,
+          "counterfactual_rms_dn16": 3.7567843414387774,
+          "counterfactual_highpass_dn16": 2.6533987522125244,
+          "error_rms_dn16": 21.94623043729832,
+          "exterior_highpass_dn16": 2.6533987522125244
+        },
+        "blank": {
+          "residual_highpass_dn16": 15.14046573638916,
+          "rmse_dn16": 21.31926918029785
+        }
+      }
+    },
+    {
+      "seed": 452230,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.010382804598001692,
+          "counterfactual_rms_dn16": 1.813731932657236,
+          "counterfactual_highpass_dn16": 1.4287289381027222,
+          "error_rms_dn16": 54.57440009515051
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.00012540910778307927,
+          "counterfactual_rms_dn16": 0.8357826018017462,
+          "counterfactual_highpass_dn16": 0.39566710591316223,
+          "error_rms_dn16": 40.55826137227122,
+          "exterior_highpass_dn16": 0.3948402404785156
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.0003122147147429853,
+          "counterfactual_rms_dn16": 0.5018567137316018,
+          "counterfactual_highpass_dn16": 0.28194496035575867,
+          "error_rms_dn16": 39.21956228565667,
+          "exterior_highpass_dn16": 0.2808131277561188
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.00011779166274871075,
+          "counterfactual_rms_dn16": 0.3104558471120178,
+          "counterfactual_highpass_dn16": 0.1422339826822281,
+          "error_rms_dn16": 39.01749964075394,
+          "exterior_highpass_dn16": 0.1422339826822281
+        },
+        "outside-48-96": {
+          "signed_transfer": -1.133590380915771e-05,
+          "counterfactual_rms_dn16": 0.17555749352699004,
+          "counterfactual_highpass_dn16": 0.08537403494119644,
+          "error_rms_dn16": 38.93747054276212,
+          "exterior_highpass_dn16": 0.08537403494119644
+        },
+        "blank": {
+          "residual_highpass_dn16": 36.800384521484375,
+          "rmse_dn16": 39.00838088989258
+        }
+      }
+    },
+    {
+      "seed": 452231,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.11523942474875126,
+          "counterfactual_rms_dn16": 14.775753850760756,
+          "counterfactual_highpass_dn16": 12.61463737487793,
+          "error_rms_dn16": 76.4468770170655
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.0022301568417276143,
+          "counterfactual_rms_dn16": 13.113673168572712,
+          "counterfactual_highpass_dn16": 10.49673080444336,
+          "error_rms_dn16": 68.62187350516645,
+          "exterior_highpass_dn16": 10.215642929077148
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.004521725183367479,
+          "counterfactual_rms_dn16": 7.856276923342694,
+          "counterfactual_highpass_dn16": 5.774424076080322,
+          "error_rms_dn16": 73.36510147421662,
+          "exterior_highpass_dn16": 5.774693012237549
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.00234327385449526,
+          "counterfactual_rms_dn16": 6.571674036802122,
+          "counterfactual_highpass_dn16": 4.878603458404541,
+          "error_rms_dn16": 73.12906034467684,
+          "exterior_highpass_dn16": 4.878603458404541
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.00016211649269018457,
+          "counterfactual_rms_dn16": 2.689943750814107,
+          "counterfactual_highpass_dn16": 1.9762929677963257,
+          "error_rms_dn16": 71.4371552643094,
+          "exterior_highpass_dn16": 1.9762929677963257
+        },
+        "blank": {
+          "residual_highpass_dn16": 55.49113082885742,
+          "rmse_dn16": 71.65674591064453
+        }
+      }
+    },
+    {
+      "seed": 452232,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.37224095582999034,
+          "counterfactual_rms_dn16": 31.737304981448393,
+          "counterfactual_highpass_dn16": 27.551485061645508,
+          "error_rms_dn16": 51.244817384820635
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.009206231483568476,
+          "counterfactual_rms_dn16": 6.818178181199202,
+          "counterfactual_highpass_dn16": 5.9165120124816895,
+          "error_rms_dn16": 25.378578648925025,
+          "exterior_highpass_dn16": 5.77140474319458
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.004509683237449057,
+          "counterfactual_rms_dn16": 4.914675903465166,
+          "counterfactual_highpass_dn16": 4.038362503051758,
+          "error_rms_dn16": 23.733746563617014,
+          "exterior_highpass_dn16": 4.039194583892822
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.000868821268304717,
+          "counterfactual_rms_dn16": 3.4821150357138095,
+          "counterfactual_highpass_dn16": 2.9462528228759766,
+          "error_rms_dn16": 24.33528650590926,
+          "exterior_highpass_dn16": 2.9462528228759766
+        },
+        "outside-48-96": {
+          "signed_transfer": -7.496847305386782e-05,
+          "counterfactual_rms_dn16": 2.1249615202954666,
+          "counterfactual_highpass_dn16": 1.7431870698928833,
+          "error_rms_dn16": 24.350260568615273,
+          "exterior_highpass_dn16": 1.7431870698928833
+        },
+        "blank": {
+          "residual_highpass_dn16": 17.835519790649414,
+          "rmse_dn16": 22.927419662475586
+        }
+      }
+    },
+    {
+      "seed": 452233,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.7817793853085255,
+          "counterfactual_rms_dn16": 55.362563423433116,
+          "counterfactual_highpass_dn16": 48.89822769165039,
+          "error_rms_dn16": 57.96113865651003
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.0031265039554078063,
+          "counterfactual_rms_dn16": 6.291556269157819,
+          "counterfactual_highpass_dn16": 5.551629543304443,
+          "error_rms_dn16": 56.49770985818988,
+          "exterior_highpass_dn16": 5.2549028396606445
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.01620117315913309,
+          "counterfactual_rms_dn16": 6.312107463080876,
+          "counterfactual_highpass_dn16": 4.961589813232422,
+          "error_rms_dn16": 57.054706611395744,
+          "exterior_highpass_dn16": 4.960202693939209
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.003897996271336541,
+          "counterfactual_rms_dn16": 4.232926194051539,
+          "counterfactual_highpass_dn16": 3.3999414443969727,
+          "error_rms_dn16": 57.735969574801075,
+          "exterior_highpass_dn16": 3.3999414443969727
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.000220033021253773,
+          "counterfactual_rms_dn16": 0.9374548211716663,
+          "counterfactual_highpass_dn16": 0.5914958715438843,
+          "error_rms_dn16": 57.99071440443239,
+          "exterior_highpass_dn16": 0.5914958715438843
+        },
+        "blank": {
+          "residual_highpass_dn16": 55.42435073852539,
+          "rmse_dn16": 58.47234344482422
+        }
+      }
+    },
+    {
+      "seed": 452234,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.24310748521863013,
+          "counterfactual_rms_dn16": 45.934733805922406,
+          "counterfactual_highpass_dn16": 41.239906311035156,
+          "error_rms_dn16": 89.47953055659367
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.004040051384177704,
+          "counterfactual_rms_dn16": 26.165376522509565,
+          "counterfactual_highpass_dn16": 21.10783576965332,
+          "error_rms_dn16": 67.3088076378637,
+          "exterior_highpass_dn16": 20.14594268798828
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.017849379698357284,
+          "counterfactual_rms_dn16": 20.96814669346775,
+          "counterfactual_highpass_dn16": 17.78135108947754,
+          "error_rms_dn16": 77.711853168149,
+          "exterior_highpass_dn16": 17.774019241333008
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.005942393427948283,
+          "counterfactual_rms_dn16": 12.357786528732863,
+          "counterfactual_highpass_dn16": 10.045319557189941,
+          "error_rms_dn16": 72.63211162371846,
+          "exterior_highpass_dn16": 10.045319557189941
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.003829915882568058,
+          "counterfactual_rms_dn16": 5.379702320247874,
+          "counterfactual_highpass_dn16": 4.458250999450684,
+          "error_rms_dn16": 75.78738139443993,
+          "exterior_highpass_dn16": 4.458250999450684
+        },
+        "blank": {
+          "residual_highpass_dn16": 61.39436340332031,
+          "rmse_dn16": 75.83668518066406
+        }
+      }
+    },
+    {
+      "seed": 452235,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.07787706756382771,
+          "counterfactual_rms_dn16": 4.508142494805659,
+          "counterfactual_highpass_dn16": 3.775524377822876,
+          "error_rms_dn16": 41.19694346909928
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.006414988943093428,
+          "counterfactual_rms_dn16": 1.6082117866433827,
+          "counterfactual_highpass_dn16": 1.2219011783599854,
+          "error_rms_dn16": 29.281724819761042,
+          "exterior_highpass_dn16": 1.1696770191192627
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.0023158698803397806,
+          "counterfactual_rms_dn16": 1.2328642311976374,
+          "counterfactual_highpass_dn16": 0.9159631729125977,
+          "error_rms_dn16": 29.41899390550968,
+          "exterior_highpass_dn16": 0.9155877828598022
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.0003029398127938633,
+          "counterfactual_rms_dn16": 0.6226038051990483,
+          "counterfactual_highpass_dn16": 0.4630017578601837,
+          "error_rms_dn16": 29.278583925137497,
+          "exterior_highpass_dn16": 0.4630017578601837
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.00024659955219035287,
+          "counterfactual_rms_dn16": 0.23666608690202234,
+          "counterfactual_highpass_dn16": 0.1435895413160324,
+          "error_rms_dn16": 30.133490897370027,
+          "exterior_highpass_dn16": 0.1435895413160324
+        },
+        "blank": {
+          "residual_highpass_dn16": 25.63539695739746,
+          "rmse_dn16": 30.0950870513916
+        }
+      }
+    },
+    {
+      "seed": 452236,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.7687790726858815,
+          "counterfactual_rms_dn16": 65.3874179332871,
+          "counterfactual_highpass_dn16": 45.171783447265625,
+          "error_rms_dn16": 46.95895666007639
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.0008898803217816198,
+          "counterfactual_rms_dn16": 18.173594818078644,
+          "counterfactual_highpass_dn16": 14.530436515808105,
+          "error_rms_dn16": 36.139172043274314,
+          "exterior_highpass_dn16": 13.842041969299316
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.002737632010507688,
+          "counterfactual_rms_dn16": 13.91486163129591,
+          "counterfactual_highpass_dn16": 11.914368629455566,
+          "error_rms_dn16": 36.62170901800627,
+          "exterior_highpass_dn16": 11.912248611450195
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.0026953063857571356,
+          "counterfactual_rms_dn16": 8.184340193546573,
+          "counterfactual_highpass_dn16": 6.377018928527832,
+          "error_rms_dn16": 33.24529837354543,
+          "exterior_highpass_dn16": 6.377018928527832
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.001330193371015692,
+          "counterfactual_rms_dn16": 3.7908969991833033,
+          "counterfactual_highpass_dn16": 2.815643310546875,
+          "error_rms_dn16": 31.17510329788324,
+          "exterior_highpass_dn16": 2.815643310546875
+        },
+        "blank": {
+          "residual_highpass_dn16": 24.47831916809082,
+          "rmse_dn16": 31.772720336914062
+        }
+      }
+    },
+    {
+      "seed": 452237,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.08681260800124208,
+          "counterfactual_rms_dn16": 17.910065079897283,
+          "counterfactual_highpass_dn16": 16.450469970703125,
+          "error_rms_dn16": 87.15228153724216
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.01912449209761213,
+          "counterfactual_rms_dn16": 10.568250654912283,
+          "counterfactual_highpass_dn16": 8.497567176818848,
+          "error_rms_dn16": 75.28842640855281,
+          "exterior_highpass_dn16": 8.180550575256348
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.01072548366024679,
+          "counterfactual_rms_dn16": 7.040340947403288,
+          "counterfactual_highpass_dn16": 5.918421268463135,
+          "error_rms_dn16": 67.00269851184676,
+          "exterior_highpass_dn16": 5.9166693687438965
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.0008931572170823171,
+          "counterfactual_rms_dn16": 4.186265662460519,
+          "counterfactual_highpass_dn16": 3.420984983444214,
+          "error_rms_dn16": 69.54599167642358,
+          "exterior_highpass_dn16": 3.420984983444214
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.0006504697903503874,
+          "counterfactual_rms_dn16": 2.003654325064999,
+          "counterfactual_highpass_dn16": 1.6026540994644165,
+          "error_rms_dn16": 69.81485734607857,
+          "exterior_highpass_dn16": 1.6026540994644165
+        },
+        "blank": {
+          "residual_highpass_dn16": 55.90485382080078,
+          "rmse_dn16": 68.94127655029297
+        }
+      }
+    },
+    {
+      "seed": 452238,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.0848324858097345,
+          "counterfactual_rms_dn16": 15.92768252272189,
+          "counterfactual_highpass_dn16": 14.522738456726074,
+          "error_rms_dn16": 83.01022790978405
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.005730253023992504,
+          "counterfactual_rms_dn16": 4.42238898273672,
+          "counterfactual_highpass_dn16": 3.726327657699585,
+          "error_rms_dn16": 48.10104091396687,
+          "exterior_highpass_dn16": 3.635186195373535
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.0018720963106739219,
+          "counterfactual_rms_dn16": 3.758910227631331,
+          "counterfactual_highpass_dn16": 3.1340479850769043,
+          "error_rms_dn16": 40.94177221858041,
+          "exterior_highpass_dn16": 3.13244891166687
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.0005791075345956803,
+          "counterfactual_rms_dn16": 2.566105143902666,
+          "counterfactual_highpass_dn16": 1.9273663759231567,
+          "error_rms_dn16": 46.529025425690186,
+          "exterior_highpass_dn16": 1.9273663759231567
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.0001243204791248339,
+          "counterfactual_rms_dn16": 1.1163387664353994,
+          "counterfactual_highpass_dn16": 0.8342849016189575,
+          "error_rms_dn16": 48.078723260067704,
+          "exterior_highpass_dn16": 0.8342849016189575
+        },
+        "blank": {
+          "residual_highpass_dn16": 39.61695098876953,
+          "rmse_dn16": 46.33929443359375
+        }
+      }
+    },
+    {
+      "seed": 452239,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.8964050434198013,
+          "counterfactual_rms_dn16": 79.7453912794817,
+          "counterfactual_highpass_dn16": 51.21503829956055,
+          "error_rms_dn16": 88.74922702292237
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.007239829723485453,
+          "counterfactual_rms_dn16": 7.997976457165255,
+          "counterfactual_highpass_dn16": 3.862431287765503,
+          "error_rms_dn16": 88.48546479195302,
+          "exterior_highpass_dn16": 3.20123553276062
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.01193458158759474,
+          "counterfactual_rms_dn16": 5.160184755410728,
+          "counterfactual_highpass_dn16": 2.3242440223693848,
+          "error_rms_dn16": 85.35488637888317,
+          "exterior_highpass_dn16": 2.3188512325286865
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.0010010754949252767,
+          "counterfactual_rms_dn16": 3.9505457240053357,
+          "counterfactual_highpass_dn16": 1.2955814599990845,
+          "error_rms_dn16": 85.2682631994649,
+          "exterior_highpass_dn16": 1.2955814599990845
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.0015872922549096035,
+          "counterfactual_rms_dn16": 1.8213303651038062,
+          "counterfactual_highpass_dn16": 0.802722156047821,
+          "error_rms_dn16": 84.58508195782812,
+          "exterior_highpass_dn16": 0.802722156047821
+        },
+        "blank": {
+          "residual_highpass_dn16": 83.24440002441406,
+          "rmse_dn16": 84.84590911865234
+        }
+      }
+    },
+    {
+      "seed": 452240,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.09082999400459751,
+          "counterfactual_rms_dn16": 7.733896645884986,
+          "counterfactual_highpass_dn16": 6.347999095916748,
+          "error_rms_dn16": 38.11434449482655
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.0028613984245572325,
+          "counterfactual_rms_dn16": 3.149426595067648,
+          "counterfactual_highpass_dn16": 2.3436152935028076,
+          "error_rms_dn16": 34.96031983029896,
+          "exterior_highpass_dn16": 2.312441349029541
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.004535629973943536,
+          "counterfactual_rms_dn16": 2.4540205282159397,
+          "counterfactual_highpass_dn16": 1.814655065536499,
+          "error_rms_dn16": 36.207215632866045,
+          "exterior_highpass_dn16": 1.8139132261276245
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.002751356857785136,
+          "counterfactual_rms_dn16": 1.4516275715702818,
+          "counterfactual_highpass_dn16": 1.0793545246124268,
+          "error_rms_dn16": 32.472878133831315,
+          "exterior_highpass_dn16": 1.0793545246124268
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.00012479869204324196,
+          "counterfactual_rms_dn16": 0.6102893105269659,
+          "counterfactual_highpass_dn16": 0.4105393886566162,
+          "error_rms_dn16": 32.2296626132305,
+          "exterior_highpass_dn16": 0.4105393886566162
+        },
+        "blank": {
+          "residual_highpass_dn16": 19.857221603393555,
+          "rmse_dn16": 32.33955001831055
+        }
+      }
+    },
+    {
+      "seed": 452241,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.5915570956746099,
+          "counterfactual_rms_dn16": 82.9461116251984,
+          "counterfactual_highpass_dn16": 64.03486633300781,
+          "error_rms_dn16": 82.92977494839663
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.018170178295136688,
+          "counterfactual_rms_dn16": 37.784945443228224,
+          "counterfactual_highpass_dn16": 31.79796600341797,
+          "error_rms_dn16": 66.27591809783493,
+          "exterior_highpass_dn16": 30.696752548217773
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.05922899464333218,
+          "counterfactual_rms_dn16": 35.1674518191384,
+          "counterfactual_highpass_dn16": 29.68248176574707,
+          "error_rms_dn16": 65.70721012845486,
+          "exterior_highpass_dn16": 29.666961669921875
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.011782860441295367,
+          "counterfactual_rms_dn16": 25.114220530241074,
+          "counterfactual_highpass_dn16": 20.811216354370117,
+          "error_rms_dn16": 59.24449904670119,
+          "exterior_highpass_dn16": 20.811216354370117
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.004314196208087433,
+          "counterfactual_rms_dn16": 13.775106730626007,
+          "counterfactual_highpass_dn16": 11.437744140625,
+          "error_rms_dn16": 58.395973725028185,
+          "exterior_highpass_dn16": 11.437744140625
+        },
+        "blank": {
+          "residual_highpass_dn16": 48.922733306884766,
+          "rmse_dn16": 57.21369171142578
+        }
+      }
+    },
+    {
+      "seed": 452242,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.5608811301877614,
+          "counterfactual_rms_dn16": 61.852833197439054,
+          "counterfactual_highpass_dn16": 50.442649841308594,
+          "error_rms_dn16": 71.87904506838888
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.0006426218697260011,
+          "counterfactual_rms_dn16": 13.672248128640852,
+          "counterfactual_highpass_dn16": 11.76034927368164,
+          "error_rms_dn16": 72.83783242489885,
+          "exterior_highpass_dn16": 11.582503318786621
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.013247456176289406,
+          "counterfactual_rms_dn16": 13.117785442163827,
+          "counterfactual_highpass_dn16": 11.582777976989746,
+          "error_rms_dn16": 61.21288723217218,
+          "exterior_highpass_dn16": 11.580560684204102
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.0009609799947811863,
+          "counterfactual_rms_dn16": 11.37990269197014,
+          "counterfactual_highpass_dn16": 9.303685188293457,
+          "error_rms_dn16": 57.40067643929822,
+          "exterior_highpass_dn16": 9.303685188293457
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.0013419946070353335,
+          "counterfactual_rms_dn16": 5.833098361974937,
+          "counterfactual_highpass_dn16": 4.811840057373047,
+          "error_rms_dn16": 59.33037391108896,
+          "exterior_highpass_dn16": 4.811840057373047
+        },
+        "blank": {
+          "residual_highpass_dn16": 47.255104064941406,
+          "rmse_dn16": 56.191062927246094
+        }
+      }
+    },
+    {
+      "seed": 452243,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.5285704453254415,
+          "counterfactual_rms_dn16": 51.72234399786128,
+          "counterfactual_highpass_dn16": 48.99370574951172,
+          "error_rms_dn16": 76.59183422546295
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.003151427449949741,
+          "counterfactual_rms_dn16": 13.310917422679571,
+          "counterfactual_highpass_dn16": 10.699969291687012,
+          "error_rms_dn16": 71.67314287888912,
+          "exterior_highpass_dn16": 10.284266471862793
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.0008435773437360909,
+          "counterfactual_rms_dn16": 9.226666718718972,
+          "counterfactual_highpass_dn16": 7.206191062927246,
+          "error_rms_dn16": 73.24108584438297,
+          "exterior_highpass_dn16": 7.204438209533691
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.0022722395530171725,
+          "counterfactual_rms_dn16": 6.557651183652623,
+          "counterfactual_highpass_dn16": 4.922506809234619,
+          "error_rms_dn16": 73.83712272917678,
+          "exterior_highpass_dn16": 4.922506809234619
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.0002211137493758454,
+          "counterfactual_rms_dn16": 3.347122561012074,
+          "counterfactual_highpass_dn16": 1.9389533996582031,
+          "error_rms_dn16": 74.51744983846565,
+          "exterior_highpass_dn16": 1.9389533996582031
+        },
+        "blank": {
+          "residual_highpass_dn16": 71.24564361572266,
+          "rmse_dn16": 73.76978302001953
+        }
+      }
+    },
+    {
+      "seed": 452244,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.16919456815606693,
+          "counterfactual_rms_dn16": 9.174396659495759,
+          "counterfactual_highpass_dn16": 6.537093639373779,
+          "error_rms_dn16": 43.34130589820998
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.005935303009823497,
+          "counterfactual_rms_dn16": 4.363486984845661,
+          "counterfactual_highpass_dn16": 2.5260536670684814,
+          "error_rms_dn16": 28.517952725919205,
+          "exterior_highpass_dn16": 2.355597734451294
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.00609617421495516,
+          "counterfactual_rms_dn16": 3.9821795221409158,
+          "counterfactual_highpass_dn16": 2.0911171436309814,
+          "error_rms_dn16": 31.025097291848713,
+          "exterior_highpass_dn16": 2.089348077774048
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.0039516084406698545,
+          "counterfactual_rms_dn16": 3.1605035496495058,
+          "counterfactual_highpass_dn16": 1.6121816635131836,
+          "error_rms_dn16": 28.716784309221097,
+          "exterior_highpass_dn16": 1.6121816635131836
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.0023870844965518194,
+          "counterfactual_rms_dn16": 2.164821429984429,
+          "counterfactual_highpass_dn16": 1.3438720703125,
+          "error_rms_dn16": 29.525839946171892,
+          "exterior_highpass_dn16": 1.3438720703125
+        },
+        "blank": {
+          "residual_highpass_dn16": 20.917558670043945,
+          "rmse_dn16": 29.50189781188965
+        }
+      }
+    },
+    {
+      "seed": 452245,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.009185204154186893,
+          "counterfactual_rms_dn16": 2.8585240259384173,
+          "counterfactual_highpass_dn16": 1.969770908355713,
+          "error_rms_dn16": 65.07428937429346
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.0017828924013817745,
+          "counterfactual_rms_dn16": 1.1441288073093432,
+          "counterfactual_highpass_dn16": 0.7828077077865601,
+          "error_rms_dn16": 47.662157136372876,
+          "exterior_highpass_dn16": 0.7152149081230164
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.0011135306554834808,
+          "counterfactual_rms_dn16": 0.7000648235550007,
+          "counterfactual_highpass_dn16": 0.4178283214569092,
+          "error_rms_dn16": 47.470583818403114,
+          "exterior_highpass_dn16": 0.41648080945014954
+        },
+        "outside-24-48": {
+          "signed_transfer": 3.8527130240548475e-05,
+          "counterfactual_rms_dn16": 0.46286229921729516,
+          "counterfactual_highpass_dn16": 0.3329418897628784,
+          "error_rms_dn16": 46.01613030458042,
+          "exterior_highpass_dn16": 0.3329418897628784
+        },
+        "outside-48-96": {
+          "signed_transfer": -3.549994370025279e-05,
+          "counterfactual_rms_dn16": 0.3273448813999294,
+          "counterfactual_highpass_dn16": 0.2183416783809662,
+          "error_rms_dn16": 46.16196977661215,
+          "exterior_highpass_dn16": 0.2183416783809662
+        },
+        "blank": {
+          "residual_highpass_dn16": 45.03114318847656,
+          "rmse_dn16": 46.42619705200195
+        }
+      }
+    },
+    {
+      "seed": 452246,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.8976287942806549,
+          "counterfactual_rms_dn16": 101.61031962217719,
+          "counterfactual_highpass_dn16": 70.70587158203125,
+          "error_rms_dn16": 65.75745759350467
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.028731347484273504,
+          "counterfactual_rms_dn16": 30.21687230054257,
+          "counterfactual_highpass_dn16": 24.33740997314453,
+          "error_rms_dn16": 60.26490965859549,
+          "exterior_highpass_dn16": 23.765239715576172
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.0002751723869586198,
+          "counterfactual_rms_dn16": 28.780210255525134,
+          "counterfactual_highpass_dn16": 24.07839012145996,
+          "error_rms_dn16": 63.000129068675044,
+          "exterior_highpass_dn16": 24.052425384521484
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.0025412775561871226,
+          "counterfactual_rms_dn16": 16.307908638058823,
+          "counterfactual_highpass_dn16": 13.591941833496094,
+          "error_rms_dn16": 64.9486139419273,
+          "exterior_highpass_dn16": 13.591941833496094
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.0013866520504739485,
+          "counterfactual_rms_dn16": 11.598084361626519,
+          "counterfactual_highpass_dn16": 9.60148811340332,
+          "error_rms_dn16": 58.96737491883901,
+          "exterior_highpass_dn16": 9.60148811340332
+        },
+        "blank": {
+          "residual_highpass_dn16": 50.993743896484375,
+          "rmse_dn16": 62.003746032714844
+        }
+      }
+    },
+    {
+      "seed": 452247,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.03259101712886466,
+          "counterfactual_rms_dn16": 3.350380709870563,
+          "counterfactual_highpass_dn16": 2.6632094383239746,
+          "error_rms_dn16": 52.143671860309134
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.0006692785826072296,
+          "counterfactual_rms_dn16": 1.4965762332040387,
+          "counterfactual_highpass_dn16": 0.810796856880188,
+          "error_rms_dn16": 37.79608514868788,
+          "exterior_highpass_dn16": 0.7997018098831177
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.0019953915127669283,
+          "counterfactual_rms_dn16": 1.1143746353301527,
+          "counterfactual_highpass_dn16": 0.6566295027732849,
+          "error_rms_dn16": 38.02178469709066,
+          "exterior_highpass_dn16": 0.6560035347938538
+        },
+        "outside-24-48": {
+          "signed_transfer": -3.577815776501188e-05,
+          "counterfactual_rms_dn16": 0.6508088573988198,
+          "counterfactual_highpass_dn16": 0.40988945960998535,
+          "error_rms_dn16": 37.66032215452956,
+          "exterior_highpass_dn16": 0.40988945960998535
+        },
+        "outside-48-96": {
+          "signed_transfer": -1.7471232648221295e-05,
+          "counterfactual_rms_dn16": 0.3713825593340601,
+          "counterfactual_highpass_dn16": 0.1794990450143814,
+          "error_rms_dn16": 37.73475473379148,
+          "exterior_highpass_dn16": 0.1794990450143814
+        },
+        "blank": {
+          "residual_highpass_dn16": 35.2581901550293,
+          "rmse_dn16": 37.66172790527344
+        }
+      }
+    },
+    {
+      "seed": 452248,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.4059974913813377,
+          "counterfactual_rms_dn16": 52.34999868835496,
+          "counterfactual_highpass_dn16": 42.65265655517578,
+          "error_rms_dn16": 81.60902967838673
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.02364658559754142,
+          "counterfactual_rms_dn16": 8.416403517317653,
+          "counterfactual_highpass_dn16": 5.918703556060791,
+          "error_rms_dn16": 72.4283601656353,
+          "exterior_highpass_dn16": 5.613102436065674
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.01075739064908937,
+          "counterfactual_rms_dn16": 7.169977716911639,
+          "counterfactual_highpass_dn16": 4.172603607177734,
+          "error_rms_dn16": 73.2648598078416,
+          "exterior_highpass_dn16": 4.170720100402832
+        },
+        "outside-24-48": {
+          "signed_transfer": -1.664901267496322e-05,
+          "counterfactual_rms_dn16": 3.342228019551157,
+          "counterfactual_highpass_dn16": 1.569211483001709,
+          "error_rms_dn16": 74.35252753525064,
+          "exterior_highpass_dn16": 1.569211483001709
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.00012062538022561383,
+          "counterfactual_rms_dn16": 1.3283497570396698,
+          "counterfactual_highpass_dn16": 0.598091185092926,
+          "error_rms_dn16": 73.50525587730021,
+          "exterior_highpass_dn16": 0.598091185092926
+        },
+        "blank": {
+          "residual_highpass_dn16": 66.75352478027344,
+          "rmse_dn16": 73.48408508300781
+        }
+      }
+    },
+    {
+      "seed": 452249,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.8527533715612071,
+          "counterfactual_rms_dn16": 83.25853553615002,
+          "counterfactual_highpass_dn16": 53.62375259399414,
+          "error_rms_dn16": 47.332423229099994
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.0172384282744675,
+          "counterfactual_rms_dn16": 14.798291588077278,
+          "counterfactual_highpass_dn16": 11.307160377502441,
+          "error_rms_dn16": 47.047130798736454,
+          "exterior_highpass_dn16": 11.056921005249023
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.004068672033560502,
+          "counterfactual_rms_dn16": 9.839226778265663,
+          "counterfactual_highpass_dn16": 8.269662857055664,
+          "error_rms_dn16": 51.10032941426451,
+          "exterior_highpass_dn16": 8.26573371887207
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.0018900584960094907,
+          "counterfactual_rms_dn16": 6.574195693173137,
+          "counterfactual_highpass_dn16": 5.611738204956055,
+          "error_rms_dn16": 51.584678818833275,
+          "exterior_highpass_dn16": 5.611738204956055
+        },
+        "outside-48-96": {
+          "signed_transfer": 9.433589728388003e-05,
+          "counterfactual_rms_dn16": 2.495542355535862,
+          "counterfactual_highpass_dn16": 1.9574929475784302,
+          "error_rms_dn16": 51.540709647361474,
+          "exterior_highpass_dn16": 1.9574929475784302
+        },
+        "blank": {
+          "residual_highpass_dn16": 39.64540100097656,
+          "rmse_dn16": 51.68856430053711
+        }
+      }
+    },
+    {
+      "seed": 452250,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.5559872954207884,
+          "counterfactual_rms_dn16": 49.8560782753244,
+          "counterfactual_highpass_dn16": 43.61002731323242,
+          "error_rms_dn16": 52.948222091290624
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.007153247647835257,
+          "counterfactual_rms_dn16": 13.777538107928722,
+          "counterfactual_highpass_dn16": 11.464752197265625,
+          "error_rms_dn16": 29.89894828531659,
+          "exterior_highpass_dn16": 11.038822174072266
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.002324220051783888,
+          "counterfactual_rms_dn16": 10.996839861292617,
+          "counterfactual_highpass_dn16": 8.66207218170166,
+          "error_rms_dn16": 28.275688056236234,
+          "exterior_highpass_dn16": 8.658149719238281
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.002548454519055559,
+          "counterfactual_rms_dn16": 5.597200121631504,
+          "counterfactual_highpass_dn16": 4.58150053024292,
+          "error_rms_dn16": 27.350089561214993,
+          "exterior_highpass_dn16": 4.58150053024292
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.000113799479600887,
+          "counterfactual_rms_dn16": 2.480772022980071,
+          "counterfactual_highpass_dn16": 1.925062656402588,
+          "error_rms_dn16": 28.11110164902232,
+          "exterior_highpass_dn16": 1.925062656402588
+        },
+        "blank": {
+          "residual_highpass_dn16": 18.961692810058594,
+          "rmse_dn16": 26.551715850830078
+        }
+      }
+    },
+    {
+      "seed": 452251,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.7642537785048251,
+          "counterfactual_rms_dn16": 72.94685993733513,
+          "counterfactual_highpass_dn16": 63.71078109741211,
+          "error_rms_dn16": 73.82060548058419
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.002089369906222342,
+          "counterfactual_rms_dn16": 9.214818945325039,
+          "counterfactual_highpass_dn16": 6.898336410522461,
+          "error_rms_dn16": 80.303352511438,
+          "exterior_highpass_dn16": 6.848215103149414
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.0024024446708285387,
+          "counterfactual_rms_dn16": 7.44566721895537,
+          "counterfactual_highpass_dn16": 5.576834678649902,
+          "error_rms_dn16": 77.35319597542818,
+          "exterior_highpass_dn16": 5.5766472816467285
+        },
+        "outside-24-48": {
+          "signed_transfer": -6.762980350729821e-05,
+          "counterfactual_rms_dn16": 5.907536897254587,
+          "counterfactual_highpass_dn16": 3.9683210849761963,
+          "error_rms_dn16": 78.19090723071403,
+          "exterior_highpass_dn16": 3.9683210849761963
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.00013188205537556467,
+          "counterfactual_rms_dn16": 2.5069275419753008,
+          "counterfactual_highpass_dn16": 1.5243858098983765,
+          "error_rms_dn16": 80.14865025442656,
+          "exterior_highpass_dn16": 1.5243858098983765
+        },
+        "blank": {
+          "residual_highpass_dn16": 76.95723724365234,
+          "rmse_dn16": 79.01177978515625
+        }
+      }
+    },
+    {
+      "seed": 452252,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.9009989117920313,
+          "counterfactual_rms_dn16": 73.42107155106345,
+          "counterfactual_highpass_dn16": 51.06623458862305,
+          "error_rms_dn16": 61.32151358921242
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.029066752136425147,
+          "counterfactual_rms_dn16": 18.334211395968403,
+          "counterfactual_highpass_dn16": 14.39611530303955,
+          "error_rms_dn16": 59.84333256868187,
+          "exterior_highpass_dn16": 13.819774627685547
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.05595798320276516,
+          "counterfactual_rms_dn16": 16.96590831076549,
+          "counterfactual_highpass_dn16": 13.38023567199707,
+          "error_rms_dn16": 61.91201063150419,
+          "exterior_highpass_dn16": 13.378982543945312
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.036929192031012734,
+          "counterfactual_rms_dn16": 11.973290878647935,
+          "counterfactual_highpass_dn16": 9.840197563171387,
+          "error_rms_dn16": 61.3159901032609,
+          "exterior_highpass_dn16": 9.840197563171387
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.0020061196418387274,
+          "counterfactual_rms_dn16": 5.469776525081466,
+          "counterfactual_highpass_dn16": 4.56410026550293,
+          "error_rms_dn16": 60.800344687433586,
+          "exterior_highpass_dn16": 4.56410026550293
+        },
+        "blank": {
+          "residual_highpass_dn16": 53.494815826416016,
+          "rmse_dn16": 60.53077697753906
+        }
+      }
+    },
+    {
+      "seed": 452253,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.012974952367077403,
+          "counterfactual_rms_dn16": 3.1620363272231815,
+          "counterfactual_highpass_dn16": 2.3765740394592285,
+          "error_rms_dn16": 64.09475189842307
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.00025810779735892616,
+          "counterfactual_rms_dn16": 1.9049362548128561,
+          "counterfactual_highpass_dn16": 1.318287968635559,
+          "error_rms_dn16": 43.77096715062999,
+          "exterior_highpass_dn16": 1.2605020999908447
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.0005988167924036624,
+          "counterfactual_rms_dn16": 1.6121755795265764,
+          "counterfactual_highpass_dn16": 1.0058906078338623,
+          "error_rms_dn16": 41.66342517078035,
+          "exterior_highpass_dn16": 1.0047492980957031
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.00021669830047890852,
+          "counterfactual_rms_dn16": 0.9566234875890146,
+          "counterfactual_highpass_dn16": 0.5886120796203613,
+          "error_rms_dn16": 39.48947475954294,
+          "exterior_highpass_dn16": 0.5886120796203613
+        },
+        "outside-48-96": {
+          "signed_transfer": 3.397579138733453e-06,
+          "counterfactual_rms_dn16": 0.5420005212719904,
+          "counterfactual_highpass_dn16": 0.29212987422943115,
+          "error_rms_dn16": 40.812221658269024,
+          "exterior_highpass_dn16": 0.29212987422943115
+        },
+        "blank": {
+          "residual_highpass_dn16": 25.891077041625977,
+          "rmse_dn16": 41.164695739746094
+        }
+      }
+    },
+    {
+      "seed": 452254,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.6548562305623653,
+          "counterfactual_rms_dn16": 75.03871591724311,
+          "counterfactual_highpass_dn16": 53.71875,
+          "error_rms_dn16": 68.78478280162679
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.05690894737908262,
+          "counterfactual_rms_dn16": 31.751492555258057,
+          "counterfactual_highpass_dn16": 25.760244369506836,
+          "error_rms_dn16": 66.88082015288613,
+          "exterior_highpass_dn16": 25.166528701782227
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.008871792244909636,
+          "counterfactual_rms_dn16": 26.542271900753473,
+          "counterfactual_highpass_dn16": 22.299427032470703,
+          "error_rms_dn16": 61.240717205156,
+          "exterior_highpass_dn16": 22.288076400756836
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.001757106152668767,
+          "counterfactual_rms_dn16": 17.603996129369854,
+          "counterfactual_highpass_dn16": 13.84145450592041,
+          "error_rms_dn16": 56.62685426499895,
+          "exterior_highpass_dn16": 13.84145450592041
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.0014909100087666153,
+          "counterfactual_rms_dn16": 8.058742090493956,
+          "counterfactual_highpass_dn16": 6.530722618103027,
+          "error_rms_dn16": 54.241850734820844,
+          "exterior_highpass_dn16": 6.530722618103027
+        },
+        "blank": {
+          "residual_highpass_dn16": 43.55628967285156,
+          "rmse_dn16": 53.721439361572266
+        }
+      }
+    },
+    {
+      "seed": 452255,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.7553105648623378,
+          "counterfactual_rms_dn16": 86.73000288291178,
+          "counterfactual_highpass_dn16": 76.19258880615234,
+          "error_rms_dn16": 62.567622830435376
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.008653482854572844,
+          "counterfactual_rms_dn16": 17.230867437952774,
+          "counterfactual_highpass_dn16": 15.227387428283691,
+          "error_rms_dn16": 59.695342567699505,
+          "exterior_highpass_dn16": 14.491439819335938
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.007442271497138468,
+          "counterfactual_rms_dn16": 10.288455655096191,
+          "counterfactual_highpass_dn16": 8.961459159851074,
+          "error_rms_dn16": 56.58414490884247,
+          "exterior_highpass_dn16": 8.959766387939453
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.006868085098260081,
+          "counterfactual_rms_dn16": 6.140501261894185,
+          "counterfactual_highpass_dn16": 5.374897003173828,
+          "error_rms_dn16": 56.87878530273492,
+          "exterior_highpass_dn16": 5.374897003173828
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.0008475929199325812,
+          "counterfactual_rms_dn16": 2.348416416976266,
+          "counterfactual_highpass_dn16": 1.977584719657898,
+          "error_rms_dn16": 58.575650565814705,
+          "exterior_highpass_dn16": 1.977584719657898
+        },
+        "blank": {
+          "residual_highpass_dn16": 53.30619430541992,
+          "rmse_dn16": 58.53522872924805
+        }
+      }
+    },
+    {
+      "seed": 452256,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.5800843711627034,
+          "counterfactual_rms_dn16": 76.56310802646271,
+          "counterfactual_highpass_dn16": 67.31441497802734,
+          "error_rms_dn16": 75.07941086549498
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.022002627764227053,
+          "counterfactual_rms_dn16": 25.684097377457533,
+          "counterfactual_highpass_dn16": 21.763484954833984,
+          "error_rms_dn16": 43.61166434665119,
+          "exterior_highpass_dn16": 21.356203079223633
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.00044840586351769135,
+          "counterfactual_rms_dn16": 21.52236106357017,
+          "counterfactual_highpass_dn16": 18.122785568237305,
+          "error_rms_dn16": 47.619702403381226,
+          "exterior_highpass_dn16": 18.111116409301758
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.008753692512508094,
+          "counterfactual_rms_dn16": 15.575756832109768,
+          "counterfactual_highpass_dn16": 11.491087913513184,
+          "error_rms_dn16": 45.61789963238896,
+          "exterior_highpass_dn16": 11.491087913513184
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.00336728300215396,
+          "counterfactual_rms_dn16": 8.672173604971805,
+          "counterfactual_highpass_dn16": 6.709815502166748,
+          "error_rms_dn16": 49.01411762754833,
+          "exterior_highpass_dn16": 6.709815502166748
+        },
+        "blank": {
+          "residual_highpass_dn16": 37.966983795166016,
+          "rmse_dn16": 49.861942291259766
+        }
+      }
+    },
+    {
+      "seed": 452257,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.450328787671682,
+          "counterfactual_rms_dn16": 50.35623926766221,
+          "counterfactual_highpass_dn16": 45.49363327026367,
+          "error_rms_dn16": 62.62558538030505
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.0008979155487301151,
+          "counterfactual_rms_dn16": 16.80527640066925,
+          "counterfactual_highpass_dn16": 14.026660919189453,
+          "error_rms_dn16": 66.5306961171816,
+          "exterior_highpass_dn16": 13.489337921142578
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.011615798425390525,
+          "counterfactual_rms_dn16": 15.675814387470748,
+          "counterfactual_highpass_dn16": 13.513457298278809,
+          "error_rms_dn16": 64.26485282689315,
+          "exterior_highpass_dn16": 13.510730743408203
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.0030036281257053423,
+          "counterfactual_rms_dn16": 10.96186069570367,
+          "counterfactual_highpass_dn16": 9.151960372924805,
+          "error_rms_dn16": 49.5777110595589,
+          "exterior_highpass_dn16": 9.151960372924805
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.0015617740520400844,
+          "counterfactual_rms_dn16": 4.86732421895295,
+          "counterfactual_highpass_dn16": 4.149545192718506,
+          "error_rms_dn16": 32.84279856855469,
+          "exterior_highpass_dn16": 4.149545192718506
+        },
+        "blank": {
+          "residual_highpass_dn16": 34.80085754394531,
+          "rmse_dn16": 41.14952087402344
+        }
+      }
+    },
+    {
+      "seed": 452258,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.8886254060760842,
+          "counterfactual_rms_dn16": 87.45927881534767,
+          "counterfactual_highpass_dn16": 70.6734390258789,
+          "error_rms_dn16": 52.10448468408546
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.00012250953630217525,
+          "counterfactual_rms_dn16": 19.035412594564338,
+          "counterfactual_highpass_dn16": 14.316733360290527,
+          "error_rms_dn16": 39.40131665299927,
+          "exterior_highpass_dn16": 14.052334785461426
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.009786315747612405,
+          "counterfactual_rms_dn16": 15.206061764002243,
+          "counterfactual_highpass_dn16": 11.270045280456543,
+          "error_rms_dn16": 43.72232877419106,
+          "exterior_highpass_dn16": 11.25736141204834
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.0052867337820566756,
+          "counterfactual_rms_dn16": 8.590011164585082,
+          "counterfactual_highpass_dn16": 5.6933979988098145,
+          "error_rms_dn16": 44.00317615015988,
+          "exterior_highpass_dn16": 5.6933979988098145
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.00017910381748508522,
+          "counterfactual_rms_dn16": 3.4634562760429977,
+          "counterfactual_highpass_dn16": 2.476952314376831,
+          "error_rms_dn16": 44.88129318400084,
+          "exterior_highpass_dn16": 2.476952314376831
+        },
+        "blank": {
+          "residual_highpass_dn16": 29.511188507080078,
+          "rmse_dn16": 43.334716796875
+        }
+      }
+    },
+    {
+      "seed": 452259,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.5731203476215979,
+          "counterfactual_rms_dn16": 47.644954615246654,
+          "counterfactual_highpass_dn16": 40.19060516357422,
+          "error_rms_dn16": 69.3729775225376
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.006148328110314989,
+          "counterfactual_rms_dn16": 13.115256416693692,
+          "counterfactual_highpass_dn16": 11.664836883544922,
+          "error_rms_dn16": 58.392747296324586,
+          "exterior_highpass_dn16": 11.237442970275879
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.004349261563403356,
+          "counterfactual_rms_dn16": 9.669537560805091,
+          "counterfactual_highpass_dn16": 8.744773864746094,
+          "error_rms_dn16": 60.45351124275125,
+          "exterior_highpass_dn16": 8.74291706085205
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.004872003370335658,
+          "counterfactual_rms_dn16": 6.746904266869105,
+          "counterfactual_highpass_dn16": 5.81094217300415,
+          "error_rms_dn16": 61.060054554633005,
+          "exterior_highpass_dn16": 5.81094217300415
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.0006327068736331089,
+          "counterfactual_rms_dn16": 2.5945136236689943,
+          "counterfactual_highpass_dn16": 1.9529980421066284,
+          "error_rms_dn16": 60.0683496048252,
+          "exterior_highpass_dn16": 1.9529980421066284
+        },
+        "blank": {
+          "residual_highpass_dn16": 61.1059455871582,
+          "rmse_dn16": 62.0251579284668
+        }
+      }
+    },
+    {
+      "seed": 452260,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.6988142274288051,
+          "counterfactual_rms_dn16": 89.17033122218291,
+          "counterfactual_highpass_dn16": 77.7168960571289,
+          "error_rms_dn16": 84.29534032143671
+        },
+        "outside-6-12": {
+          "signed_transfer": -9.656440317837805e-05,
+          "counterfactual_rms_dn16": 24.543061293923884,
+          "counterfactual_highpass_dn16": 21.160856246948242,
+          "error_rms_dn16": 74.83120794448007,
+          "exterior_highpass_dn16": 20.319047927856445
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.016260465917746336,
+          "counterfactual_rms_dn16": 22.76571367737583,
+          "counterfactual_highpass_dn16": 19.15184211730957,
+          "error_rms_dn16": 67.78664898628246,
+          "exterior_highpass_dn16": 19.149131774902344
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.0024118911343749576,
+          "counterfactual_rms_dn16": 15.92291799359818,
+          "counterfactual_highpass_dn16": 13.214069366455078,
+          "error_rms_dn16": 61.51365016575455,
+          "exterior_highpass_dn16": 13.214069366455078
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.0007879300040708904,
+          "counterfactual_rms_dn16": 7.647582447839853,
+          "counterfactual_highpass_dn16": 6.312210559844971,
+          "error_rms_dn16": 56.6018578756694,
+          "exterior_highpass_dn16": 6.312210559844971
+        },
+        "blank": {
+          "residual_highpass_dn16": 49.549190521240234,
+          "rmse_dn16": 57.579341888427734
+        }
+      }
+    },
+    {
+      "seed": 452261,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.9772733853257799,
+          "counterfactual_rms_dn16": 99.25814597435243,
+          "counterfactual_highpass_dn16": 65.67396545410156,
+          "error_rms_dn16": 49.93263904923014
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.02917925684587332,
+          "counterfactual_rms_dn16": 20.911540677486766,
+          "counterfactual_highpass_dn16": 14.748154640197754,
+          "error_rms_dn16": 36.51110135404477,
+          "exterior_highpass_dn16": 14.368341445922852
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.007724595571610394,
+          "counterfactual_rms_dn16": 12.579688664978299,
+          "counterfactual_highpass_dn16": 8.20387077331543,
+          "error_rms_dn16": 35.229234742610174,
+          "exterior_highpass_dn16": 8.18445110321045
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.0020750442304412102,
+          "counterfactual_rms_dn16": 7.047860379674373,
+          "counterfactual_highpass_dn16": 4.909392356872559,
+          "error_rms_dn16": 36.304377284804524,
+          "exterior_highpass_dn16": 4.909392356872559
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.0011293292648778283,
+          "counterfactual_rms_dn16": 2.966015910879421,
+          "counterfactual_highpass_dn16": 2.1420485973358154,
+          "error_rms_dn16": 36.208728907903215,
+          "exterior_highpass_dn16": 2.1420485973358154
+        },
+        "blank": {
+          "residual_highpass_dn16": 23.170602798461914,
+          "rmse_dn16": 36.07527160644531
+        }
+      }
+    },
+    {
+      "seed": 452262,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.23292434071392404,
+          "counterfactual_rms_dn16": 20.17903781354997,
+          "counterfactual_highpass_dn16": 15.99972915649414,
+          "error_rms_dn16": 61.357022034027864
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.0016363358774702044,
+          "counterfactual_rms_dn16": 4.3879352050313445,
+          "counterfactual_highpass_dn16": 3.0978612899780273,
+          "error_rms_dn16": 48.09334301397879,
+          "exterior_highpass_dn16": 3.0456268787384033
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.005381941373675104,
+          "counterfactual_rms_dn16": 3.785295512211287,
+          "counterfactual_highpass_dn16": 2.380870819091797,
+          "error_rms_dn16": 48.20837141930143,
+          "exterior_highpass_dn16": 2.3786559104919434
+        },
+        "outside-24-48": {
+          "signed_transfer": -3.6131909483947575e-05,
+          "counterfactual_rms_dn16": 2.354121166504738,
+          "counterfactual_highpass_dn16": 1.633495569229126,
+          "error_rms_dn16": 47.88672973229913,
+          "exterior_highpass_dn16": 1.633495569229126
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.0005564179326515991,
+          "counterfactual_rms_dn16": 1.0659208807135043,
+          "counterfactual_highpass_dn16": 0.5605916380882263,
+          "error_rms_dn16": 48.50710320969652,
+          "exterior_highpass_dn16": 0.5605916380882263
+        },
+        "blank": {
+          "residual_highpass_dn16": 39.71504211425781,
+          "rmse_dn16": 48.836647033691406
+        }
+      }
+    },
+    {
+      "seed": 452263,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.7991638370868328,
+          "counterfactual_rms_dn16": 69.72834310552511,
+          "counterfactual_highpass_dn16": 51.1536979675293,
+          "error_rms_dn16": 80.98956614297632
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.0016393518767121315,
+          "counterfactual_rms_dn16": 5.879712122479631,
+          "counterfactual_highpass_dn16": 3.9840409755706787,
+          "error_rms_dn16": 76.86905556403067,
+          "exterior_highpass_dn16": 3.924344539642334
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.001427459497629741,
+          "counterfactual_rms_dn16": 4.25961715321083,
+          "counterfactual_highpass_dn16": 2.3817873001098633,
+          "error_rms_dn16": 75.76767345106036,
+          "exterior_highpass_dn16": 2.375300645828247
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.0014146107626578242,
+          "counterfactual_rms_dn16": 4.227961865966219,
+          "counterfactual_highpass_dn16": 1.290878415107727,
+          "error_rms_dn16": 76.91178944109853,
+          "exterior_highpass_dn16": 1.290878415107727
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.00024440909292538853,
+          "counterfactual_rms_dn16": 1.9774792825826992,
+          "counterfactual_highpass_dn16": 0.6687601804733276,
+          "error_rms_dn16": 76.39277315391529,
+          "exterior_highpass_dn16": 0.6687601804733276
+        },
+        "blank": {
+          "residual_highpass_dn16": 74.7530288696289,
+          "rmse_dn16": 76.28919982910156
+        }
+      }
+    },
+    {
+      "seed": 452264,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.14049747018801167,
+          "counterfactual_rms_dn16": 11.476937102424097,
+          "counterfactual_highpass_dn16": 8.70538330078125,
+          "error_rms_dn16": 54.040785017230796
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.016210670955630693,
+          "counterfactual_rms_dn16": 9.870689676138213,
+          "counterfactual_highpass_dn16": 7.44273042678833,
+          "error_rms_dn16": 42.869884324342486,
+          "exterior_highpass_dn16": 7.217779636383057
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.002917956850171785,
+          "counterfactual_rms_dn16": 5.54693239623579,
+          "counterfactual_highpass_dn16": 4.338660717010498,
+          "error_rms_dn16": 43.48036346892147,
+          "exterior_highpass_dn16": 4.336637020111084
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.00044542258175789544,
+          "counterfactual_rms_dn16": 4.0876756016658,
+          "counterfactual_highpass_dn16": 3.15742826461792,
+          "error_rms_dn16": 38.8760004986558,
+          "exterior_highpass_dn16": 3.15742826461792
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.002481790373270431,
+          "counterfactual_rms_dn16": 1.9835412545877447,
+          "counterfactual_highpass_dn16": 1.4265378713607788,
+          "error_rms_dn16": 45.547422588421895,
+          "exterior_highpass_dn16": 1.4265378713607788
+        },
+        "blank": {
+          "residual_highpass_dn16": 31.388002395629883,
+          "rmse_dn16": 43.5761604309082
+        }
+      }
+    },
+    {
+      "seed": 452265,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 1.029315318448864,
+          "counterfactual_rms_dn16": 100.03978615976362,
+          "counterfactual_highpass_dn16": 66.84667205810547,
+          "error_rms_dn16": 43.161037159277214
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.04239665184022585,
+          "counterfactual_rms_dn16": 15.166484210191484,
+          "counterfactual_highpass_dn16": 10.42501449584961,
+          "error_rms_dn16": 24.853471453886858,
+          "exterior_highpass_dn16": 10.145413398742676
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.011464334895329272,
+          "counterfactual_rms_dn16": 12.170535888318577,
+          "counterfactual_highpass_dn16": 9.022473335266113,
+          "error_rms_dn16": 22.646029350427973,
+          "exterior_highpass_dn16": 9.014572143554688
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.002202086875848122,
+          "counterfactual_rms_dn16": 7.811987021851172,
+          "counterfactual_highpass_dn16": 5.005373954772949,
+          "error_rms_dn16": 23.722141670785845,
+          "exterior_highpass_dn16": 5.005373954772949
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.0004797602927503259,
+          "counterfactual_rms_dn16": 3.4638699777610307,
+          "counterfactual_highpass_dn16": 2.567044734954834,
+          "error_rms_dn16": 24.42128315473346,
+          "exterior_highpass_dn16": 2.567044734954834
+        },
+        "blank": {
+          "residual_highpass_dn16": 17.41706085205078,
+          "rmse_dn16": 23.682697296142578
+        }
+      }
+    },
+    {
+      "seed": 452266,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.30333192151274463,
+          "counterfactual_rms_dn16": 22.85730830303148,
+          "counterfactual_highpass_dn16": 20.17450523376465,
+          "error_rms_dn16": 57.9300300647171
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.0035608921478589633,
+          "counterfactual_rms_dn16": 5.768017172665454,
+          "counterfactual_highpass_dn16": 4.741641521453857,
+          "error_rms_dn16": 50.6149141722086,
+          "exterior_highpass_dn16": 4.570935249328613
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.000722814469342451,
+          "counterfactual_rms_dn16": 4.906444696922095,
+          "counterfactual_highpass_dn16": 4.105731964111328,
+          "error_rms_dn16": 52.148725753445596,
+          "exterior_highpass_dn16": 4.102765083312988
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.0005167860318485666,
+          "counterfactual_rms_dn16": 3.1725942085220327,
+          "counterfactual_highpass_dn16": 2.317537546157837,
+          "error_rms_dn16": 48.1203052416633,
+          "exterior_highpass_dn16": 2.317537546157837
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.00017135138193578875,
+          "counterfactual_rms_dn16": 1.7896447663439243,
+          "counterfactual_highpass_dn16": 1.1150070428848267,
+          "error_rms_dn16": 46.90507371114296,
+          "exterior_highpass_dn16": 1.1150070428848267
+        },
+        "blank": {
+          "residual_highpass_dn16": 38.64448547363281,
+          "rmse_dn16": 47.1650505065918
+        }
+      }
+    },
+    {
+      "seed": 452267,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.2549024940668062,
+          "counterfactual_rms_dn16": 37.87006852796738,
+          "counterfactual_highpass_dn16": 34.87037658691406,
+          "error_rms_dn16": 81.24705003433604
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.0004327278468601586,
+          "counterfactual_rms_dn16": 6.463994643469585,
+          "counterfactual_highpass_dn16": 4.838260650634766,
+          "error_rms_dn16": 47.499542062845514,
+          "exterior_highpass_dn16": 4.584052562713623
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.0017656238992774052,
+          "counterfactual_rms_dn16": 4.4464431220149265,
+          "counterfactual_highpass_dn16": 3.286106586456299,
+          "error_rms_dn16": 37.0553173614968,
+          "exterior_highpass_dn16": 3.284323215484619
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.0008888901309854434,
+          "counterfactual_rms_dn16": 2.318028805645257,
+          "counterfactual_highpass_dn16": 1.7506189346313477,
+          "error_rms_dn16": 36.78770116255252,
+          "exterior_highpass_dn16": 1.7506189346313477
+        },
+        "outside-48-96": {
+          "signed_transfer": -8.972441275686785e-05,
+          "counterfactual_rms_dn16": 0.8677129843696685,
+          "counterfactual_highpass_dn16": 0.5379230380058289,
+          "error_rms_dn16": 40.856549367603485,
+          "exterior_highpass_dn16": 0.5379230380058289
+        },
+        "blank": {
+          "residual_highpass_dn16": 25.042743682861328,
+          "rmse_dn16": 38.9454345703125
+        }
+      }
+    },
+    {
+      "seed": 452268,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.23952801699279402,
+          "counterfactual_rms_dn16": 17.61638506863547,
+          "counterfactual_highpass_dn16": 12.68070125579834,
+          "error_rms_dn16": 36.60418776732497
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.004982812790389581,
+          "counterfactual_rms_dn16": 7.414603601291873,
+          "counterfactual_highpass_dn16": 5.811700820922852,
+          "error_rms_dn16": 21.094916060176608,
+          "exterior_highpass_dn16": 5.62950325012207
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.00955515168043561,
+          "counterfactual_rms_dn16": 5.464308202350446,
+          "counterfactual_highpass_dn16": 4.267679691314697,
+          "error_rms_dn16": 17.532216377508426,
+          "exterior_highpass_dn16": 4.26310920715332
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.002747414703344315,
+          "counterfactual_rms_dn16": 3.3942545826753414,
+          "counterfactual_highpass_dn16": 2.469916343688965,
+          "error_rms_dn16": 18.471388580278944,
+          "exterior_highpass_dn16": 2.469916343688965
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.0003188316308642282,
+          "counterfactual_rms_dn16": 2.078342919458571,
+          "counterfactual_highpass_dn16": 1.4859784841537476,
+          "error_rms_dn16": 19.077971996715423,
+          "exterior_highpass_dn16": 1.4859784841537476
+        },
+        "blank": {
+          "residual_highpass_dn16": 12.816736221313477,
+          "rmse_dn16": 18.60312843322754
+        }
+      }
+    },
+    {
+      "seed": 452269,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.063758494260149,
+          "counterfactual_rms_dn16": 12.446489438052486,
+          "counterfactual_highpass_dn16": 10.891932487487793,
+          "error_rms_dn16": 72.62661598374076
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.00012102121496463095,
+          "counterfactual_rms_dn16": 5.906856642877611,
+          "counterfactual_highpass_dn16": 4.525347709655762,
+          "error_rms_dn16": 43.11500989315247,
+          "exterior_highpass_dn16": 4.532569885253906
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.004729837333022468,
+          "counterfactual_rms_dn16": 4.249007628887622,
+          "counterfactual_highpass_dn16": 3.23246169090271,
+          "error_rms_dn16": 37.15838426274145,
+          "exterior_highpass_dn16": 3.232867956161499
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.0009085213675617813,
+          "counterfactual_rms_dn16": 3.0551492915556486,
+          "counterfactual_highpass_dn16": 2.3299057483673096,
+          "error_rms_dn16": 32.184092813350674,
+          "exterior_highpass_dn16": 2.3299057483673096
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.0005423898033109886,
+          "counterfactual_rms_dn16": 2.026138083440771,
+          "counterfactual_highpass_dn16": 1.6694620847702026,
+          "error_rms_dn16": 31.46112117272504,
+          "exterior_highpass_dn16": 1.6694620847702026
+        },
+        "blank": {
+          "residual_highpass_dn16": 25.16588592529297,
+          "rmse_dn16": 32.72211456298828
+        }
+      }
+    },
+    {
+      "seed": 452270,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.10079809359069855,
+          "counterfactual_rms_dn16": 11.536649457013295,
+          "counterfactual_highpass_dn16": 8.021284103393555,
+          "error_rms_dn16": 54.71584261663274
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.0034970883785327028,
+          "counterfactual_rms_dn16": 9.003656161497938,
+          "counterfactual_highpass_dn16": 5.1544718742370605,
+          "error_rms_dn16": 47.48218654489464,
+          "exterior_highpass_dn16": 4.697165012359619
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.006000621324754085,
+          "counterfactual_rms_dn16": 4.8403671392814775,
+          "counterfactual_highpass_dn16": 2.985118865966797,
+          "error_rms_dn16": 49.129157030375204,
+          "exterior_highpass_dn16": 2.9805006980895996
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.0007215700771057898,
+          "counterfactual_rms_dn16": 4.683794993528377,
+          "counterfactual_highpass_dn16": 2.72594952583313,
+          "error_rms_dn16": 49.386840623783996,
+          "exterior_highpass_dn16": 2.72594952583313
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.0009384579297878225,
+          "counterfactual_rms_dn16": 2.065127269276436,
+          "counterfactual_highpass_dn16": 1.2707575559616089,
+          "error_rms_dn16": 49.708328262078915,
+          "exterior_highpass_dn16": 1.2707575559616089
+        },
+        "blank": {
+          "residual_highpass_dn16": 40.519622802734375,
+          "rmse_dn16": 49.46420669555664
+        }
+      }
+    },
+    {
+      "seed": 452271,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.013856704795651278,
+          "counterfactual_rms_dn16": 8.719660542277223,
+          "counterfactual_highpass_dn16": 6.794939041137695,
+          "error_rms_dn16": 80.18863253373982
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.0011609857691200394,
+          "counterfactual_rms_dn16": 3.6956254189334254,
+          "counterfactual_highpass_dn16": 2.6266183853149414,
+          "error_rms_dn16": 23.856246529789637,
+          "exterior_highpass_dn16": 2.590866804122925
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.0009565038396889981,
+          "counterfactual_rms_dn16": 3.001486121421787,
+          "counterfactual_highpass_dn16": 2.069460153579712,
+          "error_rms_dn16": 22.809658927421033,
+          "exterior_highpass_dn16": 2.0689456462860107
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.0002570221363069053,
+          "counterfactual_rms_dn16": 1.8492767510340635,
+          "counterfactual_highpass_dn16": 1.2429124116897583,
+          "error_rms_dn16": 25.158123401770517,
+          "exterior_highpass_dn16": 1.2429124116897583
+        },
+        "outside-48-96": {
+          "signed_transfer": 1.6326778003581886e-05,
+          "counterfactual_rms_dn16": 1.061831695773346,
+          "counterfactual_highpass_dn16": 0.658648669719696,
+          "error_rms_dn16": 25.755292575363423,
+          "exterior_highpass_dn16": 0.658648669719696
+        },
+        "blank": {
+          "residual_highpass_dn16": 18.70539665222168,
+          "rmse_dn16": 25.809253692626953
+        }
+      }
+    },
+    {
+      "seed": 452272,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.011016558300619709,
+          "counterfactual_rms_dn16": 1.9787908943072625,
+          "counterfactual_highpass_dn16": 1.4424091577529907,
+          "error_rms_dn16": 43.0078653033407
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.003586339942331583,
+          "counterfactual_rms_dn16": 0.734168190726069,
+          "counterfactual_highpass_dn16": 0.40524834394454956,
+          "error_rms_dn16": 35.302216097524315,
+          "exterior_highpass_dn16": 0.39940211176872253
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.0008510171276934633,
+          "counterfactual_rms_dn16": 0.43419814751456726,
+          "counterfactual_highpass_dn16": 0.2585006058216095,
+          "error_rms_dn16": 33.085709328410516,
+          "exterior_highpass_dn16": 0.25781890749931335
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.00016750966760701908,
+          "counterfactual_rms_dn16": 0.2348466634958914,
+          "counterfactual_highpass_dn16": 0.1451498121023178,
+          "error_rms_dn16": 31.873811673581713,
+          "exterior_highpass_dn16": 0.1451498121023178
+        },
+        "outside-48-96": {
+          "signed_transfer": 4.8896273769167113e-05,
+          "counterfactual_rms_dn16": 0.12244117157686488,
+          "counterfactual_highpass_dn16": 0.060509517788887024,
+          "error_rms_dn16": 32.14025645422944,
+          "exterior_highpass_dn16": 0.060509517788887024
+        },
+        "blank": {
+          "residual_highpass_dn16": 29.50046730041504,
+          "rmse_dn16": 32.1274299621582
+        }
+      }
+    },
+    {
+      "seed": 452273,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.06865766861007079,
+          "counterfactual_rms_dn16": 18.77589691736234,
+          "counterfactual_highpass_dn16": 15.236933708190918,
+          "error_rms_dn16": 93.61639165729959
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.0032620607034855183,
+          "counterfactual_rms_dn16": 8.136566617511777,
+          "counterfactual_highpass_dn16": 6.390480995178223,
+          "error_rms_dn16": 65.55217626006647,
+          "exterior_highpass_dn16": 5.995640277862549
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.002087027310903784,
+          "counterfactual_rms_dn16": 7.211630349100877,
+          "counterfactual_highpass_dn16": 5.418975353240967,
+          "error_rms_dn16": 63.925071226063096,
+          "exterior_highpass_dn16": 5.415404319763184
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.00038850780709495685,
+          "counterfactual_rms_dn16": 5.285673004799084,
+          "counterfactual_highpass_dn16": 3.728724956512451,
+          "error_rms_dn16": 63.51497057549797,
+          "exterior_highpass_dn16": 3.728724956512451
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.0004339633909114091,
+          "counterfactual_rms_dn16": 2.878481590137326,
+          "counterfactual_highpass_dn16": 2.2183356285095215,
+          "error_rms_dn16": 56.537224067408445,
+          "exterior_highpass_dn16": 2.2183356285095215
+        },
+        "blank": {
+          "residual_highpass_dn16": 38.25468063354492,
+          "rmse_dn16": 59.51811218261719
+        }
+      }
+    },
+    {
+      "seed": 452274,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.8343509722489173,
+          "counterfactual_rms_dn16": 60.86407736570101,
+          "counterfactual_highpass_dn16": 39.59229278564453,
+          "error_rms_dn16": 70.1160934037492
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.029239659794893576,
+          "counterfactual_rms_dn16": 8.836446089695508,
+          "counterfactual_highpass_dn16": 5.496532440185547,
+          "error_rms_dn16": 65.08259492268019,
+          "exterior_highpass_dn16": 5.413083076477051
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.007588176607078879,
+          "counterfactual_rms_dn16": 7.345644093709729,
+          "counterfactual_highpass_dn16": 3.8756864070892334,
+          "error_rms_dn16": 65.02858936306687,
+          "exterior_highpass_dn16": 3.8733127117156982
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.0019819431442032547,
+          "counterfactual_rms_dn16": 4.496767717343102,
+          "counterfactual_highpass_dn16": 1.8724722862243652,
+          "error_rms_dn16": 65.2015502040099,
+          "exterior_highpass_dn16": 1.8724722862243652
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.0007453167837557604,
+          "counterfactual_rms_dn16": 2.680983282743097,
+          "counterfactual_highpass_dn16": 0.8669721484184265,
+          "error_rms_dn16": 65.33694934528128,
+          "exterior_highpass_dn16": 0.8669721484184265
+        },
+        "blank": {
+          "residual_highpass_dn16": 64.48107147216797,
+          "rmse_dn16": 65.48538208007812
+        }
+      }
+    },
+    {
+      "seed": 452275,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.21403308220407674,
+          "counterfactual_rms_dn16": 33.4896335124198,
+          "counterfactual_highpass_dn16": 32.09680938720703,
+          "error_rms_dn16": 90.26232189868949
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.006355099027183897,
+          "counterfactual_rms_dn16": 6.936806481872703,
+          "counterfactual_highpass_dn16": 6.413393974304199,
+          "error_rms_dn16": 75.12118500046203,
+          "exterior_highpass_dn16": 6.249850273132324
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.0027314226371667446,
+          "counterfactual_rms_dn16": 4.929856809748664,
+          "counterfactual_highpass_dn16": 4.617466926574707,
+          "error_rms_dn16": 68.48047257950013,
+          "exterior_highpass_dn16": 4.619298458099365
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.0012232026196064738,
+          "counterfactual_rms_dn16": 3.557551088299928,
+          "counterfactual_highpass_dn16": 3.2364542484283447,
+          "error_rms_dn16": 68.38345648078693,
+          "exterior_highpass_dn16": 3.2364542484283447
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.0004835970616231683,
+          "counterfactual_rms_dn16": 1.5578029609286879,
+          "counterfactual_highpass_dn16": 1.409886121749878,
+          "error_rms_dn16": 70.37730297118787,
+          "exterior_highpass_dn16": 1.409886121749878
+        },
+        "blank": {
+          "residual_highpass_dn16": 66.60314178466797,
+          "rmse_dn16": 70.03834533691406
+        }
+      }
+    },
+    {
+      "seed": 452276,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.8900184299136646,
+          "counterfactual_rms_dn16": 79.41362099320568,
+          "counterfactual_highpass_dn16": 58.924476623535156,
+          "error_rms_dn16": 62.781995529911974
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.009400765506260442,
+          "counterfactual_rms_dn16": 13.629762308188068,
+          "counterfactual_highpass_dn16": 11.237133026123047,
+          "error_rms_dn16": 69.50672217235554,
+          "exterior_highpass_dn16": 11.013601303100586
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.008013335898510368,
+          "counterfactual_rms_dn16": 8.979995965384676,
+          "counterfactual_highpass_dn16": 7.2285542488098145,
+          "error_rms_dn16": 69.04961686985631,
+          "exterior_highpass_dn16": 7.224089622497559
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.0007980044222550741,
+          "counterfactual_rms_dn16": 5.538170164723014,
+          "counterfactual_highpass_dn16": 4.53743839263916,
+          "error_rms_dn16": 70.48310699105781,
+          "exterior_highpass_dn16": 4.53743839263916
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.0005358159441408225,
+          "counterfactual_rms_dn16": 1.880639743924114,
+          "counterfactual_highpass_dn16": 1.530550241470337,
+          "error_rms_dn16": 69.79087592728813,
+          "exterior_highpass_dn16": 1.530550241470337
+        },
+        "blank": {
+          "residual_highpass_dn16": 62.54802703857422,
+          "rmse_dn16": 69.12354278564453
+        }
+      }
+    },
+    {
+      "seed": 452277,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.5727835200802928,
+          "counterfactual_rms_dn16": 56.52785748268709,
+          "counterfactual_highpass_dn16": 48.98139190673828,
+          "error_rms_dn16": 57.83201218899309
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.0135453738101655,
+          "counterfactual_rms_dn16": 13.389034824617653,
+          "counterfactual_highpass_dn16": 11.59792423248291,
+          "error_rms_dn16": 28.571396985363076,
+          "exterior_highpass_dn16": 11.226243019104004
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.011255546528922585,
+          "counterfactual_rms_dn16": 9.675278803464193,
+          "counterfactual_highpass_dn16": 8.266860008239746,
+          "error_rms_dn16": 27.049138968991464,
+          "exterior_highpass_dn16": 8.264505386352539
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.001974683083848159,
+          "counterfactual_rms_dn16": 5.349119777589381,
+          "counterfactual_highpass_dn16": 4.596485137939453,
+          "error_rms_dn16": 29.126176323315082,
+          "exterior_highpass_dn16": 4.596485137939453
+        },
+        "outside-48-96": {
+          "signed_transfer": 6.63142470945446e-05,
+          "counterfactual_rms_dn16": 2.391058173179175,
+          "counterfactual_highpass_dn16": 1.99686861038208,
+          "error_rms_dn16": 28.683059661052894,
+          "exterior_highpass_dn16": 1.99686861038208
+        },
+        "blank": {
+          "residual_highpass_dn16": 23.749746322631836,
+          "rmse_dn16": 27.501008987426758
+        }
+      }
+    },
+    {
+      "seed": 452278,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.09186151690093484,
+          "counterfactual_rms_dn16": 6.5265596384968605,
+          "counterfactual_highpass_dn16": 5.600392818450928,
+          "error_rms_dn16": 38.561761145499396
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.0024141274364487568,
+          "counterfactual_rms_dn16": 2.0038153198797963,
+          "counterfactual_highpass_dn16": 1.486804723739624,
+          "error_rms_dn16": 30.17180575161287,
+          "exterior_highpass_dn16": 1.4506367444992065
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.0010369431187940983,
+          "counterfactual_rms_dn16": 1.768895367921083,
+          "counterfactual_highpass_dn16": 1.3329055309295654,
+          "error_rms_dn16": 30.50034740274983,
+          "exterior_highpass_dn16": 1.3315269947052002
+        },
+        "outside-24-48": {
+          "signed_transfer": 1.6622892102081992e-06,
+          "counterfactual_rms_dn16": 1.1639908734837463,
+          "counterfactual_highpass_dn16": 0.9127247929573059,
+          "error_rms_dn16": 29.170824867430493,
+          "exterior_highpass_dn16": 0.9127247929573059
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.0004516934638965366,
+          "counterfactual_rms_dn16": 0.6568867501904524,
+          "counterfactual_highpass_dn16": 0.4652741253376007,
+          "error_rms_dn16": 29.813469981893565,
+          "exterior_highpass_dn16": 0.4652741253376007
+        },
+        "blank": {
+          "residual_highpass_dn16": 21.80634307861328,
+          "rmse_dn16": 29.437381744384766
+        }
+      }
+    },
+    {
+      "seed": 452279,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.8211201096733838,
+          "counterfactual_rms_dn16": 90.39953778657691,
+          "counterfactual_highpass_dn16": 77.7148666381836,
+          "error_rms_dn16": 50.2807125608959
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.04203052482800737,
+          "counterfactual_rms_dn16": 15.854442902360214,
+          "counterfactual_highpass_dn16": 12.403651237487793,
+          "error_rms_dn16": 54.002722445786006,
+          "exterior_highpass_dn16": 12.108414649963379
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.00297687903601989,
+          "counterfactual_rms_dn16": 12.752777582962194,
+          "counterfactual_highpass_dn16": 9.671128273010254,
+          "error_rms_dn16": 52.15148460593248,
+          "exterior_highpass_dn16": 9.668235778808594
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.0033398682247770105,
+          "counterfactual_rms_dn16": 6.868251796067309,
+          "counterfactual_highpass_dn16": 5.146897315979004,
+          "error_rms_dn16": 51.52830016390707,
+          "exterior_highpass_dn16": 5.146897315979004
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.00025502926107585824,
+          "counterfactual_rms_dn16": 2.0685695697234365,
+          "counterfactual_highpass_dn16": 1.4808653593063354,
+          "error_rms_dn16": 53.3905564276509,
+          "exterior_highpass_dn16": 1.4808653593063354
+        },
+        "blank": {
+          "residual_highpass_dn16": 31.5438232421875,
+          "rmse_dn16": 50.41261291503906
+        }
+      }
+    },
+    {
+      "seed": 452280,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.0703162797328541,
+          "counterfactual_rms_dn16": 9.704733283221211,
+          "counterfactual_highpass_dn16": 7.851766586303711,
+          "error_rms_dn16": 65.91587633486346
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.0023298838841216535,
+          "counterfactual_rms_dn16": 3.0851812264097696,
+          "counterfactual_highpass_dn16": 2.3416497707366943,
+          "error_rms_dn16": 43.10866224984764,
+          "exterior_highpass_dn16": 2.2456655502319336
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.0007031748478581911,
+          "counterfactual_rms_dn16": 2.6161656600285963,
+          "counterfactual_highpass_dn16": 1.5538285970687866,
+          "error_rms_dn16": 44.037092714187125,
+          "exterior_highpass_dn16": 1.5533463954925537
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.0007913666133619149,
+          "counterfactual_rms_dn16": 2.2564229166890275,
+          "counterfactual_highpass_dn16": 1.566327691078186,
+          "error_rms_dn16": 40.58316063967845,
+          "exterior_highpass_dn16": 1.566327691078186
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.00017501656702656059,
+          "counterfactual_rms_dn16": 1.3343834639183891,
+          "counterfactual_highpass_dn16": 0.9602758288383484,
+          "error_rms_dn16": 37.28080176470286,
+          "exterior_highpass_dn16": 0.9602758288383484
+        },
+        "blank": {
+          "residual_highpass_dn16": 29.195510864257812,
+          "rmse_dn16": 38.54319763183594
+        }
+      }
+    },
+    {
+      "seed": 452281,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.8192664202472538,
+          "counterfactual_rms_dn16": 72.75687969709861,
+          "counterfactual_highpass_dn16": 54.93204879760742,
+          "error_rms_dn16": 45.08402076827052
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.00450360375619943,
+          "counterfactual_rms_dn16": 12.073856333677544,
+          "counterfactual_highpass_dn16": 10.250924110412598,
+          "error_rms_dn16": 40.65851376406503,
+          "exterior_highpass_dn16": 9.993146896362305
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.00408038888933327,
+          "counterfactual_rms_dn16": 9.661794725121094,
+          "counterfactual_highpass_dn16": 8.344939231872559,
+          "error_rms_dn16": 38.52649937025999,
+          "exterior_highpass_dn16": 8.342342376708984
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.0005874983798401298,
+          "counterfactual_rms_dn16": 6.569242766105593,
+          "counterfactual_highpass_dn16": 5.942829608917236,
+          "error_rms_dn16": 37.62542001747217,
+          "exterior_highpass_dn16": 5.942829608917236
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.0015196526476915202,
+          "counterfactual_rms_dn16": 4.017930141755494,
+          "counterfactual_highpass_dn16": 3.6257567405700684,
+          "error_rms_dn16": 34.690793493757795,
+          "exterior_highpass_dn16": 3.6257567405700684
+        },
+        "blank": {
+          "residual_highpass_dn16": 31.721149444580078,
+          "rmse_dn16": 36.64512634277344
+        }
+      }
+    },
+    {
+      "seed": 452282,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.7412701673309717,
+          "counterfactual_rms_dn16": 46.51481608467849,
+          "counterfactual_highpass_dn16": 30.92380714416504,
+          "error_rms_dn16": 43.447079580393385
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.033223627186546874,
+          "counterfactual_rms_dn16": 15.543037802162122,
+          "counterfactual_highpass_dn16": 11.039883613586426,
+          "error_rms_dn16": 48.70417162888879,
+          "exterior_highpass_dn16": 10.557108879089355
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.01823343512094352,
+          "counterfactual_rms_dn16": 10.94406465847225,
+          "counterfactual_highpass_dn16": 8.046650886535645,
+          "error_rms_dn16": 44.268073300449934,
+          "exterior_highpass_dn16": 8.034028053283691
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.003532381252103508,
+          "counterfactual_rms_dn16": 7.336109069484652,
+          "counterfactual_highpass_dn16": 5.179920196533203,
+          "error_rms_dn16": 43.59324806450414,
+          "exterior_highpass_dn16": 5.179920196533203
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.0020318178940737053,
+          "counterfactual_rms_dn16": 4.4271726842241135,
+          "counterfactual_highpass_dn16": 3.200183153152466,
+          "error_rms_dn16": 44.33044435285094,
+          "exterior_highpass_dn16": 3.200183153152466
+        },
+        "blank": {
+          "residual_highpass_dn16": 28.09599494934082,
+          "rmse_dn16": 43.40799331665039
+        }
+      }
+    },
+    {
+      "seed": 452283,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.06771593758449813,
+          "counterfactual_rms_dn16": 5.24211852373254,
+          "counterfactual_highpass_dn16": 4.243378162384033,
+          "error_rms_dn16": 57.68825879195929
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.006021556720630238,
+          "counterfactual_rms_dn16": 1.6306002418697967,
+          "counterfactual_highpass_dn16": 1.1312364339828491,
+          "error_rms_dn16": 42.348537553750944,
+          "exterior_highpass_dn16": 1.1029781103134155
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.0003957372101662128,
+          "counterfactual_rms_dn16": 1.4065729784958172,
+          "counterfactual_highpass_dn16": 0.9334571361541748,
+          "error_rms_dn16": 42.298133322070036,
+          "exterior_highpass_dn16": 0.9332942962646484
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.0005517257778167924,
+          "counterfactual_rms_dn16": 1.0190310108764782,
+          "counterfactual_highpass_dn16": 0.5822141766548157,
+          "error_rms_dn16": 42.3212288658177,
+          "exterior_highpass_dn16": 0.5822141766548157
+        },
+        "outside-48-96": {
+          "signed_transfer": 7.059732240514977e-05,
+          "counterfactual_rms_dn16": 0.5194714464542366,
+          "counterfactual_highpass_dn16": 0.27289122343063354,
+          "error_rms_dn16": 42.390287004343755,
+          "exterior_highpass_dn16": 0.27289122343063354
+        },
+        "blank": {
+          "residual_highpass_dn16": 41.88135528564453,
+          "rmse_dn16": 42.391475677490234
+        }
+      }
+    },
+    {
+      "seed": 452284,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.03995883067956724,
+          "counterfactual_rms_dn16": 4.700234104552833,
+          "counterfactual_highpass_dn16": 3.9469966888427734,
+          "error_rms_dn16": 53.177063642071836
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.00023131745399429312,
+          "counterfactual_rms_dn16": 2.102894389520045,
+          "counterfactual_highpass_dn16": 1.5494089126586914,
+          "error_rms_dn16": 43.1449689615764,
+          "exterior_highpass_dn16": 1.4516186714172363
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.002066773770064961,
+          "counterfactual_rms_dn16": 1.4088266561834433,
+          "counterfactual_highpass_dn16": 1.158122181892395,
+          "error_rms_dn16": 38.654527119262994,
+          "exterior_highpass_dn16": 1.157650351524353
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.00016995078644266887,
+          "counterfactual_rms_dn16": 1.1217552194342588,
+          "counterfactual_highpass_dn16": 0.9098221063613892,
+          "error_rms_dn16": 38.395023991956975,
+          "exterior_highpass_dn16": 0.9098221063613892
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.00037476349993607617,
+          "counterfactual_rms_dn16": 0.7068405009442866,
+          "counterfactual_highpass_dn16": 0.5642414689064026,
+          "error_rms_dn16": 38.93923852977578,
+          "exterior_highpass_dn16": 0.5642414689064026
+        },
+        "blank": {
+          "residual_highpass_dn16": 32.486000061035156,
+          "rmse_dn16": 38.89242172241211
+        }
+      }
+    },
+    {
+      "seed": 452285,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.4033075943644915,
+          "counterfactual_rms_dn16": 28.302390367185183,
+          "counterfactual_highpass_dn16": 23.37678337097168,
+          "error_rms_dn16": 48.87599193436946
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.006181583679374095,
+          "counterfactual_rms_dn16": 10.288841552292366,
+          "counterfactual_highpass_dn16": 7.273717403411865,
+          "error_rms_dn16": 37.68125481622032,
+          "exterior_highpass_dn16": 7.094305992126465
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.009697791712857902,
+          "counterfactual_rms_dn16": 8.041919212352239,
+          "counterfactual_highpass_dn16": 6.204307556152344,
+          "error_rms_dn16": 39.13675541307364,
+          "exterior_highpass_dn16": 6.1991472244262695
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.0018572811734714793,
+          "counterfactual_rms_dn16": 5.522482438683146,
+          "counterfactual_highpass_dn16": 3.8424837589263916,
+          "error_rms_dn16": 40.624255452510305,
+          "exterior_highpass_dn16": 3.8424837589263916
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.0018720102981305622,
+          "counterfactual_rms_dn16": 2.924198787820997,
+          "counterfactual_highpass_dn16": 2.0803756713867188,
+          "error_rms_dn16": 40.19137109796327,
+          "exterior_highpass_dn16": 2.0803756713867188
+        },
+        "blank": {
+          "residual_highpass_dn16": 34.80763244628906,
+          "rmse_dn16": 41.0440788269043
+        }
+      }
+    }
+  ],
+  "parent_spot_checks": [
+    {
+      "seed": 452190,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.020557253896735888,
+          "counterfactual_rms_dn16": 2.750220424079,
+          "counterfactual_highpass_dn16": 2.091707706451416,
+          "error_rms_dn16": 41.27198343832375
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.00349540464901542,
+          "counterfactual_rms_dn16": 0.8636706074801104,
+          "counterfactual_highpass_dn16": 0.5844883918762207,
+          "error_rms_dn16": 28.81194245304025,
+          "exterior_highpass_dn16": 0.5879740715026855
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.0007909810818882642,
+          "counterfactual_rms_dn16": 0.7118830872648149,
+          "counterfactual_highpass_dn16": 0.4264186918735504,
+          "error_rms_dn16": 29.135499282898614,
+          "exterior_highpass_dn16": 0.42601656913757324
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.0007530809774861076,
+          "counterfactual_rms_dn16": 0.4508609202961037,
+          "counterfactual_highpass_dn16": 0.2618550956249237,
+          "error_rms_dn16": 29.348835178282123,
+          "exterior_highpass_dn16": 0.2618550956249237
+        },
+        "outside-48-96": {
+          "signed_transfer": 3.9311390602309764e-05,
+          "counterfactual_rms_dn16": 0.2355449990979978,
+          "counterfactual_highpass_dn16": 0.1286327838897705,
+          "error_rms_dn16": 29.373848675644176,
+          "exterior_highpass_dn16": 0.1286327838897705
+        },
+        "blank": {
+          "residual_highpass_dn16": 17.62312126159668,
+          "rmse_dn16": 28.777666091918945
+        }
+      }
+    },
+    {
+      "seed": 452198,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.14597251779139847,
+          "counterfactual_rms_dn16": 10.152672131828561,
+          "counterfactual_highpass_dn16": 7.063712120056152,
+          "error_rms_dn16": 53.28023195676775
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.003382919352475091,
+          "counterfactual_rms_dn16": 4.243510740057288,
+          "counterfactual_highpass_dn16": 2.477076292037964,
+          "error_rms_dn16": 53.378949912966405,
+          "exterior_highpass_dn16": 2.4695613384246826
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.008006820413788704,
+          "counterfactual_rms_dn16": 3.154032224853504,
+          "counterfactual_highpass_dn16": 2.009225368499756,
+          "error_rms_dn16": 53.528532439512716,
+          "exterior_highpass_dn16": 2.007030725479126
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.0022530717874657507,
+          "counterfactual_rms_dn16": 4.167656813885395,
+          "counterfactual_highpass_dn16": 2.1740190982818604,
+          "error_rms_dn16": 47.879269314906445,
+          "exterior_highpass_dn16": 2.1740190982818604
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.00028681039087454223,
+          "counterfactual_rms_dn16": 2.7659714429648243,
+          "counterfactual_highpass_dn16": 1.36342191696167,
+          "error_rms_dn16": 48.37899313054145,
+          "exterior_highpass_dn16": 1.36342191696167
+        },
+        "blank": {
+          "residual_highpass_dn16": 41.31977462768555,
+          "rmse_dn16": 49.156219482421875
+        }
+      }
+    },
+    {
+      "seed": 452206,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.878530597879198,
+          "counterfactual_rms_dn16": 94.23307489138524,
+          "counterfactual_highpass_dn16": 76.81854248046875,
+          "error_rms_dn16": 49.265190169112934
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.006579397073561062,
+          "counterfactual_rms_dn16": 22.73427469899422,
+          "counterfactual_highpass_dn16": 19.318265914916992,
+          "error_rms_dn16": 55.97069764818398,
+          "exterior_highpass_dn16": 18.840999603271484
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.00968201546391192,
+          "counterfactual_rms_dn16": 15.547409887025651,
+          "counterfactual_highpass_dn16": 13.893548011779785,
+          "error_rms_dn16": 49.534847374178575,
+          "exterior_highpass_dn16": 13.886632919311523
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.0023657734033567276,
+          "counterfactual_rms_dn16": 9.65850742489764,
+          "counterfactual_highpass_dn16": 7.662391185760498,
+          "error_rms_dn16": 35.22854459337028,
+          "exterior_highpass_dn16": 7.662391185760498
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.0017464584486998895,
+          "counterfactual_rms_dn16": 4.936872054217622,
+          "counterfactual_highpass_dn16": 3.660374402999878,
+          "error_rms_dn16": 29.864384121267726,
+          "exterior_highpass_dn16": 3.660374402999878
+        },
+        "blank": {
+          "residual_highpass_dn16": 26.817026138305664,
+          "rmse_dn16": 34.45793914794922
+        }
+      }
+    },
+    {
+      "seed": 452214,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.8081637092932293,
+          "counterfactual_rms_dn16": 86.7755642977402,
+          "counterfactual_highpass_dn16": 69.33857727050781,
+          "error_rms_dn16": 51.69381655563659
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.045875792584062165,
+          "counterfactual_rms_dn16": 21.130303609433877,
+          "counterfactual_highpass_dn16": 17.100555419921875,
+          "error_rms_dn16": 31.966588866090138,
+          "exterior_highpass_dn16": 16.119842529296875
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.007503717422918789,
+          "counterfactual_rms_dn16": 14.137727156339704,
+          "counterfactual_highpass_dn16": 11.811298370361328,
+          "error_rms_dn16": 28.834502089281493,
+          "exterior_highpass_dn16": 11.799532890319824
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.004761487819688105,
+          "counterfactual_rms_dn16": 7.719429935535436,
+          "counterfactual_highpass_dn16": 6.586619853973389,
+          "error_rms_dn16": 25.741618674343666,
+          "exterior_highpass_dn16": 6.586619853973389
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.0009337140407817467,
+          "counterfactual_rms_dn16": 3.3240037285186883,
+          "counterfactual_highpass_dn16": 2.814534902572632,
+          "error_rms_dn16": 25.591448522491174,
+          "exterior_highpass_dn16": 2.814534902572632
+        },
+        "blank": {
+          "residual_highpass_dn16": 17.762792587280273,
+          "rmse_dn16": 24.033485412597656
+        }
+      }
+    },
+    {
+      "seed": 452222,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.8297641590868876,
+          "counterfactual_rms_dn16": 50.519653643880304,
+          "counterfactual_highpass_dn16": 33.757930755615234,
+          "error_rms_dn16": 53.83657139602576
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.006222358772020905,
+          "counterfactual_rms_dn16": 19.241891237035176,
+          "counterfactual_highpass_dn16": 15.586027145385742,
+          "error_rms_dn16": 60.48459334328691,
+          "exterior_highpass_dn16": 15.57663631439209
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.0076562965008612404,
+          "counterfactual_rms_dn16": 13.18975780186994,
+          "counterfactual_highpass_dn16": 10.247507095336914,
+          "error_rms_dn16": 57.27975389873719,
+          "exterior_highpass_dn16": 10.234262466430664
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.0009203982152387335,
+          "counterfactual_rms_dn16": 6.407739982846743,
+          "counterfactual_highpass_dn16": 4.681020736694336,
+          "error_rms_dn16": 56.47425371545614,
+          "exterior_highpass_dn16": 4.681020736694336
+        },
+        "outside-48-96": {
+          "signed_transfer": 0.00018175372910335817,
+          "counterfactual_rms_dn16": 3.568526749553139,
+          "counterfactual_highpass_dn16": 2.4204745292663574,
+          "error_rms_dn16": 56.33986416452938,
+          "exterior_highpass_dn16": 2.4204745292663574
+        },
+        "blank": {
+          "residual_highpass_dn16": 50.79002380371094,
+          "rmse_dn16": 55.99385452270508
+        }
+      }
+    },
+    {
+      "seed": 452230,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.011060698223380416,
+          "counterfactual_rms_dn16": 1.8815879860097424,
+          "counterfactual_highpass_dn16": 1.4765070676803589,
+          "error_rms_dn16": 54.63331426028912
+        },
+        "outside-6-12": {
+          "signed_transfer": 5.174922933436781e-05,
+          "counterfactual_rms_dn16": 0.9267407889747723,
+          "counterfactual_highpass_dn16": 0.40241196751594543,
+          "error_rms_dn16": 40.498188888209334,
+          "exterior_highpass_dn16": 0.40668556094169617
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.00041527205917658773,
+          "counterfactual_rms_dn16": 0.4849735847166449,
+          "counterfactual_highpass_dn16": 0.30085304379463196,
+          "error_rms_dn16": 39.14489061494293,
+          "exterior_highpass_dn16": 0.3001407980918884
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.00014576919511273404,
+          "counterfactual_rms_dn16": 0.31780001286470444,
+          "counterfactual_highpass_dn16": 0.16543971002101898,
+          "error_rms_dn16": 38.84893753983612,
+          "exterior_highpass_dn16": 0.16543971002101898
+        },
+        "outside-48-96": {
+          "signed_transfer": -7.706726134270585e-06,
+          "counterfactual_rms_dn16": 0.20633122407552162,
+          "counterfactual_highpass_dn16": 0.0916823297739029,
+          "error_rms_dn16": 39.2390159093652,
+          "exterior_highpass_dn16": 0.0916823297739029
+        },
+        "blank": {
+          "residual_highpass_dn16": 36.8399543762207,
+          "rmse_dn16": 39.08538055419922
+        }
+      }
+    },
+    {
+      "seed": 452238,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.11027132949017766,
+          "counterfactual_rms_dn16": 19.218983787881367,
+          "counterfactual_highpass_dn16": 17.894880294799805,
+          "error_rms_dn16": 81.56335656698353
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.005874780122990738,
+          "counterfactual_rms_dn16": 5.765068453795143,
+          "counterfactual_highpass_dn16": 4.915128707885742,
+          "error_rms_dn16": 46.813024304416224,
+          "exterior_highpass_dn16": 4.822906017303467
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.0014188319021280604,
+          "counterfactual_rms_dn16": 4.530027715193143,
+          "counterfactual_highpass_dn16": 3.7883107662200928,
+          "error_rms_dn16": 39.01266543209008,
+          "exterior_highpass_dn16": 3.7866508960723877
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.0006501819982102262,
+          "counterfactual_rms_dn16": 2.866585006749221,
+          "counterfactual_highpass_dn16": 2.2151248455047607,
+          "error_rms_dn16": 45.60476580850629,
+          "exterior_highpass_dn16": 2.2151248455047607
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.0001583542646088021,
+          "counterfactual_rms_dn16": 1.4386815589758786,
+          "counterfactual_highpass_dn16": 1.2001680135726929,
+          "error_rms_dn16": 44.47575346773858,
+          "exterior_highpass_dn16": 1.2001680135726929
+        },
+        "blank": {
+          "residual_highpass_dn16": 37.66899871826172,
+          "rmse_dn16": 43.92930603027344
+        }
+      }
+    },
+    {
+      "seed": 452246,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.8421905577554774,
+          "counterfactual_rms_dn16": 98.9617020292262,
+          "counterfactual_highpass_dn16": 69.25137329101562,
+          "error_rms_dn16": 66.6876927421988
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.046640837731653166,
+          "counterfactual_rms_dn16": 32.02475297020046,
+          "counterfactual_highpass_dn16": 27.210180282592773,
+          "error_rms_dn16": 61.153546756935334,
+          "exterior_highpass_dn16": 26.08579444885254
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.006215529910290538,
+          "counterfactual_rms_dn16": 27.591799467427524,
+          "counterfactual_highpass_dn16": 22.5318603515625,
+          "error_rms_dn16": 63.642542987833146,
+          "exterior_highpass_dn16": 22.51873016357422
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.0014471467215314909,
+          "counterfactual_rms_dn16": 16.874497727555656,
+          "counterfactual_highpass_dn16": 13.799482345581055,
+          "error_rms_dn16": 66.2707525275869,
+          "exterior_highpass_dn16": 13.799482345581055
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.005199384403387392,
+          "counterfactual_rms_dn16": 11.455513843107475,
+          "counterfactual_highpass_dn16": 8.894847869873047,
+          "error_rms_dn16": 60.58854956622882,
+          "exterior_highpass_dn16": 8.894847869873047
+        },
+        "blank": {
+          "residual_highpass_dn16": 49.992530822753906,
+          "rmse_dn16": 61.99810028076172
+        }
+      }
+    },
+    {
+      "seed": 452254,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.6624982767783225,
+          "counterfactual_rms_dn16": 80.28902583863382,
+          "counterfactual_highpass_dn16": 57.83807373046875,
+          "error_rms_dn16": 73.67980018716149
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.03434864765523871,
+          "counterfactual_rms_dn16": 38.69518140398539,
+          "counterfactual_highpass_dn16": 33.04399871826172,
+          "error_rms_dn16": 72.07446916482088,
+          "exterior_highpass_dn16": 32.6058235168457
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.006732053316415679,
+          "counterfactual_rms_dn16": 31.298535031819185,
+          "counterfactual_highpass_dn16": 26.572404861450195,
+          "error_rms_dn16": 62.99164703068479,
+          "exterior_highpass_dn16": 26.556350708007812
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.0005660066466176024,
+          "counterfactual_rms_dn16": 18.45047520831858,
+          "counterfactual_highpass_dn16": 13.627828598022461,
+          "error_rms_dn16": 54.85626665244275,
+          "exterior_highpass_dn16": 13.627828598022461
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.0010821504369556455,
+          "counterfactual_rms_dn16": 8.466356713345661,
+          "counterfactual_highpass_dn16": 6.2177815437316895,
+          "error_rms_dn16": 47.39563799773887,
+          "exterior_highpass_dn16": 6.2177815437316895
+        },
+        "blank": {
+          "residual_highpass_dn16": 39.683502197265625,
+          "rmse_dn16": 49.94486999511719
+        }
+      }
+    },
+    {
+      "seed": 452262,
+      "case": "continuing-wire/flat",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.21876700940424298,
+          "counterfactual_rms_dn16": 19.61562827243264,
+          "counterfactual_highpass_dn16": 15.725119590759277,
+          "error_rms_dn16": 61.263648321071834
+        },
+        "outside-6-12": {
+          "signed_transfer": 0.0016176138872225786,
+          "counterfactual_rms_dn16": 3.9782594440879757,
+          "counterfactual_highpass_dn16": 3.086388349533081,
+          "error_rms_dn16": 48.42192584204597,
+          "exterior_highpass_dn16": 3.0335397720336914
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.005730479268289483,
+          "counterfactual_rms_dn16": 3.4637428532133288,
+          "counterfactual_highpass_dn16": 2.4274239540100098,
+          "error_rms_dn16": 48.061750046501956,
+          "exterior_highpass_dn16": 2.4257330894470215
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.0001007294447693965,
+          "counterfactual_rms_dn16": 2.381082032500914,
+          "counterfactual_highpass_dn16": 1.6600756645202637,
+          "error_rms_dn16": 47.59303229035344,
+          "exterior_highpass_dn16": 1.6600756645202637
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.000672235210829453,
+          "counterfactual_rms_dn16": 1.1304846515348264,
+          "counterfactual_highpass_dn16": 0.5532348155975342,
+          "error_rms_dn16": 48.309497900860116,
+          "exterior_highpass_dn16": 0.5532348155975342
+        },
+        "blank": {
+          "residual_highpass_dn16": 39.67198181152344,
+          "rmse_dn16": 48.617061614990234
+        }
+      }
+    },
+    {
+      "seed": 452270,
+      "case": "continuing-wire/other-texture",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.11384375799044667,
+          "counterfactual_rms_dn16": 13.090414777394757,
+          "counterfactual_highpass_dn16": 9.328471183776855,
+          "error_rms_dn16": 54.60980065820425
+        },
+        "outside-6-12": {
+          "signed_transfer": 4.047351484495859e-05,
+          "counterfactual_rms_dn16": 7.73789066809278,
+          "counterfactual_highpass_dn16": 4.894262313842773,
+          "error_rms_dn16": 48.41724947994203,
+          "exterior_highpass_dn16": 4.2084760665893555
+        },
+        "outside-12-24": {
+          "signed_transfer": -0.0017507227778838308,
+          "counterfactual_rms_dn16": 5.544633056751835,
+          "counterfactual_highpass_dn16": 3.4110522270202637,
+          "error_rms_dn16": 48.78428649450729,
+          "exterior_highpass_dn16": 3.4013290405273438
+        },
+        "outside-24-48": {
+          "signed_transfer": 0.0011471109015117225,
+          "counterfactual_rms_dn16": 3.9688630545496135,
+          "counterfactual_highpass_dn16": 2.225616931915283,
+          "error_rms_dn16": 49.2863436874518,
+          "exterior_highpass_dn16": 2.225616931915283
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.00015419785362425374,
+          "counterfactual_rms_dn16": 2.0618466756773954,
+          "counterfactual_highpass_dn16": 1.1064876317977905,
+          "error_rms_dn16": 49.72493410026129,
+          "exterior_highpass_dn16": 1.1064876317977905
+        },
+        "blank": {
+          "residual_highpass_dn16": 40.4927864074707,
+          "rmse_dn16": 49.626495361328125
+        }
+      }
+    },
+    {
+      "seed": 452278,
+      "case": "continuing-wire/edge",
+      "scores": {
+        "intact": {
+          "signed_transfer": 0.10531041612574012,
+          "counterfactual_rms_dn16": 7.262441685923593,
+          "counterfactual_highpass_dn16": 6.394687175750732,
+          "error_rms_dn16": 38.77611154710257
+        },
+        "outside-6-12": {
+          "signed_transfer": -0.0026878607791137226,
+          "counterfactual_rms_dn16": 2.1949494913373164,
+          "counterfactual_highpass_dn16": 1.8332479000091553,
+          "error_rms_dn16": 30.435832392105503,
+          "exterior_highpass_dn16": 1.774806261062622
+        },
+        "outside-12-24": {
+          "signed_transfer": 0.0013627926994448035,
+          "counterfactual_rms_dn16": 1.9780294454361425,
+          "counterfactual_highpass_dn16": 1.7503535747528076,
+          "error_rms_dn16": 30.8605084390629,
+          "exterior_highpass_dn16": 1.7493163347244263
+        },
+        "outside-24-48": {
+          "signed_transfer": -0.000497087797815088,
+          "counterfactual_rms_dn16": 1.4634140929270483,
+          "counterfactual_highpass_dn16": 1.3060189485549927,
+          "error_rms_dn16": 28.869487131865107,
+          "exterior_highpass_dn16": 1.3060189485549927
+        },
+        "outside-48-96": {
+          "signed_transfer": -0.000507440649673743,
+          "counterfactual_rms_dn16": 0.8592435307159701,
+          "counterfactual_highpass_dn16": 0.6742988228797913,
+          "error_rms_dn16": 29.722204555900237,
+          "exterior_highpass_dn16": 0.6742988228797913
+        },
+        "blank": {
+          "residual_highpass_dn16": 21.908130645751953,
+          "rmse_dn16": 29.312076568603516
+        }
+      }
+    }
+  ],
+  "parent_max_transfer_error": 3.438295416990922e-07
+}
