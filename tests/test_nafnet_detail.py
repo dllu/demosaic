@@ -95,3 +95,82 @@ def test_optical_model_and_compact_readout():
     shrink(model, indices)
     assert [len(x) for x in block_groups(model)] == [1, 1, 2, 4, 6, 1, 1, 1, 1]
     assert predict(model, b, True).isfinite().all()
+
+
+def test_explicit_context_policy_is_bound_to_tile_size(tmp_path, monkeypatch):
+    import json
+    from hashlib import sha256
+    from types import SimpleNamespace
+
+    import pytest
+
+    from demosaic.naf_engine import load_native_patch_engines, native_trunk_sources
+    from demosaic.unified_backbone import DONORS
+
+    class Logger:
+        WARNING = 0
+
+        def __init__(self, level):
+            pass
+
+    trt = SimpleNamespace(__version__="test", Logger=Logger, Runtime=lambda log: object())
+    monkeypatch.setattr(torch.cuda, "current_device", lambda: 0)
+    monkeypatch.setattr(torch.cuda, "get_device_name", lambda _: "test")
+    monkeypatch.setattr(torch.cuda, "Stream", lambda **kwargs: object())
+    monkeypatch.setattr("demosaic.naf_engine.Engine", lambda *a, **kw: SimpleNamespace(tiles=0))
+    state = {"loaded_sha256": "1" * 64}
+    for tile, overlap in ((384, 64), (1024, 128)):
+        model = SimpleNamespace(family="nafnet", patch_residual=object())
+        policy = {}
+        blob = str(tile).encode()
+        sha = sha256(blob).hexdigest()
+        (tmp_path / f"nafnet-{sha[:16]}-test.plan").write_bytes(blob)
+        report = {
+            "size": tile,
+            "single_pass": True,
+            "overlap": overlap,
+            "checkpoint_sha256": state["loaded_sha256"],
+            "family": "nafnet",
+            "donor": DONORS["nafnet"],
+            "device": "test",
+            "trt": "test",
+            "torch": str(torch.__version__),
+            "trunk_sources": native_trunk_sources(),
+            "patch_engines": {f"{tile}x{tile}": {"graph_sha256": sha, "engine_sha256": sha}},
+            "rows": [{"input_std": n, "engine": {"rms": 1e-5}} for n in (0.01, 0.25, 0.6)],
+        }
+        path = tmp_path / "benchmark.json"
+        path.write_text(json.dumps(report))
+        load_native_patch_engines(tmp_path, model, state, policy, trt)
+        assert policy == {
+            "tile": tile,
+            "overlap": overlap,
+            "batch_size": 1,
+            "feather_overlap": True,
+        }
+        assert model.neural_engine.tile == tile and model.sensor_residual is model.patch_residual
+        path.write_text(json.dumps({**report, "overlap": 32}))
+        with pytest.raises(ValueError, match="precision"):
+            load_native_patch_engines(tmp_path, model, state, {}, trt)
+
+
+def test_decentered_rejection_keeps_blind_fallback(monkeypatch):
+    import numpy as np
+
+    from demosaic.unified_inference import observation_prior
+
+    monkeypatch.setattr(
+        "demosaic.unified_inference.camera_prior",
+        lambda *a, **k: (None, {"prior": "blind", "profile": None}),
+    )
+    monkeypatch.setattr(
+        "demosaic.radial_registration.refine_radial", lambda *a, **k: (None, {"counts": [0, 0]})
+    )
+    monkeypatch.setattr(
+        "demosaic.optical_calibration.capture_calibration",
+        lambda *a, **k: (object(), {"decentered_selected": [False, False]}),
+    )
+    field, receipt = observation_prior(
+        "test", np.zeros((48, 48)), "RGGB", 0.0, 0.0, "decentered", camera=True, device="cpu"
+    )
+    assert field is None and receipt["prior"] == "blind" and receipt["profile"] is None

@@ -7,6 +7,8 @@ import torch
 from benchmark_sensor_backbones import ROOT, digest
 from bind_native_backbone_endpoint import publish
 
+from demosaic.cfa import unpack
+from demosaic.inference import restore_tiled
 from demosaic.naf_engine import load_naf_engine
 from demosaic.unified_inference import load_unified
 
@@ -24,21 +26,33 @@ def audit(ck):
         + 0.009
     )
     raw = (raw * 16383).round() / 16383
-    colors = torch.tensor([[0, 1, 1, 2]], device="cuda")
+    colors = torch.tensor([0, 1, 1, 2])
     base = raw[..., :512, :512]
     lamp = base.clone()
     lamp[..., 28:36, 28:36] = 1
     rows = {}
-    for key, directory in (("bounded", root), ("single", root / "single-pass")):
+    for key, directory in (
+        ("bounded", root),
+        ("single", root / "single-pass"),
+        ("local", root / "local-pass"),
+    ):
         model, state, policy = load_unified(ck, sha, device="cuda")
         binding = load_naf_engine(directory, model, state, policy)
-        model.set_noise(shot, read)
-        with torch.autocast("cuda", dtype=torch.float16):
-            dark = model(base, None, colors)
-            response = model(lamp, None, colors) - dark
-            shifted = model(raw[..., 64:, 64:], None, colors)
-        if model.neural_engine.tiles != 3 * (16 if key == "bounded" else 1):
-            raise RuntimeError("Unaccelerated test tile")
+
+        def render(packed, model=model, policy=policy, key=key):
+            before = model.neural_engine.tiles
+            rgb, record = restore_tiled(
+                model, unpack(packed)[0, 0].cpu(), colors, shot=shot, read=read, **policy
+            )
+            if model.neural_engine.tiles - before != record["tiles"] * (
+                16 if key == "bounded" else 1
+            ):
+                raise RuntimeError("Unaccelerated test tile")
+            return rgb
+
+        dark = render(base)
+        response = render(lamp) - dark
+        shifted = render(raw[..., 64:, 64:])
         if not all(x.isfinite().all() for x in (dark, response, shifted)):
             raise ValueError("Non-finite sensor reconstruction")
 

@@ -67,8 +67,8 @@ def main():
     parser.add_argument("--size", type=int, default=384)
     parser.add_argument("--single-pass", action="store_true")
     a = parser.parse_args()
-    if a.single_pass and (a.size != 1024 or a.family != "nafnet" or not a.checkpoint):
-        parser.error("Single pass requires a trained 1024-pixel NAFNet tile")
+    if a.single_pass and (a.size not in (384, 1024) or a.family != "nafnet" or not a.checkpoint):
+        parser.error("Single pass requires a trained 384- or 1024-pixel NAFNet tile")
     size = a.size
     engines, bindings = {}, {}
 
@@ -134,7 +134,7 @@ def main():
     record = (
         json.dumps(
             {
-                **({"single_pass": True, "overlap": 128} if a.single_pass else {}),
+                **({"single_pass": True, "overlap": 128 if size == 1024 else 64} if a.single_pass else {}),
                 "family": a.family,
                 "size": size,
                 "donor": DONORS[a.family],
@@ -154,12 +154,12 @@ def main():
         + "\n"
     )
     destinations = [a.output]
-    if a.checkpoint and size == 1024:
+    if a.checkpoint and (size == 1024 or a.single_pass):
         root = graph_path(a.family, 384, 384, checkpoint_sha).parent
         if a.single_pass:
-            directory = root / "single-pass"
+            directory = root / ("single-pass" if size == 1024 else "local-pass")
             directory.mkdir(exist_ok=True)
-            entry = bindings["1024x1024"]
+            entry = bindings[f"{size}x{size}"]
             name = f"{a.family}-{entry['graph_sha256'][:16]}-{trt.__version__}.plan"
             link = directory / name
             if not link.exists():

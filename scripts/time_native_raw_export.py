@@ -22,13 +22,17 @@ def main():
     parser.add_argument("--eager", action="store_true", help="Use the checkpoint's default PyTorch inference policy")
     parser.add_argument("--scene", choices=("cab", "platform"), default="cab")
     parser.add_argument("--single-pass", action="store_true")
+    parser.add_argument("--local-pass", action="store_true")
     a = parser.parse_args()
+    if a.local_pass and a.single_pass:
+        parser.error("Choose one accelerated tile size")
+    a.single_pass = a.single_pass or a.local_pass
     if a.single_pass and a.eager:
         parser.error("Single pass requires the corresponding accelerated engine")
     binding = digest(a.checkpoint)
     directory = ROOT / "trt" / binding
     if a.single_pass:
-        directory /= "single-pass"
+        directory /= "local-pass" if a.local_pass else "single-pass"
     evidence = directory / "benchmark.json"
     registry = json.loads(REGISTRY.read_text())
     src = registry["sources"][registry["scenes"][a.scene]["input"]]
@@ -48,7 +52,7 @@ def main():
         if validation.get("single_pass", False) != a.single_pass:
             raise ValueError("Engine layout mismatch")
         report["single_pass"] = a.single_pass
-        if validation["checkpoint_sha256"] != binding or validation["size"] != 1024:
+        if validation["checkpoint_sha256"] != binding or validation["size"] != (384 if a.local_pass else 1024):
             raise ValueError("No matched whole-tile benchmark")
         report["benchmark_sha256"] = digest(evidence)
         precision_ok = all(0 <= row["engine"]["rms"] <= 0.001 for row in validation["rows"])

@@ -115,9 +115,9 @@ def timing(ck):
     out = Path("docs/results") / label(ck)
     log = ck.parent / "timing.log"
     deps = os.pathsep.join(str(WORK / p) for p in ("onnx-deps", "onnx-libs"))
-    for single in (False, True):
-        flags = ["--single-pass"] if single else []
-        key = "single" if single else "bounded"
+    for key in ("bounded", "single", "local"):
+        flags = ["--single-pass"] if key != "bounded" else []
+        timing_flags = ["--local-pass"] if key == "local" else flags
         engine = out / (key + "-engine.json")
         if not engine.exists():
             run(
@@ -128,7 +128,7 @@ def timing(ck):
                     "--checkpoint",
                     ck,
                     "--size",
-                    1024,
+                    384 if key == "local" else 1024,
                     "--export-missing",
                     *flags,
                 ],
@@ -140,7 +140,17 @@ def timing(ck):
         for scene in ("cab", "platform"):
             path = out / f"{key}-{scene}.json"
             if not path.exists():
-                run(["scripts/time_native_raw_export.py", ck, path, "--scene", scene, *flags], log)
+                run(
+                    [
+                        "scripts/time_native_raw_export.py",
+                        ck,
+                        path,
+                        "--scene",
+                        scene,
+                        *timing_flags,
+                    ],
+                    log,
+                )
 
     if not (out / "context.json").exists():
         run(["scripts/audit_native_context.py", ck, out / "context.json"], log)
