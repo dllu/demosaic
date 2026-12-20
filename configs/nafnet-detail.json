@@ -17,5 +17,33 @@
     "save_every": 500,
     "snapshot_every": 6000,
     "seed": 20261219
+  },
+  "directional": {
+    "run_name": "nafnet-directional",
+    "steps": 24000,
+    "patch_schedule": [[24000, 256]],
+    "batch": 16,
+    "micro": 4,
+    "warmup": 500,
+    "decay_start": 15000,
+    "lr_peak": 0.00015,
+    "lr_floor": 0.000008,
+    "save_every": 500,
+    "snapshot_every": 4000,
+    "seed": 20261220
+  },
+  "student": {
+    "run_name": "nafnet-detail-student",
+    "steps": 84000,
+    "patch_schedule": [[72000, 256], [84000, 320]],
+    "batch": 24,
+    "micro": 4,
+    "warmup": 600,
+    "decay_start": 55000,
+    "lr_peak": 0.00009,
+    "lr_floor": 0.000004,
+    "save_every": 500,
+    "snapshot_every": 6000,
+    "seed": 20261221
   }
 }

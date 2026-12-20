@@ -300,7 +300,15 @@ def run(registry, paths, refs, args, output):
             files += ("detector_prox.py",)
         if getattr(model, "noise_anchor", None) is not None:
             files += ("noise_anchor.py",)
-        if type(model).__name__ == "NativeSensorBackbone":
+        from demosaic.unified_backbone import NativeSensorBackbone
+
+        if isinstance(model, NativeSensorBackbone):
+            if hasattr(model, "optical_head"):
+                files += ("native_optical.py",)
+            if hasattr(model, "likelihood"):
+                files += ("native_detail.py", "read_likelihood.py")
+            if hasattr(model, "directional_head"):
+                files += ("directional_nafnet.py", "sensor_optics.py")
             files += ("unified_backbone.py", "backbones/restormer.py", "backbones/native_nafnet.py", "backbones/native_nafx.py",
                       "unified_radiometry.py", "unified_frame.py", "noiseless_optics.py", "cfa.py")
             if getattr(model, "custom_native_trunk", False):
@@ -323,7 +331,7 @@ def run(registry, paths, refs, args, output):
             files += ("noiseless_optics.py",)
         if getattr(getattr(model, "backbone", None), "optical_conditioning", None) is not None:
             files += ("optical_conditioning.py",)
-        if getattr(args, "ca_prior", "auto") == "refined":
+        if getattr(args, "ca_prior", "auto") in ("refined", "decentered"):
             files += ("radial_registration.py", "formats.py")
     if spectral:
         from demosaic.ca_direct import capture_field
@@ -389,7 +397,7 @@ def run(registry, paths, refs, args, output):
                 pattern = "".join("RGB"[c] for c in colors.tolist())
                 field, calibration = observation_prior(
                     sensor_path, raw, pattern, **noise,
-                    policy="auto" if requested == "refined" and not is_camera else requested,
+                    policy="auto" if requested in ("refined", "decentered") and not is_camera else requested,
                     camera=is_camera, device=policy["device"],
                 )
                 model.optical_sigma, calibration["blur"] = camera_blur(
@@ -513,7 +521,7 @@ def main():
         "--mode", choices=(*MODES, "direct-ca", "spectral-ca", "unified"), default="fast"
     )
     parser.add_argument(
-        "--ca-prior", choices=("auto", "blind", "embedded", "refined"), default="auto",
+        "--ca-prior", choices=("auto", "blind", "embedded", "refined", "decentered"), default="auto",
         help="Use refined to compare unified weights with the full-frame geometric baseline's RAF calibration",
     )
     parser.add_argument("--joint-ca", action="store_true")
@@ -533,7 +541,7 @@ def main():
     parser.add_argument("--no-native-spectrum", action="store_true", help="Run a fixed-weight intervention on native spectral inputs")
     parser.add_argument("--label", help="Unique run directory in the cache")
     args = parser.parse_args()
-    if args.ca_prior == "refined" and args.mode != "unified":
+    if args.ca_prior in ("refined", "decentered") and args.mode != "unified":
         parser.error("--ca-prior refined requires --mode unified")
     if args.calibrated_optics and args.mode != "spectral-ca":
         parser.error("--calibrated-optics requires --mode spectral-ca")

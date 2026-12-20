@@ -7,7 +7,15 @@ from demosaic.ca_optics import displacement
 
 
 def training_lens(
-    batch, size, generator, *, device, pairs=False, return_truth=False, share_optics=False
+    batch,
+    size,
+    generator,
+    *,
+    device,
+    pairs=False,
+    return_truth=False,
+    share_optics=False,
+    decentered=False,
 ):
     """Return a pre-sampling optical warp and its independently perturbed correction field."""
 
@@ -24,12 +32,27 @@ def training_lens(
     prior = coeff * (0.85 + 0.30 * draw(2, 1))
     available = (draw(1, 1, 1) >= 0.30).float()
 
-    def field(scale, coefficient, inverse):
+    if decentered:
+        translation = (draw(2, 2) - 0.5) * 1.2 * (draw(1, 1) > 0.4)
+        estimate = translation * (0.85 + 0.30 * draw(2, 1))
+
+    def field(scale, coefficient, inverse, *, predicted=False):
         axis = (torch.arange(size * scale, device=device) + 0.5) / scale - 0.5
         y, x = torch.meshgrid(axis, axis, indexing="ij")
+        tx, ty = 0.0, 0.0
+        if decentered:
+            t = estimate if predicted else translation
+            tx, ty = t[..., None, None].unbind(2)
+        # Invert detector = radial(green) + translation in the same order as the forward map.
         dx, dy = displacement(
-            x + origin[:, :1], y + origin[:, 1:], half_diagonal, coefficient, inverse
+            x + origin[:, :1] - (tx if inverse else 0),
+            y + origin[:, 1:] - (ty if inverse else 0),
+            half_diagonal,
+            coefficient,
+            inverse,
         )
+        if decentered:
+            dx, dy = (dx - tx, dy - ty) if inverse else (dx + tx, dy + ty)
         return x, y, dx, dy
 
     def warp(image):
@@ -58,7 +81,7 @@ def training_lens(
         1,
     )
     warp.sensor_frame = torch.cat((frame, frame)) if pairs else frame
-    _, _, dx, dy = field(1, prior, False)
+    _, _, dx, dy = field(1, prior, False, predicted=True)
     correction = torch.stack((dx[:, 0], dy[:, 0], dx[:, 1], dy[:, 1]), 1) * available
     if pairs:
         correction, available = (torch.cat((v, v)) for v in (correction, available))

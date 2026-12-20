@@ -368,6 +368,8 @@ def restore_tiled(
         # Preserve both packed8 attention partitions (native16) and the
         # optional ConvNeXt32 context at every tile, including the last one.
         alignment = 32 if config.dino else 16
+    # Align the final, padded tile with every 128-pixel attention window as well.
+    alignment = max(alignment, getattr(model, "native_tile_alignment", 2))
     if tile % alignment:
         raise ValueError(f"Tile must be divisible by this model's {alignment}-pixel grid")
     stride = (tile - overlap) // alignment * alignment

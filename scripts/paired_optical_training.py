@@ -43,7 +43,7 @@ def shaded_boundary(rgb, generator):
 
 
 def optical_pair(photo, requested_size, generator, shot, read, *, shaded=False,
-                 shared_psf=False, pupil_model=None, retain_detector_rgb=False):
+                 shared_psf=False, pupil_model=None, retain_detector_rgb=False, decentered=False):
     """Integrate the two optical images before sampling either Bayer exposure."""
     n, h, w, _ = photo.shape
     size = min(requested_size, (min(h, w) // 16) * 8)
@@ -70,7 +70,7 @@ def optical_pair(photo, requested_size, generator, shot, read, *, shaded=False,
     exposure = torch.where(draw(1, 1, 1) < 0.45, 1, torch.exp2(-3.5 + 6.5 * draw(1, 1, 1)))
     radiance, _ = camera_pair(rgb * exposure, inverse, wb, reconstruct_highlights=True)
     warp, prior, available, true_field = training_lens(
-        n, size, generator, device=device, return_truth=True
+        n, size, generator, device=device, return_truth=True, decentered=decentered
     )
     # Photographic targets retain their measured shading and integrated subpixel edges.
     # Sample the common optical floor and excess color blur in native pixel units.
@@ -80,7 +80,13 @@ def optical_pair(photo, requested_size, generator, shot, read, *, shaded=False,
     sigma = (floor.square() + extra.square()).sqrt()
     latent = optical_blur(radiance, target_sigma.expand(-1, 3))
     truth = F.avg_pool2d(latent, 2)
-    if pupil_model is not None:
+    if pupil_model == "field" and shared_psf:
+        from demosaic.ca_optics import field_blur
+
+        frame = warp.sensor_frame
+        direction = frame[:, :2] + frame[:, 2:3] * (size - 1) / 2
+        image = field_blur(latent, sigma, direction, generator)
+    elif pupil_model is not None:
         if not shared_psf or pupil_model not in ("circular", "matched-gaussian"):
             raise ValueError("Expected circular or matched-gaussian optics on shared detector codes")
         from diffraction_training import circular_pupil_blur

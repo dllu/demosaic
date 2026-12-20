@@ -1,20 +1,24 @@
 """Source-bound post Stage 2 updates with the independently fitted read likelihood."""
 
 import argparse
+import copy
 import fcntl
 import json
 from dataclasses import asdict
+from functools import partial
 from pathlib import Path
 
 import torch
 from benchmark_sensor_backbones import ROOT, digest
 from nafnet_continuation_data import CONFIG, frozen_photos, parent_endpoint, read
 from nafnet_detail_data import DetailBatches, detail_risk
+from nafnet_directional_training import optical_batch, optical_risk, rank_blocks
 from safetensors.torch import load_file
 from sensor_tail_training import SensorTailCalibration, fit_read_likelihood
-from train_nafnet_continuation import loss, optimize
+from train_nafnet_continuation import loss, optimize, predict
 from train_native_backbone import freeze_sources
 
+from demosaic.directional_nafnet import DirectionalNAFNet, shrink
 from demosaic.native_detail import DetailNAFNet
 
 DETAIL = Path("configs/nafnet-detail.json")
@@ -29,7 +33,18 @@ def train(stage, until):
     torch.backends.cudnn.benchmark = False
     parent = ROOT / cfg["parent"]
     step = cfg["parent_step"]
-    ck, sha, previous, meta = parent_endpoint(parent, step, cfg["parent_recipe_sha256"])
+    expected = cfg["parent_recipe_sha256"]
+    if stage != "detail":
+        upstream = cfg["detail" if stage == "directional" else "directional"]
+        parent = ROOT / upstream["run_name"]
+        step = upstream["steps"]
+        expected = None
+    ck, sha, previous, meta = parent_endpoint(parent, step, expected)
+    if stage != "detail" and (
+        any(previous.get(k) != v for k, v in upstream.items())
+        or previous["sources"]["camera_linear"] != cfg["raw_receipt_sha256"]
+    ):
+        raise ValueError("Unexpected upstream recipe or native camera release")
     photos, release = frozen_photos(Path(data["corpus"]), data["release"], plan["seed"])
     path = Path(data["tail_calibration"])
     fit = read(path)
@@ -38,15 +53,59 @@ def train(stage, until):
         or fit["training_index"] != previous["sources"]["paired"]
         or release != previous["corpus"]
         or meta.get("native_naf_tail") != "tanh"
-        or meta.get("native_optical_readout") != "local-derivatives-v1"
+        or meta.get("native_optical_readout")
+        != ("directional-v2" if stage == "student" else "local-derivatives-v1")
     ):
         raise ValueError("Wrong input corpus, tail calibration or parent architecture")
     likelihood = fit_read_likelihood(fit)
-    meta["native_detail_likelihood"] = json.dumps(asdict(likelihood), sort_keys=True)
+    fitted = json.dumps(asdict(likelihood), sort_keys=True)
+    if stage != "detail" and meta.get("native_detail_likelihood") != fitted:
+        raise ValueError("Parent input likelihood differs")
+    meta["native_detail_likelihood"] = fitted
     src = DetailBatches(photos, previous["sources"], SensorTailCalibration(fit, "cuda"), cfg)
-    model = DetailNAFNet(likelihood)
-    model.load_state_dict(load_file(ck), strict=True)
-    model.optical_head.requires_grad_(False)
+    model = DetailNAFNet(likelihood) if stage == "detail" else DirectionalNAFNet(likelihood)
+    weights = load_file(ck)
+    missing, unexpected = model.load_state_dict(weights, strict=False)
+    permitted = (
+        {"directional_head." + k for k in model.directional_head.state_dict()}
+        if stage == "directional"
+        else set()
+    )
+    if set(missing) != permitted or unexpected:
+        raise ValueError("Unexpected warm start")
+    del weights
+    optical = partial(optical_batch, src)
+    selection = None
+    if stage == "detail":
+        model.optical_head.requires_grad_(False)
+        objective = "stage-one + flats + four-read mean and variance + signed paired strand response and leakage"
+        trainable = "full network except inherited optical head"
+    else:
+        import diffraction_training  # noqa: F401
+
+        if stage == "directional":
+            model.requires_grad_(False)
+            model.optical_head.requires_grad_(True)
+            model.directional_head.requires_grad_(True)
+            meta["native_optical_readout"] = "directional-v2"
+            objective = "shared-code optical + directional derivatives + edge envelope and true-field projection"
+            trainable = "two optical heads"
+        else:
+            teacher = copy.deepcopy(model).requires_grad_(False).eval()
+            teacher.set_radiometry(json.loads(meta["sensor_radiometry"]))
+            teacher.set_electron_anchors(json.loads(meta["electron_anchors"]))
+            teacher.to(device="cuda", memory_format=torch.channels_last)
+            recipe_file = ROOT / plan["run_name"] / "recipe.json"
+            if recipe_file.exists():
+                selection = read(recipe_file)["student_blocks"]
+            else:
+                selection = rank_blocks(
+                    teacher, (src.detail(i, 0, 4, 256, 24) for i in range(1, 17))
+                )
+            shrink(model, selection)
+            meta["native_student"] = json.dumps(selection)
+            objective = "75% mixed detail, 25% calibrated optics, same-input GAT distillation plus independent supervision"
+            trainable = "student including optical heads"
     impl = freeze_sources()
     recipe = {
         **plan,
@@ -64,18 +123,33 @@ def train(stage, until):
         "read_likelihood": asdict(likelihood),
         "corpus": release,
         "learning_rate": "linear warmup, stable, cosine decay",
-        "objective": "stage-one + flats + four-read mean and variance + signed paired strand response and leakage",
-        "trainable": "full network except inherited optical head",
+        "objective": objective,
+        "trainable": trainable,
+        **({"student_blocks": selection} if selection is not None else {}),
         "ema_decay": 0.9995,
         "optimizer": "fresh AdamW (0.9,0.99), weight decay 0.0001, clip norm 10",
         "training_source_manifest": impl["manifest"],
         "source_commit": Path("REVISION").read_text().strip(),
     }
 
+    def make_batch(step, *args):
+        if stage == "directional" or (stage == "student" and step % 4 == 0):
+            return optical(step, *args)
+        return src.detail(step, *args)
+
     def extra(z, b):
-        if b["domain"] in ("strand", "repeat"):
-            return (0.065 if b["domain"] == "strand" else 0.10) * detail_risk(z, b)
-        return 0.0
+        value = 0.0
+        if b.get("optical_pair"):
+            value = optical_risk(z, b)
+        elif b["domain"] in ("strand", "repeat"):
+            value = (0.065 if b["domain"] == "strand" else 0.10) * detail_risk(z, b)
+        if stage == "student":
+            with torch.no_grad():
+                target = predict(teacher, b, b.get("optical_pair", False))
+            scale = 0.004 + 0.35 * b["shot"][:, None, None, None].sqrt()
+            error = ((z - target) / scale)[..., 8:-8, 8:-8]
+            value = value + 0.12 * torch.log1p(error.square().mean((1, 2, 3))).mean()
+        return value
 
     optimize(
         model,
@@ -83,14 +157,14 @@ def train(stage, until):
         meta,
         impl,
         plan["steps"] if until is None else until,
-        src.detail,
-        lambda m, b: loss(m, b, False, extra=extra),
+        make_batch,
+        lambda m, b: loss(m, b, b.get("optical_pair", False), extra=extra),
     )
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["detail"])
+    parser.add_argument("stage", choices=["detail", "directional", "student"])
     parser.add_argument("--until", type=int)
     args = parser.parse_args()
     with (ROOT / "training.lock").open("a") as lock:

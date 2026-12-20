@@ -65,7 +65,10 @@ def main():
     )
     parser.add_argument("output", type=Path)
     parser.add_argument("--size", type=int, default=384)
+    parser.add_argument("--single-pass", action="store_true")
     a = parser.parse_args()
+    if a.single_pass and (a.size != 1024 or a.family != "nafnet" or not a.checkpoint):
+        parser.error("Single pass requires a trained 1024-pixel NAFNet tile")
     size = a.size
     engines, bindings = {}, {}
 
@@ -91,6 +94,8 @@ def main():
         return engines[shape](x.contiguous())[0]
 
     model, checkpoint_sha = model_for_export(a.family, a.checkpoint, "cuda")
+    if a.single_pass:
+        model.sensor_residual = model.patch_residual
     model.eval()
     original = model.backbone.forward
     colors = torch.tensor([[0, 1, 1, 2]], device="cuda")
@@ -129,6 +134,7 @@ def main():
     record = (
         json.dumps(
             {
+                **({"single_pass": True, "overlap": 128} if a.single_pass else {}),
                 "family": a.family,
                 "size": size,
                 "donor": DONORS[a.family],
@@ -149,9 +155,19 @@ def main():
     )
     destinations = [a.output]
     if a.checkpoint and size == 1024:
-        destinations.append(
-            graph_path(a.family, 384, 384, checkpoint_sha).parent / "benchmark.json"
-        )
+        root = graph_path(a.family, 384, 384, checkpoint_sha).parent
+        if a.single_pass:
+            directory = root / "single-pass"
+            directory.mkdir(exist_ok=True)
+            entry = bindings["1024x1024"]
+            name = f"{a.family}-{entry['graph_sha256'][:16]}-{trt.__version__}.plan"
+            link = directory / name
+            if not link.exists():
+                link.hardlink_to(root / name)
+            if digest(link) != entry["engine_sha256"]:
+                raise ValueError("Cached single-pass plan differs")
+            root = directory
+        destinations.append(root / "benchmark.json")
     for destination in destinations:
         tmp = destination.with_suffix(".tmp")
         tmp.write_text(record)

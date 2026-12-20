@@ -40,9 +40,9 @@ def parser():
     infer.add_argument("--checkpoint", type=Path, help="Use a standalone Unified GAT checkpoint")
     infer.add_argument(
         "--ca-prior",
-        choices=("auto", "embedded", "blind", "refined"),
+        choices=("auto", "embedded", "blind", "refined", "decentered"),
         default="auto",
-        help="Unified lens field. Auto uses embedded calibration when available. Refined also fits radial offsets on the full Bayer frame.",
+        help="Unified lens field. Auto uses embedded calibration when available. Refined fits radial offsets. Decentered tests 2D translations per color on held-out patches.",
     )
     infer.add_argument(
         "--spectral-checkpoint",

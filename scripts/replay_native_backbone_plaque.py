@@ -135,7 +135,7 @@ def main():
     )
     record = {
         "checkpoint": binding,
-        "learner": name,
+        "learner": label,
         "step": state["step"],
         "reference": sha(refpath),
         "fixed_prior_receipt": sha(fixed),

@@ -1,0 +1,146 @@
+"""Local directional optical corrections with measured, clipped-aware Bayer guidance."""
+
+import torch
+from torch import nn
+from torch.nn import functional as F
+
+from .bayer_geometry import rectified_phases
+from .cfa import unpack
+from .native_detail import DetailNAFNet
+from .sensor_optics import DetectorGrid, guided_phase_rectification
+from .unified_gat import signed_gat
+
+
+def directional_bands(z):
+    """Three components of the symmetric second difference in sensor coordinates."""
+    p = F.pad(z, (1, 1, 1, 1), mode="replicate")
+    xx = z - 0.5 * (p[..., 1:-1, 2:] + p[..., 1:-1, :-2])
+    yy = z - 0.5 * (p[..., 2:, 1:-1] + p[..., :-2, 1:-1])
+    xy = 0.25 * ((p[..., 2:, 2:] - p[..., 2:, :-2]) - (p[..., :-2, 2:] - p[..., :-2, :-2]))
+    return xx, yy, xy
+
+
+class DirectionalNAFNet(DetailNAFNet):
+    def __init__(self, likelihood):
+        super().__init__(likelihood)
+        # RGB, Hessian, widths, offsets, evidence from the detector and noise.
+        self.directional_head = nn.Sequential(
+            nn.Conv2d(23, 24, 1),
+            nn.SiLU(),
+            nn.Conv2d(24, 24, 3, padding=1, padding_mode="replicate", groups=24),
+            nn.SiLU(),
+            nn.Conv2d(24, 12, 1),
+        )
+        nn.init.zeros_(self.directional_head[-1].weight)
+        nn.init.zeros_(self.directional_head[-1].bias)
+
+    def forward(
+        self,
+        packed,
+        variance,
+        colors,
+        wb=None,
+        matrix=None,
+        *,
+        lens_offsets=None,
+        prior_present=None,
+        blur_sigma=None,
+        saturation_cutoff=None,
+        return_gat=False,
+    ):
+        z = super().forward(
+            packed,
+            variance,
+            colors,
+            wb,
+            matrix,
+            lens_offsets=lens_offsets,
+            prior_present=prior_present,
+            blur_sigma=blur_sigma,
+            saturation_cutoff=saturation_cutoff,
+            return_gat=True,
+        )
+        sigma = self.optical_sigma if blur_sigma is None else blur_sigma
+        if sigma is not None or lens_offsets is not None:
+            b, _, h, w = z.shape
+            with torch.autocast(z.device.type, enabled=False):
+
+                def scalar(x):
+                    return torch.as_tensor(x, device=z.device, dtype=z.dtype).reshape(-1, 1, 1, 1)
+
+                widths = (
+                    z.new_zeros(1, 3, 1, 1)
+                    if sigma is None
+                    else scalar(sigma).reshape(-1, 3, 1, 1).clamp(0, 3)
+                )
+                widths = widths.expand(b, 3, h, w)
+                shot, read = map(scalar, (self.shot, self.read))
+                noise = self.noise_scale(shot, read)
+                flow = z.new_zeros(1, 4, 1, 1) if lens_offsets is None else lens_offsets.float()
+                if prior_present is not None:
+                    flow = flow * scalar(prior_present)
+                flow = flow.expand(b, 4, h, w)
+                guide = z.new_zeros(b, 1, h, w)
+                if lens_offsets is not None:
+                    cutoff = (
+                        self.saturation_cutoff if saturation_cutoff is None else saturation_cutoff
+                    )
+                    cutoff = torch.as_tensor(cutoff, device=z.device)
+                    if cutoff.ndim == 1:
+                        cutoff = cutoff.reshape(1, -1, 1, 1)
+                    colors = colors.reshape(-1, 4).expand(b, -1)
+                    grid = DetectorGrid(packed, colors, flow)
+                    sites = signed_gat(self.likelihood.marginalize(packed, read), shot, read)
+                    guided = guided_phase_rectification(
+                        sites, colors, flow, noise, grid, clipped=packed >= cutoff
+                    )
+                    guide = unpack(guided - rectified_phases(sites, colors, flow))
+                bands = directional_bands(z)
+                amplitude = flow.abs().amax(1, keepdim=True).clamp_max(1)
+                features = torch.cat(
+                    (
+                        z,
+                        *bands,
+                        widths,
+                        flow.clamp(-4, 4),
+                        guide,
+                        noise.expand(b, 1, h, w),
+                        read.sqrt().expand(b, 1, h, w),
+                        amplitude,
+                    ),
+                    1,
+                )
+            wx, wy, wxy, wg = self.directional_head(features).float().tanh().chunk(4, 1)
+            # Preserve the blind path exactly. Suppress extrapolation beyond the local range.
+            change = (
+                widths.clamp_max(1) * (wx * bands[0] + wy * bands[1] + wxy * bands[2])
+                + wg * amplitude * guide
+            )
+            low = -F.max_pool2d(-z, 5, 1, 2)
+            high = F.max_pool2d(z, 5, 1, 2)
+            allowance = 0.005 * (high - low)
+            z = z + change.clamp(low - z - allowance, high - z + allowance)
+        return z if return_gat else signed_gat(z, self.shot, self.read, inverse=True)
+
+
+def block_groups(model):
+    trunk = model.backbone
+    return [*trunk.encoders, trunk.middle_blks, *trunk.decoders]
+
+
+def shrink(model, selection):
+    """Remove complete residual blocks without changing Bayer features or channel layout."""
+    groups = block_groups(model)
+    if len(selection) != len(groups):
+        raise ValueError("Incomplete student depth specification")
+    for group, indices in zip(groups, selection, strict=True):
+        if (
+            len(indices) != len(group) // 2
+            or sorted(set(indices)) != indices
+            or any(type(i) is not int or not 0 <= i < len(group) for i in indices)
+        ):
+            raise ValueError("Invalid student block selection")
+    for group, indices in zip(groups, selection, strict=True):
+        for i in reversed(range(len(group))):
+            if i not in indices:
+                del group[i]

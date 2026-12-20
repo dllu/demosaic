@@ -48,3 +48,50 @@ def test_strand_change_preserves_codes_outside_support():
     with_leak = z.clone()
     with_leak[:2, ..., 9:12, 9:12] += 0.01
     assert detail_risk(with_leak, b) > 0
+
+
+def test_optical_model_and_compact_readout():
+
+    from nafnet_directional_training import optical_risk, rank_blocks
+    from paired_optical_training import optical_pair
+    from train_nafnet_continuation import predict
+    from unified_frame_training import calibrate_adc
+
+    from demosaic.directional_nafnet import DirectionalNAFNet, block_groups, shrink
+    from demosaic.native_detail import DetailNAFNet
+    from demosaic.read_likelihood import ReadLikelihood
+
+    g = torch.Generator().manual_seed(177)
+    photo = torch.randint(0, 65536, (1, 96, 96, 3), generator=g)
+    b = optical_pair(
+        photo, 48, g, 0.00045, 4e-7, pupil_model="field", decentered=True, shared_psf=True
+    )
+    calibrate_adc(b, g, states=2)
+    assert b["raw"][0].equal(b["raw"][1])
+    assert b["truth_field"].shape == (2, 4, 48, 48)
+    z = signed_gat(b["target"], b["shot"], b["read"])
+    assert optical_risk(z, b) < 1e-6
+    model = DirectionalNAFNet(ReadLikelihood(0.00075, 3.0))
+    model.requires_grad_(False)
+    model.directional_head.requires_grad_(True)
+    model.set_radiometry([[0.0, 0.0, 1.0], [0.1, 0.0, 1.0]])
+    model.set_electron_anchors([[1.0e-5, 2.0e-9], [0.0035, 1.9e-5]])
+    model.set_noise(b["shot"], b["read"])
+    kwargs = {
+        "lens_offsets": b["field"],
+        "prior_present": b["available"],
+        "blur_sigma": b["sigma"],
+        "return_gat": True,
+        "saturation_cutoff": b["saturation_cutoff"],
+    }
+    reference = DetailNAFNet.forward(
+        model, b["raw"], None, b["colors"], b["wb"], b["matrix"], **kwargs
+    )
+    restored = predict(model, b, True)
+    torch.testing.assert_close(reference, restored, rtol=0, atol=0)
+    optical_risk(restored, b).backward()
+    assert model.directional_head[-1].weight.grad.abs().sum() > 0
+    indices = rank_blocks(model, [b])
+    shrink(model, indices)
+    assert [len(x) for x in block_groups(model)] == [1, 1, 2, 4, 6, 1, 1, 1, 1]
+    assert predict(model, b, True).isfinite().all()

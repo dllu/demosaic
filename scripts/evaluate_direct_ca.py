@@ -218,6 +218,15 @@ def ca_panel(model, binding, out, *, spectral=False, unified=False):
             )
             if not torch.equal(sharp_raw, raw):
                 raise ValueError("Changing the target changed the sensor observation")
+            if unified and hasattr(model, "optical_head"):
+                # Keep the blind-width comparison unchanged. Supply the simulated
+                # relative PSF only for the separate sharper-target measurement.
+                widths = (metadata["sensor_sigma"].square() -
+                          (metadata["target_sigma"] - 0.45).clamp_min(0).square()).clamp_min(0).sqrt()
+                packed = pack(raw[:, None])
+                calibrated = model(packed, None, colors, wb, matrix, lens_offsets=field, blur_sigma=widths)
+                sharp_scores["calibrated_width_rgb"] = widths[0].cpu().tolist()
+                sharp_scores["calibrated_sharp_metrics"] = measure(calibrated[0].cpu()[cut], sharp[0].cpu()[cut])
             sharp_scores["sharp_target_metrics"] = {
                 k: measure(a[cut], sharp[0].cpu()[cut]) for k, a in estimates.items()
             }
@@ -273,6 +282,12 @@ def ca_panel(model, binding, out, *, spectral=False, unified=False):
         report["sharp_procedural48"] = means(
             [r for r in fresh_rows if r["kind"] == "procedural"], "sharp_target_metrics"
         )
+    if "calibrated_sharp_metrics" in fresh_rows[0]:
+        for name, kind in (("fresh128", "photo"), ("procedural48", "procedural")):
+            report["calibrated_sharp_" + name] = {
+                k: float(np.mean([r["calibrated_sharp_metrics"][k] for r in fresh_rows if r["kind"]==kind]))
+                for k in fresh_rows[0]["calibrated_sharp_metrics"]
+            }
     (out / "optical.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
     if unified:
         write_triplet_provenance(out, report)
@@ -397,7 +412,11 @@ def main():
                     sources.append(package / "unified_packed_naf.py")
                 if args.unified and "native_optical_readout" in metadata:
                     sources.append(package / "native_optical.py")
-                if architecture in ("NativeSensorBackbone", "OpticalNAFNet"):
+                if architecture in ("DetailNAFNet", "DirectionalNAFNet"):
+                    sources.extend(package / n for n in ("native_detail.py", "read_likelihood.py"))
+                if architecture == "DirectionalNAFNet":
+                    sources.extend(package / n for n in ("directional_nafnet.py", "sensor_optics.py"))
+                if architecture in ("NativeSensorBackbone", "OpticalNAFNet", "DetailNAFNet", "DirectionalNAFNet"):
                     sources.extend(package / n for n in (
                         "unified_backbone.py", "backbones/restormer.py", "backbones/native_nafnet.py", "backbones/native_nafx.py",
                         "unified_radiometry.py", "unified_frame.py", "noiseless_optics.py",

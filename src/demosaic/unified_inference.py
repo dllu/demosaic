@@ -91,9 +91,13 @@ def load_unified(path, expected_sha256, device=None):
             from .native_detail import DetailNAFNet
             from .read_likelihood import ReadLikelihood
 
-            if family != "nafnet" or metadata.get("native_optical_readout") != "local-derivatives-v1":
+            from .directional_nafnet import DirectionalNAFNet
+
+            cls = {"local-derivatives-v1": DetailNAFNet,
+                   "directional-v2": DirectionalNAFNet}.get(metadata.get("native_optical_readout"))
+            if family != "nafnet" or cls is None:
                 raise ValueError("Expected the calibrated optical NAFNet")
-            model = DetailNAFNet(ReadLikelihood(**json.loads(metadata["native_detail_likelihood"])))
+            model = cls(ReadLikelihood(**json.loads(metadata["native_detail_likelihood"])))
         elif "native_optical_readout" in metadata:
             from .native_optical import OpticalNAFNet
 
@@ -261,6 +265,12 @@ def load_unified(path, expected_sha256, device=None):
         model.noise_anchor = NoiseAnchor()
     elif metadata.get("anchor") not in (None, "malvar"):
         raise ValueError("Unknown unified measurement anchor")
+    if "native_student" in metadata:
+        from .directional_nafnet import DirectionalNAFNet, shrink
+
+        if not isinstance(model, DirectionalNAFNet):
+            raise ValueError("Invalid compact NAFNet parent")
+        shrink(model, json.loads(metadata["native_student"]))
     model.load_state_dict(load_file(path))
     model.to(device=device, memory_format=torch.channels_last).eval()
     policy = {
@@ -297,7 +307,7 @@ def camera_prior(path, shape, policy="auto", *, camera=True):
 
 def observation_prior(path, raw, pattern, shot, read, policy, *, camera, device):
     """Select an exposure-wide lens field before the image is tiled."""
-    if policy != "refined":
+    if policy not in ("refined", "decentered"):
         return camera_prior(path, raw.shape, policy, camera=camera)
 
     from time import perf_counter
@@ -316,6 +326,17 @@ def observation_prior(path, raw, pattern, shot, read, policy, *, camera, device)
         for channel, count in zip(("red", "blue"), fit["counts"], strict=True)
     )
     selected = field if supported else embedded
+    comparison = {}
+    if policy == "decentered":
+        from .optical_calibration import capture_calibration
+
+        if not camera:
+            raise ValueError("Decentered calibration requires a camera RAW")
+        candidate, diagnostics = capture_calibration(path, raw, pattern, shot, read, selected or nominal)
+        comparison["decentered"] = diagnostics
+        if any(diagnostics["decentered_selected"]):
+            selected = candidate
+            comparison["prior"] = "cross-validated decentered CFA fit"
     return selected, {
         "prior": "full-frame CFA fit" if supported else evidence["prior"],
         "nominal_source": evidence.get("source", "identity"),
@@ -323,6 +344,7 @@ def observation_prior(path, raw, pattern, shot, read, policy, *, camera, device)
         "residual_fit": fit,
         "profile": vars(selected) if selected is not None else None,
         "calibration_seconds": perf_counter() - started,
+        **comparison,
     }
 
 

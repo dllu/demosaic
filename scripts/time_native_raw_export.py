@@ -21,9 +21,14 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--eager", action="store_true", help="Use the checkpoint's default PyTorch inference policy")
     parser.add_argument("--scene", choices=("cab", "platform"), default="cab")
+    parser.add_argument("--single-pass", action="store_true")
     a = parser.parse_args()
+    if a.single_pass and a.eager:
+        parser.error("Single pass requires the corresponding accelerated engine")
     binding = digest(a.checkpoint)
     directory = ROOT / "trt" / binding
+    if a.single_pass:
+        directory /= "single-pass"
     evidence = directory / "benchmark.json"
     registry = json.loads(REGISTRY.read_text())
     src = registry["sources"][registry["scenes"][a.scene]["input"]]
@@ -40,6 +45,9 @@ def main():
     precision_ok = True
     if not a.eager:
         validation = json.loads(evidence.read_text())
+        if validation.get("single_pass", False) != a.single_pass:
+            raise ValueError("Engine layout mismatch")
+        report["single_pass"] = a.single_pass
         if validation["checkpoint_sha256"] != binding or validation["size"] != 1024:
             raise ValueError("No matched whole-tile benchmark")
         report["benchmark_sha256"] = digest(evidence)
@@ -71,7 +79,7 @@ def main():
                     raise ValueError("The CLI restored the wrong model")
                 if mode == "unified" and not a.eager:
                     use = meta["unified_neural_engine"]
-                    if use["sha256"] != digest(evidence) or use["tiles"] != meta["tiles"] * 16:
+                    if use["sha256"] != digest(evidence) or use["tiles"] != meta["tiles"] * (1 if a.single_pass else 16):
                         raise ValueError("Some of the full-frame native patches bypassed TensorRT")
                 with tifffile.TiffFile(image) as tiff:
                     shape = tiff.pages[0].shape

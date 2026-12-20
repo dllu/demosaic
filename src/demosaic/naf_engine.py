@@ -57,7 +57,8 @@ def load_native_patch_engines(directory, model, state, policy, trt):
     record = (directory / "benchmark.json").read_bytes()
     report = json.loads(record)
     device = torch.device("cuda", torch.cuda.current_device())
-    shapes = [(h, w) for h in (320, 384) for w in (320, 384)]
+    single = report.get("single_pass") is True
+    shapes = [(1024, 1024)] if single else [(h, w) for h in (320, 384) for w in (320, 384)]
     if not (
         report["size"] == 1024
         and report["checkpoint_sha256"] == state["loaded_sha256"]
@@ -95,7 +96,14 @@ def load_native_patch_engines(directory, model, state, policy, trt):
         )
     model.neural_engine = NativePatchEngines(plans, device)
     model.trt_stream = torch.cuda.Stream(device=device)
-    policy.update(tile=1024, overlap=64, batch_size=1)
+    if single:
+        # One local-attention pass per sensor tile. Bind this only to an explicit
+        # one-pass engine, never to the standard bounded-context policy.
+        model.sensor_residual = model.patch_residual
+        model.native_tile_alignment = 128
+        policy.update(tile=1024, overlap=128, batch_size=1, feather_overlap=True)
+    else:
+        policy.update(tile=1024, overlap=64, batch_size=1)
     return hashlib.sha256(record).hexdigest()
 
 
