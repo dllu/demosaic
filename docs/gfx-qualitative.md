@@ -1,5 +1,7 @@
 # GFX100S qualitative comparisons
 
+The completed Stage 1B and Stage 2 EMAs retain the platform diamonds with rough edges. Small building braces and leaf tips merge, and the sky looks mostly smooth. These GFX100S comparisons leave the separate Q2, Sony and GFX50R gallery unchanged. [Stage 1B board](results/native-nafnet-warm-corpus-v2-240000/platform.png) · [Review](results/native-nafnet-warm-corpus-v2-240000/report.md) · [Stage 2 board](results/native-nafnet-corpus-v2-optics-024000/platform.png) · [Review](results/native-nafnet-corpus-v2-optics-024000/report.md)
+
 The Stage 1B +20k and 80k CPU FP32 replays both preserve the large platform diamonds with rough openings. Building braces and leaf tips still merge. Overcast-sky high-pass RMS measures 7.54 and 7.46 DN16 respectively. [Both checkpoints and the independent ISO 100 reference](results/native-nafnet-warm-corpus-v2-020000/platform-cpu/platform.png) · [Interim review](results/native-nafnet-warm-corpus-v2-020000/review.md)
 
 At 80k, warm NAFNet retains the large platform fence diamonds. Their openings look rougher than Quality, and colored specks remain in the overcast sky. Sky high-pass RMS is 7.49 DN16 versus 0.33 for Quality. [DSCF3879/3880 board](results/native-nafnet-warm-080000/platform.png) · [80k review](results/native-nafnet-warm-080000/report.md)

@@ -1,0 +1,77 @@
+# NAFNet detail, optics and speed experiments
+
+The [Stage 2 EMA](results/native-nafnet-corpus-v2-optics-024000/report.md) is the parent. The [Stage 1B review](results/native-nafnet-warm-corpus-v2-240000/report.md) separates training on the new corpus from fitting the optical head. The original modes and saved checkpoints remain available.
+
+## Goals and controls
+
+| Measurement | Current Stage 2 result | Experiment target |
+| --- | --- | --- |
+| Five ordinary noise conditions, 427 photographs | +0.079 dB vs Quality | +0.20 dB |
+| Known / unseen measured CFA | −0.552 / −0.147 dB vs Quality | Close both gaps, also check high ISO and shadow variance |
+| DSCF3689 calibrated star width, RGB midpoint spread | 2.84 px, 0.083 px | At most 3 px, maintain alignment |
+| Bright overshoot on the star row and four neighboring rows | 2.19% central, 5.77% worst | Below 1% |
+| DSCF3842 cab contrast relative to DSCF3835 | 17.9–31.4% | At least 40% in each direction, region and noise profile |
+| Dark specks across the two original cab regions | 1 nominal, 4 station fit | Zero in both profiles |
+| Distant false wire change at a crossing | 2.75 DN16 RMS vs Quality 1.34 | Match Quality while retaining the intact crossing |
+| Native 102 MP RGB16 export including I/O | 66–67 s with bounded TensorRT | 25–30 s on GB10 |
+
+These are design targets. A steeper edge alone can come from ringing, and wire contrast can increase when a model extends a strand across a gap. Check both signs of the response, both cab directions, color, flat fields, isolated lamps, tile shifts and the matched-parent boards. The real JPEGs and ISO 100 images provide visual comparisons only. All protected captures and siblings stay outside training.
+
+## Local run
+
+| Stage | Updates | Effective batch | Main change |
+| --- | ---: | ---: | --- |
+| Detail | 72,000 | 32 | Fit the trunk with the Stage 2 optical head frozen. Marginalize extreme sub-black detector readings before the green skip and learned path, preserving the original clipping decision. |
+| Directional | 24,000 | 16 | Freeze the trunk. Fit both local heads on identical soft/sharp detector codes. Add directional differences and green-supported, clipping-aware color guidance. |
+| Student | 84,000 | 24 | Keep half of the residual blocks at every scale based on relative activation changes over 16 training microbatches. Distill from the frozen directional EMA on identical measurements with direct target supervision. |
+
+The [schedule](../configs/nafnet-detail.json) uses fresh AdamW and EMA for each stage. The frozen photo split contains 117,213 photographs. The camera-linear slot uses all 277 approved binned caches from the reviewed RAW release. The prior 106-image index is verified as a parent dependency. Paired data, PixelShift and exact flats keep their own slots. On photo steps, 22% probability selects four independent exposures of a shared latent image at elevated noise, 18% selects strand interventions, and 60% selects ordinary photos. Mean error and flat-area noise variance receive separate penalties. Strand pairs change a gap, location or color while sharing photons and read noise outside the finite change. The loss measures signed response and penalizes changes outside a two-pixel guard.
+
+Optical training mixes Gaussian, circular-pupil and field-dependent blur, with perturbed radial and decentered color offsets. The detector loss projects prediction error at the true color sites using a native Gaussian approximation. It cancels static simulator discrepancies and masks saturated observations. The optical head also penalizes excess excursion beyond the local target range. The student takes an optical batch every fourth update. Its teacher adds no deployment work.
+
+For supported camera RAWs, `--mode unified --ca-prior decentered` tests two-dimensional shifts against the standard radial estimate. Each color needs 24 or more observations and a reduction greater than 10% in median spatial validation error. The embedded or blind fallback remains available. The fixed comparisons retain `auto` for comparability.
+
+## Operation
+
+The user service `demosaic-dec26` runs sequentially under the shared GPU lock. It has a December 25, 2026, 23:30 Pacific cutoff and two minutes for a final save. The supervisor can retry twice after an error. Its transient unit survives logout on this host. After a reboot the same command below resumes the frozen stages inside the original window.
+
+```bash
+scripts/arm_nafnet_detail.sh
+systemctl --user status demosaic-dec26
+cat .cache/unified-v11/dec26/status.json
+tail -1 .cache/unified-v11/nafnet-detail/updates.jsonl
+```
+
+The trainer snapshots are pinned at `c32edf36` for detail and `63a32636` for directional and student. Each lives under `.cache/unified-v11/dec26/`. The shared cache points to the external run directories. Optimizer saves occur every 500 updates and include raw and EMA state. If rebuilding on another host, use the same stage revisions and data hashes. The engine exporter also requires ONNX. On this machine the export-only packages are isolated under the job cache.
+
+The queue checks a 16-photo development panel at 100 updates, the first scheduled EMA and halfway. Full evaluations cover the fixed 427 photos, known and unseen cameras, repeat noise, PixelShift, optical response, interrupted wires, flats, both GFX fences, the plaque, IFC and the other native cases. The supervisor records separate numerical and pending visual-review states. The [history](performance-history.md) currently ends at Stage 2. Review of the new endpoints, registry entries and any release change remain pending.
+
+## First 100 updates
+
+The first [detail EMA](results/native-nafnet-detail-000100/nafnet-detail-000100.json) is an intermediate check on the input correction. It used 3,200 exposures in 300.23 active seconds including compilation. The update-100 snapshot has SHA256 `68104669320cf5890c58b60e8be6c51290dd5b010ce40dfd6f294a70e3031411`. [Training recipe and calibration](results/native-nafnet-detail-000100/recipe.json).
+
+| DSCF3842 profile at +4 EV | Stage 2 left | Detail left | Stage 2 right | Detail right |
+| --- | ---: | ---: | ---: | ---: |
+| Nominal ISO 6400 | 17.9 / 21.6 | 17.8 / 22.1 | 31.1 / 31.4 | 31.5 / 33.5 |
+| Station fit | 19.4 / 22.9 | 20.1 / 23.2 | 29.0 / 30.9 | 29.7 / 33.4 |
+
+[Coherent contrast](results/native-nafnet-detail-000100/cab-contrast.json) is in percent relative to the independent DSCF3835 ISO 100 exposure, two directions per cell. The left region still loses crossings. On the unmodified sensor data the [speck detector](results/native-nafnet-detail-000100/shadow-specks/vs-80k.json) finds zero across both regions and profiles, compared with 1 / 4 for Stage 2 and 25 / 25 at 80k. The third column below uses the original codes. The fourth is a separate edited-input diagnostic. Faint colored points remain. [Input hashes, conditioning and registered native ROIs](results/native-nafnet-detail-000100/cab-receipt.json).
+
+![Noisy cab, Quality, update 100, input control and independent ISO 100 reference](results/native-nafnet-detail-000100/shadow-specks/cab-specks.png)
+
+The ordinary mean on the [16-photo preview](results/native-nafnet-detail-000100/preview.json) is 37.6673 dB against [37.6672 dB for Stage 1B](results/native-nafnet-detail-000100/stage1b-preview.json) on the same observations. This small movement is inconclusive. The pilot changes both input treatment and weights. The [earlier matched intervention](results/nafnet-speck-paths/report.md) isolates the input effect. No pilot result has been entered in the full427 chart.
+
+## Inference speed
+
+On the original Stage 2 weights the [384-pixel single-pass experiment](results/native-nafnet-corpus-v2-optics-024000/report.md#gb10-speed-and-spatial-support) cut mean 102 MP cab export time from 66.5 to 38.3 s. This is a separate TensorRT layout. It limits influence from distant light sources in the tested geometry. Full photo and fixed-crop validation of accelerated layouts remains open.
+
+```bash
+source scripts/env.sh
+work=.cache/unified-v11/dec26
+export PYTHONPATH=src:scripts:$work/onnx-deps:$work/onnx-libs
+ck=.cache/unified-v11/nafnet-corpus-v2-optics/nafnet-corpus-v2-optics-024000.safetensors
+.venv/bin/python scripts/benchmark_native_engine.py nafnet "$work/local-replay.json" --checkpoint "$ck" --size 384 --single-pass --export-missing
+.venv/bin/python scripts/time_native_raw_export.py "$ck" "$work/local-timing-replay.json" --scene cab --local-pass
+```
+
+The timing script checks engine dispatch, checkpoint binding, RGB16 dimensions and repeated output hashes. For a custom RAW, pass `--unified-engine-dir .cache/unified-v11/trt/<checkpoint-sha256>/local-pass` to unified inference with the matching checkpoint. Run GPU measurements separately from training.

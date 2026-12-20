@@ -1,6 +1,6 @@
 # NAFNet continuation on corpus-v2
 
-Stage 1B started on the local GB10 on December 10 after verifying the 80k EMA, final corpus release, attribution, manifest, holdout list and sample replays. At +20k the ordinary-noise development mean rose from 37.036 to 37.150 dB. Plaque-star widths held steady and the cab lost some contrast in both wire directions. The latest completed 427-photo evaluation is the 80k parent at 36.744 dB against 37.247 dB for Quality. [Stage 1B +20k interim review](results/native-nafnet-warm-corpus-v2-020000/review.md) · [80k review and full-frame timings](results/native-nafnet-warm-080000/report.md) · [Quality evaluation](full-corpus-long100k.md) · [Corpus release](corpus-v2.md)
+Both stages finished on the local GB10 on December 19. [Stage 1B](results/native-nafnet-warm-corpus-v2-240000/report.md) overtook Quality on ordinary photos, reaching 37.524 versus 37.445 dB. [Stage 2](results/native-nafnet-corpus-v2-optics-024000/report.md) preserves the blind scores and sharpens the calibrated plaque at the cost of ringing. Both endpoints have all three numerical panels and a native review. [Follow-up training and speed tests](nafnet-detail.md)
 
 | Stage | Data, updates and optimizer |
 | --- | --- |
@@ -9,7 +9,9 @@ Stage 1B started on the local GB10 on December 10 after verifying the 80k EMA, f
 
 Stage 1B uses the frozen release's weighted photo sampler. The parent's domain mix supplies 75% photo, 15% paired camera, 5% camera-native, 3% PixelShift and 2% exact flat or sloping synthetic exposures. A pooled residual loss on the exact flat targets addresses low-frequency sky artifacts. The measured camera banks retain their original signed detector observations. The optical readout uses local image differences, calibrated blur widths and lens offsets. Its zero-prior path preserves the blind result. [Training configuration](../configs/nafnet-continuation.json)
 
-## Ordinary-photo PSNR forecast at 320k total updates
+## Earlier forecast and measured outcome
+
+The final 0.079 dB lead is measured on 427 photos. The forecasts below used earlier weights.
 
 The 80k EMA averages 36.923 dB against Quality’s 37.445 dB on the five ordinary-noise conditions across 427 photos. The additional 240k updates give the model two doublings to close 0.522 dB, or 0.261 dB per doubling. Fitting PSNR against log₂(total updates) at 2k, 10k and 80k and projecting from the measured 80k score gives 37.618 dB, a 0.173 dB lead. The 427-photo panel has no point between 10k and 80k. [Trend and checkpoint hashes](results/native-nafnet-warm-080000/stage1b-trend.json) · [Forecast chart](results/native-nafnet-warm-080000/stage1b-trend.png)
 
@@ -31,7 +33,9 @@ The queue therefore enables a negative read-noise tail on synthetic dark, noisy 
 
 At 1B 20k, 120k and 240k, and at the optical endpoint, the queue repeats the original-versus-edited diagnostic and records the original counts beside the 80k counts. Native review also checks for lost crossings, chroma errors and splotches. The cab can show whether the symptoms improve during continuation. Isolating the augmentation's contribution would require a matched training control.
 
-## Operation and evaluation
+The measured nominal and station-profile speck counts fell from 25 / 25 at 80k to 17 / 23 at +20k, [2 / 9 at +120k](results/native-nafnet-warm-corpus-v2-120000/shadow-specks/vs-80k.json), 1 / 6 at +240k and 1 / 4 after the optical stage. In the [120k board](results/native-nafnet-warm-corpus-v2-120000/shadow-specks/cab-specks.png), the isolated black points are less obvious than at [20k](results/native-nafnet-warm-corpus-v2-020000/shadow-specks/cab-specks.png) and [80k before continuation](results/native-nafnet-warm-080000/shadow-specks/cab-specks.png). Both station-fit regions still have colored points. The right diagonal remains easier to follow than the left, and the openings are much less distinct than in the independent ISO 100 capture.
+
+## Original operation and evaluation
 
 The two user services are enabled for logout and reboot recovery. The trainer shares the existing native GPU lock. The parent scheduler releases its queue lock after its own reviews. Each new stage has a separate external run directory, a replaceable optimizer save every 500 steps and persistent EMA snapshots. The first 250 updates at each 1B size provide measured throughput, with 200 timed updates after warmup of the execution kernels. The review thread uses those measurements to update the estimate against the owner's 18-day absence.
 
