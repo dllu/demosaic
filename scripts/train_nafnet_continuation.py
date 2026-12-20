@@ -37,7 +37,7 @@ from demosaic.unified_backbone import NativeSensorBackbone
 from demosaic.unified_gat import signed_gat
 
 
-def loss(model, b, optics):
+def predict(model, b, optics):
     model.set_noise(b["shot"], b["read"])
     kwargs = (
         {"lens_offsets": b["field"], "prior_present": b["available"], "blur_sigma": b["sigma"]}
@@ -55,7 +55,14 @@ def loss(model, b, optics):
             saturation_cutoff=b["saturation_cutoff"],
             **kwargs,
         )
+    return z
+
+
+def loss(model, b, optics, *, extra=None):
+    z = predict(model, b, optics)
     value = objective(z, b)
+    if extra is not None:
+        value = value + extra(z, b)
     if optics:
         value = value + 0.03 * calibrated_psf_response(z, b) + 0.015 * optical_profile_risk(z, b)
     elif b["domain"] == "flat":
@@ -116,15 +123,6 @@ def train(stage, until):
         model.load_state_dict(weights, strict=True)
     del weights
     calibration = {k: meta[k] for k in ("sensor_radiometry", "electron_anchors")}
-    model.set_radiometry(json.loads(calibration["sensor_radiometry"]))
-    model.set_electron_anchors(json.loads(calibration["electron_anchors"]))
-    model = model.to(device="cuda", memory_format=torch.channels_last).train()
-    ema = copy.deepcopy(model).requires_grad_(False).eval()
-    params = [p for p in model.parameters() if p.requires_grad]
-    avg = [p for p, q in zip(ema.parameters(), model.parameters(), strict=True) if q.requires_grad]
-    opt = torch.optim.AdamW(
-        params, lr=plan["lr_peak"], betas=(0.9, 0.99), weight_decay=1e-4, fused=True
-    )
     # Import the lazy optical simulator before recording its source archive.
     if optics:
         import diffraction_training  # noqa: F401
@@ -154,6 +152,34 @@ def train(stage, until):
         "training_source_manifest": impl["manifest"],
         "source_commit": Path("REVISION").read_text().strip(),
     }
+    if optics:
+        meta["native_optical_readout"] = "local-derivatives-v1"
+
+    def make_batch(step, offset, micro, size, batch):
+        if optics:
+            return src.optics(step, offset, micro, size, batch)
+        return src.batch(step + parent_step, offset, micro, size, batch)
+
+    optimize(model, recipe, meta, impl, until, make_batch, lambda m, b: loss(m, b, optics))
+
+
+def optimize(model, recipe, meta, impl, until, make_batch, compute_loss):
+    """Share the continuation optimizer, atomic recovery and EMA export protocol."""
+    plan = recipe
+    total = plan["steps"]
+    out = ROOT / plan["run_name"]
+    out.mkdir(exist_ok=True, parents=True)
+    calibration = recipe["calibration"]
+    parent_sha = recipe["parent_ema_sha256"]
+    model.set_radiometry(json.loads(calibration["sensor_radiometry"]))
+    model.set_electron_anchors(json.loads(calibration["electron_anchors"]))
+    model = model.to(device="cuda", memory_format=torch.channels_last).train()
+    ema = copy.deepcopy(model).requires_grad_(False).eval()
+    params = [p for p in model.parameters() if p.requires_grad]
+    avg = [p for p, q in zip(ema.parameters(), model.parameters(), strict=True) if q.requires_grad]
+    opt = torch.optim.AdamW(
+        params, lr=plan["lr_peak"], betas=(0.9, 0.99), weight_decay=1e-4, fused=True
+    )
     recipe_path = out / "recipe.json"
     if recipe_path.exists() and read(recipe_path) != recipe:
         raise ValueError("Existing continuation recipe or training source differs")
@@ -227,8 +253,6 @@ def train(stage, until):
                 "recipe": recipe_sha,
                 "parent_ema_sha256": parent_sha,
             }
-            if optics:
-                metadata["native_optical_readout"] = "local-derivatives-v1"
             weights = {k: v.detach().cpu().contiguous() for k, v in ema.state_dict().items()}
             atomic(path, lambda p: save_file(weights, p, metadata=metadata))
             publish(
@@ -264,12 +288,8 @@ def train(stage, until):
             opt.zero_grad(set_to_none=True)
             losses = []
             for offset in range(0, batch, micro):
-                b = (
-                    src.optics(step, offset, micro, size, batch)
-                    if optics
-                    else src.batch(step + parent_step, offset, micro, size, batch)
-                )
-                value = loss(model, b, optics)
+                b = make_batch(step, offset, micro, size, batch)
+                value = compute_loss(model, b)
                 (value * (micro / batch)).backward()
                 losses.append(value.detach())
             norm = torch.nn.utils.clip_grad_norm_(params, 10, error_if_nonfinite=True)

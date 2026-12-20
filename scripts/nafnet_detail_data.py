@@ -1,0 +1,218 @@
+"""Source-bound camera-linear crops and paired supervision for the detail continuation."""
+
+import json
+from pathlib import Path
+
+import numpy as np
+import torch
+from backbone_training_data import DOMAINS, VerifiedPhotos, source_order
+from benchmark_sensor_backbones import ROOT, digest
+from coupled_sensor_training import coupled_observation
+from naf_sensor_training import native_labels
+from nafnet_continuation_data import ContinuationBatches, read
+from torch.nn import functional as F
+from unified_frame_training import calibrate_adc
+from unified_training_data import PROFILES, native
+
+from demosaic.cfa import mosaic
+from demosaic.unified_gat import signed_gat
+
+
+class CameraBank:
+    def __init__(self, root, expected):
+        if digest(root / "receipt.json") != expected:
+            raise ValueError("Camera-linear release differs from the reviewed split")
+        receipt = read(root / "receipt.json")
+        self.rows = []
+        for name, sha in sorted(receipt["files"].items()):
+            if digest(root / name) != sha:
+                raise ValueError("Camera-linear training roster changed")
+            with (root / name).open() as stream:
+                self.rows.extend(map(json.loads, stream))
+        if (
+            len(self.rows) != receipt["sources"]
+            or len({r["id"] for r in self.rows}) != len(self.rows)
+            or any(r["split"] != "train" for r in self.rows)
+        ):
+            raise ValueError("Unexpected camera-linear membership")
+        self.verified = VerifiedPhotos(ROOT / "verified-photos.sqlite3")
+
+    def batch(self, first, n, rng):
+        result = {"camera_rgb": [], "wb": [], "matrix": []}
+        for pos in range(first, first + n):
+            epoch, i = divmod(pos, len(self.rows))
+            row = self.rows[source_order(epoch, len(self.rows))[i]]
+            path = Path(row["cache"])
+            self.verified.check(path, row["cache_sha256"])
+            image = np.load(path, mmap_mode="r", allow_pickle=False)
+            if list(image.shape) != row["shape"] or image.dtype != np.float32:
+                raise ValueError("Expected the binned linear camera cache")
+            y, x = (int(rng.integers(s - 255)) for s in image.shape[:2])
+            patch = np.rot90(image[y : y + 256, x : x + 256], int(rng.integers(4)))
+            if rng.integers(2):
+                patch = patch[::-1]
+            result["camera_rgb"].append(patch.transpose(2, 0, 1))
+            result["wb"].append(row["camera"]["white_balance"])
+            result["matrix"].append(row["camera"]["camera_to_srgb"])
+        return {
+            k: torch.as_tensor(np.stack(v), device="cuda", dtype=torch.float32)
+            for k, v in result.items()
+        }
+
+
+def strand_pair(rgb, g):
+    """Render a finite change to one family of crossing strands at 2x, then integrate."""
+    n, _, h, w = rgb.shape
+
+    def draw(c=1):
+        return torch.rand(n, c, 1, 1, device=rgb.device, generator=g)
+
+    y, x = torch.meshgrid(
+        *[(torch.arange(2 * s, device=rgb.device) + 0.5 - s) * 0.5 for s in (h, w)], indexing="ij"
+    )
+    angle = draw() * torch.pi
+
+    def coords(a):
+        return x * a.cos() + y * a.sin(), y * a.cos() - x * a.sin()
+
+    def strand(normal, period, width):
+        d = (normal / period + 0.5).remainder(1).sub(0.5).abs() * period
+        return (0.5 + 2 * (width * 0.5 - d)).clamp(0, 1)
+
+    u, v = coords(angle)
+    _, cross = coords(angle + 0.55 + draw() * 2)
+    width = 0.45 + 2.1 * draw()
+    period = 4.5 + 18 * draw()
+    phase = v + draw() * period
+    fixed = strand(cross + draw() * period, period * (0.8 + 0.6 * draw()), width) * (draw() > 0.15)
+    wire = strand(phase, period, width)
+    # Some pairs remove a segment, others move it or change just its color.
+    gate = ((u - (draw() - 0.5) * w * 0.6).abs() < 4 + draw() * w * 0.24) & (
+        phase.abs() < period * (0.5 + 3 * draw())
+    )
+    mode = draw()
+    changed = torch.where(
+        gate,
+        torch.where(
+            mode < 0.45,
+            0.0,
+            torch.where(mode < 0.78, strand(phase + width * (0.6 + draw()), period, width), wire),
+        ),
+        wire,
+    )
+    level = rgb.mean((-2, -1), keepdim=True).clamp_min(0.0005)
+    tint = level * torch.exp2(3 * draw() - 1.8 + 1.6 * (draw(3) - 0.5))
+    other = tint * torch.exp2(2 * draw(3) - 1)
+
+    def render(mask, color):
+        # Finite support, including the attenuated edge on a neighboring pixel.
+        a = F.avg_pool2d(mask, 2)
+        value = F.avg_pool2d(mask * color, 2)
+        composite = rgb * (1 - a) + value
+        return torch.lerp(
+            composite, F.avg_pool2d(F.pad(composite, (1, 1, 1, 1), mode="replicate"), 3, 1), 0.4
+        )
+
+    back = F.avg_pool2d(fixed, 2)
+    rgb = torch.lerp(rgb, level * torch.exp2(2 * draw(3) - 1), back)
+    return torch.cat(
+        (render(wire, tint), render(changed, torch.where(gate & (mode >= 0.78), other, tint)))
+    )
+
+
+def acquire(rgb, colors, wb, matrix, profile, g, tails, *, repeat):
+    shot, read = profile
+    k = 4 if repeat else 2
+
+    def shared(x):
+        return torch.cat([x] * k)
+
+    target = shared(rgb) if repeat else strand_pair(rgb, g)
+    colors = shared(colors)
+    mean = mosaic(target, colors).clamp_min(0)
+    a, v = (rgb.new_full((len(target),), s) for s in (shot, read))
+    if repeat:
+        raw = (
+            torch.poisson(mean / shot, generator=g) * shot
+            + torch.randn(mean.shape, device=rgb.device, generator=g) * read**0.5
+        )
+    else:
+        raw = coupled_observation(mean, a, v, g, states=2)
+    b = native_labels(
+        raw.clamp_min(-0.025), colors, target, shared(wb), shared(matrix), a, v, "photo"
+    )
+    if not repeat:
+        b.update(detector_expectation=mean, optical_pair=True)
+    if tails is not None:
+        tails.apply(b, g, negative_only=True)
+    if repeat:
+        if len(rgb) != 1:
+            raise ValueError("One scene per group of four independent reads")
+        calibrate_adc(b, g, repeats_per_scene=4)
+    else:
+        calibrate_adc(b, g, states=2)
+        del b["optical_pair"]
+    b["domain"] = "repeat" if repeat else "strand"
+    return b
+
+
+class DetailBatches(ContinuationBatches):
+    def __init__(self, photos, sources, tails, config):
+        super().__init__(photos, sources, tails)
+        sha = config["raw_receipt_sha256"]
+        self.native = CameraBank(Path(config["raw_release"]), sha)
+        self.sources["camera_linear"] = sha
+
+    def detail(self, step, offset, n, size, effective):
+        absolute = step + 320000
+        seed = self.sampler.seed + 8192 * absolute
+        choice = np.random.default_rng(seed).random()
+        if DOMAINS[(absolute - 1) % len(DOMAINS)] != "photo" or choice >= 0.40:
+            return self.batch(absolute, offset, n, size, effective)
+        if n != 4:
+            raise ValueError("Detail training requires microbatches of four")
+        repeat = choice < 0.22
+        rng = np.random.default_rng(seed + offset + 1)
+        g = torch.Generator(device="cuda").manual_seed(seed + offset)
+        img = self.photos(absolute * effective + offset, 1 if repeat else 2, size, None)
+        profile = PROFILES[int(rng.integers(4 if repeat else 0, len(PROFILES)))]
+        _, colors, wb, rgb, matrix = native(
+            img,
+            size,
+            g,
+            *profile,
+            return_matrix=True,
+            natural_exposure=True,
+            sensor_radiance=True,
+            exposure_range=(-4.0, 0.5) if repeat else (-3.2, 2.0),
+            natural_fraction=0.25 if repeat else 0.5,
+            quantize=False,
+        )
+        return acquire(rgb, colors, wb, matrix, profile, g, self.tails, repeat=repeat)
+
+
+def detail_risk(z, b):
+    """Separate noise variance from mean error, or regress the signed paired response."""
+    target = signed_gat(b["target"], b["shot"], b["read"])[..., 8:-8, 8:-8]
+    z = z[..., 8:-8, 8:-8]
+    scale = 0.006 + 0.5 * b["shot"][:, None, None, None].sqrt()
+    if b["domain"] == "repeat":
+        err = (z - target) / scale
+        contrast = target[:1] - F.avg_pool2d(target[:1], 5, 1, 2, count_include_pad=False)
+        smooth = 1 / (1 + (contrast / (0.25 * scale[:1])).square())
+        variance = err.var(0, unbiased=True)
+        return torch.log1p(err.mean(0).square().mean()) + torch.log1p((variance * smooth).mean())
+    a, c = target.chunk(2)
+    actual = a - c
+    a, c = z.chunk(2)
+    response = a - c
+    changed = (actual.abs().amax(1, keepdim=True) > 1e-7).float()
+    area = changed.sum((-2, -1), keepdim=True).clamp_min(1)
+    power = actual.square().sum((-2, -1), keepdim=True) / area
+    floor = (0.12 * scale[: len(a)]).square()
+    error = ((response - actual).square() * changed).sum((-2, -1), keepdim=True) / area
+    outside = 1 - F.max_pool2d(changed, 5, 1, 2)
+    leak = (response.square() * outside).sum((-2, -1), keepdim=True) / area
+    return (
+        torch.log1p(error / (power + floor)) + 0.35 * torch.log1p(leak / (0.02 * power + floor))
+    ).mean()
