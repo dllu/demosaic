@@ -1,5 +1,15 @@
 # Clipped ornament lights on the GFX100S
 
+## Unified Stage 2
+
+Reviewed December 20, 2026. On DSCF3929 at sensor (6032, 6045), the clipped light appears less cyan in Stage 2. Its sRGB8 value is (219, 255, 255), compared with (135, 201, 255) for V7 and (255, 255, 255) for Quality. The genuinely blue light at (5948, 6082) stays blue. None of the three has an all-black pixel in the registered 278×310 rectangle.
+
+![Noisy input, Quality, bundled Unified V7, Unified Stage 2 and same-exposure camera JPEG](../unified-stage2/ornament-lights.png)
+
+The two 144×112 native crops start at (5870, 5874) and (5960, 5984), ISO 640, 0 EV. The two Unified CPU FP32 exports use the original shot and read settings and full-frame grid. The Quality panel comes from the verified original export. The registered JPEG is a visual reference. [Checkpoints, conditioning, coordinates and samples](../unified-stage2/ornament-lights.json) · [Other scenes](../unified-stage2/README.md)
+
+## Fast and Quality in 0.2.2
+
 Fast and Quality both gave some Christmas lights a blue or violet center on DSCF3929. The black holes in the editor screenshot did not reproduce in the project's Fast or Quality sRGB preview. We registered the screenshot to the full sensor export and checked every pixel in its enclosing 278×310 rectangle at (5845, 5844). Before the correction, the darkest pixel's brightest sRGB channel was about 30/255 in both modes. The linear TIFFs also contained zero all-black pixels in that rectangle. Applying the editor's +1.62 EV exposure gain alone to the project output produced zero black pixels.
 
 At sensor (6032, 6045), a complete 2×2 Bayer neighborhood reached sensor white. Fast still estimated camera-linear RGB of (0.51, 1.00, 1.98), which the as-shot white balance and camera matrix rendered blue. Quality estimated (0.58, 1.02, 1.61). The false color was already present in the reconstruction before TIFF quantization. [RAW, checkpoint and full-frame output hashes, registration and pixel measurements](ornaments.json)
@@ -19,7 +29,7 @@ The attention model reduces the effect of distant lights on dark pixels in contr
 
 ## What changed
 
-Source version 0.2.2 applies the correction to blended camera-linear RGB in both public modes. A sliding 2×2 Bayer window covers red, blue and both greens at every origin. Its darkest sample controls the weight, rising from zero at 0.96 sensor white to full strength at 1. Four surrounding 2×2 windows, eight pixels away along the sensor axes, check for an isolated light. The weight tapers when any surround sample exceeds 0.5 and reaches zero at 1. Each window affects only its own four pixels. An isolated hot pixel or a light with a color channel below 0.96 supplies insufficient evidence. The outer eight sensor pixels lack a full surrounding neighborhood.
+Source version 0.2.2 applies the correction to blended camera-linear RGB in Fast and Quality. A sliding 2×2 Bayer window covers red, blue and both greens at every origin. Its darkest sample controls the weight, rising from zero at 0.96 sensor white to full strength at 1. Four surrounding 2×2 windows, eight pixels away along the sensor axes, check for an isolated light. The weight tapers when any surround sample exceeds 0.5 and reaches zero at 1. Each window affects only its own four pixels. An isolated hot pixel or a light with a color channel below 0.96 supplies insufficient evidence. The outer eight sensor pixels lack a full surrounding neighborhood.
 
 Within a fully supported core, the estimate moves toward the calibrated white point just far enough for each camera channel to reach sensor white and each display channel to reach reference white. The linear export retains highlight headroom. Bulbs with usable color measurements keep their colored edges. A genuinely colored light that clips every Bayer phase can also acquire a white center. Some partially clipped bulbs still show stronger violet fringes than the JPEG. [Implementation](../../../src/demosaic/highlights.py)
 

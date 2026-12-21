@@ -1,5 +1,7 @@
 # Direct CA from the Bayer mosaic
 
+[Compare Direct CA with both Unified checkpoints](../unified-stage2/README.md#union-pacific) on the registered plaque. This report documents the original Direct CA model.
+
 ![Native plaque with geometric Quality, the previous material fit, the standalone model and the camera JPEG](plaque.png)
 
 ## The plaque at native resolution

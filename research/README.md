@@ -1,6 +1,6 @@
 # Research checkout
 
-The [inference guide](../docs/usage.md) covers the two released modes. Their model parameters, engine settings and training records are linked from the [model guide](../docs/current-model.md).
+The [inference guide](../docs/usage.md) covers all five CLI modes, including how to select the separate Stage 2 NAFNet weights. Their model parameters, engine settings and training records are linked from the [model guide](../docs/current-model.md).
 
 The source checkout also supports data preparation, training and evaluation. For a full checkout, run `git sparse-checkout disable` if sparse checkout was enabled.
 

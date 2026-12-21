@@ -1,6 +1,6 @@
 # NAFNet detail, optics and speed experiments
 
-The [Stage 2 EMA](results/native-nafnet-corpus-v2-optics-024000/report.md) is the parent. The [Stage 1B review](results/native-nafnet-warm-corpus-v2-240000/report.md) separates training on the new corpus from fitting the optical head. The original modes and saved checkpoints remain available.
+The [Stage 2 EMA](results/native-nafnet-corpus-v2-optics-024000/report.md) is the parent. The [Stage 1B review](results/native-nafnet-warm-corpus-v2-240000/report.md) separates training on the new corpus from fitting the optical head. The [six-model gallery](comparisons/unified-stage2/README.md) compares Stage 2 with the five packaged inference modes. The 100-update preview below is a separate diagnostic.
 
 ## Goals and controls
 

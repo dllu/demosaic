@@ -1,5 +1,7 @@
 # Guangzhou IFC and the fixed detail comparisons
 
+This is the Fast and Quality comparison between 0.2.0 and 0.2.1. For the same scenes with both Unified checkpoints and both CA models see the [six-model gallery](../unified-stage2/README.md).
+
 On the 102 MP Guangzhou IFC exposure, Demosaic 0.2.1 substantially reduces the tile-dependent shadows and swirling texture from 0.2.0. **Quality at denoising ISO 700** gives the clearest view of the faint helipad rim on this photograph. Fast exports the frame in 9.29 seconds and still loses some of the rim and braces. This change uses the two published checkpoints without retraining.
 
 ## Night sky at +4 EV

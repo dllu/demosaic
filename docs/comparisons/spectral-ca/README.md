@@ -1,5 +1,7 @@
 # Recovering Ochanomizu’s fine cab mesh from the ISO 6400 RAW
 
+[Compare Spectral CA with Unified V7 and Stage 2](../unified-stage2/README.md#ochanomizu) under both cab noise profiles. This report documents the measured Spectral CA release.
+
 At nominal ISO 6400, **Spectral CA recovers 71% and 66% of the independent ISO 100 wire contrast in the left crop and 93% and 90% in the right crop**. Quality recovers 6–19% on the same four measurements. The released model preserves the smooth overcast sky. Some wire openings remain too round, particularly on the right. Quality remains the general photographic recommendation.
 
 ![Native 160×160 left and right crops from Quality, standalone Direct CA, Spectral CA and the independent ISO 100 reference](../../results/spectral-ca-measured-v1/cab-native.png)

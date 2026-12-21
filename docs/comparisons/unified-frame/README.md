@@ -1,5 +1,7 @@
 # Joint Bayer restoration in sensor-frame coordinates
 
+This page covers the **bundled V7 DRUNet** and its controls. For the later NAFNet checkpoint see [Stage 2](../../results/native-nafnet-corpus-v2-optics-024000/report.md) and [both Unified models on identical crops](../unified-stage2/README.md).
+
 This experiment trains one 33,029,163-parameter DRUNet to recover camera-linear RGB from signed generalized Anscombe (GAT) measurements. It targets the previous model’s loss of faint wire crossings, colored noise on dark structures, and errors on partly saturated colors. [Network](../../../src/demosaic/unified_frame.py) · [Predecessor measurements](../unified-physics/README.md)
 
 ## Changes to the sensor path

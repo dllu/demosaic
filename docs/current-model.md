@@ -1,88 +1,54 @@
 # Choosing a restoration mode
 
-**Fast** is the default for full-size camera files. **Quality** is the slower mode for photographs where fine texture matters most. Both use the original Bayer samples and the same frozen DINOv3 encoder. Their restoration networks have different weights.
+Reviewed December 20, 2026. [Run the CLI](usage.md) · [Compare all six checkpoints at native resolution](comparisons/unified-stage2/README.md)
 
-**Spectral CA** is an opt-in alternative for repeating detail under strong noise. It uses per-position calibration on the RAW measurements and the full Quality backbone. The released endpoint recovers 60–93% of the ISO 100 cab-mesh contrast in both directions under the two noise priors. Some left-side windows are substantially weaker and the right intersections appear too round. In matched RAW interventions this release transfers 13% of the injected contrast 6–12 pixels beyond its optical support, rising to 17% where another wire family continues. Quality transfers about 1% in both tests. The overcast sky stays visually close to Quality. The new training preserves highlight headroom on bright photos. Standard-panel results are 37.094 dB on 427 photos and 54.194 / 53.767 dB on known / unseen cameras. Three 102 MP cab exports took a median 28.86 s versus 30.82 s for Quality on the same GB10. A 475×244 plaque ROI took 5.43 s versus 4.63 s. [Measured contrast and ordinary photos](comparisons/spectral-ca/README.md) · [Texture leakage and support-model comparisons](comparisons/spectral-support/README.md)
-
-The spatial and chromatic research checkpoints improve the mean on all three standard denoising panels. The [boundary model](comparisons/spectral-boundary/README.md) uses the trained spatial denoiser and optical readout, and tests the position of a wire boundary against the Bayer values. Its cab contrast reaches 64–87% across both directions and priors, and its star width is 3.39 pixels. Across 512 additional photographs it gains 0.096, 0.059 and 0.036 dB in total linear SNR at low, middle and high noise. A wire that ends still transfers 6.5% of its contrast into unchanged detector measurements 6–12 pixels away. Quality transfers less than 1%. The largest photographic regression is a green dashboard dial against black, where averaging the two Bayer orientations reduces SNR. On the GB10 a full 102 MP export takes 45.81 s with the TensorRT backbone, versus 31.08 s for Quality. [Trained components and artifact controls](comparisons/spectral-support/README.md)
-
-Two single-pass research checkpoints use the calibrated original detector coordinates when updating an RGB estimate. The optical readout keeps 63–88% of the cab contrast. Its 427-photo score of 37.245 dB is close to Quality. Training the decoder and wire support together gains 0.17–0.18 dB over Quality in total linear SNR on 512 independent photographs, reduces false continuation to 4.9–5.2% and retains 57–77% of cab contrast. On the standard panels the joint decoder scores 37.245 / 54.336 / 53.909 dB. It also leaves more residual texture on exact flat targets before the export’s RAW-based smooth-region correction. Each model gives wider star edges than the two-pass boundary model. A calibrated Leica Q2 profile reduces a visible fringe on a rock highlight. [Source-bound panels, timings and native comparisons](comparisons/ca-optical-inverse/README.md)
-
-**Direct CA** is the opt-in mode for photographs with visible lateral chromatic aberration. It uses per-pixel red and blue lens displacement during reconstruction. It retains measured shading across the plaque stars and separates the date and shields better than Quality with the same geometric correction. On 128 held-out photos with simulated optics it gains 1.67 dB over applying CA correction after the same network. On the general 427-photo test it scores 33.29 dB, with higher noise and weaker low-light texture than Quality. The earlier `--joint-ca` material fit flattened all three stars. [Plaque, optical controls and standing scenes](comparisons/direct-ca/README.md) · [Historical material fit](comparisons/celebration/README.md)
-
-**Unified** packages the 33.03M sensor-frame attention DRUNet. A phase-shared stem, calibrated detector inputs, blind radial lens fit and a single signed-GAT decoder jointly restore Bayer data. On 427 photographs it scores 36.805 dB. The median plaque-star width is 2.67 px versus 4.13 px for geometrically corrected Quality, with a 0.06 px median RGB midpoint spread. On the separate 512-photo panel, its total SNR trails Quality by 0.81/0.57/0.40 dB. The matched 32.93M green-spectrum variant has slightly sharper star edges and gives up a small amount of general photo SNR and flat-field smoothness. Both run in approximately 31 seconds per 102 MP on the paired GB10 benchmark. [Packaged checkpoint and native report](comparisons/unified-frame/README.md) · [Matched bottleneck study](comparisons/unified-frame/spectrum.md) The compact architecture reaches 33.042 dB on the 427 photos at 7,500 updates. Learning its detector update reduces independent Bayer-noise transfer while cab specks and flat-field noise remain. Both matched 2.5k attention runs lose the second cab direction. Coupled camera-noise training reduces leakage at finite crossings. [Native sensor experiments](comparisons/unified-frame/native-sensor.md) · [Warm-start review](comparisons/unified-frame/native-attention.md) Wide spectral input restores both right-hand cab directions above half of ISO 100 contrast, with 20.65% synthetic crossing leakage. The camera-projection donor suppresses that leakage to 2.68% and loses most of the fine cab mesh. [Native images and 427-photo results](comparisons/unified-frame/carrier-and-proximal.md) The 7k calibrated projection reaches 36.823 dB on the full photo panel. A separate same-weight input change removes rare dark pits in the cab. [Calibration study and native crops](comparisons/unified-frame/read-likelihood.md)
-
-Continuing the PSF-initialized model to 32k updates reaches 37.278 dB on 427 photos, 0.030 dB above Quality (paired 95% interval +0.018 to +0.042). Raw sensor radiance SNR is 0.351 / 0.225 / 0.191 dB higher at low / medium / high gain. Unseen-camera PSNR is 0.254 dB lower, and the nominal left cab’s second diagonal retains 22.9% of the independent ISO 100 modulation. [32k checkpoint and native review](comparisons/unified-frame/optical-teacher-controls.md#psf-initialization-32k) · [Sensor radiance and repeat-only SNR](comparisons/unified-frame/repeat-targets.md)
-
-The optional full-sensor lens fit sharpens the packaged unified model’s median plaque transition from 2.67 to 2.44 native pixels with 0.025 px of residual RGB midpoint spread. In 80 additional held-out photographs it gains most on incomplete or biased tables. [Native crops, optical simulation and calibration cost](comparisons/unified-frame/full-sensor-registration.md)
-
-An experimental pre-backbone input improves supplied-CA photo PSNR by 0.265 dB at identical paired-model weights. Native cab contrast is unchanged and the plaque remains soft. [Held-out optics and clipped lamp comparison](comparisons/unified-frame/signed-interpolation.md)
-
-A single decoder fitted by averaging four related checkpoints reaches 37.268 dB on the 427-photo panel. Its gain over Quality is 0.021 dB (paired 95% interval +0.010 to +0.032), with improvements on 294 photos. With the read-noise-calibrated origin, the same weights score 37.268 / 54.346 / 53.898 dB on photos and known / unseen cameras. They gain 0.020 dB on the photos versus Quality (95% interval +0.009 to +0.031), while repeat-only SNR remains 0.27–0.32 dB behind. [Paired photos](results/fusion-origin-16000/paired-primary.json) · [Nine-scene crossover](comparisons/unified-frame/electronic-read-noise.md#read-noise-calibration-with-the-decoder-weights-held-fixed) The overcast station sky remains smooth, while one wire family fades below the cab crossbar and the plaque letters are softer than packaged Unified. PSF-initialized training reaches 53.786 dB on unseen cameras. [Panels, training provenance and native crops](comparisons/unified-frame/optical-teacher-controls.md)
-
-Photographic repeat training reaches 54.083 dB on unseen cameras, with 54.231 dB on known cameras and 37.212 dB on the 427 photos. It loses contrast on the faint cab diagonal. [Camera uncertainty and real crops](comparisons/unified-frame/cfa-and-photographic-readouts.md)
-
-On the GB10, the circular-pupil checkpoint with its validated 1024-pixel TensorRT engine exports a 102 MP RAW in 37.90–38.07 s. Quality takes 30.95–30.97 s on the same file. [Timing, precision and native crop equivalence](comparisons/unified-frame/optical-response.md#skipping-empty-directional-spectra-on-the-gb10)
-
-Training the circular-pupil decoder across four Bayer arrangements improves calibrated star width from 3.12 to 2.96 px and reduces false continuation at crossings. Its weak nominal cab diagonal falls from 29.0% to 22.4%. Narrowing the hidden channels reaches 2.91 px but adds color mottling on brickwork. The 6k decoder gives 37.252 dB on 427 photos. Its rank-four projection gives 37.247 dB and closes the mean repeat-only SNR gap to 0.002–0.061 dB. Two smaller fits reach 29.5–29.8% on that diagonal. Across the six noisy photo conditions the 32k PSF decoder trails Quality by 0.013 dB despite its 0.030 dB lead on the full seven-condition panel. [Optical targets, native crops and noise](comparisons/unified-frame/single-decoder-comparison.md) · [Small internal conditioning fits](comparisons/unified-frame/local-green-conditioning.md) · [32k per-condition measurements](results/psf-initialized-32000/photo-conditions.json)
-
-A noise-covariance fit to ten early convolutions preserves a 0.020 dB mean advantage over Quality on the 427 photos and reduces the unseen-camera gap to 0.028 dB. Its weakest nominal left-cab diagonal drops to 27.7%. Independent crossing tests still show false continuation beyond strand endings. [Native images, physical SNR and leakage](comparisons/unified-frame/photographic-transfer.md)
-
-Circular-pupil is the reference for the [local native-backbone trials](comparisons/unified-frame/native-backbones.md). It improves 298 of 427 photos over Quality and averages 37.268 dB, a gain of 0.0205 dB. Its calibrated plaque transitions narrow to 3.12 px with a 0.10 px RGB midpoint spread. Its weak left cab direction remains at 29% of the independent ISO 100 reference. Changing the internal activation thresholds improved the unseen-camera mean to 54.044 dB but weakened that diagonal to 26.6%. [Threshold controls](comparisons/unified-frame/cfa-and-photographic-readouts.md#can-internal-activation-thresholds-separate-noise-from-detail) [Native plaque and both cab directions](comparisons/unified-frame/shared-decoder.md#training-the-decoder-on-circular-pupil-images)
-
-[Corpus-v2 NAFNet Stage 2](results/native-nafnet-corpus-v2-optics-024000/report.md) is the stronger experimental NAFNet for photographs and calibrated star detail. It reaches 37.542 dB on full427 and leads Quality by 0.079 dB on the five ordinary conditions. It trails Quality by 0.552 and 0.147 dB on known and unseen cameras. The [Stage 1B parent](results/native-nafnet-warm-corpus-v2-240000/report.md) matches the blind scores with less optical ringing. Stage 2 narrows star edges from 4.09 to 2.84 px and leaves the weakest cab direction at 18% of the independent reference. Dark points, leakage and high-ISO smoothing remain. The bounded 102 MP export takes 66–67 s on GB10. The experimental 384-pixel layout took 38.2–38.4 s on the cab capture and still needs full photo validation. [Experimental speed and reconstruction work](nafnet-detail.md) is separate from the packaged modes.
-
-At 28k camera-source updates, 309 of 427 photos improve over Quality. The mean gain is 0.024 dB (95% paired interval +0.012 to +0.035), while unseen-camera PSNR is 0.544 dB lower. A 54-coefficient fit across the existing decoder stages gains 0.087 dB on separate photographic draws and preserves the cab response. [Native stage and joint comparisons](comparisons/unified-frame/shared-decoder.md) A separate 384-update fit sharpens both real cab crossings, with 20.2% false exterior transfer in a controlled junction test. [28k source-paired comparison](results/source-radiance-28000/paired-primary.json) · [Real wires, exact targets and leakage](comparisons/unified-frame/material-partition.md)
-
-On the full 512-photo, six-read test the calibrated 16k model gains 0.312 / 0.202 / 0.168 dB over Quality in total physical radiance SNR. Each source-paired 95% interval is positive. Quality has lower random variation across repeats and wins all three historical reference-white scores. On the separate 427-photo sRGB panel, the model gains 0.261 dB in ADC-only images and loses 0.111 dB in highlights. [Independent repeat exposures](comparisons/unified-frame/repeat-targets.md#read-noise-calibrated-16k-decoder) · [All seven photographic conditions](comparisons/unified-frame/repeat-targets.md#what-accounts-for-the-427-photo-psnr-gain)
-
-The 12k learned optical output has a checkpoint-specific TensorRT path that takes 33.4 seconds for the 102 MP GFX cab TIFF on GB10. Under the refined lens calibration it resolves the stars at 3.17 px with 0.105 px RGB midpoint spread. Bright overshoot reaches 2.86%, and the weaker cab diagonal stays below 50% of its independent reference. [Optical profile and runtime](comparisons/unified-frame/optical-response.md#end-to-end-runtime-of-the-joint-12k-checkpoint)
-
-Conditioning eight existing decoder activations on measured blur gains 0.573 dB over the 16k parent on 32 strong-PSF photos. The fitted star transition is 3.32 px with 1.46% bright overshoot. The blind transition remains 3.86 px. [Paired sharp targets, native stars and lettering](comparisons/unified-frame/optical-response.md#conditioning-the-existing-decoder-activations-on-measured-blur)
-
-Repeat-exposure training at 4k reaches 54.424 dB on known cameras. The 6k subpixel-translation run scores 53.639 dB on unseen cameras. Both lose repeat-exposure SNR to Quality. [Paired primary results, actual wire crossings and sky](comparisons/unified-frame/photo-variance-phase.md)
-
-A PSF-conditioned RGB output kernel gains 0.629 dB on 32 sharper targets and keeps flat response within 0.01 DN16 of its 8k parent. At the calibrated blur, its plaque stars narrow from 3.83 to 3.27 px and retain 2.07% bright overshoot. V7 resolves finer shield lettering. [Independent optical test, native plaque and matched JPEG](comparisons/unified-frame/optical-response.md#calibrated-psf-response-at-supported-detector-sites)
-
-Camera-source sampling reaches 37.244 dB on 427 photos at 8k, with 53.567 dB on unseen cameras and 27% contrast on the weaker nominal left wire. At matched 6k, training with photographed materials and green-guided rectification improves optical PSNR by 0.28 dB. [Matched checkpoints and native comparisons](comparisons/unified-frame/source-sampling.md)
-
-At 8k updates paired optics reaches 37.242 dB on 427 photos, within 0.005 dB of Quality. Its weaker nominal left cab direction falls from 37% at 2k to 29%. A separately trained optical encoder reaches 54.421 dB on known cameras and 53.626 dB on unseen cameras. [Photo, camera and native comparisons](comparisons/unified-frame/camera-trajectory.md)
-
-Accounting for the electronic read pedestal raises unseen-camera CFA PSNR from 53.456 to 53.765 dB at identical 8k weights. Quality scores 53.978 dB. Training with independent electronic noise recovers 1.121 dB on a second set of 48 high-read photographs. Its 8k weights recover only 3.7% of the true change when the same Bayer exposure is given two compatible PSFs. [Photographic response and native crops](comparisons/unified-frame/photographic-response.md) [Electronic read noise and native crops](comparisons/unified-frame/electronic-read-noise.md)
-
-The occluded-material continuation reaches 37.206 dB on photos and 54.401 dB on known cameras and removes a dark pit in the cab crop. The weaker left wire still measures 36% of ISO 100. Repeat-exposure tests locate most of the remaining variance in the unified decoder. [Training controls and measured mesh contributions](comparisons/unified-frame/training-controls.md)
-
-The 2,000-update paired-lens research model scores 37.207 dB on the 427 photos, 0.041 dB below Quality. It gains sensor-radiance SNR on the 512-photo mean and restores more cab crossings than packaged Unified. The weaker left wire direction remains at 37% and the larger fence has extra texture within cells. A fitted full-frame lens field reduces the stars’ RGB midpoint spread from 0.66 to 0.10 px. [Reference-domain measurements and native crops](comparisons/unified-frame/paired-optics.md)
-
-| | Fast | Quality |
-| --- | --- | --- |
-| Restoration trunk | 9 DRUNet residual blocks | 28 DRUNet residual blocks |
-| Inference | 1472-pixel tiles, 16 overlap, batch 1, TensorRT | 512-pixel tiles, 64 overlap, batch 4, PyTorch |
-| Best use | Rapid full-resolution exports, smooth flat areas | Fine brickwork, foliage and faint repeating structure |
-| Fixed 427-photo mean | 36.633 dB | 37.247 dB |
-| Known / unseen camera panels | 54.126 / 53.920 dB | 54.337 / 53.978 dB |
-
-The benchmark uses the EMA checkpoints in FP32. The released GPU modes use mixed precision. On the Ochanomizu platform fence both resolve diamonds that RawNIND renders as beads. Quality traces the wires more continuously. The much darker cab mesh exposes a limit of Fast even with its grain filter disabled. Transferring a noise profile from another ISO 6400 frame recovers some diagonal texture in both modes. [Matched crops and filter controls](comparisons/fence-replay.md) · [Speed and image quality](native-corpus-budget.md) · [Comparable PSNR history](performance-history.md)
-
-Both modes fit smooth shading to the measured Bayer grid after tile blending. On Guangzhou IFC this reduces tile-aligned shadows and false open-sky texture. Quality at denoising ISO 700 keeps the helipad rim considerably clearer than automatic Fast. The 427-photo and camera scores above are checkpoint measurements from the original evaluation. The new inference policy has a separate native-crop review. [Sky, fences and exact-target checks](comparisons/smooth-sky/README.md)
-
-Fast and Quality protect the cores of small lights when every Bayer phase clips. On DSCF3929 this removes a false blue center while preserving nearby blue and violet bulbs. Fully clipped cores have uncertain hue. [Native ornament crops and pixel measurements](comparisons/clipped-lights/README.md)
-
-## Checkpoints
-
-| Release weight | SHA256 | Training and evaluation record |
-| --- | --- | --- |
-| `fast.safetensors` | `8bc0a42fb0a27f6d7c629ab1d420404ac0ce41721a24418c80828c0c72507e8d` | [Nine-block endpoint](native-corpus-100k.md#completed-100000-update-retrain) |
-| `spectral-ca-measured.safetensors` | `bb8498ee6278e68a84a0e87d9c9ac5f1b65b07aa10dcf94c4b87f10b9d582a8b` | [Bundled EMA optical and decoder weights on the Quality backbone](comparisons/spectral-ca/README.md) |
-| `ca-direct-v1.safetensors` | `288d93c4792f3050c33792cde8278afae80e9efe2335e20fd1a33c17e2ab71f7` | [Standalone model, bundled EMA](comparisons/direct-ca/README.md) |
-| `quality.safetensors` | `9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09` | [Full-trunk endpoint](full-corpus-long100k.md) |
-
-Quality is the inference-only EMA export of training file SHA256 `87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760`. The chart uses that original file as its quality reference. Each release weight identifies its source checkpoint in its safetensors metadata. [Release downloads](https://github.com/dllu/demosaic/releases/tag/models-1)
-
-The 64k sensor-frame attention study improves the 6× headroom score by 3.17 dB over its wide parent. It still predicts a cyan white-light core, has stronger low-frequency chroma in dark sky, and can continue thin lines beyond their real boundaries. Changing the training material increases intact wire response and false response inside gaps. [Attention controls](comparisons/unified-frame/README.md#what-the-sensor-and-bottleneck-contribute) · [Matched training controls](comparisons/unified-frame/factorial.md#equal-step-results)
+**Unified Stage 2** is the best completed Unified checkpoint for general photo reconstruction. Use it if you have the separate NAFNet weights. For a fresh checkout, **Unified V7** runs with the included DRUNet weights. Both take a single Bayer exposure and need no DINOv3 download. **Fast** remains the default for throughput. **Quality** remains the [benchmark reference](../configs/current-model.json).
 
 ## Full-model choices
 
-[Inference guide](usage.md) · [Other camera comparisons](cross-camera-qualitative.md) · [Archived model and component comparisons](research-current-model.md)
+| Use case | Choice | What to watch for |
+| --- | --- | --- |
+| Everyday photography with calibrated optics | [Unified Stage 2](results/native-nafnet-corpus-v2-optics-024000/report.md) with `--mode unified --checkpoint PATH` | Strong ordinary-photo reconstruction and narrow star transitions. Test refined CA if the lens profile leaves color fringes. Sharpening can ring. Dark cab specks and incomplete crossings remain. |
+| Standalone inference with bundled weights | [Unified V7](comparisons/unified-frame/README.md#completed-a100-run) with `--mode unified` | Clean star edges and continuous platform diamonds. Lower general PSNR and less detail in the left cab mesh at nominal ISO. |
+| Large batches | [Fast](native-corpus-budget.md) | Shortest measured export. Faint wires and the rooftop rim can soften. |
+| Deep shadows, high ISO, measured camera samples | [Quality](full-corpus-long100k.md) | Quieter night sky than Stage 2. Little fine mesh survives. The plain mode leaves color fringing. |
+| Very dark repeating wires | [Spectral CA](comparisons/spectral-ca/README.md) | Strongest cab response of these six. Rounded openings and [texture beyond real wire ends](comparisons/spectral-support/README.md) make contrast alone unreliable. |
+| Reproduce the earlier calibrated Bayer model | [Direct CA](comparisons/direct-ca/README.md) | Preserves star shading and reduces fringes. Relatively noisy, especially in the sky. |
 
-The 480-update directional-output fit makes the stronger nominal cab diagonal more visible on the right (44% to 57% of ISO 100). The weaker left diagonal reaches 27%. The upper tail of texture transfer into a simulated occlusion grows from 14.9% to 16.7%. [Native cab crops and controlled leakage](comparisons/unified-frame/photographic-response.md#spatial-support-predicted-by-the-rgb-decoder)
+## Photo and camera evidence
+
+[Matched completed evaluations](performance-history.md) report sRGB PSNR over 427 photographs and measured CFA PSNR on two camera panels. These three averages have different targets. Compare methods within a column. The [native images](comparisons/unified-stage2/README.md) use their own sensor-grid policies.
+
+| Checkpoint | All seven photo conditions (dB) | Known cameras (dB) | Unseen cameras (dB) |
+| --- | ---: | ---: | ---: |
+| Unified Stage 2 | **37.542** | 53.785 | 53.832 |
+| Unified V7 | 36.805 | 53.132 | 52.832 |
+| Fast | 36.633 | 54.126 | 53.920 |
+| Quality | 37.247 | **54.337** | **53.978** |
+| Spectral CA | 37.094 | 54.194 | 53.767 |
+| Direct CA | 33.292 | 52.774 | 51.813 |
+
+Stage 2 beats Quality on 416 of 427 source means across all seven conditions. Its **+0.295 dB** gain includes +1.162 dB on ADC-only and +0.508 dB on highlights. On the five ordinary conditions the mean is **37.524 vs 37.445 dB**. ISO 12800 and shadows individually favor Quality by 0.097 and 0.141 dB. [Paired comparisons](results/native-nafnet-corpus-v2-optics-024000/paired-primary.json)
+
+The [Stage 1B parent](results/native-nafnet-warm-corpus-v2-240000/report.md) already achieves these scores. Stage 2 freezes the parent and learns a local optical correction. With no lens or blur information the three numerical panels stay unchanged. With refined calibration the [Union Pacific star transitions](comparisons/unified-stage2/README.md#union-pacific) narrow from 4.09 to 2.84 px. The [new detail training](nafnet-detail.md) is still experimental. The 100-update cab check has no full-panel score.
+
+## Speed
+
+For 100–102 MP RAW to linear RGB16 on an NVIDIA GB10, [Fast](native-corpus-budget.md) takes about 8–9 s with cached TensorRT engines. The [packaged V7 benchmark](comparisons/unified-frame/README.md#full-endpoints-and-costs) measured 36.60 s with embedded calibration on the cab frame. Timings come from different runs.
+
+[Stage 2 export measurements](results/native-nafnet-corpus-v2-optics-024000/report.md#gb10-speed-and-spatial-support) include decoding and writing. The bounded TensorRT implementation took 66–67 s on the cab and platform, compared with about 33 s for Quality. Experimental 384 px tiles took 38.21 and 38.35 s on the cab. Engine builds are excluded. This layout changes the spatial context and still needs full quality evaluation. The gallery uses 512 px tiles for both Unified models.
+
+## Checkpoints
+
+| Inference file | SHA256 |
+| --- | --- |
+| `nafnet-corpus-v2-optics-024000.safetensors` (separate EMA) | `36fd164291490f62a4ec40cfef9bd8be32599b8e46761066fdec4fdca1ef8853` |
+| `unified-gat-frame.safetensors` | `e5919cb653d15a893094201e0de126487fd7f6028a2a9fb12f5eca64d75c6c53` |
+| `fast.safetensors` | `8bc0a42fb0a27f6d7c629ab1d420404ac0ce41721a24418c80828c0c72507e8d` |
+| `quality.safetensors` | `9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09` |
+| `spectral-ca-measured.safetensors` | `bb8498ee6278e68a84a0e87d9c9ac5f1b65b07aa10dcf94c4b87f10b9d582a8b` |
+| `ca-direct-v1.safetensors` | `288d93c4792f3050c33792cde8278afae80e9efe2335e20fd1a33c17e2ab71f7` |
+
+The chart identifies Quality by its original [Corpus 100k](full-corpus-long100k.md) training checkpoint `87b96f3c487b9edaf1c477742b6c38f2a82cc6b20a94716d51cc8cf46a17a760`. The table identifies its inference EMA. Spectral CA also uses the Quality backbone. [Fast and Quality downloads](https://github.com/dllu/demosaic/releases/tag/models-1) · [Bundled model selection](../src/demosaic/release_models.py)
+
+The [Leica, Sony and GFX50R gallery](cross-camera-qualitative.md) and [clipped ornament study](comparisons/clipped-lights/README.md) include separate CPU replays of both Unified models alongside Quality. [Earlier model studies through Stage 2](history/current-model-through-stage2.md) · [Previous model and component archive](research-current-model.md)

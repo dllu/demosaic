@@ -1,26 +1,32 @@
 # Documentation
 
-| I want to… | Start here |
+Reviewed December 20, 2026. [Quickstart](../README.md) · [Choose a checkpoint](current-model.md) · [Six-model gallery](comparisons/unified-stage2/README.md)
+
+## Restore photographs
+
+| Task | Guide |
 | --- | --- |
-| Restore a RAW, view the result or reuse a noise profile | [Inference guide](usage.md) |
-| Choose between Fast and Quality | [Model guide](current-model.md) |
-| Compare both modes with darktable and RawNIND | [Platform fence, cab mesh, bark and fur](comparisons/fence-replay.md) |
-| Compare a faint rooftop helipad and open night sky | [Guangzhou IFC, camera JPEG, darktable, RawNIND, Fast and Quality](comparisons/ifc/README.md) |
-| Measure dark cab wire contrast against the ISO 100 exposure | [Released Spectral CA](comparisons/spectral-ca/README.md) · [Boundary model, SNR and artifact tests](comparisons/spectral-boundary/README.md) · [Single-pass optics, calibrated CA and texture transfer](comparisons/ca-optical-inverse/README.md) · [Training studies](comparisons/spectral-support/README.md) |
-| Inspect color fringing and native star-edge profiles | [Direct CA, geometric Quality, shaded plaque and Provia](comparisons/direct-ca/README.md) · [Historical material fit](comparisons/celebration/README.md) |
-| Inspect the standalone signed-GAT model, train plaque, cab mesh and calibrated detector | [Packaged sensor-frame DRUNet](comparisons/unified-frame/README.md) · [Matched green-frequency bottleneck](comparisons/unified-frame/spectrum.md) · [Material training control](comparisons/unified-frame/factorial.md) · [Measured detector noise, optimizer trials and green-reference coordinates](comparisons/unified-frame/native-sensor.md) · [Wide spectral input and detector-noise study](comparisons/unified-frame/carrier-and-proximal.md) · [Paired optics and reference-domain SNR](comparisons/unified-frame/paired-optics.md) · [Decoder noise and four training controls](comparisons/unified-frame/training-controls.md) · [Signed interpolation and clipped highlights](comparisons/unified-frame/signed-interpolation.md) · [Longer paired-optics training, read likelihood and optical encoder](comparisons/unified-frame/camera-trajectory.md) · [Electronic read noise](comparisons/unified-frame/electronic-read-noise.md) · [Photographic motion, optical blur and broad color error](comparisons/unified-frame/photographic-response.md) · [Camera sampling and photographic surfaces](comparisons/unified-frame/source-sampling.md) · [Continuous sensor noise and optical teaching](comparisons/unified-frame/sensor-training-controls.md) · [Lens-width conditioning and the plaque](comparisons/unified-frame/optical-response.md) · [Repeat-exposure and subpixel-motion comparisons](comparisons/unified-frame/photo-variance-phase.md) · [Camera weight averaging, PSF initialization and optical teachers](comparisons/unified-frame/optical-teacher-controls.md) |
-| [Independent Bayer readouts](comparisons/unified-frame/cfa-and-photographic-readouts.md) | Real photographic detail, Bayer-pattern errors, noise and measured-camera splits |
-| [Crossed Bayer training and channel distillation](comparisons/unified-frame/single-decoder-comparison.md) | Optical response, camera generalization, RGB profiles and native artifact checks |
-| [Noise and local green conditioning inside the decoder](comparisons/unified-frame/local-green-conditioning.md) | Both cab directions, flat-field noise and texture beyond a wire ending |
-| [Photographic detail and texture beyond wire endings](comparisons/unified-frame/photographic-transfer.md) | Noise-matched filter control, true sensor radiance and matched native images |
-| [Local native-backbone trials](comparisons/unified-frame/native-backbones.md) | [Stage 1B](results/native-nafnet-warm-corpus-v2-240000/report.md) · [Stage 2 and 102 MP exports](results/native-nafnet-corpus-v2-optics-024000/report.md) · [Detail training](nafnet-detail.md) · [80k parent](results/native-nafnet-warm-080000/report.md) |
-| [Shared decoder training](comparisons/unified-frame/shared-decoder.md) | Stagewise calibration, end-to-end update and native photo targets |
-| [Finite wire response](comparisons/unified-frame/material-partition.md) | Matched directional fits, fine mesh, open sky and exterior texture and the three-window detector |
-| Reproduce the README and night-sky crops | [Fixed inputs, references and replay commands](fixed-qualitative.md) |
-| Inspect known targets, other cameras or timings | [Fast benchmark](native-corpus-budget.md) · [Quality benchmark](full-corpus-long100k.md) · [PSNR history](performance-history.md) |
-| Inspect the full platform or cab-fence reviews | [Platform, foliage, sky and chain link](gfx-qualitative.md) · [Cab fence and camera JPEGs](gfx-green-mesh.md) |
-| Trace a Wikimedia photograph to its creator and license | [Image credits](credits/README.md) |
-| Understand the model or reproduce the training data | [Overview diagrams](../README.md#how-it-works) · [Data preparation and sampling](training-pipeline.md) · [Corpus-v2 release and source audits](corpus-v2.md) |
-| Export a linear DNG for darktable | [DNG export](dng-export.md) |
-| Reproduce research | [Research checkout](../research/README.md) · [Experiment status](experiments.md) · [Full report index](research-index.md) |
-| Find archived experiment artifacts or place a new run on the external SSD | [Workstation storage layout](storage.md) |
+| Run bundled Unified, supply Stage 2 weights or select Fast | [Installation and inference](usage.md) · [Checkpoint hashes](current-model.md#checkpoints) |
+| Change lens correction or calibrate noise | [Optical settings](usage.md#standalone-joint-restoration) · [Noise profiles](usage.md#noise-conditioning) |
+| Edit a linear output | [TIFF scaling](usage.md#raw-and-tiff-conventions) · [DNG and darktable](dng-export.md) |
+| Estimate 100 MP runtime | [GB10 measurements by policy](current-model.md#speed) · [Fast across nine files](native-corpus-budget.md) |
+
+## Compare reconstructions
+
+The [native gallery](comparisons/unified-stage2/README.md) covers Unified Stage 2, bundled Unified V7, Fast, Quality, Direct CA and Spectral CA.
+
+| Inspect | Images and measurement details |
+| --- | --- |
+| Color alignment and ringing | [Union Pacific plaque](comparisons/unified-stage2/README.md#union-pacific) · [Calibrated star row](results/native-nafnet-corpus-v2-optics-024000/calibrated-star-row.png) |
+| Thin wires, foliage and flat sky | [Ochanomizu](comparisons/unified-stage2/README.md#ochanomizu) · [Platform archive](gfx-qualitative.md) · [Green mesh archive](gfx-green-mesh.md) · [False wire extensions](comparisons/spectral-support/README.md) |
+| Noise and fine texture against exact RGB | [Bark, fur, rooftops and brickwork](comparisons/unified-stage2/README.md#exact-targets) |
+| Night detail, sky and tile placement | [Guangzhou IFC at three conditioning levels](comparisons/unified-stage2/README.md#guangzhou-ifc) · [darktable and RawNIND processing](comparisons/ifc/README.md#processing) |
+| Additional tests with Quality, V7 and Stage 2 | [Leica Q2, Sony a7R II and GFX50R](cross-camera-qualitative.md) · [Clipped ornament lights](comparisons/clipped-lights/README.md) |
+| Reproduce images and scores | [Fixed observations and replay](fixed-qualitative.md) · [Photo and camera PSNR history](performance-history.md) |
+
+## Research and training
+
+- [Architecture](architecture.md) · [Training pipeline](training-pipeline.md) · [Corpus v2](corpus-v2.md) · [Image credits](credits/README.md)
+- [Stage 1B and Stage 2](nafnet-continuation.md) · [Detail, directional correction and student training](nafnet-detail.md) · [Research questions](research.md)
+- [Research checkout](../research/README.md) · [Experiment status](experiments.md) · [Storage](storage.md) · [Documentation maintenance](documentation-maintenance.md)
+- [Detailed Unified studies](history/index-through-stage2.md) · [Research archive](research-index.md) · [Diary](../diary/index.md)

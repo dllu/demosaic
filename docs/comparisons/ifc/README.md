@@ -1,5 +1,7 @@
 # Guangzhou IFC at ISO 2500
 
+The boards here compare Fast and Quality with darktable and RawNIND. The [expanded IFC review](../unified-stage2/README.md#guangzhou-ifc) adds both Unified checkpoints, Direct CA and Spectral CA, including the shifted grid at all three ISO settings.
+
 [Spectral CA on the helipad, open sky and tower](../spectral-ca/README.md#native-review-of-the-released-endpoint) · [Two single-pass optical models at all three IFC priors](../ca-optical-inverse/README.md#texture-transfer-and-real-photographs) · [Standalone Direct CA on the same helipad, sky and tower at three noise levels](../direct-ca/README.md#general-denoising-and-standing-scenes)
 
 
@@ -28,13 +30,13 @@ Darktable's active area begins at (8, 5) in LibRaw visible coordinates. For this
 
 ## Looking at the sky
 
-![Four current methods on the same sky pixels, with a common magnified green residual display](ifc-sky-texture.png)
+![Fast, Quality, RawNIND and darktable on the same sky pixels, with a common magnified green residual display](ifc-sky-texture.png)
 
 The shared magnification makes small variations easier to see. Darktable retains fine grain. RawNIND leaves broader mottling and a thin horizontal line in this crop. Fast and Quality leave a few isolated points. The diagnostic subtracts a 12-pixel-sigma Gaussian average from linear green over the 512×512 parent crop before displaying its middle 256×256 pixels. A common symmetric asinh curve maps zero to middle gray, with a scale of 2 and endpoints at ±96 on a normalized 16-bit scale.
 
 ## Reproduction
 
-The [fixed-set replay](../../fixed-qualitative.md) regenerates both boards from current Fast and Quality outputs and the six hash-checked external panels. Once both mode runs are cached, run `scripts/report_fixed_qualitative.py` with their `--fast` and `--quality` labels and a fresh `--output` directory. The personal RAF and full-frame darktable dumps stay local. To rebuild the external panels, first populate the fixed capture cache, then run these commands from a full checkout with the evaluation dependencies and darktable CLI installed.
+The [fixed-set replay](../../fixed-qualitative.md) regenerates both boards from recorded Fast and Quality outputs and the six hash-checked external panels. Once both mode runs are cached, run `scripts/report_fixed_qualitative.py` with their `--fast` and `--quality` labels and a fresh `--output` directory. The personal RAF and full-frame darktable dumps stay local. To rebuild the external panels, first populate the fixed capture cache, then run these commands from a full checkout with the evaluation dependencies and darktable CLI installed.
 
 ```sh
 .venv/bin/python scripts/fetch_rawnind.py --variant preupsample --output .cache/ifc-rawnind

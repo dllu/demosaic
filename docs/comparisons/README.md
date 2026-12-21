@@ -1,10 +1,20 @@
-# Ochanomizu station, Tokyo
+# Native image comparisons
 
-[Spectral CA measured against both wire directions and independent gaps](spectral-ca/README.md) · [Single-pass optical readout and joint decoder](ca-optical-inverse/README.md) · [Current Fast and Quality boards, including the IFC sky](smooth-sky/README.md) · [Replay the fixed crops](../fixed-qualitative.md) · [Standalone Direct CA fence review](direct-ca/README.md#general-denoising-and-standing-scenes)
+Reviewed December 20, 2026. [Open the full gallery](unified-stage2/README.md) for all 37 cases with the two Unified checkpoints, Fast, Quality, Direct CA and Spectral CA. The [model guide](../current-model.md) identifies each checkpoint.
 
-The packaged Unified model and the separate green-spectrum checkpoint have registered comparisons of both cab regions, the platform, IFC and the Union Pacific sign. [Sensor-frame attention](unified-frame/README.md#completed-a100-run) · [Green-spectrum bottleneck](unified-frame/spectrum.md)
+| Subject | What to compare |
+| --- | --- |
+| [Union Pacific stars](unified-stage2/README.md#union-pacific) | Color alignment, ringing and the effect of refining the embedded lens profile |
+| [Bark, fur, rooftops and brickwork](unified-stage2/README.md#exact-targets) | Native noisy, restored and exact target crops with display-space PSNR |
+| [Ochanomizu](unified-stage2/README.md#ochanomizu) | Both fences, foliage, sky and building detail with registered ISO 100 exposures |
+| [Guangzhou IFC](unified-stage2/README.md#guangzhou-ifc) | Helipad and sky with three noise settings, external methods and tile shifts |
+| [Other cameras](../cross-camera-qualitative.md) · [Clipped lights](clipped-lights/README.md) | Separate photographic tests without exact targets |
 
-[Compare the platform fence and the fine cab mesh](fence-replay.md) with darktable, the stronger RawNIND release, Fast and Quality. The comparison also revisits V37 and V112 and includes bark and fur with exact targets. The original two cab crops and their processing details follow.
+![Ochanomizu chain link and cab mesh, both Unified models with Quality, Spectral CA and separate exposures](unified-stage2/fences.png)
+
+## Ochanomizu station, Tokyo
+
+The platform and cab are two different fences. The [six-model review](unified-stage2/README.md#ochanomizu) covers both. The earlier [Fast and Quality replay](fence-replay.md) compares their outputs with darktable and RawNIND. The original two-crop cab board, settings and rebuild instructions follow.
 
 The installed inference wheel exported the full 101.996 MP cab frame in **8.64 s with Fast** and **31.98 s with Quality** on the GB10, including process launch, automatic noise conditioning, linear TIFF, JSON and exit. Both used cached weights. Fast used cached engines. These are single-frame observations; the nine-camera-file speed study is linked from the [model guide](../current-model.md).
 
@@ -45,6 +55,8 @@ darktable-cli cab.raf docs/comparisons/ochanomizu.xmp scratch/export.jpg \
 The [board builder](build.py) takes the named modes' TIFFs and JSON sidecars, original RAF, saved RawNIND float prediction, demosaic input PFM and denoiseprofile output PFM. It verifies input and reference identities, tests the alignment and writes the native PNGs. [SHA256 bindings and export provenance](provenance.json)
 
 ## Exact photographic targets
+
+[Compare all six models on these same crops](unified-stage2/README.md#exact-targets). The original Fast triplets follow.
 
 ![Almaty rooftop and Handorf façade, noisy, Fast and clean at native resolution](exact-targets.png)
 

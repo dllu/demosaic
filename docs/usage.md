@@ -1,21 +1,51 @@
 # Restoring a photograph
 
-Give `demosaic infer` an ordinary 2×2 Bayer RAW and a destination ending in `.tif` or `.tiff`. The default **Fast** mode uses CUDA and TensorRT. **Quality** uses PyTorch, with FP16 on CUDA or FP32 on CPU. Both produce one RGB pixel per visible sensor pixel. X-Trans and monochrome sensors are unsupported.
+Reviewed December 20, 2026. The CLI restores one RGB pixel per visible sensor pixel from an ordinary 2×2 Bayer RAW. X-Trans and monochrome sensors are unsupported. [Compare models](current-model.md) · [Native examples](comparisons/unified-stage2/README.md)
 
 ## Install
 
-The lockfile targets Python 3.12+ and CUDA 13 on Linux. Install ExifTool (the `libimage-exiftool-perl` package on Debian/Ubuntu) for RAW camera and ISO metadata. For Fast, Quality or Spectral CA, request access to Meta's frozen feature encoder and authenticate with `hf auth login` after installation or set `HF_TOKEN`. [DINOv3 ConvNeXt-Small](https://huggingface.co/facebook/dinov3-convnext-small-pretrain-lvd1689m)
+Use Linux and Python 3.12 or newer. The lockfile targets CUDA 13 for GPU inference. Install ExifTool (`libimage-exiftool-perl` on Debian or Ubuntu) for camera, lens, aperture and ISO metadata. A sparse source checkout includes the inference code and bundled weights and skips the research galleries.
 
 ```sh
 git clone --filter=blob:none --sparse https://github.com/dllu/demosaic.git
 cd demosaic
 git sparse-checkout set src third_party
-uv sync --locked --extra fast
-.venv/bin/demosaic infer photo.raf photo-linear.tiff --preview photo-srgb.tiff
-.venv/bin/demosaic infer photo.raf photo-quality.tiff --mode quality
+uv sync --locked --extra ca
+.venv/bin/demosaic infer photo.raf photo-linear.tiff --mode unified --preview photo-srgb.tiff
 ```
 
-For Quality alone, use `uv sync --locked`. The sparse checkout skips the large research galleries. Use the current source checkout or a wheel built from it for Spectral CA, Direct CA and Unified. Source version 0.2.2 also includes the smooth-sky and clipped-light corrections. The original `models-1` wheel contains version 0.2.0. These Fast and Quality versions use the same published checkpoints. [Clipped-light comparison](comparisons/clipped-lights/README.md)
+## Standalone joint restoration
+
+The bundled **Unified V7** uses a 33.03M-parameter sensor-frame DRUNet trained for 64,000 updates. Its weights are in `src/demosaic/weights/unified-gat-frame.safetensors`. Unified runs on CUDA or CPU without a gated encoder. Use `--mode unified` explicitly because the default is Fast.
+
+**Unified Stage 2** uses a separate NAFNet EMA. Use the editable source checkout above for Stage 2. The inference wheel omits the NAFNet implementation. The 443 MiB research checkpoint is separate from the checkout and Fast/Quality downloads. The example below uses the original research workstation path. On another machine, point `ck` to a copy of the same file. Verify the [checkpoint identity](current-model.md#checkpoints) before inference.
+
+```sh
+ck=.cache/unified-v11/nafnet-corpus-v2-optics/nafnet-corpus-v2-optics-024000.safetensors
+sha256sum "$ck"
+.venv/bin/demosaic infer photo.raf photo-s2.tiff --mode unified --checkpoint "$ck"
+.venv/bin/demosaic infer photo.raf photo-refined.tiff --mode unified --checkpoint "$ck" --ca-prior refined
+```
+
+The JSON sidecar records the selected weights, noise coefficients and optical settings. Expect a SHA256 starting with `e5919cb6` for V7 and `36fd1642` for Stage 2. The [Stage 2 report](results/native-nafnet-corpus-v2-optics-024000/report.md) distinguishes ordinary PyTorch inference, calibrated plaque measurements and experimental TensorRT tile layouts.
+
+| Unified option | Behavior |
+| --- | --- |
+| `--ca-prior auto` (default) | Use a supported embedded lens profile. Without one, V7 estimates its own radial field. Stage 2 receives no explicit offsets. |
+| `--ca-prior refined` | Fit a radial field from the full Bayer exposure, even for a crop. This also works when there is no embedded profile. Try this if red or cyan rims remain. [Calibration tests](comparisons/unified-frame/full-sensor-registration.md) |
+| `--ca-prior decentered` | On camera RAWs, also test a translation per color on held-out sensor patches. [Experimental fit and fallback](nafnet-detail.md#local-run) |
+| `--ca-prior blind` or `embedded` | Ignore the lens table or require a supported table respectively. |
+| `--blur-sigma R G B` | Supply three known optical blur widths in sensor pixels. Automatic inference uses aperture and pixel pitch when available. |
+
+## Fast and other modes
+
+For Fast, Quality or Spectral CA, obtain access to [DINOv3 ConvNeXt-Small](https://huggingface.co/facebook/dinov3-convnext-small-pretrain-lvd1689m) and set `HF_TOKEN` or run `.venv/bin/hf auth login`. Fast needs CUDA and TensorRT. Quality also supports CPU with the base installation. Direct CA uses bundled weights and the CA extra.
+
+```sh
+uv sync --locked --extra fast --extra ca
+.venv/bin/demosaic infer photo.raf photo-fast.tiff --mode fast
+.venv/bin/demosaic infer photo.raf photo-quality.tiff --mode quality
+```
 
 The first Fast or Quality export downloads the chosen restoration checkpoint and the pinned DINOv3 weights. Fast also builds tile engines for the local GPU. The first engine build and priming export took about 109 s on the GB10. Subsequent launches reuse the plans. Disk caches must be writable. [Cold and warm timings](native-corpus-budget.md)
 
@@ -61,17 +91,4 @@ The earlier `--mode quality --joint-ca` reproduces the material-fit experiment. 
 
 ## Repeating mesh crops
 
-[Ochanomizu comparison and settings](comparisons/README.md) · [Earlier experimental wire options and recipes](research-usage.md#repeating-mesh-crops)
-
-## Standalone joint restoration
-
-The research mode `unified` uses the 33.03M-parameter sensor-frame attention DRUNet trained for 64,000 updates. It uses the camera white balance, color matrix, calibrated CFA clipping thresholds and a noise-anchored signed GAT. A supported embedded lateral CA profile takes priority. For a RAW without one, the model fits one radial field across the visible sensor, including when you request a native crop. It also accepts an optional RGB blur sigma in sensor pixels.
-
-```sh
-.venv/bin/demosaic infer photo.raf restored.tiff --mode unified
-.venv/bin/demosaic infer photo.raf blind-ca.tiff --mode unified --ca-prior blind
-```
-
-Use `--ca-prior refined` to measure the radial curves from the full Bayer exposure when the lens table may be incomplete. The fit also runs on full-frame bare mosaics and adds a calibration step to ROI exports. [Ground-truth tests, run times and native plaque comparison](comparisons/unified-frame/full-sensor-registration.md)
-
-Use `--ca-prior embedded` to require source calibration, `--blur-sigma R G B` to supply known optical blur, or `--checkpoint PATH` to replay a compatible independent EMA endpoint. The export receipt records the model hash, noise conditioning and selected optical priors. [Training, native comparisons and limitations](comparisons/unified-frame/README.md) · [Matched spectrum checkpoint for explicit replay](comparisons/unified-frame/spectrum.md)
+[Compare both fences, conditioning profiles and camera JPEGs](comparisons/unified-stage2/README.md#ochanomizu) · [Earlier experimental wire options and recipes](research-usage.md#repeating-mesh-crops)

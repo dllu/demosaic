@@ -1,6 +1,6 @@
 # Guangzhou IFC at night
 
-This report documents version 0.2.0. [Current +4 EV crops, sky correction and tile-grid measurements](../smooth-sky/README.md)
+This report documents version 0.2.0. [Fast and Quality in 0.2.1](../smooth-sky/README.md) · [Six-model IFC gallery through Unified Stage 2](../unified-stage2/README.md#guangzhou-ifc)
 
 Fast loses the dim curved rim and braces of the rooftop helipad in DSCF5964. It also darkens the adjacent sky in patches. On this photograph, **Quality with a denoising ISO of 700** preserves much more of the rim and removes most of the darkening we measured. The camera exposed at ISO 2500. The lower number changes only the noise estimate used during reconstruction.
 

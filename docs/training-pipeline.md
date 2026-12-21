@@ -1,37 +1,34 @@
 # Training data, augmentation and sampling
 
-## Data used by Fast and Quality
-
-Both networks trained for 100,000 updates with 16 targets per update. About half the batches draw from the Commons and procedural branch, one quarter from low-noise camera RAW targets with simulated noise, and one quarter from registered noisy/low-noise RAW pairs. The ordinary photo set comprises 90,778 training images. The nine-block Fast retrain visited every one at least five times. The two Ochanomizu capture families and their siblings were held out. [Exact source coverage](results/native-corpus-100k/step100000/coverage.json) · [All Commons credits](credits/README.md) · [Overview diagram](../README.md#what-it-learned-from)
+Reviewed December 20, 2026. [Checkpoint selection](current-model.md) · [Architecture](architecture.md) · [Native comparisons](comparisons/unified-stage2/README.md)
 
 ## Corpus-v2 for the NAFNet continuation
 
-Stage 1B uses a frozen weighted manifest of 117,213 Commons photos, including regional and government collections. Its ordinary photo loader verifies the final receipt and reproduces native 320×320 draws. The camera-linear intake has separate manifests for 197 public CC0 and 80 owner-private sources. [Corpus-v2 release and sampling](corpus-v2.md) · [Continuation recipe](nafnet-continuation.md)
+The [80k NAFNet](results/native-nafnet-warm-080000/report.md) supplied the starting weights. [Stage 1B](results/native-nafnet-warm-corpus-v2-240000/report.md) trained for another 240,000 updates at effective batch 32, split evenly between 256×256 and 320×320 photo patches. The weighted photo split contains 117,213 Commons images. The domain mix is 75% photo, 15% paired camera, 5% camera-native, 3% PixelShift and 2% synthetic flat or sloping exposures.
+
+[Stage 2](results/native-nafnet-corpus-v2-optics-024000/report.md) froze the Stage 1B network and trained a small optical head for 24,000 updates of 16 observations each. Pairs share the detector codes and vary the requested optical response, with Gaussian and circular-pupil blur. [Training recipe and speck investigation](nafnet-continuation.md)
+
+The [corpus-v2 release](corpus-v2.md) also includes 197 public CC0 and 80 private camera-linear RAW targets. The continuation kept the earlier 106-source camera bank. The [detail run](nafnet-detail.md) uses the expanded 277-source bank. Its results are separate from Stage 2.
+
+## Data used by Fast and Quality
+
+Both networks trained for 100,000 updates with 16 targets per update. About half the batches draw from the Commons and procedural branch, one quarter from low-noise camera RAW targets with simulated noise, and one quarter from registered noisy/low-noise RAW pairs. The ordinary photo set comprises 90,778 training images. The nine-block Fast retrain visited every one at least five times. The two Ochanomizu capture families and their siblings were held out. [Exact source coverage](results/native-corpus-100k/step100000/coverage.json) · [All Commons credits](credits/README.md) · [Fast and Quality architecture](architecture.md#fast-and-quality)
 
 ## Standalone Unified training
 
-The 32.95M unified model starts from transferred DRUNet weights and fits its signed-GAT sensor input and residual output to teacher observations. All layers then train together. The optical simulator warps red and blue before Bayer sampling, integrates finite pixel area, varies channel blur and applies Poisson–Gaussian noise and ADC clipping. A censored detector likelihood supervises clipped observations. Registered camera pairs use their measured-site validity masks. [Original training and comparisons](comparisons/unified-physics/README.md)
+The earlier 32.95M Unified model starts from transferred DRUNet weights and fits its signed-GAT sensor input and residual output to teacher observations. All layers then train together. The optical simulator warps red and blue before Bayer sampling, integrates finite pixel area, varies channel blur and applies Poisson–Gaussian noise and ADC clipping. A censored detector likelihood supervises clipped observations. Registered camera pairs use their measured-site validity masks. [Original training and comparisons](comparisons/unified-physics/README.md)
 
 The sensor-frame DRUNet takes its backbone from the wide-context endpoint and its lens encoder from the measured-geometry endpoint. All weights are trainable. Native crops traverse the shuffled source bank in order. Other updates include training photographs under a shared simulated radial lens, dark scenes with finite lights and channel-specific clipping, measured camera pairs, and independent sensor reads of finite materials. [64,000-update attention training and evaluation](comparisons/unified-frame/README.md)
 
 The matched bottleneck comparison transfers shared raw parameters, EMA parameters and Adam moments at update 33,000. The remaining 31,000 updates use identical source draws, simulated lenses, noise, teacher and learning-rate schedules. A green-phase cross-spectrum projection takes the place of the stride-eight attention layer. Both endpoints have one restoration decoder. A separate 9k-to-13k control changes the training exposures to four independently read combinations of two finite materials. [Transfer and sensor-frequency comparison](comparisons/unified-frame/spectrum.md) · [Independent material control](comparisons/unified-frame/factorial.md)
 
-
 ## Other prepared research cohorts
 
+The remaining sections document earlier data recipes and scheduling experiments. Their batch sizes, source counts, queues and optical settings describe the named studies. For current work see the [experiment index](experiments.md).
 
-This page describes the broad full-model data pipeline and historical frozen
-recipes. New cached-head trials use the [consolidated runner](architecture.md)
-and [current experiment recipes](experiments.md); the source reviews below do
-not imply active jobs.
+The earlier quality recipes used 256 px crops, batch 16, geometry before the final downsampling and no optical PSF augmentation. [Source review](current-source-loss-review.md)
 
-**Current quality recipes use native 256/B16, geometry before final downsampling,
-zero optical PSF augmentation and loading only the selected data domain.**
-Commons targets come from the completed, reviewed Quality Images corpus;
-camera-linear targets and registered paired RAW supply complementary supervision.
-[Current model](current-model.md) · [Source review](current-source-loss-review.md).
-
-The newest prepared bank has 90,773 training photos and 37 reviewed regions,
+The reviewed-region bank had 90,773 training photos and 37 reviewed regions,
 including mixed white plumage, leaf veins and pale feather detail. The
 [latest 40-source review](v125-v131-source-review-5600-9800.md) withholds one grainy
 coastal source and adds one mixed-contrast leaf region, preserving all 36 prior
@@ -119,9 +116,9 @@ V134/V135 keep the preceding wing-mesh/pitted-stone33-region bank and its source
 order policy. These checks prove executable data binding, without a model-quality
 gain or uniformly pristine source claim.
 
-## Current recipe sampling and targets
+## Earlier recipe sampling and targets
 
-Domain selection happens first: approximately25% paired RAW,25% native-camera
+The sampler selects a domain first. Approximately 25% of batches are paired RAW, 25% native-camera
 synthetic and 50% Commons. Only the selected loader advances. Sample indices
 retain their global step/B16 positions, workers start on first use, and prefetch
 stops at the requested endpoint. Paired/native steps do not load or augment

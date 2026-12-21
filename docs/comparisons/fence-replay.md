@@ -1,5 +1,7 @@
 # Two fences at Ochanomizu
 
+This replay covers Fast, Quality and earlier checkpoints. [Both Unified models, Direct CA and Spectral CA](unified-stage2/README.md#ochanomizu) now share the same registered crops, with [updated exact-target comparisons](unified-stage2/README.md#exact-targets).
+
 Fast and Quality both resolve the diamond pattern on the platform fence where RawNIND produces rows of beads. The much fainter green mesh beside the cab gives a different result. At the default noise estimate Fast smooths away nearly all of it. Quality and RawNIND retain fragments, especially on the right side of the cab. The two photographs came from the same GFX100S at ISO 6400, six minutes apart.
 
 ![Platform chain-link fence and right cab mesh with darktable, RawNIND, Fast, Quality and independent ISO 100 references](ochanomizu-fences.png)

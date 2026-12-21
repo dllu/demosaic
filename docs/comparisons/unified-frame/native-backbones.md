@@ -1,6 +1,8 @@
 # Native-resolution backbone bakeoff on the GB10
 
-The circular-pupil model is the research baseline. It beat Quality on 298 of 427 photographs, by 0.0205 dB on average (paired 95% interval +0.0094 to +0.0312 dB). Its calibrated plaque-star width is 3.12 native pixels versus 4.13 for geometrically corrected Quality. The weaker nominal left cab diagonal reaches 29% of the independent ISO 100 reference versus approximately 8% for Quality. Highlights and some measured-camera scenes still favor Quality. [Paired PSNR](../../results/circular-pupil-576/paired-primary.json) · [Native crops and line profiles](shared-decoder.md#training-the-decoder-on-circular-pupil-images)
+The [completed NAFNet continuation](../../nafnet-continuation.md) and [Stage 2 gallery](../unified-stage2/README.md) follow this backbone study.
+
+The circular-pupil model was the baseline for this study. It beat Quality on 298 of 427 photographs, by 0.0205 dB on average (paired 95% interval +0.0094 to +0.0312 dB). Its calibrated plaque-star width is 3.12 native pixels versus 4.13 for geometrically corrected Quality. The weaker nominal left cab diagonal reaches 29% of the independent ISO 100 reference versus approximately 8% for Quality. Highlights and some measured-camera scenes still favor Quality. [Paired PSNR](../../results/circular-pupil-576/paired-primary.json) · [Native crops and line profiles](shared-decoder.md#training-the-decoder-on-circular-pupil-images)
 
 ## Full training comparison
 

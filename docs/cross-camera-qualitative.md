@@ -1,6 +1,20 @@
 # Leica Q2, Sony a7R II and GFX50R at native resolution
 
-**Reviewed November 30, 2026.** V120 Small and Corpus 100k keep the narrow concrete joint and finer surface variation on the GFX50R. Both released RawNIND outputs show a wider, softer joint and coarser shading on that wall. The Leica’s dark rock contours and the Sony’s window edges remain soft across methods. The six fixed regions have no clean reference. Differences in visible texture cannot establish how much of it is true detail.
+## Current comparisons
+
+Reviewed December 20, 2026. These six photographic crops compare **Quality**, the bundled **Unified V7** DRUNet and **Unified Stage 2** NAFNet. Each 160×160 panel uses the same visible sensor coordinates and input-only noise estimate. All three ran on CPU in FP32 with tiles placed on the full sensor grid. These are visual checks on development captures. The [known and unseen CFA scores](performance-history.md) use separate measured data.
+
+![Two native crops each for Leica Q2, Sony a7R II and Fujifilm GFX50R with noisy Malvar, Quality, Unified V7 and Unified Stage 2](comparisons/unified-stage2/camera-gains.png)
+
+On the lower Leica crop, the bright rock fleck has less blue and yellow separation in the Unified panels than in Quality. Its edges remain soft. The Sony panel seam is faint but visible at 0 EV. Window rims are similar across all three. The GFX50R expansion joint stays narrow, and S2 leaves a little more fine variation in the concrete. These photographs have no clean reference to distinguish texture from residual noise.
+
+The first board uses the [original gallery](#fixed-inputs-and-display) display gains of ×2 for Leica and GFX50R and ×1 for Sony. The [brighter board](comparisons/unified-stage2/three-cameras.png) matches the [earlier V7 comparison](results/unified-frame-v7/three-cameras.png). That renderer interpreted the same configuration values as stops, giving +2 EV for Leica and GFX50R and +1 EV for Sony. Both new boards use identical floating-point predictions. The amount of white clipping in the Sony preview depends on that display choice.
+
+[Source and noise settings](../configs/real-camera-qualitative.json) · [Weights, tile policies and crop hashes](comparisons/unified-stage2/three-cameras.json) · [Display multipliers and panel coordinates](comparisons/unified-stage2/camera-gains.json) · [Rebuild instructions](fixed-qualitative.md#additional-cpu-replays) · [GFX100S comparisons](comparisons/unified-stage2/README.md)
+
+## Previous three-camera studies
+
+**November 30, 2026 review.** V120 Small and Corpus 100k keep the narrow concrete joint and finer surface variation on the GFX50R. Both released RawNIND outputs show a wider, softer joint and coarser shading on that wall. The Leica’s dark rock contours and the Sony’s window edges remain soft across methods. The six fixed regions have no clean reference. Differences in visible texture cannot establish how much of it is true detail.
 
 The camera-fusion 16k, continuous 16k, measured PSF kernel 8k and PSF-initialized 12k endpoints preserve the narrow GFX concrete joint and its nearby surface grain. The glint on the Leica rock remains broad. The bright Sony fuselage clips to white in the registered crop and the neighboring panel edges remain soft. These six crops have no exact reference. [Camera fusion](results/camera-fusion-16000/three-cameras.png) · [Continuous 16k](results/continuous-long-16000/three-cameras.png) · [Measured kernel](results/measured-output-8000/three-cameras.png) · [PSF-initialized](results/psf-initialized-12000/three-cameras.png)
 
@@ -32,7 +46,7 @@ The [Corpus 100k scene-detail review](scene-detail.md#standing-gfx100s-review) r
 
 The [adaptive DINO preview boards](gb10-adaptive-preview.md#three-other-camera-captures) compare both current checkpoints at 512 and 1152 pixels on the same six windows. The rock and window edges stay soft and the GFX50R concrete joint remains visible. The earlier [fused Malvar check](gb10-malvar.md#fixed-scores-and-native-comparisons) reproduced all 9,437,184 RGB16 values in the native-preview region exports shown below.
 
-## Current comparisons
+## Earlier V120 and Corpus comparisons
 
 Each row of a board is one unscaled 160 × 160 crop. The first column is the noisy WB-aware Malvar rendering. In the fixed-context boards, every method receives the same 512 × 512 Bayer input and runs in CPU FP32. RawNIND uses its released pre-upsampled or half-resolution weights with the established input-only CFA-channel gain. V115, V120, V131, V132 and Corpus use their own final EMA weights. All prior comparator panels were rendered again from their saved floats and checked against the original display pixels. [Inputs, checkpoint identities and panel hashes](results/sensor-roi-v1/gallery.json)
 
@@ -111,6 +125,8 @@ a complementary check with known targets.
 
 ## Fixed inputs and display
 
+This section records the historical 512 px context test. The new [full-grid comparison](#current-comparisons) uses the same camera estimates and sensor rectangles.
+
 | Camera | ISO | CFA | Shot estimate | Read variance | Display | Sensor context xywh |
 | --- | ---: | --- | ---: | ---: | --- | --- |
 | LEICA Q2 | 100 | GBRG | 4.3728329e-05 | 1.60487778e-07 | ×2 (+1EV) | [250,4054,512,512] |
@@ -168,8 +184,7 @@ used with permission; public artifacts contain small crops and provenance.
 
 ## Reproduce
 
-Source `scripts/env.sh`, then run the existing CPU comparison helper with the
-fixed selection and desired checkpoints:
+Use the [additional CPU replay commands](fixed-qualitative.md#additional-cpu-replays) for Stage 2 and bundled V7. For the earlier V114 and V115 test, source `scripts/env.sh` and run the original comparison helper.
 
 ```bash
 uv run --no-sync python scripts/compare_raw_crops.py \

@@ -1,5 +1,7 @@
 # A DRUNet-scale joint Bayer restoration network
 
+This study predates the bundled sensor-frame DRUNet and the Stage 2 NAFNet. [Compare those models on the same scenes](../unified-stage2/README.md).
+
 Unified Physics restores camera-linear RGB from one Bayer exposure. Its 32,951,623 trainable parameters include a 32,640,960-parameter full-resolution DRUNet backbone. A single learned RGB output jointly handles interpolation, denoising and optical correction. The teacher networks run during training. The exported model loads its own weights. [Network](../../../src/demosaic/unified_gat.py) · [Inference](../../../src/demosaic/unified_inference.py) · [Earlier 2.5M study](../unified-gat/README.md)
 
 The [33.03M sensor-frame successor](../unified-frame/README.md) reuses the wide-context backbone and Bayer lens estimator, adds a shared native input stem and self-attention, and replaces the per-tile affine scaling.

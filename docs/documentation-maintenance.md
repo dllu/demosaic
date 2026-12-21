@@ -44,5 +44,5 @@ protected GFX families remain required qualitative checks; cached originals
 and training exclusions remain unchanged.
 
 The November 17 cleanup preserved the [previous entry points and plot](history/before-2026-11-17-cleanup/manifest.json).
-The new PSNR registry adds V131 from completed saved audits; it does not rerun
-models or retroactively relabel old outputs.
+
+Keep the [fixed gallery](comparisons/unified-stage2/README.md) tied to named checkpoints and policies. When replacing its README panels, check the [replay instructions](fixed-qualitative.md) and preserve the old gallery and receipts. Verify the bundled weight separately from any research checkpoint. The [PSNR history](performance-history.md) identifies its own data sources and coverage.

@@ -1,5 +1,7 @@
 # Corpus-v2 training data
 
+[Download the 117,213 Commons attribution records](credits/commons-v2.csv.gz) · [Credit fields and verification](credits/README.md) · [Training runs using this release](training-pipeline.md#corpus-v2-for-the-nafnet-continuation)
+
 The December 10 release contains **117,213 Wikimedia Commons photographs and 277 camera-linear RAW targets**. The Commons training manifest is `/mnt/external/corpus-v2/release-v1/manifest.jsonl`. Each photograph has a license, current creator credit, source URL, original identity, target SHA256 and sampling probability. The adjacent `attribution.csv` contains a credit for every row. The public and private RAW manifests are under `/mnt/external/corpus-v2/raw/release-v1/`. [Final release and independent readback](results/corpus-v2-20261207/release.json) · [RAW release](results/corpus-v2-20261207/raw-release.json)
 
 | Commons measure | Previous training split | Corpus-v2 release |

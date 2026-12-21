@@ -1,5 +1,7 @@
 # Quality and noise diagnostics
 
+For Unified Stage 2 see the [427-photo and measured-camera comparisons](results/native-nafnet-corpus-v2-optics-024000/report.md), [native gallery](comparisons/unified-stage2/README.md) and [fixed replay instructions](fixed-qualitative.md). The following research protocols include earlier checkpoints and their original evaluation commands. Run legacy `demosaic quality` examples as `.venv/bin/python -m demosaic.cli quality` in a full checkout.
+
 Every improved-model performance report must include at least two small 100%
 noisy/denoised/GT crop triplets. Both `demosaic quality` and
 `scripts/evaluate_paired_raw.py` now write `report.md`, native PNG triplets and

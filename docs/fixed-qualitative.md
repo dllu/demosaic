@@ -1,5 +1,7 @@
 # Replaying the fixed qualitative comparisons
 
+Reviewed December 20, 2026. The [Unified Stage 2 gallery](comparisons/unified-stage2/README.md) brings together all 37 cases for Stage 2, the bundled V7 DRUNet, Fast, Quality, Direct CA and Spectral CA. The separate [three-camera](cross-camera-qualitative.md) and [ornament](comparisons/clipped-lights/README.md) replays use their own observations.
+
 Use the same Bayer observations and native sensor coordinates for every model review. The [registry](../configs/fixed-qualitative.json) identifies each input and historical reference board by SHA256. It fixes the sensor rectangles, orientation, noise coefficients and display gain. All of the photographs, saved noise draws and capture siblings in this suite are held out of training.
 
 | Scene | What to inspect | Reference and display |
@@ -15,27 +17,64 @@ Use the same Bayer observations and native sensor coordinates for every model re
 
 The direct review includes the date, letters, white rim, wreath and measured green samples inside the stars. [Direct CA review](comparisons/direct-ca/README.md)
 
-The station ISO 100 photographs differ in aperture, exposure time and moving subjects. The IFC camera JPEG has its own tone curve and lens geometry. Only the simulated captures have exact targets. RawNIND and darktable crops in the README use matching native coordinates. The [IFC baselines](comparisons/ifc/README.md) use the fixed helipad and the central 256×256 pixels of the eastern sky region. [Station sources and processing](comparisons/fence-replay.md) · [Commons targets and credits](comparisons/README.md)
+The station ISO 100 photographs differ in aperture, exposure time and moving subjects. The IFC camera JPEG has its own tone curve and lens geometry. Only the simulated captures have exact targets. RawNIND and darktable crops in the gallery use matching native coordinates. The [IFC baselines](comparisons/ifc/README.md) use the fixed helipad and the central 256×256 pixels of the eastern sky region. [Station sources and processing](comparisons/fence-replay.md) · [Commons targets and credits](comparisons/README.md)
 
-The two new optical checkpoints have standard and calibrated replays of all 37 regions. The comparison includes the stars and wreath, both Ochanomizu captures and all three IFC priors. [Single-pass optical models and native evidence](comparisons/ca-optical-inverse/README.md)
+The two single-pass Spectral CA research checkpoints have standard and calibrated replays of all 37 regions. The comparison includes the stars and wreath, both Ochanomizu captures and all three IFC priors. [Single-pass optical models and native evidence](comparisons/ca-optical-inverse/README.md)
 
 Both 64,000-update bottleneck models and the 13,000-update material branch have replays of all 37 registered cases. The reports include native plaque and mesh comparisons, IFC at all three noise settings and controls for pattern transfer outside the material. [Attention](comparisons/unified-frame/README.md#completed-a100-run) · [Green spectrum](comparisons/unified-frame/spectrum.md) · [Independent material states](comparisons/unified-frame/factorial.md#registered-native-crops)
 
 The [standalone DRUNet-scale review](comparisons/unified-physics/README.md) also compares these 37 cases with Quality and Optical Joint, including the camera JPEG, star profiles and matched geometric correction on the plaque.
 
+## Rebuild the Unified gallery
+
+The [gallery builder](../scripts/build_unified_gallery.py) reads six original, hash-bound run receipts and their cached outputs. The [gallery manifest](comparisons/unified-stage2/gallery.json) lists run labels, source hashes and tile policies. It also records the registration of the separate refined plaque, which uses its own optical fit. This rebuild requires the local fixed cache and the original published baselines. It runs on CPU and leaves the published files untouched when you use the output path below.
+
+```sh
+source scripts/env.sh
+out=.cache/fixed-qualitative/rebuilt-stage2
+CUDA_VISIBLE_DEVICES="" .venv/bin/python scripts/build_unified_gallery.py --output "$out"
+.venv/bin/python scripts/score_cab_contrast.py --spatial-checks \
+  --run plaque-v1-fast --run plaque-v1-quality --run direct-ca-v1-release \
+  --run spectral-ca-measured-release --run unified-frame-v7 \
+  --run native-nafnet-corpus-v2-optics-024000 --output "$out/cab-contrast.json"
+```
+
+The builder checks matching ROIs, noise parameters, exposure and saved hashes. After writing each PNG it compares every panel with its input pixels. To add another checkpoint, render it with a new label and preserve the previous board and receipt under their existing names.
+
+## Additional CPU replays
+
+The three-camera test uses two registered crops per camera, the supplied shot/read estimates and the full sensor grid. The camera board uses the previous Unified report’s EV convention. The second command applies the earlier gallery’s display multipliers to the same linear crops after verifying the first board pixel for pixel. The ornament replay reads the cached DSCF3929 pair and the original hash-checked Quality export. Run these in the full checkout with the local assets, approved DINOv3 cache and Stage 2 checkpoint. Choose a fresh output path for each new replay.
+
+```sh
+source scripts/env.sh
+out=.cache/fixed-qualitative/extra-stage2
+mkdir -p "$out"
+ck=.cache/unified-v11/nafnet-corpus-v2-optics/nafnet-corpus-v2-optics-024000.safetensors
+CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=4 .venv/bin/python scripts/review_optical_cameras.py \
+  "$out/three-cameras.json" "$ck" --compare-bundled "Unified S2" --save-crops "$out/linear"
+.venv/bin/python scripts/render_camera_gains.py "$out/three-cameras.json" "$out/linear" "$out/camera-gains.json"
+CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=4 .venv/bin/python scripts/review_unified_highlights.py \
+  .cache/ornament-3929/*DSCF3929*.raf .cache/ornament-3929/*DSCF3929*.jpg "$out/tiffs" "$out" \
+  --checkpoint "Unified V7" src/demosaic/weights/unified-gat-frame.safetensors \
+  --checkpoint "Unified S2" "$ck"
+```
+
 ## Cache and replay
 
-From a full research checkout, install the evaluation and inference dependencies with `uv sync --locked --extra fast --extra eval`. Configure the encoder as in the [inference guide](usage.md). The cache command verifies all source bytes, extracts each reference into an individual PNG and checks existing cached crops on repeat runs. It reads the existing local caches first. `--source-dir DIR` can point to a flat backup containing any missing inputs under their registered filenames. The personal full frames stay local. The synthetic sheet can also be rebuilt from the original 32 hash-bound prepared photos and recipes.
+From a full research checkout, install the evaluation and inference dependencies with `uv sync --locked --extra fast --extra eval --extra ca`. Configure the encoder as in the [inference guide](usage.md). The cache command verifies all source bytes, extracts each reference into an individual PNG and checks existing cached crops on repeat runs. It reads the existing local caches first. `--source-dir DIR` can point to a flat backup containing any missing inputs under their registered filenames. The personal full frames stay local. The synthetic sheet can also be rebuilt from the original 32 hash-bound prepared photos and recipes.
 
 ```sh
 .venv/bin/python scripts/fixed_qualitative.py cache
+ck=.cache/unified-v11/nafnet-corpus-v2-optics/nafnet-corpus-v2-optics-024000.safetensors
+.venv/bin/python scripts/fixed_qualitative.py render --mode unified --label review-bundled
+.venv/bin/python scripts/fixed_qualitative.py render --mode unified --checkpoint "$ck" --label review-stage2
 .venv/bin/python scripts/fixed_qualitative.py render --mode fast --label review-fast
 .venv/bin/python scripts/fixed_qualitative.py render --mode quality --label review-quality
 ```
 
-The runner stores inputs under `.cache/fixed-qualitative/sources/`, fixed reference PNGs under `references/<registry SHA256>/`, and predictions under `runs/<label>/<scene>/<profile>/<region>/` within the same cache. Each result has native display pixels, floating-point camera RGB in sensor orientation, and a receipt binding inputs, checkpoint, inference settings, code and output hashes. IFC RGB panels rotate 90° counterclockwise for display. Each shifted-grid control drops 128 columns at the far sensor edge and restores the same physical pixels. The RAW panels use the same white balance, matrix, exposure and sRGB transfer function within a comparison. The +4 EV display for IFC is independent of the editor pipeline.
+The runner stores inputs under `.cache/fixed-qualitative/sources/`, fixed reference PNGs under `references/<registry SHA256>/`, and predictions under `runs/<label>/<scene>/<profile>/<region>/` within the same cache. Each result has native display pixels, floating-point camera RGB in sensor orientation, and a receipt binding inputs, checkpoint, inference settings, code and output hashes. IFC RGB panels rotate 90° counterclockwise for display. The shifted-grid control moves the tiling origin by 128 sensor columns and restores the same physical pixels. The RAW panels use the same white balance, matrix, exposure and sRGB transfer function within a comparison. The +4 EV display for IFC is independent of the editor pipeline.
 
-To rebuild the public comparison boards, use the labels of the two completed runs and a fresh output directory, then inspect the individual crops at 100%.
+To rebuild the earlier Fast and Quality comparison boards, use the labels of the two completed runs and a fresh output directory, then inspect the individual crops at 100%.
 
 ```sh
 .venv/bin/python scripts/report_fixed_qualitative.py \
