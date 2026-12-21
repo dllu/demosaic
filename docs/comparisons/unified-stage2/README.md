@@ -6,6 +6,8 @@ Reviewed December 20, 2026. These boards compare **Unified S2** (the 24k NAFNet 
 
 Open each PNG at 100% to compare original pixels. All RAW results within a case share sensor coordinates, white balance, color matrix, exposure gain and display curve. Camera JPEGs retain their own processing. The GFX100S photographs by Daniel Lawrence Lu and their siblings are held out of training.
 
+The [Quality 2 review](../../results/quality2-preview/report.md) replays these cases with a fitted lens field and a correction for extreme sub-black readings. This gallery retains the original Stage 2 policy.
+
 ## Union Pacific
 
 ![Native 146 by 78 star detail with calibrated Quality, Direct CA, V7, refined S2 and Provia](stars.png)

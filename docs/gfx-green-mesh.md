@@ -1,6 +1,8 @@
 # Fine green fence beside the red train
 
-**Reviewed December 20, 2026.** The [Ochanomizu gallery](comparisons/unified-stage2/README.md#ochanomizu) compares Unified Stage 2, bundled V7, Fast, Quality, Direct CA and Spectral CA.
+**Reviewed December 20, 2026.** [Quality 2 and the 24k detail EMA](results/quality2-preview/report.md#dark-spots-and-mesh) have zero flagged dark specks across the two profiles and regions. Faint colored points and broken crossings remain. [Matched controls](results/quality2-preview/cab.png) · [Both camera JPEGs and ISO 100](results/quality2-preview/cab-references.png)
+
+The [Ochanomizu gallery](comparisons/unified-stage2/README.md#ochanomizu) compares Unified Stage 2, bundled V7, Fast, Quality, Direct CA and Spectral CA.
 
 Nominal ISO 6400 [left](comparisons/unified-stage2/fine-green-mesh-left-iso6400.png) and [right](comparisons/unified-stage2/fine-green-mesh-right-iso6400.png) · Station fit [left](comparisons/unified-stage2/fine-green-mesh-left-station-fit.png) and [right](comparisons/unified-stage2/fine-green-mesh-right-station-fit.png) · [Directional contrast](comparisons/unified-stage2/cab-contrast.json)
 

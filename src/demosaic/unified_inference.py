@@ -12,6 +12,8 @@ from safetensors.torch import load_file
 
 from .unified_gat import UnifiedGAT
 
+# Fit on training data only. Bound to the Stage 2 EMA by load_unified.
+QUALITY2_READ_TAIL = {"prior": 0.0007527395682213758, "scale": 2.9981097475977143}
 
 UNIFIED_ARCHITECTURES = (
     "NativeSensorBackbone",
@@ -53,11 +55,17 @@ def _fitted_stage_weights(metadata):
         return False
 
 
-def load_unified(path, expected_sha256, device=None):
+def load_unified(path, expected_sha256, device=None, *, quality2=False):
+    from .release_models import QUALITY2_SHA256
+
+    if quality2 and expected_sha256 != QUALITY2_SHA256:
+        raise ValueError("Quality 2 requires the Stage 2 optical EMA (24,000 updates)")
     path = Path(path)
     with path.open("rb") as f:
         digest = hashlib.file_digest(f, "sha256").hexdigest()
     if digest != expected_sha256:
+        if quality2:
+            raise ValueError("Quality 2 checkpoint hash mismatch. Supply the Stage 2 optical EMA (24,000 updates)")
         raise ValueError("Unified GAT checkpoint hash mismatch")
     with safe_open(path, framework="pt") as f:
         metadata = f.metadata() or {}
@@ -87,11 +95,15 @@ def load_unified(path, expected_sha256, device=None):
             raise ValueError("Unexpected native sensor backbone donor binding")
         if not {"sensor_radiometry", "electron_anchors"} <= metadata.keys():
             raise ValueError("Missing native backbone exposure calibration")
-        if "native_detail_likelihood" in metadata:
+        if quality2:
             from .native_detail import DetailNAFNet
             from .read_likelihood import ReadLikelihood
 
+            model = DetailNAFNet(ReadLikelihood(**QUALITY2_READ_TAIL))
+        elif "native_detail_likelihood" in metadata:
             from .directional_nafnet import DirectionalNAFNet
+            from .native_detail import DetailNAFNet
+            from .read_likelihood import ReadLikelihood
 
             cls = {"local-derivatives-v1": DetailNAFNet,
                    "directional-v2": DirectionalNAFNet}.get(metadata.get("native_optical_readout"))
@@ -281,6 +293,8 @@ def load_unified(path, expected_sha256, device=None):
         "precision": "float16" if device == "cuda" else "float32",
     }
     binding = {"loaded_sha256": digest, "step": int(metadata["step"])}
+    if hasattr(model, "likelihood"):
+        binding["read_likelihood"] = vars(model.likelihood)
     if fitted_head:
         binding.update(weights=metadata["weights"], output_fit_parent=metadata["output_fit_parent"])
     return model, binding, policy
@@ -305,9 +319,11 @@ def camera_prior(path, shape, policy="auto", *, camera=True):
     return None, {"prior": "blind", "profile": None}
 
 
-def observation_prior(path, raw, pattern, shot, read, policy, *, camera, device):
+def observation_prior(path, raw, pattern, shot, read, policy, *, camera, device, quality2=False):
     """Select an exposure-wide lens field before the image is tiled."""
-    if policy not in ("refined", "decentered"):
+    if quality2 and camera and policy == "auto":
+        policy = "validated"
+    if policy not in ("refined", "validated", "decentered"):
         return camera_prior(path, raw.shape, policy, camera=camera)
 
     from time import perf_counter
@@ -318,7 +334,9 @@ def observation_prior(path, raw, pattern, shot, read, policy, *, camera, device)
     started = perf_counter()
     embedded, evidence = camera_prior(path, raw.shape, "auto", camera=camera)
     nominal = embedded or RadialCA((0, 1), (0, 0), (0, 0))
-    field, fit = refine_radial(raw, pattern, nominal, shot, read, device=device)
+    field, fit = refine_radial(
+        raw, pattern, nominal, shot, read, device=device, validate=policy == "validated"
+    )
     # With no usable radial evidence, retain the model's usual blind/embedded behavior.
     rejected = fit.get("rejected_channels", ())
     supported = any(

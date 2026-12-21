@@ -6,7 +6,7 @@ The nine-block EMA completed the same 100,000 updates and 1.6 million target slo
 
 ## Run it
 
-This endpoint ships as **Fast**, the default in the [public inference guide](usage.md). The historical command below reproduces the measurement on the original research checkout using the platform ISO 6400 prior.
+This endpoint ships as **Fast**. The [public inference guide](usage.md) explains the local Quality 2 default and the Fast fallback. The historical command below reproduces the measurement on the original research checkout using the platform ISO 6400 prior.
 
 ```bash
 source .cache/v120-trt-v1/env.sh

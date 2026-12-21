@@ -51,8 +51,62 @@ def _patch_peaks(band, reference, x, y, direction, side):
     return displacement.squeeze(-1), (curvature * (peak - 0.87)).squeeze(-1), valid.squeeze(-1)
 
 
+def validated_residual(profile, fits, folds, radius):
+    """Keep a color correction only when it predicts shifts in unseen sensor quadrants."""
+    from .lateral_ca import RadialCA
+
+    candidate, details = fit_radial_residual(profile, fits, radius, reject_incompatible=True)
+    rejected = list(details.get("rejected_channels", ()))
+    validation = {}
+    tables = []
+    for channel, rows, ids in zip(("red", "blue"), fits, folds, strict=True):
+        if len(rows) != len(ids):
+            raise ValueError("Mismatched shift samples and sensor quadrants")
+        groups = np.asarray(ids, dtype=int)
+        # Patches intersecting an axis have fold -1. Never use these in validation
+        # or its training subsets, to avoid sharing Bayer samples between folds.
+        usable = groups >= 0
+        quadrants = np.unique(groups[usable])
+        errors, original = [], []
+        if usable.sum() >= 24 and len(quadrants) >= 3 and channel not in rejected:
+            samples = np.asarray(rows)
+            for quadrant in quadrants:
+                train = samples[usable & (groups != quadrant)]
+                if len(train) < 8:
+                    continue
+                index = int(channel == "blue")
+                training = [[], []]
+                training[index] = train.tolist()
+                fit, info = fit_radial_residual(profile, training, radius, reject_incompatible=True)
+                if channel in info.get("rejected_channels", ()):
+                    continue
+                r, shift, _ = samples[groups == quadrant].T
+                predicted = np.interp(r, fit.radii, getattr(fit, channel))
+                nominal = np.interp(r, profile.radii, getattr(profile, channel))
+                errors.extend(abs(shift - (predicted - nominal) * radius * r))
+                original.extend(abs(shift))
+        before = float(np.median(original)) if original else None
+        after = float(np.median(errors)) if errors else None
+        keep = bool(errors and len(errors) == usable.sum() and after < 0.9 * before)
+        validation[channel] = {
+            "tested": len(errors),
+            "quadrants": len(quadrants),
+            "nominal_median_px": before,
+            "fitted_median_px": after,
+            "selected": keep,
+        }
+        if not keep and channel not in rejected:
+            rejected.append(channel)
+        source = candidate if keep else profile
+        tables.append(tuple(np.interp(candidate.radii, source.radii, getattr(source, channel))))
+    details.update(rejected_channels=rejected, spatial_validation=validation)
+    if len(rejected) == 2:
+        return profile, details
+    return RadialCA(candidate.radii, *tables), details
+
+
 @torch.inference_mode()
-def refine_radial(raw, pattern, profile, shot, read, *, device):
+def refine_radial(raw, pattern, profile, shot, read, *, device, validate=False):
     """Fit an exposure-wide radial residual to an embedded or identity calibration.
 
     Coordinates refer to the whole unrotated visible sensor. Sampling only small
@@ -78,6 +132,7 @@ def refine_radial(raw, pattern, profile, shot, read, *, device):
     knots = torch.tensor(profile.radii, device=device, dtype=torch.float32)
     tables = torch.tensor((profile.red, profile.blue), device=device, dtype=torch.float32)
     fits = [[], []]
+    folds = [[], []]
     for start in range(0, len(origins), 24):
         batch = origins[start : start + 24]
         patches = torch.stack([raw[y : y + side, x : x + side] for y, x in batch]).to(
@@ -107,6 +162,14 @@ def refine_radial(raw, pattern, profile, shot, read, *, device):
             band, green, xx + scale * rx[:, None], yy + scale * ry[:, None], direction, side
         )
         sample = torch.stack((position[:, None].expand_as(shift), shift, evidence), -1)
+        if validate:
+            quadrant = (cx >= 0).long() + 2 * (cy >= 0).long()
+            quadrant[(cx.abs() < side / 2) | (cy.abs() < side / 2)] = -1
         for color, observations in enumerate(fits):
-            observations.extend(sample[:, color][usable & valid[:, color]].double().cpu().tolist())
+            selected = usable & valid[:, color]
+            observations.extend(sample[:, color][selected].double().cpu().tolist())
+            if validate:
+                folds[color].extend(quadrant[selected].cpu().tolist())
+    if validate:
+        return validated_residual(profile, fits, folds, radius)
     return fit_radial_residual(profile, fits, radius, reject_incompatible=True)

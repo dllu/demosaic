@@ -11,31 +11,40 @@ git clone --filter=blob:none --sparse https://github.com/dllu/demosaic.git
 cd demosaic
 git sparse-checkout set src third_party
 uv sync --locked --extra ca
-.venv/bin/demosaic infer photo.raf photo-linear.tiff --mode unified --preview photo-srgb.tiff
 ```
 
 ## Standalone joint restoration
 
-The bundled **Unified V7** uses a 33.03M-parameter sensor-frame DRUNet trained for 64,000 updates. Its weights are in `src/demosaic/weights/unified-gat-frame.safetensors`. Unified runs on CUDA or CPU without a gated encoder. Use `--mode unified` explicitly because the default is Fast.
+**Quality 2** is the default when `quality2.safetensors` is installed in the model directory. It uses the [Stage 2 optical EMA](current-model.md#checkpoints) with a calibrated sensor correction and a spatial check on the lens fit. The wheel contains the implementation. The **443 MiB EMA is supplied separately**. Both CPU and CUDA inference work without a gated encoder.
 
-**Unified Stage 2** uses a separate NAFNet EMA. Use the editable source checkout above for Stage 2. The inference wheel omits the NAFNet implementation. The 443 MiB research checkpoint is separate from the checkout and Fast/Quality downloads. The example below uses the original research workstation path. On another machine, point `ck` to a copy of the same file. Verify the [checkpoint identity](current-model.md#checkpoints) before inference.
+For a one-off export, set `ck` to the checkpoint. The path here is the original training workstation path.
 
 ```sh
 ck=.cache/unified-v11/nafnet-corpus-v2-optics/nafnet-corpus-v2-optics-024000.safetensors
-sha256sum "$ck"
-.venv/bin/demosaic infer photo.raf photo-s2.tiff --mode unified --checkpoint "$ck"
-.venv/bin/demosaic infer photo.raf photo-refined.tiff --mode unified --checkpoint "$ck" --ca-prior refined
+.venv/bin/demosaic infer photo.raf photo-linear.tiff --mode quality2 --checkpoint "$ck" --preview photo-srgb.tiff
 ```
 
-The JSON sidecar records the selected weights, noise coefficients and optical settings. Expect a SHA256 starting with `e5919cb6` for V7 and `36fd1642` for Stage 2. The [Stage 2 report](results/native-nafnet-corpus-v2-optics-024000/report.md) distinguishes ordinary PyTorch inference, calibrated plaque measurements and experimental TensorRT tile layouts.
+To use it by default, [install the local copy](../README.md#setup-and-inference). An editable source checkout also checks its own `.cache/demosaic/models/quality2.safetensors` if no user installation or cache override exists. On the research workstation, `source scripts/env.sh` selects that project cache directly. `demosaic infer --help` shows the resolved default. A file that fails the SHA256 check stops inference. When the file is absent the default remains [Fast](#fast-and-other-modes). For reproducible batch processing, choose `--mode quality2` explicitly so a missing file is an error.
 
-| Unified option | Behavior |
+**Without the separate file**, the earlier Unified V7 DRUNet runs directly from the bundled weights on CPU or CUDA. The original Stage 2 policy is also available for comparison.
+
+```sh
+.venv/bin/demosaic infer photo.raf photo-bundled.tiff --mode unified
+.venv/bin/demosaic infer photo.raf photo-s2.tiff --mode unified --checkpoint "$ck"
+```
+
+The sidecar records the resolved mode, SHA256, noise coefficients and optical settings. Quality 2 and the original Stage 2 share the same weights (`36fd1642…`). Check `mode`, `read_likelihood` and `joint_ca.residual_fit` to distinguish their behavior. V7 starts with `e5919cb6`. [Matched inference controls](results/quality2-preview/report.md)
+
+| Lens or blur option | Behavior |
 | --- | --- |
-| `--ca-prior auto` (default) | Use a supported embedded lens profile. Without one, V7 estimates its own radial field. Stage 2 receives no explicit offsets. |
+| `--ca-prior auto` (default) | Quality 2 checks radial offsets on camera RAWs. Plain arrays receive no lens field. The earlier Unified policy uses the embedded profile if available. Without one V7 estimates a field internally and Stage 2 receives no explicit offsets. |
+| `--ca-prior validated` | Keep a fitted offset for each color only when it reduces the median error on held-out quadrants by over 10%. This also works with `--mode unified`. |
 | `--ca-prior refined` | Fit a radial field from the full Bayer exposure, even for a crop. This also works when there is no embedded profile. Try this if red or cyan rims remain. [Calibration tests](comparisons/unified-frame/full-sensor-registration.md) |
 | `--ca-prior decentered` | On camera RAWs, also test a translation per color on held-out sensor patches. [Experimental fit and fallback](nafnet-detail.md#local-run) |
 | `--ca-prior blind` or `embedded` | Ignore the lens table or require a supported table respectively. |
 | `--blur-sigma R G B` | Supply three known optical blur widths in sensor pixels. Automatic inference uses aperture and pixel pitch when available. |
+
+For a small saturated light with a dark or tinted center, try `--clipped-lights` in Quality 2 or Unified. It lifts a weak channel only where a compact source has a jointly saturated Bayer cell and a darker surround. It can change the tint of a genuinely colored clipped light. Check the preview against the default. [Ornament control](results/quality2-preview/report.md#night-sky-and-highlights)
 
 ## Fast and other modes
 
@@ -51,7 +60,7 @@ The first Fast or Quality export downloads the chosen restoration checkpoint and
 
 | Cache | Default | Override |
 | --- | --- | --- |
-| Restoration weights | `~/.cache/demosaic/models/{fast,quality}.safetensors` | `DEMOSAIC_MODEL_DIR` |
+| Restoration weights | `~/.cache/demosaic/models/{quality2,fast,quality}.safetensors` | `DEMOSAIC_MODEL_DIR` |
 | TensorRT plans | `~/.cache/demosaic/engines` | `DEMOSAIC_ENGINE_DIR` |
 | Frozen encoder | Hugging Face Hub cache | `HF_HOME` |
 
@@ -83,7 +92,7 @@ uv sync --locked --extra ca
 .venv/bin/demosaic infer photo.raf corrected.tiff --mode direct-ca
 ```
 
-For repeating detail in a dark capture, run `.venv/bin/demosaic infer photo.raf restored.tiff --mode spectral-ca` with the same CA extra. It uses the Quality checkpoint and pinned DINOv3 encoder together with bundled optical and decoder weights. It estimates the red/blue displacement on the full frame, including when exporting a crop. [Cab mesh, independent gap and sky checks](comparisons/spectral-ca/README.md)
+To replay Spectral CA on dark repeating detail, run `.venv/bin/demosaic infer photo.raf restored.tiff --mode spectral-ca` with the same CA extra. It uses the Quality checkpoint and pinned DINOv3 encoder together with bundled optical and decoder weights. It estimates the red/blue displacement on the full frame, including when exporting a crop. [Cab mesh, independent gap and sky checks](comparisons/spectral-ca/README.md)
 
 In a research checkout, pass `--spectral-checkpoint PATH` with `--mode spectral-ca` to run a compatible endpoint. Use `src/demosaic/weights/spectral-ca-boundary.safetensors` for the [boundary-aware model](comparisons/spectral-boundary/README.md). The TIFF sidecar records the checkpoint path and SHA256. For the experimental single-pass optics models, select `src/demosaic/weights/spectral-ca-optical.safetensors` or `src/demosaic/weights/spectral-ca-optical-joint.safetensors`. On a camera RAW, add `--calibrated-optics` to use the spatially validated radial/translation fit, supported embedded lens profiles, aperture-derived blur and transported saturation validity. Add `--anchor-dark-noise` to allow narrow dark-patch fits to scale the camera noise prior. The report gives the tested cameras and limitations. [Calibration, timings and native images](comparisons/ca-optical-inverse/README.md) With TensorRT 11 installed, `--spectral-engine-dir .cache/spectral-engines` compiles the photographic backbone for the current GPU and tile size on first use. Subsequent exports reuse its cache and report the number of tiles processed by each engine. [SNR, artifact controls and native comparisons](comparisons/spectral-support/README.md)
 

@@ -18,7 +18,7 @@
     "sha256": "a9d9b6b4f974e24a6b11e5e740aab32314233a7f53c056cf37c7d2aac1c589fb"
   },
   "selection_basis": "All seven fixed photo conditions improve over V120, with 423 of 427 source means rising. Known CFA gains 0.02436 dB, unseen CFA loses 0.03046 dB. Incomplete fine cab crossings, orange bias and some clipped-highlight regressions remain.",
-  "recommendation_scope": "Quality mode and benchmark reference. The public inference default is Fast.",
+  "recommendation_scope": "Quality remains the benchmark reference. The CLI uses Quality 2 when installed and Fast otherwise.",
   "review": "docs/current-model.md",
   "performance_report": "docs/full-corpus-long100k.md",
   "recorded_local": "2026-11-29T12:32:58.050838-08:00",
@@ -27,6 +27,12 @@
     "sha256": "d2519511945bfeeee0c89154aba872726b3b5922a7dc98279e6b868d115ec41e"
   },
   "default_inference_mode": "fast",
+  "local_inference_default": {
+    "mode": "quality2",
+    "file": "quality2.safetensors",
+    "sha256": "36fd164291490f62a4ec40cfef9bd8be32599b8e46761066fdec4fdca1ef8853",
+    "report": "docs/results/quality2-preview/report.md"
+  },
   "quality_reference_mode": "quality",
   "release_weights": {
     "fast": {

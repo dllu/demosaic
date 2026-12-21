@@ -6,14 +6,14 @@ Reviewed December 20, 2026. [Quickstart](../README.md) · [Choose a checkpoint](
 
 | Task | Guide |
 | --- | --- |
-| Run bundled Unified, supply Stage 2 weights or select Fast | [Installation and inference](usage.md) · [Checkpoint hashes](current-model.md#checkpoints) |
+| Install Quality 2 or reproduce an earlier export | [Installation and inference](usage.md) · [Checkpoint hashes](current-model.md#checkpoints) |
 | Change lens correction or calibrate noise | [Optical settings](usage.md#standalone-joint-restoration) · [Noise profiles](usage.md#noise-conditioning) |
 | Edit a linear output | [TIFF scaling](usage.md#raw-and-tiff-conventions) · [DNG and darktable](dng-export.md) |
 | Estimate 100 MP runtime | [GB10 measurements by policy](current-model.md#speed) · [Fast across nine files](native-corpus-budget.md) |
 
 ## Compare reconstructions
 
-The [native gallery](comparisons/unified-stage2/README.md) covers Unified Stage 2, bundled Unified V7, Fast, Quality, Direct CA and Spectral CA.
+The [Quality 2 review](results/quality2-preview/report.md) covers all 37 fixed cases and the 24k detail controls on the cab, plaque, bark and fur. The [native gallery](comparisons/unified-stage2/README.md) covers Unified Stage 2, bundled Unified V7, Fast, Quality, Direct CA and Spectral CA.
 
 | Inspect | Images and measurement details |
 | --- | --- |

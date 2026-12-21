@@ -2,18 +2,24 @@
 
 Reviewed December 20, 2026. [Run the CLI](usage.md) · [Compare all six checkpoints at native resolution](comparisons/unified-stage2/README.md)
 
-**Unified Stage 2** is the best completed Unified checkpoint for general photo reconstruction. Use it if you have the separate NAFNet weights. For a fresh checkout, **Unified V7** runs with the included DRUNet weights. Both take a single Bayer exposure and need no DINOv3 download. **Fast** remains the default for throughput. **Quality** remains the [benchmark reference](../configs/current-model.json).
+**Quality 2** is the preferred local installation. It runs the completed Stage 2 NAFNet with a correction for extreme negative sensor readings and a lens fit checked on unseen parts of the frame. [Install or select it](usage.md#standalone-joint-restoration) · [Native review and inference controls](results/quality2-preview/report.md)
+
+The CLI uses Quality 2 when its SHA256-bound EMA is installed as `quality2.safetensors`. The weights are separate from the package. Fast remains the default without that file. **Quality** remains the [benchmark reference](../configs/current-model.json). The new policy has a native review and calibration tests. Full photo, camera and speed measurements below apply to the original policies.
 
 ## Full-model choices
 
 | Use case | Choice | What to watch for |
 | --- | --- | --- |
-| Everyday photography with calibrated optics | [Unified Stage 2](results/native-nafnet-corpus-v2-optics-024000/report.md) with `--mode unified --checkpoint PATH` | Strong ordinary-photo reconstruction and narrow star transitions. Test refined CA if the lens profile leaves color fringes. Sharpening can ring. Dark cab specks and incomplete crossings remain. |
-| Standalone inference with bundled weights | [Unified V7](comparisons/unified-frame/README.md#completed-a100-run) with `--mode unified` | Clean star edges and continuous platform diamonds. Lower general PSNR and less detail in the left cab mesh at nominal ISO. |
-| Large batches | [Fast](native-corpus-budget.md) | Shortest measured export. Faint wires and the rooftop rim can soften. |
-| Deep shadows, high ISO, measured camera samples | [Quality](full-corpus-long100k.md) | Quieter night sky than Stage 2. Little fine mesh survives. The plain mode leaves color fringing. |
-| Very dark repeating wires | [Spectral CA](comparisons/spectral-ca/README.md) | Strongest cab response of these six. Rounded openings and [texture beyond real wire ends](comparisons/spectral-support/README.md) make contrast alone unreliable. |
-| Reproduce the earlier calibrated Bayer model | [Direct CA](comparisons/direct-ca/README.md) | Preserves star shading and reduces fringes. Relatively noisy, especially in the sky. |
+| Everyday photography | Quality 2 (`--mode quality2`) | The cab speck detector finds zero across both profiles. The plaque shows much less fringing. Some isolated colored points, bright rims and broken crossings remain. Use `--ca-prior embedded` for a trusted lens profile. |
+| Deep shadows, high ISO and measured camera samples | [Quality](full-corpus-long100k.md) | Leads the original Stage 2 on both measured panels. Little fine cab mesh survives and the plain mode leaves fringes. |
+| Throughput | [Fast](native-corpus-budget.md) | Shortest measured export. Faint wires and the rooftop rim can soften. |
+
+### Earlier implementations
+
+Keep [the original Stage 2 policy](results/native-nafnet-corpus-v2-optics-024000/report.md) for reproducing the published scores. The earlier standalone variants are retained for comparisons and compatibility. Their [six-model gallery](comparisons/unified-stage2/README.md) predates Quality 2.
+
+- The bundled [V7 DRUNet](comparisons/unified-frame/full-sensor-registration.md) trails Stage 2 on all three broad panels. With refined calibration it still has narrower star transitions (2.44 vs 2.84 px) and lower central bright overshoot (0.51% vs 2.19%) in the original reviews.
+- [Spectral CA](comparisons/spectral-ca/README.md) shows the strongest fine cab mesh but can [extend wires past gaps](comparisons/spectral-support/README.md). [Direct CA](comparisons/direct-ca/README.md) preserves star shading but leaves a noisy sky.
 
 ## Photo and camera evidence
 
@@ -30,7 +36,7 @@ Reviewed December 20, 2026. [Run the CLI](usage.md) · [Compare all six checkpoi
 
 Stage 2 beats Quality on 416 of 427 source means across all seven conditions. Its **+0.295 dB** gain includes +1.162 dB on ADC-only and +0.508 dB on highlights. On the five ordinary conditions the mean is **37.524 vs 37.445 dB**. ISO 12800 and shadows individually favor Quality by 0.097 and 0.141 dB. [Paired comparisons](results/native-nafnet-corpus-v2-optics-024000/paired-primary.json)
 
-The [Stage 1B parent](results/native-nafnet-warm-corpus-v2-240000/report.md) already achieves these scores. Stage 2 freezes the parent and learns a local optical correction. With no lens or blur information the three numerical panels stay unchanged. With refined calibration the [Union Pacific star transitions](comparisons/unified-stage2/README.md#union-pacific) narrow from 4.09 to 2.84 px. The [new detail training](nafnet-detail.md) is still experimental. The 100-update cab check has no full-panel score.
+The [Stage 1B parent](results/native-nafnet-warm-corpus-v2-240000/report.md) already achieves these scores. Stage 2 freezes the parent and learns a local optical correction. With no lens or blur information the three numerical panels stay unchanged. With refined calibration the [Union Pacific star transitions](comparisons/unified-stage2/README.md#union-pacific) narrow from 4.09 to 2.84 px. The [new detail training](nafnet-detail.md) is still experimental. The [24k detail check](results/quality2-preview/report.md) covers the plaque, cab, bark and fur. Neither the 24k detail EMA nor Quality 2 has its own full-panel score.
 
 ## Speed
 
@@ -42,7 +48,7 @@ For 100–102 MP RAW to linear RGB16 on an NVIDIA GB10, [Fast](native-corpus-bud
 
 | Inference file | SHA256 |
 | --- | --- |
-| `nafnet-corpus-v2-optics-024000.safetensors` (separate EMA) | `36fd164291490f62a4ec40cfef9bd8be32599b8e46761066fdec4fdca1ef8853` |
+| `nafnet-corpus-v2-optics-024000.safetensors` (local name `quality2.safetensors`) | `36fd164291490f62a4ec40cfef9bd8be32599b8e46761066fdec4fdca1ef8853` |
 | `unified-gat-frame.safetensors` | `e5919cb653d15a893094201e0de126487fd7f6028a2a9fb12f5eca64d75c6c53` |
 | `fast.safetensors` | `8bc0a42fb0a27f6d7c629ab1d420404ac0ce41721a24418c80828c0c72507e8d` |
 | `quality.safetensors` | `9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09` |

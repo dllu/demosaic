@@ -1,0 +1,672 @@
+{
+  "reference_sha256": "8bbd133cd560a3ea0c7a1ad3981971ab396bc1ccd425696868f8701200d870f5",
+  "sensor_xy": [
+    [
+      6032,
+      6045
+    ],
+    [
+      5948,
+      6082
+    ]
+  ],
+  "exports": {
+    "Quality 2": {
+      "sidecar": {
+        "adc_detail": {
+          "applied": false,
+          "seconds": 0.0
+        },
+        "sensor_roi": {
+          "xywh": [
+            5845,
+            5844,
+            278,
+            310
+          ],
+          "blend_xywh": [
+            5845,
+            5844,
+            278,
+            310
+          ],
+          "full_grid_tiles": 713
+        },
+        "seconds": 61.059125259984285,
+        "tile_seconds": 60.97903137514368,
+        "compute_transfer_seconds": 60.97661861497909,
+        "blend_seconds": 0.0018297831993550062,
+        "normalization_seconds": 0.00019952096045017242,
+        "normalizer_bytes": 344720,
+        "pinned_tile_staging_bytes": 0,
+        "processed_megapixels": 2.097152,
+        "megapixels": 101.995852,
+        "tiles": 8,
+        "tile": 512,
+        "overlap": 128,
+        "tile_grid_alignment": 2,
+        "tile_stride": 384,
+        "batch_size": 2,
+        "self_ensemble": "none",
+        "model_views_per_tile": 1,
+        "clipped_context": null,
+        "fused_vst_inverse": false,
+        "highlight_guard": null,
+        "compute_precision": "float32",
+        "refinement_compute_precision": "float32",
+        "memory_format": "contiguous",
+        "cuda_tile_graphs": 0,
+        "peak_cuda_gb": 0,
+        "joint_ca": {
+          "method": "unified-gat",
+          "prior": "embedded",
+          "nominal_source": "Fuji nine-knot table with central extension",
+          "exif_profile": {
+            "radii": [
+              0.0,
+              0.3535648995,
+              0.5001828154,
+              0.6124314442,
+              0.7071297989,
+              0.7904936015,
+              0.866179159,
+              0.9352833638,
+              1.0,
+              1.060694698
+            ],
+            "red": [
+              0.0,
+              0.0,
+              6.103515625e-05,
+              3.051757812e-05,
+              0.0,
+              -6.103515625e-05,
+              -9.155273438e-05,
+              -0.0001220703125,
+              -0.0001525878906,
+              -0.0001831054688
+            ],
+            "blue": [
+              0.0001525878906,
+              0.0001525878906,
+              6.103515625e-05,
+              6.103515625e-05,
+              6.103515625e-05,
+              9.155273438e-05,
+              0.0001220703125,
+              0.0001220703125,
+              0.0001525878906,
+              0.0001525878906
+            ]
+          },
+          "residual_fit": {
+            "counts": [
+              91,
+              74
+            ],
+            "radial_residual_px": [
+              [
+                0.026264956436256034,
+                1.639746651518414
+              ],
+              [
+                -0.13483755512090387,
+                -0.6428224939194803
+              ]
+            ],
+            "rejected_channels": [
+              "red",
+              "blue"
+            ],
+            "spatial_validation": {
+              "red": {
+                "tested": 91,
+                "quadrants": 4,
+                "nominal_median_px": 0.2777695655822754,
+                "fitted_median_px": 0.27884282903082647,
+                "selected": false
+              },
+              "blue": {
+                "tested": 74,
+                "quadrants": 4,
+                "nominal_median_px": 0.24226897209882736,
+                "fitted_median_px": 0.26642658390617646,
+                "selected": false
+              }
+            }
+          },
+          "profile": {
+            "radii": [
+              0.0,
+              0.3535648995,
+              0.5001828154,
+              0.6124314442,
+              0.7071297989,
+              0.7904936015,
+              0.866179159,
+              0.9352833638,
+              1.0,
+              1.060694698
+            ],
+            "red": [
+              0.0,
+              0.0,
+              6.103515625e-05,
+              3.051757812e-05,
+              0.0,
+              -6.103515625e-05,
+              -9.155273438e-05,
+              -0.0001220703125,
+              -0.0001525878906,
+              -0.0001831054688
+            ],
+            "blue": [
+              0.0001525878906,
+              0.0001525878906,
+              6.103515625e-05,
+              6.103515625e-05,
+              6.103515625e-05,
+              9.155273438e-05,
+              0.0001220703125,
+              0.0001220703125,
+              0.0001525878906,
+              0.0001525878906
+            ]
+          },
+          "calibration_seconds": 1.5143027680460364,
+          "blur": {
+            "source": "aperture and pixel pitch",
+            "pitch_um": 3.760302197802198,
+            "f_number": 4,
+            "sigma_rgb_px": [
+              0.2882108785388128,
+              0.2510223780821918,
+              0.21383387762557077
+            ]
+          },
+          "saturation_cutoffs_per_phase": [
+            0.99996632996633,
+            0.99996632996633,
+            0.99996632996633,
+            0.99996632996633
+          ]
+        },
+        "read_likelihood": {
+          "prior": 0.0007527395682213758,
+          "scale": 2.9981097475977143
+        },
+        "mode": "quality2",
+        "input": ".cache/ornament-3929/2026-11-23-18-11-09_DSCF3929_8ddd68bb0136476aa542c43489f13ccb07cfe883.raf",
+        "checkpoint": "/home/dllu/proj/demosaic/.cache/tool-cache/demosaic/models/quality2.safetensors",
+        "checkpoint_sha256": "36fd164291490f62a4ec40cfef9bd8be32599b8e46761066fdec4fdca1ef8853",
+        "step": 24000,
+        "linear_headroom": 4.562787055969238,
+        "raw_metadata": {
+          "source": "/home/dllu/proj/demosaic/.cache/ornament-3929/2026-11-23-18-11-09_DSCF3929_8ddd68bb0136476aa542c43489f13ccb07cfe883.raf",
+          "camera": "GFX100S",
+          "pattern": "RGGB",
+          "black_levels": [
+            1022.0,
+            1022.0,
+            1022.0,
+            1022.0
+          ],
+          "white_levels": [
+            15872.0,
+            15872.0,
+            15872.0,
+            15872.0
+          ],
+          "white_balance": [
+            1.6721854304635762,
+            1.0,
+            1.9735099337748345
+          ],
+          "camera_to_srgb": [
+            [
+              1.0725188393098881,
+              0.17123593128834644,
+              -0.24375477059823436
+            ],
+            [
+              -0.1267191317089774,
+              1.4310509369654432,
+              -0.3043318052564657
+            ],
+            [
+              -0.009697676902906037,
+              -0.29348063283422965,
+              1.3031783097371357
+            ]
+          ],
+          "flip": 0,
+          "iso": 640,
+          "adc_white_level": 15872.0,
+          "make": "FUJIFILM",
+          "xyz_to_camera": [
+            [
+              1.6211999654769897,
+              -0.8422999978065491,
+              -0.1582999974489212
+            ],
+            [
+              -0.4336000084877014,
+              1.2582999467849731,
+              0.19370000064373016
+            ],
+            [
+              -0.019500000402331352,
+              0.07259999960660934,
+              0.6198999881744385
+            ]
+          ]
+        },
+        "pattern": "RGGB",
+        "shot": 0.00013738931831789886,
+        "read": 1.938866950637918e-08,
+        "noise_method": "explicit",
+        "noise_profile": null,
+        "end_to_end_seconds": 65.05417131097056
+      },
+      "preview_sha256": "17fd884728fcfd9bb995e6df388ebe33862ebdec0e41abaa684cad5443f792dd",
+      "linear_sha256": "1c80a7e48324fdd2b1ac985daa50c02110e37a1f0144f060e0e73d234683edc6",
+      "black_pixels": 0,
+      "srgb8": [
+        [
+          219,
+          255,
+          255
+        ],
+        [
+          0,
+          0,
+          255
+        ]
+      ]
+    },
+    "Clipped lights": {
+      "sidecar": {
+        "clipped_lights": {
+          "pixels": 260,
+          "seconds": 0.0015243259258568287
+        },
+        "adc_detail": {
+          "applied": false,
+          "seconds": 0.0
+        },
+        "sensor_roi": {
+          "xywh": [
+            5845,
+            5844,
+            278,
+            310
+          ],
+          "blend_xywh": [
+            5808,
+            5808,
+            352,
+            384
+          ],
+          "full_grid_tiles": 713
+        },
+        "seconds": 71.13362302794121,
+        "tile_seconds": 71.05921145202592,
+        "compute_transfer_seconds": 71.05516262119636,
+        "blend_seconds": 0.003372828708961606,
+        "normalization_seconds": 0.00026547303423285484,
+        "normalizer_bytes": 540672,
+        "pinned_tile_staging_bytes": 0,
+        "processed_megapixels": 3.145728,
+        "megapixels": 101.995852,
+        "tiles": 12,
+        "tile": 512,
+        "overlap": 128,
+        "tile_grid_alignment": 2,
+        "tile_stride": 384,
+        "batch_size": 2,
+        "self_ensemble": "none",
+        "model_views_per_tile": 1,
+        "clipped_context": null,
+        "fused_vst_inverse": false,
+        "highlight_guard": null,
+        "compute_precision": "float32",
+        "refinement_compute_precision": "float32",
+        "memory_format": "contiguous",
+        "cuda_tile_graphs": 0,
+        "peak_cuda_gb": 0,
+        "joint_ca": {
+          "method": "unified-gat",
+          "prior": "embedded",
+          "nominal_source": "Fuji nine-knot table with central extension",
+          "exif_profile": {
+            "radii": [
+              0.0,
+              0.3535648995,
+              0.5001828154,
+              0.6124314442,
+              0.7071297989,
+              0.7904936015,
+              0.866179159,
+              0.9352833638,
+              1.0,
+              1.060694698
+            ],
+            "red": [
+              0.0,
+              0.0,
+              6.103515625e-05,
+              3.051757812e-05,
+              0.0,
+              -6.103515625e-05,
+              -9.155273438e-05,
+              -0.0001220703125,
+              -0.0001525878906,
+              -0.0001831054688
+            ],
+            "blue": [
+              0.0001525878906,
+              0.0001525878906,
+              6.103515625e-05,
+              6.103515625e-05,
+              6.103515625e-05,
+              9.155273438e-05,
+              0.0001220703125,
+              0.0001220703125,
+              0.0001525878906,
+              0.0001525878906
+            ]
+          },
+          "residual_fit": {
+            "counts": [
+              91,
+              74
+            ],
+            "radial_residual_px": [
+              [
+                0.026264956436256034,
+                1.639746651518414
+              ],
+              [
+                -0.13483755512090387,
+                -0.6428224939194803
+              ]
+            ],
+            "rejected_channels": [
+              "red",
+              "blue"
+            ],
+            "spatial_validation": {
+              "red": {
+                "tested": 91,
+                "quadrants": 4,
+                "nominal_median_px": 0.2777695655822754,
+                "fitted_median_px": 0.27884282903082647,
+                "selected": false
+              },
+              "blue": {
+                "tested": 74,
+                "quadrants": 4,
+                "nominal_median_px": 0.24226897209882736,
+                "fitted_median_px": 0.26642658390617646,
+                "selected": false
+              }
+            }
+          },
+          "profile": {
+            "radii": [
+              0.0,
+              0.3535648995,
+              0.5001828154,
+              0.6124314442,
+              0.7071297989,
+              0.7904936015,
+              0.866179159,
+              0.9352833638,
+              1.0,
+              1.060694698
+            ],
+            "red": [
+              0.0,
+              0.0,
+              6.103515625e-05,
+              3.051757812e-05,
+              0.0,
+              -6.103515625e-05,
+              -9.155273438e-05,
+              -0.0001220703125,
+              -0.0001525878906,
+              -0.0001831054688
+            ],
+            "blue": [
+              0.0001525878906,
+              0.0001525878906,
+              6.103515625e-05,
+              6.103515625e-05,
+              6.103515625e-05,
+              9.155273438e-05,
+              0.0001220703125,
+              0.0001220703125,
+              0.0001525878906,
+              0.0001525878906
+            ]
+          },
+          "calibration_seconds": 1.7076918000821024,
+          "blur": {
+            "source": "aperture and pixel pitch",
+            "pitch_um": 3.760302197802198,
+            "f_number": 4,
+            "sigma_rgb_px": [
+              0.2882108785388128,
+              0.2510223780821918,
+              0.21383387762557077
+            ]
+          },
+          "saturation_cutoffs_per_phase": [
+            0.99996632996633,
+            0.99996632996633,
+            0.99996632996633,
+            0.99996632996633
+          ]
+        },
+        "read_likelihood": {
+          "prior": 0.0007527395682213758,
+          "scale": 2.9981097475977143
+        },
+        "mode": "quality2",
+        "input": ".cache/ornament-3929/2026-11-23-18-11-09_DSCF3929_8ddd68bb0136476aa542c43489f13ccb07cfe883.raf",
+        "checkpoint": "/home/dllu/proj/demosaic/.cache/tool-cache/demosaic/models/quality2.safetensors",
+        "checkpoint_sha256": "36fd164291490f62a4ec40cfef9bd8be32599b8e46761066fdec4fdca1ef8853",
+        "step": 24000,
+        "linear_headroom": 4.562787055969238,
+        "raw_metadata": {
+          "source": "/home/dllu/proj/demosaic/.cache/ornament-3929/2026-11-23-18-11-09_DSCF3929_8ddd68bb0136476aa542c43489f13ccb07cfe883.raf",
+          "camera": "GFX100S",
+          "pattern": "RGGB",
+          "black_levels": [
+            1022.0,
+            1022.0,
+            1022.0,
+            1022.0
+          ],
+          "white_levels": [
+            15872.0,
+            15872.0,
+            15872.0,
+            15872.0
+          ],
+          "white_balance": [
+            1.6721854304635762,
+            1.0,
+            1.9735099337748345
+          ],
+          "camera_to_srgb": [
+            [
+              1.0725188393098881,
+              0.17123593128834644,
+              -0.24375477059823436
+            ],
+            [
+              -0.1267191317089774,
+              1.4310509369654432,
+              -0.3043318052564657
+            ],
+            [
+              -0.009697676902906037,
+              -0.29348063283422965,
+              1.3031783097371357
+            ]
+          ],
+          "flip": 0,
+          "iso": 640,
+          "adc_white_level": 15872.0,
+          "make": "FUJIFILM",
+          "xyz_to_camera": [
+            [
+              1.6211999654769897,
+              -0.8422999978065491,
+              -0.1582999974489212
+            ],
+            [
+              -0.4336000084877014,
+              1.2582999467849731,
+              0.19370000064373016
+            ],
+            [
+              -0.019500000402331352,
+              0.07259999960660934,
+              0.6198999881744385
+            ]
+          ]
+        },
+        "pattern": "RGGB",
+        "shot": 0.00013738931831789886,
+        "read": 1.938866950637918e-08,
+        "noise_method": "explicit",
+        "noise_profile": null,
+        "end_to_end_seconds": 75.61761707416736
+      },
+      "preview_sha256": "343f2356eb90d73bc4f9af6f8742b6d638de7231f9cfb11a9cccd388f8a7dd29",
+      "linear_sha256": "6fb096990fdc9439d2c18b1004ca330288d6ed7b89e10a6e4d4832a537d60a35",
+      "black_pixels": 0,
+      "srgb8": [
+        [
+          255,
+          255,
+          255
+        ],
+        [
+          0,
+          0,
+          255
+        ]
+      ]
+    }
+  },
+  "board": {
+    "sha256": "9532466377d2772437bcf33745b4a4bb4409d27921083a28959e690bdfcde562",
+    "cells": [
+      {
+        "case": "DSCF3929",
+        "row": 1,
+        "panel": "Quality 2",
+        "display_crop_xywh": [
+          25,
+          30,
+          144,
+          112
+        ],
+        "board_xywh": [
+          5,
+          59,
+          144,
+          112
+        ]
+      },
+      {
+        "case": "DSCF3929",
+        "row": 1,
+        "panel": "Clipped lights",
+        "display_crop_xywh": [
+          25,
+          30,
+          144,
+          112
+        ],
+        "board_xywh": [
+          154,
+          59,
+          144,
+          112
+        ]
+      },
+      {
+        "case": "DSCF3929",
+        "row": 1,
+        "panel": "Camera JPEG",
+        "display_crop_xywh": [
+          25,
+          30,
+          144,
+          112
+        ],
+        "board_xywh": [
+          303,
+          59,
+          144,
+          112
+        ]
+      },
+      {
+        "case": "DSCF3929",
+        "row": 2,
+        "panel": "Quality 2",
+        "display_crop_xywh": [
+          115,
+          140,
+          144,
+          112
+        ],
+        "board_xywh": [
+          5,
+          230,
+          144,
+          112
+        ]
+      },
+      {
+        "case": "DSCF3929",
+        "row": 2,
+        "panel": "Clipped lights",
+        "display_crop_xywh": [
+          115,
+          140,
+          144,
+          112
+        ],
+        "board_xywh": [
+          154,
+          230,
+          144,
+          112
+        ]
+      },
+      {
+        "case": "DSCF3929",
+        "row": 2,
+        "panel": "Camera JPEG",
+        "display_crop_xywh": [
+          115,
+          140,
+          144,
+          112
+        ],
+        "board_xywh": [
+          303,
+          230,
+          144,
+          112
+        ]
+      }
+    ]
+  }
+}

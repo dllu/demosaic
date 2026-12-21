@@ -10,12 +10,21 @@ import pytest
 from demosaic import release_models, restore
 
 
-def test_release_modes_match_registry_and_benchmark_geometry():
+def test_release_modes_match_registry_and_benchmark_geometry(tmp_path, monkeypatch):
+    monkeypatch.setenv("DEMOSAIC_MODEL_DIR", str(tmp_path))
     registry = json.loads(
         (Path(__file__).resolve().parents[1] / "configs/current-model.json").read_text()
     )
     default = restore.parser().parse_args(["infer", "input.raf", "output.tif"]).mode
     assert default == registry["default_inference_mode"] == "fast"
+    installed = registry["local_inference_default"]
+    (tmp_path / installed["file"]).touch()
+    parser = restore.parser()
+    argv = ["infer", "input.raf", "output.tif"]
+    assert parser.parse_args(argv).mode == installed["mode"] == "quality2"
+    assert release_models.mode_digest("quality2") == installed["sha256"]
+    for mode in ("fast", "quality", "direct-ca", "spectral-ca", "unified"):
+        assert parser.parse_args([*argv, "--mode", mode]).mode == mode
     assert {k: v.sha256 for k, v in release_models.MODES.items()} == {
         k: v["sha256"] for k, v in registry["release_weights"].items()
     }

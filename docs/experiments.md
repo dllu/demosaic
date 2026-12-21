@@ -8,7 +8,8 @@ The [detail run](nafnet-detail.md) starts from the completed Stage 2 EMA. The qu
 
 | Study | Evidence so far | Pending |
 | --- | --- | --- |
-| [Detail NAFNet](nafnet-detail.md#first-100-updates) | Training underway. At 100 updates the cab had zero detected dark specks under both profiles. Faint colored points and missing crossings remain. | Finish 72k updates, score all three primary panels, check real dark features and review all native cases. |
+| [Quality 2 inference](results/quality2-preview/report.md) | Stage 2 weights with the training-only sensor fit and spatially checked CA. Replayed the 37 registered cases. The model directory controls the local default. | Check general photo and measured-camera PSNR, throughput and the separate Leica, Sony and GFX50R panel before replacing the benchmark reference. |
+| [Detail NAFNet](nafnet-detail.md#intermediate-check-at-24000-updates) | Training underway. The 24k EMA clears the cab speck test and increases contrast in both mesh directions. With embedded calibration the plaque still has 0.50 px RGB separation. | Finish 72k updates, score all three primary panels, check real dark features and review all native cases. |
 | [Directional optical correction](nafnet-detail.md#local-run) | Scheduled after detail training. The parent has a 2.84 px star transition with 5.77% worst bright overshoot across five rows. | Check alignment and ringing, intact wires, real gaps and flat regions. |
 | [Smaller student](nafnet-detail.md#local-run) | Scheduled after the directional model. The existing 384 px tile trial uses the full Stage 2 model. | Measure 102 MP RGB16 speed at matched quality, context and tile-grid stability. |
 

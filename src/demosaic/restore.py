@@ -14,7 +14,7 @@ from pathlib import Path
 
 from .formats import PATTERNS
 from .inputs import read_input
-from .release_models import MODES, cache_directory, checkpoint_path, mode_digest
+from .release_models import MODES, cache_directory, checkpoint_path, default_mode, mode_digest
 from .safety import inference_path
 
 
@@ -26,9 +26,11 @@ def parser():
     infer.add_argument("output", type=Path, help="Linear camera RGB TIFF")
     infer.add_argument(
         "--mode",
-        choices=(*MODES, "direct-ca", "spectral-ca", "unified"),
-        default="fast",
-        help="Default: fast",
+        choices=(*MODES, "direct-ca", "spectral-ca", "unified", "quality2"),
+        metavar="MODE",
+        default=default_mode(),
+        help="Quality 2 with locally installed weights, otherwise Fast (default here: %(default)s). "
+        "See docs/usage.md for earlier modes.",
     )
     infer.add_argument(
         "--blur-sigma",
@@ -37,12 +39,12 @@ def parser():
         metavar=("R", "G", "B"),
         help="Unified optical blur prior in native sensor pixels",
     )
-    infer.add_argument("--checkpoint", type=Path, help="Use a standalone Unified GAT checkpoint")
+    infer.add_argument("--checkpoint", type=Path, help="Use a standalone Unified or Quality 2 checkpoint")
     infer.add_argument(
         "--ca-prior",
-        choices=("auto", "embedded", "blind", "refined", "decentered"),
+        choices=("auto", "embedded", "blind", "refined", "validated", "decentered"),
         default="auto",
-        help="Unified lens field. Auto uses embedded calibration when available. Refined fits radial offsets. Decentered tests 2D translations per color on held-out patches.",
+        help="Unified lens field. Quality 2 validates radial fits on held-out sensor quadrants by default. Refined fits all radial offsets. Decentered tests 2D translations per color on held-out patches.",
     )
     infer.add_argument(
         "--spectral-checkpoint",
@@ -64,6 +66,11 @@ def parser():
         "--anchor-dark-noise",
         action="store_true",
         help="Scale the nominal ISO noise prior to a well-supported dark-patch variance",
+    )
+    infer.add_argument(
+        "--clipped-lights",
+        action="store_true",
+        help="Lift weak channels in small, jointly saturated lamp cores (quality2 or unified)",
     )
     infer.add_argument("--preview", type=Path, help="Also write a viewable sRGB16 TIFF")
     infer.add_argument(
@@ -173,10 +180,10 @@ def load_mode(name, checkpoint, expected_sha256):
     """Load and verify an endpoint with the same runtime used by the public command."""
     from importlib.util import find_spec
 
-    if name == "unified":
+    if name in ("unified", "quality2"):
         from .unified_inference import load_unified
 
-        return load_unified(checkpoint, expected_sha256)
+        return load_unified(checkpoint, expected_sha256, quality2=name == "quality2")
 
     if name == "spectral-ca":
         from safetensors import safe_open
@@ -301,24 +308,26 @@ def restore(args):
 
     direct = args.mode == "direct-ca"
     spectral = args.mode == "spectral-ca"
-    unified = args.mode == "unified"
+    unified = args.mode in ("unified", "quality2")
+    if getattr(args, "clipped_lights", False) and not unified:
+        raise ValueError("--clipped-lights requires --mode quality2 or unified")
     expected = mode_digest(args.mode)
     standalone_path = getattr(args, "checkpoint", None)
     prior_policy = getattr(args, "ca_prior", "auto")
     if not unified and (standalone_path or prior_policy != "auto"):
-        raise ValueError("--checkpoint and --ca-prior require --mode unified")
+        raise ValueError("--checkpoint and --ca-prior require --mode unified or quality2")
     override = getattr(args, "spectral_checkpoint", None)
     engine_dir = getattr(args, "spectral_engine_dir", None)
     naf_dir = getattr(args, "unified_engine_dir", None)
     if naf_dir and not unified:
-        raise ValueError("--unified-engine-dir requires --mode unified")
+        raise ValueError("--unified-engine-dir requires --mode unified or quality2")
     if getattr(args, "calibrated_optics", False) and not spectral:
         raise ValueError("--calibrated-optics requires --mode spectral-ca")
     if (override or engine_dir) and not spectral:
         raise ValueError("Spectral checkpoint and engine options require --mode spectral-ca")
     override = standalone_path or override
     checkpoint = override or checkpoint_path(args.mode)
-    if override:
+    if override and args.mode != "quality2":
         with checkpoint.open("rb") as stream:
             expected = hashlib.file_digest(stream, "sha256").hexdigest()
     linear, sidecar, *preview = destinations(args, checkpoint)
@@ -338,12 +347,13 @@ def restore(args):
 
     restore_image = restore_tiled
     if getattr(args, "blur_sigma", None) is not None and not unified:
-        raise ValueError("--blur-sigma requires --mode unified")
+        raise ValueError("--blur-sigma requires --mode unified or quality2")
     if unified:
         from .unified_inference import camera_blur, observation_prior
 
         field, metadata = observation_prior(
-            args.input, raw, pattern, shot, read, prior_policy, camera=meta is not None, device=options["device"]
+            args.input, raw, pattern, shot, read, prior_policy, camera=meta is not None,
+            device=options["device"], quality2=args.mode == "quality2",
         )
         explicit = getattr(args, "blur_sigma", None)
         if explicit is not None:
@@ -359,6 +369,8 @@ def restore(args):
             model.saturation_cutoff = cutoffs
             metadata["saturation_cutoffs_per_phase"] = cutoffs
         options["lens_profile"] = field
+        if getattr(args, "clipped_lights", False):
+            options["clipped_lights"] = True
     if direct or spectral:
         from .ca_direct import capture_field, restore_direct
 
@@ -407,8 +419,10 @@ def restore(args):
     )
     if unified:
         stats["joint_ca"] = {"method": "unified-gat", **metadata}
+        if "read_likelihood" in state:
+            stats["read_likelihood"] = state["read_likelihood"]
     if naf_dir:
-        stats["unified_neural_engine"] = dict(sha256=naf_digest, tiles=model.neural_engine.tiles)
+        stats["unified_neural_engine"] = {"sha256": naf_digest, "tiles": model.neural_engine.tiles}
         if getattr(model.neural_engine, "plans", None):
             stats["unified_neural_engine"]["unit"] = "hidden patches within sensor tiles"
     if engine_dir:

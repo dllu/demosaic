@@ -1,5 +1,9 @@
 # Clipped ornament lights on the GFX100S
 
+## Quality 2
+
+[Native Quality 2 comparison](../../results/quality2-preview/report.md#night-sky-and-highlights) · [With and without `--clipped-lights`](../../results/quality2-preview/lights.png). The optional correction lifts the clipped cyan core to white. The blue control stays blue. It is disabled by default because fully clipped samples cannot identify the original hue.
+
 ## Unified Stage 2
 
 Reviewed December 20, 2026. On DSCF3929 at sensor (6032, 6045), the clipped light appears less cyan in Stage 2. Its sRGB8 value is (219, 255, 255), compared with (135, 201, 255) for V7 and (255, 255, 255) for Quality. The genuinely blue light at (5948, 6082) stays blue. None of the three has an all-black pixel in the registered 278×310 rectangle.

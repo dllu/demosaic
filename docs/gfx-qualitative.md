@@ -1,6 +1,8 @@
 # GFX100S qualitative comparisons
 
-**Reviewed December 20, 2026.** The [Ochanomizu gallery](comparisons/unified-stage2/README.md#ochanomizu) compares Unified Stage 2, bundled V7, Fast, Quality, Direct CA and Spectral CA.
+**Reviewed December 20, 2026.** [Quality 2 platform review](results/quality2-preview/report.md#dark-spots-and-mesh) · [Chain link, foliage, sky and building against Stage 2 and both release baselines](results/quality2-preview/platform.png). The 24k detail check is limited to the separate cab fence, plaque, bark and fur.
+
+The [Ochanomizu gallery](comparisons/unified-stage2/README.md#ochanomizu) compares Unified Stage 2, bundled V7, Fast, Quality, Direct CA and Spectral CA.
 
 [Chain link](comparisons/unified-stage2/chain-link-fence-station-fit.png) · [Foliage](comparisons/unified-stage2/foliage-station-fit.png) · [Building](comparisons/unified-stage2/building-detail-station-fit.png) · [Sky](comparisons/unified-stage2/overcast-sky-station-fit.png)
 

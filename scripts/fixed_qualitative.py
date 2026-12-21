@@ -218,7 +218,7 @@ def run(registry, paths, refs, args, output):
     direct = args.mode == "direct-ca"
     spectral = args.mode == "spectral-ca"
     path = args.checkpoint or checkpoint_path(args.mode)
-    unified = args.mode == "unified"
+    unified = args.mode in ("unified", "quality2")
     digest = sha(path) if args.checkpoint else mode_digest(args.mode)
     model, state, policy = load_mode(args.mode, path, digest)
     naf_engine = getattr(args, "unified_engine_dir", None)
@@ -331,7 +331,9 @@ def run(registry, paths, refs, args, output):
             files += ("noiseless_optics.py",)
         if getattr(getattr(model, "backbone", None), "optical_conditioning", None) is not None:
             files += ("optical_conditioning.py",)
-        if getattr(args, "ca_prior", "auto") in ("refined", "decentered"):
+        if args.mode == "quality2" or getattr(args, "ca_prior", "auto") in (
+            "refined", "validated", "decentered"
+        ):
             files += ("radial_registration.py", "formats.py")
     if spectral:
         from demosaic.ca_direct import capture_field
@@ -358,6 +360,7 @@ def run(registry, paths, refs, args, output):
         "component_sha256": component_sha,
         "mode": args.mode,
         "checkpoint_sha256": state["loaded_sha256"],
+        **({"read_likelihood": state["read_likelihood"]} if "read_likelihood" in state else {}),
         "policy": policy,
         "implementation_sha256": {k: sha(package / k) for k in files},
         "renderer_sha256": sha(Path(__file__)),
@@ -397,8 +400,8 @@ def run(registry, paths, refs, args, output):
                 pattern = "".join("RGB"[c] for c in colors.tolist())
                 field, calibration = observation_prior(
                     sensor_path, raw, pattern, **noise,
-                    policy="auto" if requested in ("refined", "decentered") and not is_camera else requested,
-                    camera=is_camera, device=policy["device"],
+                    policy="auto" if requested in ("refined", "validated", "decentered") and not is_camera else requested,
+                    camera=is_camera, device=policy["device"], quality2=args.mode == "quality2",
                 )
                 model.optical_sigma, calibration["blur"] = camera_blur(
                     sensor_path, camera=sensor_path.suffix.lower() in (".raf", ".dng", ".arw")
@@ -518,10 +521,10 @@ def main():
         "--source-dir", type=Path, help="Optional flat directory of missing source files"
     )
     parser.add_argument(
-        "--mode", choices=(*MODES, "direct-ca", "spectral-ca", "unified"), default="fast"
+        "--mode", choices=(*MODES, "direct-ca", "spectral-ca", "unified", "quality2"), default="fast"
     )
     parser.add_argument(
-        "--ca-prior", choices=("auto", "blind", "embedded", "refined", "decentered"), default="auto",
+        "--ca-prior", choices=("auto", "blind", "embedded", "refined", "validated", "decentered"), default="auto",
         help="Use refined to compare unified weights with the full-frame geometric baseline's RAF calibration",
     )
     parser.add_argument("--joint-ca", action="store_true")
@@ -541,8 +544,8 @@ def main():
     parser.add_argument("--no-native-spectrum", action="store_true", help="Run a fixed-weight intervention on native spectral inputs")
     parser.add_argument("--label", help="Unique run directory in the cache")
     args = parser.parse_args()
-    if args.ca_prior in ("refined", "decentered") and args.mode != "unified":
-        parser.error("--ca-prior refined requires --mode unified")
+    if args.ca_prior in ("refined", "validated", "decentered") and args.mode not in ("unified", "quality2"):
+        parser.error("This CA prior requires --mode unified or quality2")
     if args.calibrated_optics and args.mode != "spectral-ca":
         parser.error("--calibrated-optics requires --mode spectral-ca")
     if args.spectral_engine_dir and args.mode != "spectral-ca":

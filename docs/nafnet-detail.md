@@ -1,6 +1,6 @@
 # NAFNet detail, optics and speed experiments
 
-The [Stage 2 EMA](results/native-nafnet-corpus-v2-optics-024000/report.md) is the parent. The [Stage 1B review](results/native-nafnet-warm-corpus-v2-240000/report.md) separates training on the new corpus from fitting the optical head. The [six-model gallery](comparisons/unified-stage2/README.md) compares Stage 2 with the five packaged inference modes. The 100-update preview below is a separate diagnostic.
+The [Stage 2 EMA](results/native-nafnet-corpus-v2-optics-024000/report.md) is the parent. The [Stage 1B review](results/native-nafnet-warm-corpus-v2-240000/report.md) separates training on the new corpus from fitting the optical head. The [six-model gallery](comparisons/unified-stage2/README.md) compares Stage 2 with the five packaged inference modes. The 100- and 24,000-update checks below are intermediate results.
 
 ## Goals and controls
 
@@ -45,6 +45,12 @@ tail -1 .cache/unified-v11/nafnet-detail/updates.jsonl
 The trainer snapshots are pinned at `c32edf36` for detail and `63a32636` for directional and student. Each lives under `.cache/unified-v11/dec26/`. The shared cache points to the external run directories. Optimizer saves occur every 500 updates and include raw and EMA state. If rebuilding on another host, use the same stage revisions and data hashes. The engine exporter also requires ONNX. On this machine the export-only packages are isolated under the job cache.
 
 The queue checks a 16-photo development panel at 100 updates, the first scheduled EMA and halfway. Full evaluations cover the fixed 427 photos, known and unseen cameras, repeat noise, PixelShift, optical response, interrupted wires, flats, both GFX fences, the plaque, IFC and the other native cases. The supervisor records separate numerical and pending visual-review states. The [history](performance-history.md) currently ends at Stage 2. Review of the new endpoints, registry entries and any release change remain pending.
+
+## Intermediate check at 24,000 updates
+
+The [24k EMA and Stage 2 controls](results/quality2-preview/report.md) separate training from sensor correction and lens calibration. Training has used 768,000 examples in 54,580 active seconds at this checkpoint. Both the 24k EMA and the unmodified Stage 2 weights with the sensor correction have zero flagged dark specks across both cab regions and both noise profiles. The detail EMA retains stronger wire contrast, with gaps still visible. With the original lens table, both models have about 0.50 px RGB separation on the central star row. Fitting a checked radial field brings both below 0.10 px. Overshoot remains above target.
+
+Keep the detail run and scheduled directional phase unchanged. The first trains the trunk with the optical head frozen. The second trains both optical heads against disturbed calibration, projected measurement error and excess excursions. At the endpoints replay the normal policy and an additional `--ca-prior validated` comparison on the plaque, cab and IFC. Review the signed profiles, halo, bright points and true gaps before deciding whether another optical pass is useful. The [current evidence](results/quality2-preview/report.md#training-decision) does not establish a broad-panel result.
 
 ## First 100 updates
 
