@@ -13,7 +13,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 MODEL_SELECTION = REPO / "configs/current-model.json"
-CORPUS_REGISTRY_VERSION = 61
+CORPUS_REGISTRY_VERSION = 62
 NATIVE_SENSOR_ENDPOINTS = {
     "native-nafx-warm-002000": ("Warm NAF-X at 2k", "comparisons/unified-frame/native-nafx-2000.md"),
     "native-nafx-two-002000": ("Two-block NAF-X at 2k", "comparisons/unified-frame/native-bakeoff-triage.md"),
@@ -22,6 +22,8 @@ NATIVE_SENSOR_ENDPOINTS = {
     "native-nafx-warm-010000": ("Warm NAF-X at 10k", "comparisons/unified-frame/native-bakeoff-triage.md"),
     "native-nafnet-warm-corpus-v2-240000": ("NAFNet Stage 1B +240k", "results/native-nafnet-warm-corpus-v2-240000/report.md"),
     "native-nafnet-corpus-v2-optics-024000": ("NAFNet Stage 2 +24k", "results/native-nafnet-corpus-v2-optics-024000/report.md"),
+    "native-nafnet-detail-072000": ("NAFNet detail +72k", "results/native-nafnet-detail-072000/report.md"),
+    "native-nafnet-directional-024000": ("NAFNet directional +24k", "results/native-nafnet-directional-024000/report.md"),
     "native-nafnet-warm-080000": ("Warm NAFNet at 80k", "results/native-nafnet-warm-080000/report.md"),
     "cfa-rank4-static": ("Rank-four backbone transfer", "comparisons/unified-frame/single-decoder-comparison.md"),
     "cfa-joint-6000": ("Crossed Bayer readouts 6k", "comparisons/unified-frame/single-decoder-comparison.md"),
@@ -99,7 +101,11 @@ NATIVE_SENSOR_ENDPOINTS = {
 }
 NATIVE_CORPUS_STEPS = (1000, 5000, 18_000, 50_000, 100_000)
 COVERAGE_NOTE = (
-    "**Coverage reviewed December 19, 2026.** Both [Stage 1B](results/native-nafnet-warm-corpus-v2-240000/report.md) and "
+    "**Coverage reviewed December 22, 2026.** [Detail 72k](results/native-nafnet-detail-072000/report.md) and "
+    "[Directional 24k](results/native-nafnet-directional-024000/report.md) match on all three panels with zero lens prior. "
+    "Both gain 0.002 dB on photos and lose 0.060 and 0.192 dB on known and unseen cameras relative to the original Stage 2. "
+    "The [Quality 2 policy](results/quality2-preview/report.md) and unfinished student have no full-panel entries. "
+    "Both [Stage 1B](results/native-nafnet-warm-corpus-v2-240000/report.md) and "
     "[Stage 2](results/native-nafnet-corpus-v2-optics-024000/report.md) completed all three panels. Their zero-prior scores match because Stage 2 changes only the optical readout. "
     "The [completed 80k NAFNet](results/native-nafnet-warm-080000/report.md) "
     "has all three primary panels. The [native backbone comparison](comparisons/unified-frame/native-bakeoff-triage.md) "

@@ -1,0 +1,101 @@
+{
+  "run_name": "nafnet-detail-student",
+  "steps": 84000,
+  "patch_schedule": [
+    [
+      72000,
+      256
+    ],
+    [
+      84000,
+      320
+    ]
+  ],
+  "batch": 24,
+  "micro": 4,
+  "warmup": 600,
+  "decay_start": 55000,
+  "lr_peak": 9e-05,
+  "lr_floor": 4e-06,
+  "save_every": 500,
+  "snapshot_every": 6000,
+  "seed": 20261221,
+  "stage": "student",
+  "family": "nafnet",
+  "donor": "cd685efaae01f7c4e9951f2deab05780079c8eb1e49ed664b72f6db04dabb445",
+  "calibration": {
+    "sensor_radiometry": "[[0.0, -0.020576531998813152, 0.6819233000278473], [0.0007, -0.008587776683270931, 0.731606662273407], [0.002, -0.007179854903370142, 0.7150238454341888], [0.005, -0.017070956528186798, 0.5941960513591766], [0.01, -0.05291702225804329, 0.5234053730964661], [0.018, -0.11329036578536034, 0.5876568853855133], [0.03, -0.20217683911323547, 0.9824612140655518], [0.055, -0.20004937797784805, 1.0403705835342407], [0.1, -0.20004937797784805, 1.0403705835342407]]",
+    "electron_anchors": "[[1e-05, 2e-09], [4e-05, 1e-08], [0.00016, 8e-08], [0.00045, 4e-07], [0.0011, 2e-06], [0.0018, 8e-06], [0.0035, 1.9e-05]]"
+  },
+  "parent_ema_sha256": "1865f12d5c51ecc9f28da2a3e2e8f1376f6d84a786749515e9003eb1ec723364",
+  "parent_run": "nafnet-directional",
+  "parent_step": 24000,
+  "parent_recipe_sha256": "48a36b5ab50f980d6572a92a6aaa8b60fc691fff9b512f29ba21e88cf42be494",
+  "sources": {
+    "paired": "4bdcf864b7f12dcd5794b92d5cf17cb019f1ed8bbe8a84d3ef7123ec654bdcfd",
+    "native": "6a4e4dcee8a2d71516bd94258d0c637f2992980b3ea3f140cf8e609d8e3ddac7",
+    "pixelshift": "6fddddc34c0895df592734c2de31d13cb8ce5043e264422c3b0e8651ede2d8d9",
+    "photo": "63a99be8061d935811b8f2eb4546da69483f555a1748264ee5579ed985ec5d83",
+    "camera_linear": "1e4339b66e9c5fd640e3452a314c6b30cd0d61966f0a69dd2cd7df0ee22f28ee"
+  },
+  "tail_calibration_sha256": "eacb80053a6414ecd2863d3641fe6a922a917f57755a54e89a6f334457794319",
+  "negative_only": true,
+  "read_likelihood": {
+    "prior": 0.0007527395682213758,
+    "scale": 2.9981097475977143
+  },
+  "corpus": {
+    "snapshot": "/mnt/external/corpus-v2/release-v1",
+    "completion_sha256": "92524dda9b090d12993396b73ecef9d075a67567d5a7e2067f3196fd7008938d",
+    "receipt_sha256": "82c251a9fdcc9dbaeb7aee62538f1e1cd557f7b26b6323c86bf955c73f5ecd3d",
+    "manifest_sha256": "63a99be8061d935811b8f2eb4546da69483f555a1748264ee5579ed985ec5d83",
+    "holdouts_sha256": "08af9fa6def3638df85acb636f0376049339bc6a8cd9c7a63a5c4f8d60f65377",
+    "attribution_sha256": "b82154885427c0e6ba27a1ed448c34ee9b1146d521731665321dba4685148a9f",
+    "photos": 117213
+  },
+  "learning_rate": "linear warmup, stable, cosine decay",
+  "objective": "75% mixed detail, 25% calibrated optics, same-input GAT distillation plus independent supervision",
+  "trainable": "student including optical heads",
+  "student_blocks": [
+    [
+      1
+    ],
+    [
+      0
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      0,
+      1,
+      2,
+      7
+    ],
+    [
+      0,
+      1,
+      2,
+      9,
+      10,
+      11
+    ],
+    [
+      1
+    ],
+    [
+      1
+    ],
+    [
+      0
+    ],
+    [
+      1
+    ]
+  ],
+  "ema_decay": 0.9995,
+  "optimizer": "fresh AdamW (0.9,0.99), weight decay 0.0001, clip norm 10",
+  "training_source_manifest": "fca21fa8a0a2acd0953d190d9ba65a548f0f3902c707af260a646b6a4ca6ccda",
+  "source_commit": "63a32636d04cfcab6ab0a17793f73017efb85b2d"
+}

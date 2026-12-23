@@ -1,0 +1,9 @@
+# Detail and directional NAFNet results and the early student
+
+Recorded: 2026-12-22T16:09:00-08:00 (America/Los_Angeles).
+
+The [detail EMA](../docs/results/native-nafnet-detail-072000/report.md) finished 72,000 steps in 51.02 active hours. The [directional EMA](../docs/results/native-nafnet-directional-024000/report.md) finished another 24,000 in 2.92 hours. Verified both checkpoint files and fixed crop hashes, inspected both 37-case replays and recorded them in [PSNR history v62](../docs/performance-history.md). All 12,118 primary PSNR observations match between these two endpoints at zero lens prior.
+
+On 427 photographs, Detail beat the original Stage 2 on 417 shadow and 396 ISO 12800 source means. The seven-condition difference was only +0.00233 dB, and unseen-camera PSNR fell 0.192 dB. The small development preview was too optimistic about those cameras. In the [cab comparison](../docs/gfx-green-mesh.md) the right lattice is easier to follow but left crossings still vanish. The [platform](../docs/gfx-qualitative.md) shows uneven coarse wire crossings and soft leaves. The synthetic gap test gives a larger distant response. The calibrated directional star profile is narrower and better aligned, with persistent ringing on neighboring rows. Retain Quality 2. The new reviews use the registered embedded fields and the separate refined plaque. Testing the current automatic validated fit on both new models remains a separate deployment comparison.
+
+The [student](../docs/nafnet-detail.md#december-22-results) is still training. I ran the 12k development preview on CPU while the GB10 continued training. The student improved over its 6k preview but trails the teacher by about 2.48 dB on the ordinary conditions. Gradients clipped on 1,999 of the 2,000 updates through step 15,500. Losses were still improving, so I left the training job unchanged. Its final evaluation and visual review remain pending.

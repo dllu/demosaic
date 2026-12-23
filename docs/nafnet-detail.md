@@ -2,9 +2,17 @@
 
 The [Stage 2 EMA](results/native-nafnet-corpus-v2-optics-024000/report.md) is the parent. The [Stage 1B review](results/native-nafnet-warm-corpus-v2-240000/report.md) separates training on the new corpus from fitting the optical head. The [six-model gallery](comparisons/unified-stage2/README.md) compares Stage 2 with the five packaged inference modes. The 100- and 24,000-update checks below are intermediate results.
 
+## December 22 results
+
+[Detail 72k](results/native-nafnet-detail-072000/report.md) and [Directional 24k](results/native-nafnet-directional-024000/report.md) completed training, the three full panels and visual review of all 37 registered cases. [PSNR history](performance-history.md) · [Cab mesh at native resolution](results/native-nafnet-directional-024000/cab-comparison.png) · [Matched star profiles](results/native-nafnet-directional-024000/report.md#union-pacific-plaque)
+
+- Detail improves both mesh directions across all four cab cases. Many left crossings are still absent, and the interrupted-wire test shows more influence beyond the edited strand. The original Stage 2 and Detail score 37.54250 and 37.54483 dB on all 427 photos. The five ordinary conditions gain 0.009 dB. Measured camera PSNR falls 0.060 dB on known and 0.192 dB on unseen scenes.
+- Directional keeps the same scores at zero lens prior. With the same calibrated field, star width drops from 2.86 to 2.68 px. Worst adjacent-row overshoot remains 5.44%. Both models have zero flagged dark cab spots, as does [Quality 2](results/quality2-preview/report.md). Keep Quality 2 as the local recommendation.
+- The [smaller student](results/nafnet-student-preview/recipe.json) is training. On the fixed 16-photo development subset, ordinary sRGB PSNR rose from [34.17 dB at 6k](results/nafnet-student-preview/student6-cuda.json) to [35.21 at 12k](results/nafnet-student-preview/student12-cpu.json) versus 37.69 for its teacher on the same 80 observations. The first preview and teacher used CUDA FP32, the [12k EMA](results/nafnet-student-preview/nafnet-detail-student-012000.json) used CPU FP32. The [gradient norm](results/nafnet-student-preview/gradient-windows.json) exceeded the clipping threshold of 10 on 1,999 of steps 13,501–15,500. The median photo loss continued to fall. The 42k check and 84k endpoint will test how much of that gap closes. The student has no full-panel, native or 102 MP result yet.
+
 ## Goals and controls
 
-| Measurement | Current Stage 2 result | Experiment target |
+| Measurement | Original Stage 2 result | Experiment target |
 | --- | --- | --- |
 | Five ordinary noise conditions, 427 photographs | +0.079 dB vs Quality | +0.20 dB |
 | Known / unseen measured CFA | −0.552 / −0.147 dB vs Quality | Close both gaps, also check high ISO and shadow variance |
@@ -44,13 +52,13 @@ tail -1 .cache/unified-v11/nafnet-detail/updates.jsonl
 
 The trainer snapshots are pinned at `c32edf36` for detail and `63a32636` for directional and student. Each lives under `.cache/unified-v11/dec26/`. The shared cache points to the external run directories. Optimizer saves occur every 500 updates and include raw and EMA state. If rebuilding on another host, use the same stage revisions and data hashes. The engine exporter also requires ONNX. On this machine the export-only packages are isolated under the job cache.
 
-The queue checks a 16-photo development panel at 100 updates, the first scheduled EMA and halfway. Full evaluations cover the fixed 427 photos, known and unseen cameras, repeat noise, PixelShift, optical response, interrupted wires, flats, both GFX fences, the plaque, IFC and the other native cases. The supervisor records separate numerical and pending visual-review states. The [history](performance-history.md) currently ends at Stage 2. Review of the new endpoints, registry entries and any release change remain pending.
+The queue checks a 16-photo development panel at 100 updates, the first scheduled EMA and halfway. Full evaluations include 427 photos, measured cameras, repeat noise, PixelShift, optical response, interrupted wires, flat fields and the fixed scenes. The supervisor records training and numerical results. See the endpoint reports above for the subsequent visual reviews.
 
 ## Intermediate check at 24,000 updates
 
 The [24k EMA and Stage 2 controls](results/quality2-preview/report.md) separate training from sensor correction and lens calibration. Training has used 768,000 examples in 54,580 active seconds at this checkpoint. Both the 24k EMA and the unmodified Stage 2 weights with the sensor correction have zero flagged dark specks across both cab regions and both noise profiles. The detail EMA retains stronger wire contrast, with gaps still visible. With the original lens table, both models have about 0.50 px RGB separation on the central star row. Fitting a checked radial field brings both below 0.10 px. Overshoot remains above target.
 
-Keep the detail run and scheduled directional phase unchanged. The first trains the trunk with the optical head frozen. The second trains both optical heads against disturbed calibration, projected measurement error and excess excursions. At the endpoints replay the normal policy and an additional `--ca-prior validated` comparison on the plaque, cab and IFC. Review the signed profiles, halo, bright points and true gaps before deciding whether another optical pass is useful. The [current evidence](results/quality2-preview/report.md#training-decision) does not establish a broad-panel result.
+The [24k review](results/quality2-preview/report.md#training-decision) informed the decision to finish both stages. The endpoint reports use embedded profiles and a separate frozen refined plaque fit. A matched replay of the automatic validated lens policy on the completed models would be needed before replacing Quality 2. The existing validated Detail crops are from 24k.
 
 ## First 100 updates
 

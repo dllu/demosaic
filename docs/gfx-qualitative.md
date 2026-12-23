@@ -1,6 +1,6 @@
 # GFX100S qualitative comparisons
 
-**Reviewed December 20, 2026.** [Quality 2 platform review](results/quality2-preview/report.md#dark-spots-and-mesh) · [Chain link, foliage, sky and building against Stage 2 and both release baselines](results/quality2-preview/platform.png). The 24k detail check is limited to the separate cab fence, plaque, bark and fur.
+**Reviewed December 22, 2026.** [Detail 72k](results/native-nafnet-detail-072000/report.md) and [Directional 24k](results/native-nafnet-directional-024000/report.md) both retain a smooth sky and broad fence diamonds. Leaf edges, lower crossings and diagonal braces remain softer than the independent DSCF3880 view. [Detail board](results/native-nafnet-detail-072000/platform.png) · [Directional board](results/native-nafnet-directional-024000/platform.png) · [Quality 2 and release controls](results/quality2-preview/platform.png)
 
 The [Ochanomizu gallery](comparisons/unified-stage2/README.md#ochanomizu) compares Unified Stage 2, bundled V7, Fast, Quality, Direct CA and Spectral CA.
 

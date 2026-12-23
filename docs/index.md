@@ -1,6 +1,6 @@
 # Documentation
 
-Reviewed December 20, 2026. [Quickstart](../README.md) · [Choose a checkpoint](current-model.md) · [Six-model gallery](comparisons/unified-stage2/README.md)
+Reviewed December 22, 2026. [Quickstart](../README.md) · [Choose a checkpoint](current-model.md) · [Six-model gallery](comparisons/unified-stage2/README.md)
 
 ## Restore photographs
 
@@ -13,7 +13,7 @@ Reviewed December 20, 2026. [Quickstart](../README.md) · [Choose a checkpoint](
 
 ## Compare reconstructions
 
-The [Quality 2 review](results/quality2-preview/report.md) covers all 37 fixed cases and the 24k detail controls on the cab, plaque, bark and fur. The [native gallery](comparisons/unified-stage2/README.md) covers Unified Stage 2, bundled Unified V7, Fast, Quality, Direct CA and Spectral CA.
+[Detail 72k](results/native-nafnet-detail-072000/report.md) and [Directional 24k](results/native-nafnet-directional-024000/report.md) have separate [full-panel results](performance-history.md) and [fixed crop reviews](nafnet-detail.md#december-22-results). The [Quality 2 review](results/quality2-preview/report.md) covers all 37 fixed cases and the 24k detail controls on the cab, plaque, bark and fur. The [native gallery](comparisons/unified-stage2/README.md) covers Unified Stage 2, bundled Unified V7, Fast, Quality, Direct CA and Spectral CA.
 
 | Inspect | Images and measurement details |
 | --- | --- |

@@ -1,6 +1,6 @@
 # Choosing a restoration mode
 
-Reviewed December 20, 2026. [Run the CLI](usage.md) · [Compare all six checkpoints at native resolution](comparisons/unified-stage2/README.md)
+Reviewed December 22, 2026. [Run the CLI](usage.md) · [Compare all six checkpoints at native resolution](comparisons/unified-stage2/README.md)
 
 **Quality 2** is the preferred local installation. It runs the completed Stage 2 NAFNet with a correction for extreme negative sensor readings and a lens fit checked on unseen parts of the frame. [Install or select it](usage.md#standalone-joint-restoration) · [Native review and inference controls](results/quality2-preview/report.md)
 
@@ -27,7 +27,8 @@ Keep [the original Stage 2 policy](results/native-nafnet-corpus-v2-optics-024000
 
 | Checkpoint | All seven photo conditions (dB) | Known cameras (dB) | Unseen cameras (dB) |
 | --- | ---: | ---: | ---: |
-| Unified Stage 2 | **37.542** | 53.785 | 53.832 |
+| [Detail 72k](results/native-nafnet-detail-072000/report.md) and [Directional 24k](results/native-nafnet-directional-024000/report.md), zero lens prior | **37.545** | 53.725 | 53.640 |
+| Unified Stage 2 | 37.542 | 53.785 | 53.832 |
 | Unified V7 | 36.805 | 53.132 | 52.832 |
 | Fast | 36.633 | 54.126 | 53.920 |
 | Quality | 37.247 | **54.337** | **53.978** |
@@ -36,13 +37,15 @@ Keep [the original Stage 2 policy](results/native-nafnet-corpus-v2-optics-024000
 
 Stage 2 beats Quality on 416 of 427 source means across all seven conditions. Its **+0.295 dB** gain includes +1.162 dB on ADC-only and +0.508 dB on highlights. On the five ordinary conditions the mean is **37.524 vs 37.445 dB**. ISO 12800 and shadows individually favor Quality by 0.097 and 0.141 dB. [Paired comparisons](results/native-nafnet-corpus-v2-optics-024000/paired-primary.json)
 
-The [Stage 1B parent](results/native-nafnet-warm-corpus-v2-240000/report.md) already achieves these scores. Stage 2 freezes the parent and learns a local optical correction. With no lens or blur information the three numerical panels stay unchanged. With refined calibration the [Union Pacific star transitions](comparisons/unified-stage2/README.md#union-pacific) narrow from 4.09 to 2.84 px. The [new detail training](nafnet-detail.md) is still experimental. The [24k detail check](results/quality2-preview/report.md) covers the plaque, cab, bark and fur. Neither the 24k detail EMA nor Quality 2 has its own full-panel score.
+[Stage 1B](results/native-nafnet-warm-corpus-v2-240000/report.md) and Stage 2 match on the three panels because the optical head receives zero lens shift and blur. The same holds for the [detail and directional pair](nafnet-detail.md#december-22-results). Neither pair measures Quality 2’s complete corrected policy.
+
+The [new models](results/native-nafnet-directional-024000/cab-comparison.png) recover more of the right-hand cab mesh. Detail gains 0.025 dB in shadows and 0.019 dB at ISO 12800 over Stage 2. Quality still leads in both. Directional gives the narrowest calibrated star transitions of the three NAFNet checkpoints at 2.68 px, versus 2.84 for Stage 2. Measured camera losses, greater [wire leakage](results/native-nafnet-detail-072000/report.md#noise-and-fine-structure) and persistent bright rims argue for keeping the current default.
 
 ## Speed
 
 For 100–102 MP RAW to linear RGB16 on an NVIDIA GB10, [Fast](native-corpus-budget.md) takes about 8–9 s with cached TensorRT engines. The [packaged V7 benchmark](comparisons/unified-frame/README.md#full-endpoints-and-costs) measured 36.60 s with embedded calibration on the cab frame. Timings come from different runs.
 
-[Stage 2 export measurements](results/native-nafnet-corpus-v2-optics-024000/report.md#gb10-speed-and-spatial-support) include decoding and writing. The bounded TensorRT implementation took 66–67 s on the cab and platform, compared with about 33 s for Quality. Experimental 384 px tiles took 38.21 and 38.35 s on the cab. Engine builds are excluded. This layout changes the spatial context and still needs full quality evaluation. The gallery uses 512 px tiles for both Unified models.
+[Stage 2 export measurements](results/native-nafnet-corpus-v2-optics-024000/report.md#gb10-speed-and-spatial-support) include decoding and writing. The bounded TensorRT implementation took 66–67 s on the cab and platform, compared with about 33 s for Quality. Experimental 384 px tiles took 38.21 and 38.35 s on the cab. Engine builds are excluded. This layout changes the spatial context and still needs full quality evaluation. The gallery uses 512 px tiles for both Unified models. The [Detail](results/native-nafnet-detail-072000/report.md#102-mp-export) and [Directional](results/native-nafnet-directional-024000/report.md#102-mp-export) models take about 40–41 s with the 384 px layout and 65–66 s with the bounded layout.
 
 ## Checkpoints
 

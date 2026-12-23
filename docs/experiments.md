@@ -1,22 +1,22 @@
 # Experiment status and workflow
 
-Reviewed December 20, 2026. [Choose a model](current-model.md) · [Compare all six checkpoints on the same observations](comparisons/unified-stage2/README.md) · [Research checkout](../research/README.md)
+Reviewed December 22, 2026. [Choose a model](current-model.md) · [Compare all six checkpoints on the same observations](comparisons/unified-stage2/README.md) · [Research checkout](../research/README.md)
 
 ## Active and unresolved work
 
-The [detail run](nafnet-detail.md) starts from the completed Stage 2 EMA. The queue trains one model at a time. An intermediate development score or a single native scene cannot establish a completed endpoint.
+The [NAFNet queue](nafnet-detail.md) has reached student training. The original Stage 2 weights with Quality 2 corrections remain the preferred local installation.
 
 | Study | Evidence so far | Pending |
 | --- | --- | --- |
 | [Quality 2 inference](results/quality2-preview/report.md) | Stage 2 weights with the training-only sensor fit and spatially checked CA. Replayed the 37 registered cases. The model directory controls the local default. | Check general photo and measured-camera PSNR, throughput and the separate Leica, Sony and GFX50R panel before replacing the benchmark reference. |
-| [Detail NAFNet](nafnet-detail.md#intermediate-check-at-24000-updates) | Training underway. The 24k EMA clears the cab speck test and increases contrast in both mesh directions. With embedded calibration the plaque still has 0.50 px RGB separation. | Finish 72k updates, score all three primary panels, check real dark features and review all native cases. |
-| [Directional optical correction](nafnet-detail.md#local-run) | Scheduled after detail training. The parent has a 2.84 px star transition with 5.77% worst bright overshoot across five rows. | Check alignment and ringing, intact wires, real gaps and flat regions. |
-| [Smaller student](nafnet-detail.md#local-run) | Scheduled after the directional model. The existing 384 px tile trial uses the full Stage 2 model. | Measure 102 MP RGB16 speed at matched quality, context and tile-grid stability. |
+| [Smaller student](nafnet-detail.md#december-22-results) | Training toward 84k. On the 16-photo subset, 12k reaches 35.21 dB on ordinary noise versus 37.69 for the teacher. | 42k preview, full evaluation, native review and 102 MP timing after training. |
 
 ## Completed comparisons that guide the next work
 
 | Completed study | Result and limitations |
 | --- | --- |
+| [Directional NAFNet, 24k](results/native-nafnet-directional-024000/report.md) | Training, three panels and native review complete. Same zero-prior scores as Detail. Refined star edges narrow from 2.86 to 2.68 px. Worst bright overshoot remains 5.44%. |
+| [Detail NAFNet, 72k](results/native-nafnet-detail-072000/report.md) | Training, three panels and native review complete. Stronger fine mesh and +0.009 dB under ordinary noise versus Stage 2. More distant wire response and −0.192 dB on unseen cameras. |
 | [NAFNet Stage 2, 24k](results/native-nafnet-corpus-v2-optics-024000/report.md) | Training, 427 photos, both camera panels and 37-case native review complete. Preserves Stage 1B’s ordinary photo lead. Refined CA sharpens the plaque. Dark points, ringing and lost wires remain. [Six models](comparisons/unified-stage2/README.md) · [Additional photographic tests](comparisons/unified-stage2/README.md#additional-captures) |
 | [NAFNet Stage 1B, 240k](results/native-nafnet-warm-corpus-v2-240000/report.md) | Training, three panels and native review complete. Gains 0.079 dB over Quality under ordinary photo noise and 0.295 dB across seven conditions. Shadows, ISO 12800 and both measured camera panels favor Quality. |
 | [Warm NAFNet, 80k](results/native-nafnet-warm-080000/report.md) | Training, three panels and native review complete. The 36.744 dB photo result motivated the [corpus-v2 continuation](nafnet-continuation.md). A direct path from extreme sensor values explains the [dark specks](results/nafnet-speck-paths/report.md). |

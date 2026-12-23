@@ -6,7 +6,7 @@ Reviewed December 20, 2026. **Keep the training schedule.** The two most visible
 
 A separate [default CLI check](automatic-noise.json) supplied only the two camera inputs, output names and sensor ROIs. On the cab the flat-patch intensity range was too narrow, so the CLI used nominal ISO 6400. Both 160×160 crops had zero flagged spots. The plaque fit estimated the registered noise coefficients, giving 2.829 px width and 0.092 px spread. These checks use decoded linear TIFF16 with the saved headroom restored. The measurements below use unquantized outputs.
 
-The [photo and camera chart](../../performance-history.md) ends at the original Stage 2 policy. Neither the revised inference policy nor the partial run has a new 427-photo or measured-camera score. The [Leica, Sony and GFX50R gallery](../../cross-camera-qualitative.md) still covers the earlier policies.
+**December 22 follow-up.** The [photo and camera chart](../../performance-history.md) now includes the completed [Detail 72k and Directional 24k runs](../../nafnet-detail.md#december-22-results). Quality 2’s revised inference policy and the intermediate 24k Detail checkpoint still lack separate full-panel scores. The [Leica, Sony and GFX50R gallery](../../cross-camera-qualitative.md) covers the earlier policies.
 
 ## Color alignment
 
