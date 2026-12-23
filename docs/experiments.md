@@ -10,6 +10,7 @@ The [NAFNet queue](nafnet-detail.md) has reached student training. The original 
 | --- | --- | --- |
 | [Quality 2 inference](results/quality2-preview/report.md) | Stage 2 weights with the training-only sensor fit and spatially checked CA. Replayed the 37 registered cases. The model directory controls the local default. | Check general photo and measured-camera PSNR, throughput and the separate Leica, Sony and GFX50R panel before replacing the benchmark reference. |
 | [Smaller student](nafnet-detail.md#december-22-results) | Training toward 84k. On the 16-photo subset, 12k reaches 35.21 dB on ordinary noise versus 37.69 for the teacher. | 42k preview, full evaluation, native review and 102 MP timing after training. |
+| [Selective students](nafnet-detail.md#selective-students) | Four matched 12k runs queued after the 84k student. The 26-block initialization scores 37.25 dB on that development subset before retraining. | Training, full panels, native review and 102 MP exports at both 32- and 64-pixel overlap. |
 
 ## Completed comparisons that guide the next work
 

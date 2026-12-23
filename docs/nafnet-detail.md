@@ -39,18 +39,37 @@ Optical training mixes Gaussian, circular-pupil and field-dependent blur, with p
 
 For supported camera RAWs, `--mode unified --ca-prior decentered` tests two-dimensional shifts against the standard radial estimate. Each color needs 24 or more observations and a reduction greater than 10% in median spatial validation error. The embedded or blind fallback remains available. The fixed comparisons retain `auto` for comparability.
 
+## Selective students
+
+Four experiments are queued behind the 84k student and its evaluation. They all start from the same [Directional 24k EMA](results/native-nafnet-directional-024000/report.md). The 84k weights play no role in their initialization. Each keeps all three early encoders and every decoder, removing four residual blocks from the last encoder and six from the bottleneck. This preserves 26 of 36 blocks.
+
+In a [CPU FP32 initialization check](results/nafnet-student-preview/selective-init.jsonl), bypassing those ten blocks gave 37.251 dB versus 37.688 dB for the intact teacher on the same 80 ordinary-noise observations of 16 development photos. The record's `ids` selects the groups where `keep` applies. We used this subset to choose the design. The full photo, measured-camera and native results for all four trained models are pending.
+
+| Run | Change from the preceding recipe | Main check |
+| --- | --- | --- |
+| `compact` | Selective pruning with teacher guidance at the last encoder, bottleneck and output, plus direct supervision | Ordinary photo and camera PSNR, plaque and mesh detail |
+| `bands` | Add independent black-level offsets per Bayer phase, row and column before quantizing simulated repeat exposures | Shadow color, residual banding, sky texture and isolated specks |
+| `locality` | Also score the response to a changed strand separately at distances (6, 12], (12, 24], (24, 48] and (48, 96] pixels | Distant leakage, correct crossings and response inside the changed area |
+| `envelope` | Also limit both optical heads together to the pre-sharpening 5×5 range plus 0.5% of its span in signed GAT space | Star overshoot, transition width and color alignment |
+
+Each independent run uses the [same seed and schedule](../configs/nafnet-detail.json), 12,000 updates of 24 examples, and the same frozen teacher. The last 2,000 updates use 320-pixel patches. Preview checkpoints are at 100, 3,000 and 6,000 updates. Evaluate each endpoint against Directional and compare adjacent experiments to isolate each change.
+
+For each endpoint, time both cached 102 MP GFX100S RAWs through RGB16 export. The extra 384-pixel TensorRT trial uses 32 pixels of overlap, reducing the grid from 1,036 to 850 tiles. It has a separate engine receipt and runs alongside the 64-pixel control and both 1,024-pixel policies. Check the shifted-grid and distant-lamp responses alongside elapsed time. The 30-second target and photographic quality of the narrower overlap remain unverified.
+
 ## Operation
 
-The user service `demosaic-dec26` runs sequentially under the shared GPU lock. It has a December 25, 2026, 23:30 Pacific cutoff and two minutes for a final save. The supervisor can retry twice after an error. Its transient unit survives logout on this host. After a reboot the same command below resumes the frozen stages inside the original window.
+The active `demosaic-dec26` service retains its original timer through December 25 at 23:30 Pacific. The new `demosaic-selective` service waits for its queue lock. It verifies the 84k student, resumes any interrupted work from the frozen trainer, and completes outstanding evaluations before starting the four experiments. New launches have no calendar cutoff. Both supervisors share the GPU lock with other native jobs.
+
+The follow-up service runs with lower CPU and I/O priority. It can still occupy the GPU. Use `pause` to save the selective student's optimizer after the current update and release the GPU. During evaluation, the current panel or benchmark can finish first. These controls leave the original 84k trainer alone.
 
 ```bash
-scripts/arm_nafnet_detail.sh
-systemctl --user status demosaic-dec26
-cat .cache/unified-v11/dec26/status.json
-tail -1 .cache/unified-v11/nafnet-detail/updates.jsonl
+systemctl --user status demosaic-selective
+cat .cache/unified-v11/dec26/{status,selective-status}.json
+scripts/arm_nafnet_detail.sh pause
+scripts/arm_nafnet_detail.sh resume
 ```
 
-The trainer snapshots are pinned at `c32edf36` for detail and `63a32636` for directional and student. Each lives under `.cache/unified-v11/dec26/`. The shared cache points to the external run directories. Optimizer saves occur every 500 updates and include raw and EMA state. If rebuilding on another host, use the same stage revisions and data hashes. The engine exporter also requires ONNX. On this machine the export-only packages are isolated under the job cache.
+The transient services survive logout. After reboot, run `scripts/arm_nafnet_detail.sh --followups` to recover the student and selective queue on this host. The trainer snapshots are pinned at `c32edf36` for detail, `63a32636` for directional and student, and `3ab3d00d` for the four follow-ups. Each lives under `.cache/unified-v11/dec26/`. The shared cache points to the external run directories. Optimizer saves occur every 500 updates and include raw and EMA state. If rebuilding on another host, use the same stage revisions and data hashes. The engine exporter also requires ONNX. On this machine the export-only packages are isolated under the job cache.
 
 The queue checks a 16-photo development panel at 100 updates, the first scheduled EMA and halfway. Full evaluations include 427 photos, measured cameras, repeat noise, PixelShift, optical response, interrupted wires, flat fields and the fixed scenes. The supervisor records training and numerical results. See the endpoint reports above for the subsequent visual reviews.
 
