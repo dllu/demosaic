@@ -163,7 +163,7 @@ def train(stage, until):
     optimize(model, recipe, meta, impl, until, make_batch, lambda m, b: loss(m, b, optics))
 
 
-def optimize(model, recipe, meta, impl, until, make_batch, compute_loss):
+def optimize(model, recipe, meta, impl, until, make_batch, compute_loss, *, pause_file=None):
     """Share the continuation optimizer, atomic recovery and EMA export protocol."""
     plan = recipe
     total = plan["steps"]
@@ -311,8 +311,11 @@ def optimize(model, recipe, meta, impl, until, make_batch, compute_loss):
             if step <= 3 or step % 100 == 0:
                 print(row, flush=True)
             export = step % plan["snapshot_every"] == 0 or step == until
-            if export or stop or step % plan["save_every"] == 0:
+            paused = pause_file is not None and pause_file.exists() and step < until
+            if export or stop or paused or step % plan["save_every"] == 0:
                 save(export)
+            if paused:
+                raise SystemExit(75)  # Resume from this update after releasing the GPU lock.
 
 
 if __name__ == "__main__":

@@ -40,6 +40,7 @@ class OpticalNAFNet(NativeSensorBackbone):
         blur_sigma=None,
         saturation_cutoff=None,
         return_gat=False,
+        return_base=False,
     ):
         z = super().forward(
             packed,
@@ -53,6 +54,7 @@ class OpticalNAFNet(NativeSensorBackbone):
             saturation_cutoff=saturation_cutoff,
             return_gat=True,
         )
+        base = z
         sigma = self.optical_sigma if blur_sigma is None else blur_sigma
         if sigma is not None or lens_offsets is not None:
             b, _, h, w = z.shape
@@ -88,4 +90,8 @@ class OpticalNAFNet(NativeSensorBackbone):
             )
             strength = torch.maximum(widths, offsets.abs().amax(1, keepdim=True)).clamp_max(1)
             z = z + strength * detail
+        if return_base:
+            if not return_gat:
+                raise ValueError("The pre-optics reference uses GAT coordinates")
+            return z, base
         return z if return_gat else signed_gat(z, self.shot, self.read, inverse=True)

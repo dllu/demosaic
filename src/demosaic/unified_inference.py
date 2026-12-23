@@ -106,10 +106,13 @@ def load_unified(path, expected_sha256, device=None, *, quality2=False):
             from .read_likelihood import ReadLikelihood
 
             cls = {"local-derivatives-v1": DetailNAFNet,
-                   "directional-v2": DirectionalNAFNet}.get(metadata.get("native_optical_readout"))
+                   "directional-v2": DirectionalNAFNet,
+                   "directional-bounded-v3": DirectionalNAFNet}.get(metadata.get("native_optical_readout"))
             if family != "nafnet" or cls is None:
                 raise ValueError("Expected the calibrated optical NAFNet")
             model = cls(ReadLikelihood(**json.loads(metadata["native_detail_likelihood"])))
+            if metadata["native_optical_readout"] == "directional-bounded-v3":
+                model.joint_bound = True
         elif "native_optical_readout" in metadata:
             from .native_optical import OpticalNAFNet
 

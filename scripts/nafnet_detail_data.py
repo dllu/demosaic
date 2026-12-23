@@ -120,7 +120,28 @@ def strand_pair(rgb, g):
     )
 
 
-def acquire(rgb, colors, wb, matrix, profile, g, tails, *, repeat):
+def stage_plan(config, stage):
+    if stage in config.get("followups", ()):
+        return {**config["selective"], **config[stage]}
+    return config[stage]
+
+
+def read_offsets(raw, variance, generator):
+    """Perturb black level and read lines in physical sensor order before ADC rounding."""
+    n, _, h, w = raw.shape
+
+    def draw(shape, limit):
+        gain = torch.rand((n, 1, 1, 1), device=raw.device, generator=generator)
+        noise = torch.randn((n, *shape), device=raw.device, generator=generator)
+        return limit * gain * noise
+
+    phases = draw((4, 1, 1), 0.15)
+    rows = draw((2, h, 1), 0.20).repeat_interleave(2, 1)
+    cols = draw((2, 1, w), 0.08).repeat(1, 2, 1, 1)
+    return (phases + rows + cols) * variance.sqrt()[:, None, None, None]
+
+
+def acquire(rgb, colors, wb, matrix, profile, g, tails, *, repeat, offsets=None):
     shot, read = profile
     k = 4 if repeat else 2
 
@@ -148,6 +169,8 @@ def acquire(rgb, colors, wb, matrix, profile, g, tails, *, repeat):
     if repeat:
         if len(rgb) != 1:
             raise ValueError("One scene per group of four independent reads")
+        if offsets is not None:
+            b["raw"] = (b["raw"] + read_offsets(b["raw"], v, offsets)).clamp_min(-0.025)
         calibrate_adc(b, g, repeats_per_scene=4)
     else:
         calibrate_adc(b, g, states=2)
@@ -163,7 +186,7 @@ class DetailBatches(ContinuationBatches):
         self.native = CameraBank(Path(config["raw_release"]), sha)
         self.sources["camera_linear"] = sha
 
-    def detail(self, step, offset, n, size, effective):
+    def detail(self, step, offset, n, size, effective, *, structured_noise=False):
         absolute = step + 320000
         seed = self.sampler.seed + 8192 * absolute
         choice = np.random.default_rng(seed).random()
@@ -188,12 +211,39 @@ class DetailBatches(ContinuationBatches):
             natural_fraction=0.25 if repeat else 0.5,
             quantize=False,
         )
-        return acquire(rgb, colors, wb, matrix, profile, g, self.tails, repeat=repeat)
+        # Keep photons, tail draws and ADC settings matched across all four arms.
+        offsets = None
+        if repeat and structured_noise:
+            offsets = torch.Generator(device=g.device).manual_seed((seed + offset) ^ 0x6C3815)
+        return acquire(
+            rgb, colors, wb, matrix, profile, g, self.tails, repeat=repeat, offsets=offsets
+        )
 
 
-def detail_risk(z, b):
+def ring_risk(response, changed, scale):
+    """Give distant leakage its own cost, unaffected by the near field's pixel count."""
+    # Dilate on the uncropped target, then score the valid response interior.
+    # Two separable passes avoid a 193x193 square pool.
+    near = changed
+    previous = 0
+    costs = []
+    normalized = (response / (0.01 * scale)).square()
+    for radius in (6, 12, 24, 48, 96):
+        r = radius - previous
+        wide = F.max_pool2d(near, (1, 2 * r + 1), 1, (0, r))
+        wide = F.max_pool2d(wide, (2 * r + 1, 1), 1, (r, 0))
+        if previous:
+            mask = (wide - near)[..., 8:-8, 8:-8]
+            area = mask.sum((-2, -1)).clamp_min(1)
+            costs.append(torch.log1p((normalized * mask).sum((-2, -1)) / area))
+        previous, near = radius, wide
+    return torch.stack(costs).mean()
+
+
+def detail_risk(z, b, *, ring_loss=False):
     """Separate noise variance from mean error, or regress the signed paired response."""
-    target = signed_gat(b["target"], b["shot"], b["read"])[..., 8:-8, 8:-8]
+    full = signed_gat(b["target"], b["shot"], b["read"])
+    target = full[..., 8:-8, 8:-8]
     z = z[..., 8:-8, 8:-8]
     scale = 0.006 + 0.5 * b["shot"][:, None, None, None].sqrt()
     if b["domain"] == "repeat":
@@ -213,6 +263,11 @@ def detail_risk(z, b):
     error = ((response - actual).square() * changed).sum((-2, -1), keepdim=True) / area
     outside = 1 - F.max_pool2d(changed, 5, 1, 2)
     leak = (response.square() * outside).sum((-2, -1), keepdim=True) / area
-    return (
+    risk = (
         torch.log1p(error / (power + floor)) + 0.35 * torch.log1p(leak / (0.02 * power + floor))
     ).mean()
+    if ring_loss:
+        left, right = full.chunk(2)
+        support = ((left - right).abs().amax(1, keepdim=True) > 1e-7).float()
+        risk = risk + 0.15 * ring_risk(response, support, scale[: len(a)])
+    return risk

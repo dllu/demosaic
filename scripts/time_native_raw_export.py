@@ -23,7 +23,10 @@ def main():
     parser.add_argument("--scene", choices=("cab", "platform"), default="cab")
     parser.add_argument("--single-pass", action="store_true")
     parser.add_argument("--local-pass", action="store_true")
+    parser.add_argument("--narrow-overlap", action="store_true")
     a = parser.parse_args()
+    if a.narrow_overlap and not a.local_pass:
+        parser.error("The 32-pixel overlap trial requires --local-pass")
     if a.local_pass and a.single_pass:
         parser.error("Choose one accelerated tile size")
     a.single_pass = a.single_pass or a.local_pass
@@ -33,6 +36,8 @@ def main():
     directory = ROOT / "trt" / binding
     if a.single_pass:
         directory /= "local-pass" if a.local_pass else "single-pass"
+        if a.narrow_overlap:
+            directory = directory.with_name("local-pass-32")
     evidence = directory / "benchmark.json"
     registry = json.loads(REGISTRY.read_text())
     src = registry["sources"][registry["scenes"][a.scene]["input"]]
@@ -52,6 +57,13 @@ def main():
         if validation.get("single_pass", False) != a.single_pass:
             raise ValueError("Engine layout mismatch")
         report["single_pass"] = a.single_pass
+        if validation.get("narrow_overlap", False) != a.narrow_overlap:
+            raise ValueError("Wrong overlap experiment")
+        if a.single_pass:
+            expected = 32 if a.narrow_overlap else 64 if a.local_pass else 128
+            if validation["overlap"] != expected:
+                raise ValueError("Wrong single-pass overlap")
+            report["overlap"] = expected
         if validation["checkpoint_sha256"] != binding or validation["size"] != (384 if a.local_pass else 1024):
             raise ValueError("No matched whole-tile benchmark")
         report["benchmark_sha256"] = digest(evidence)

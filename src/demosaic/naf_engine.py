@@ -58,11 +58,13 @@ def load_native_patch_engines(directory, model, state, policy, trt):
     report = json.loads(record)
     device = torch.device("cuda", torch.cuda.current_device())
     single = report.get("single_pass") is True
+    narrow = report.get("narrow_overlap") is True
     size = report["size"]
     shapes = [(size, size)] if single else [(h, w) for h in (320, 384) for w in (320, 384)]
     if not (
         (size == 1024 or (single and size == 384))
-        and (not single or report["overlap"] == (128 if size == 1024 else 64))
+        and (not narrow or (single and size == 384))
+        and (not single or report["overlap"] == (32 if narrow else 128 if size == 1024 else 64))
         and report["checkpoint_sha256"] == state["loaded_sha256"]
         and report["family"] == model.family
         and report["donor"] == DONORS[model.family]

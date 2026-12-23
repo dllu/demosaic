@@ -1,5 +1,6 @@
-"""Run the local three-stage experiment and its evaluations before the workstation cutoff."""
+"""Serialize the original continuation and matched selective students on the local GPU."""
 
+import argparse
 import fcntl
 import json
 import os
@@ -9,40 +10,46 @@ import time
 import traceback
 from datetime import UTC, datetime
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
 from benchmark_sensor_backbones import ROOT, digest
 from bind_native_backbone_endpoint import publish
 from nafnet_continuation_data import parent_endpoint, read
+from nafnet_detail_data import stage_plan
 from run_nafnet_continuation import label, speck_check
 from run_native_bakeoff import evaluate_panel, run, verified_endpoint, wait_for_optimizer
 
 WORK = ROOT / "dec26"
 CONFIG = Path("configs/nafnet-detail.json")
-DEADLINE = datetime(2026, 12, 25, 23, 30, tzinfo=ZoneInfo("America/Los_Angeles"))
+FOLLOWUPS = False
 
 
 def status(state, **details):
     data = {
         "state": state,
         "utc": datetime.now(UTC).isoformat(),
-        "stop": DEADLINE.isoformat(),
         **details,
     }
-    publish(WORK / "status.json", data)
+    publish(WORK / ("selective-status.json" if FOLLOWUPS else "status.json"), data)
     print(json.dumps(data), flush=True)
+
+
+def wait_if_paused():
+    flag = WORK / "selective.pause"
+    if FOLLOWUPS and flag.exists():
+        status("paused")
+        while flag.exists():
+            time.sleep(5)
 
 
 def train(stage, plan, boundary):
     out = ROOT / plan["run_name"]
     source = (WORK / (stage + "-source")).resolve()
-    if read(source / CONFIG)[stage] != plan:
+    if stage_plan(read(source / CONFIG), stage) != plan:
         raise ValueError("Frozen stage differs from the supervisor")
     ck = verified_endpoint(out.name, boundary)
     if ck:
         return ck
-    if time.time() >= DEADLINE.timestamp():
-        raise TimeoutError("Window closed")
+    wait_if_paused()
     env = {**os.environ, "PYTHONPATH": os.pathsep.join(str(source / p) for p in ("src", "scripts"))}
     cmd = [sys.executable, "-u", "scripts/train_nafnet_detail.py", stage, "--until", str(boundary)]
     status(
@@ -111,13 +118,21 @@ def review(ck, parent, step):
     )
 
 
-def timing(ck):
+def timing(ck, *, narrow=False):
     out = Path("docs/results") / label(ck)
     log = ck.parent / "timing.log"
     deps = os.pathsep.join(str(WORK / p) for p in ("onnx-deps", "onnx-libs"))
-    for key in ("bounded", "single", "local"):
+    keys = ["bounded", "single", "local"]
+    if narrow:
+        keys.append("local32")
+    for key in keys:
+        wait_if_paused()
+        local = key in ("local", "local32")
         flags = ["--single-pass"] if key != "bounded" else []
-        timing_flags = ["--local-pass"] if key == "local" else flags
+        timing_flags = ["--local-pass"] if local else flags
+        if key == "local32":
+            flags.append("--narrow-overlap")
+            timing_flags.append("--narrow-overlap")
         engine = out / (key + "-engine.json")
         if not engine.exists():
             run(
@@ -128,16 +143,20 @@ def timing(ck):
                     "--checkpoint",
                     ck,
                     "--size",
-                    384 if key == "local" else 1024,
+                    384 if local else 1024,
                     "--export-missing",
                     *flags,
                 ],
                 log,
                 extra_pythonpath=deps,
             )
-        if read(engine)["checkpoint_sha256"] != digest(ck):
-            raise ValueError("Wrong engine checkpoint")
+        binding = read(engine)
+        if binding["checkpoint_sha256"] != digest(ck) or (
+            local and binding["overlap"] != (32 if key == "local32" else 64)
+        ):
+            raise ValueError("Wrong engine checkpoint or overlap")
         for scene in ("cab", "platform"):
+            wait_if_paused()
             path = out / f"{key}-{scene}.json"
             if not path.exists():
                 run(
@@ -151,34 +170,83 @@ def timing(ck):
                     ],
                     log,
                 )
+            receipt = read(path)
+            if (
+                receipt["checkpoint"] != binding["checkpoint_sha256"]
+                or receipt["benchmark_sha256"] != digest(engine)
+                or receipt["scene"] != scene
+                or not receipt["exports"]
+            ):
+                raise ValueError(f"Missing or unmatched full-frame measurement: {path}")
 
     if not (out / "context.json").exists():
-        run(["scripts/audit_native_context.py", ck, out / "context.json"], log)
+        wait_if_paused()
+        options = ["--narrow-overlap"] if narrow else []
+        run(["scripts/audit_native_context.py", ck, out / "context.json", *options], log)
+    context = read(out / "context.json")
+    if context["checkpoint"] != digest(ck) or set(context["rows"]) != set(keys):
+        raise ValueError("Context audit does not cover the timed policies")
+
+
+def run_stage(cfg, stage, parent, pending):
+    plan = stage_plan(cfg, stage)
+    selective = stage in cfg.get("followups", ())
+    for boundary in (100, plan["snapshot_every"], plan["steps"] // 2, plan["steps"]):
+        while True:
+            try:
+                ck = train(stage, plan, boundary)
+                break
+            except subprocess.CalledProcessError as e:
+                if not selective or e.returncode != 75:
+                    raise
+                wait_if_paused()
+        wait_if_paused()
+        if boundary != plan["steps"]:
+            preview(ck)
+    _, sha, recipe, _ = parent_endpoint(ck.parent, plan["steps"])
+    if recipe["parent_ema_sha256"] != digest(parent) or any(
+        recipe.get(k) != v for k, v in plan.items()
+    ):
+        raise ValueError("Wrong completed stage or parent")
+    marker = WORK / (label(ck) + "-review.json")
+    if marker.exists():
+        record = read(marker)
+        if record["checkpoint"] != sha or not Path(record["report"]).is_file():
+            raise ValueError("Unmatched numerical review")
+    else:
+        wait_if_paused()
+        review(ck, parent, plan["steps"])
+    # An unavailable engine must not strand the following optimizer.
+    try:
+        status("timing", checkpoint=ck.name)
+        timing(ck, narrow=selective)
+    except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError):
+        traceback.print_exc()
+        pending.append(ck.name)
+        filename = "selective-timings-pending.json" if FOLLOWUPS else "timings-pending.json"
+        publish(WORK / filename, {"checkpoints": pending})
+    return ck
 
 
 def main():
     cfg = read(CONFIG)
-    parent = parent_endpoint(ROOT / cfg["parent"], cfg["parent_step"], cfg["parent_recipe_sha256"])[
-        0
-    ]
     pending = []
-    for stage in ("detail", "directional", "student"):
-        plan = cfg[stage]
-        for boundary in (100, plan["snapshot_every"], plan["steps"] // 2, plan["steps"]):
-            ck = train(stage, plan, boundary)
-            if boundary != plan["steps"]:
-                preview(ck)
-        parent_endpoint(ck.parent, plan["steps"])
-        review(ck, parent, plan["steps"])
-        # An unavailable engine must not strand the following optimizer.
-        try:
-            status("timing", checkpoint=ck.name)
-            timing(ck)
-        except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError):
-            traceback.print_exc()
-            pending.append(ck.name)
-            publish(WORK / "timings-pending.json", {"checkpoints": pending})
-        parent = ck
+    if FOLLOWUPS:
+        upstream = cfg["directional"]
+        teacher, sha, _, _ = parent_endpoint(ROOT / upstream["run_name"], upstream["steps"])
+        if sha != cfg["selective"]["teacher_sha256"]:
+            raise ValueError("Selective students require the pinned directional teacher")
+        # The original transient service may have stopped before its last boundary.
+        # Reuse its frozen trainer and skip verified work, including evaluation.
+        run_stage(cfg, "student", teacher, pending)
+        for stage in cfg["followups"]:
+            run_stage(cfg, stage, teacher, pending)
+    else:
+        parent = parent_endpoint(
+            ROOT / cfg["parent"], cfg["parent_step"], cfg["parent_recipe_sha256"]
+        )[0]
+        for stage in ("detail", "directional", "student"):
+            parent = run_stage(cfg, stage, parent, pending)
     status(
         "training and numerical panels complete",
         timings_pending=pending,
@@ -186,16 +254,29 @@ def main():
     )
 
 
-if __name__ == "__main__":
-    with (WORK / "queue.lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+def supervise():
+    with (WORK / "queue.lock").open("a") as lock, (WORK / "selective.lock").open("a") as follower:
+        if FOLLOWUPS:
+            fcntl.flock(follower, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            cfg = read(CONFIG)
+            status("waiting for student queue", stages=cfg["followups"])
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        else:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         for attempt in range(3):
             try:
                 main()
                 break
             except Exception as e:
                 status("failed", attempt=attempt + 1, error=str(e))
-                if attempt == 2 or time.time() >= DEADLINE.timestamp():
+                if attempt == 2:
                     raise
                 traceback.print_exc()
                 time.sleep(60)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--followups", action="store_true")
+    FOLLOWUPS = parser.parse_args().followups
+    supervise()

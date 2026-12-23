@@ -9,7 +9,7 @@ from nafnet_detail_data import acquire, detail_risk
 from demosaic.unified_gat import signed_gat
 
 
-def sample(repeat):
+def sample(repeat, *, offsets=None):
     g = torch.Generator().manual_seed(30947)
     n = 1 if repeat else 2
     rgb = torch.rand(n, 3, 64, 64, generator=g) * 0.2
@@ -22,6 +22,7 @@ def sample(repeat):
         g,
         None,
         repeat=repeat,
+        offsets=offsets,
     )
 
 
@@ -152,6 +153,13 @@ def test_explicit_context_policy_is_bound_to_tile_size(tmp_path, monkeypatch):
         path.write_text(json.dumps({**report, "overlap": 32}))
         with pytest.raises(ValueError, match="precision"):
             load_native_patch_engines(tmp_path, model, state, {}, trt)
+        path.write_text(json.dumps({**report, "overlap": 32, "narrow_overlap": True}))
+        if tile == 384:
+            load_native_patch_engines(tmp_path, model, state, policy, trt)
+            assert policy["overlap"] == model.native_tile_alignment == 32
+        else:
+            with pytest.raises(ValueError, match="precision"):
+                load_native_patch_engines(tmp_path, model, state, {}, trt)
 
 
 def test_decentered_rejection_keeps_blind_fallback(monkeypatch):
@@ -174,3 +182,101 @@ def test_decentered_rejection_keeps_blind_fallback(monkeypatch):
         "test", np.zeros((48, 48)), "RGGB", 0.0, 0.0, "decentered", camera=True, device="cpu"
     )
     assert field is None and receipt["prior"] == "blind" and receipt["profile"] is None
+
+
+def test_read_offsets_preserve_adc_draw_and_detector_lines():
+    from nafnet_detail_data import read_offsets
+
+    plain = sample(True)
+    augmented = sample(True, offsets=torch.Generator().manual_seed(17))
+    replay = sample(True, offsets=torch.Generator().manual_seed(17))
+    for k in ("target", "saturation_cutoff", "wb", "colors", "shot", "read"):
+        assert plain[k].equal(augmented[k])
+    assert not plain["raw"].equal(augmented["raw"])
+    assert replay["raw"].equal(augmented["raw"])
+    offsets = read_offsets(plain["raw"], plain["read"], torch.Generator().manual_seed(95))
+    dy = offsets.diff(dim=-2)
+    dx = offsets.diff(dim=-1)
+    torch.testing.assert_close(dy[:, ::2], dy[:, 1::2])
+    torch.testing.assert_close(dx[:, :2], dx[:, 2:])
+    assert dy.abs().max() > 0 and dx.abs().max() > 0
+
+
+def test_locality_loss_separates_near_and_distant_responses():
+    from nafnet_detail_data import ring_risk
+
+    changed = torch.zeros(1, 1, 224, 224)
+    changed[..., 112, 112] = 1
+    scale = torch.tensor(0.01)
+    leak = torch.zeros(1, 3, 208, 208)
+    leak[..., 104, 110] = 0.01
+    leak[..., 104, 201] = 0.01
+    assert ring_risk(leak, changed, scale) == 0
+    for distance in (7, 16, 35, 96):
+        leak[..., 104, 104 + distance] = 0.01
+    leak.requires_grad_()
+    risk = ring_risk(leak, changed, scale)
+    assert risk > 0
+    risk.backward()
+    assert leak.grad.isfinite().all() and leak.grad.count_nonzero() == 12
+    b = sample(False)
+    z = signed_gat(b["target"], b["shot"], b["read"])
+    assert detail_risk(z, b, ring_loss=True) == 0
+
+
+def test_selective_feature_loss_and_joint_bound():
+    import json
+
+    import pytest
+    from torch.nn import functional as F
+    from train_nafnet_continuation import predict
+    from train_nafnet_detail import DETAIL, feature_risk, feature_taps
+
+    from demosaic.directional_nafnet import DirectionalNAFNet, block_groups, shrink
+    from demosaic.native_detail import DetailNAFNet
+    from demosaic.read_likelihood import ReadLikelihood
+
+    selection = json.loads(DETAIL.read_text())["selective"]["student_blocks"]
+    model = DirectionalNAFNet(ReadLikelihood(0.00075, 3.0))
+    model.requires_grad_(False)
+    model.set_radiometry([[0.0, 0.0, 1.0], [0.1, 0.0, 1.0]])
+    model.set_electron_anchors([[1.0e-5, 2.0e-9], [0.0035, 1.9e-5]])
+    with pytest.raises(ValueError):
+        shrink(model, [[0], *selection[1:]])
+    with pytest.raises(ValueError):
+        shrink(model, [[0, 2], *selection[1:]])
+    shrink(model, selection)
+    assert [len(x) for x in block_groups(model)] == [2, 2, 4, 4, 6, 2, 2, 2, 2]
+    captured = feature_taps(model)
+    model.backbone.middle_blks[-1].beta.requires_grad_(True)
+    b = sample(True)
+    b["sigma"].fill_(1)
+    blind = predict(model, b, False)
+    target = {k: v.detach() + 0.1 for k, v in captured.items()}
+    feature_risk(captured, target).backward()
+    assert not captured and not target
+    assert model.backbone.middle_blks[-1].beta.grad.abs().sum() > 0
+    with torch.no_grad():
+        model.optical_head[-1].bias[:3].fill_(5)
+        first, base = DetailNAFNet.forward(
+            model,
+            b["raw"],
+            None,
+            b["colors"],
+            b["wb"],
+            b["matrix"],
+            blur_sigma=b["sigma"],
+            lens_offsets=b["field"],
+            prior_present=b["available"],
+            return_gat=True,
+            return_base=True,
+            saturation_cutoff=b["saturation_cutoff"],
+        )
+        high = F.max_pool2d(base, 5, 1, 2)
+        low = -F.max_pool2d(-base, 5, 1, 2)
+        margin = 0.005 * (high - low)
+        assert (first > high + margin).any()
+        model.joint_bound = True
+        actual = predict(model, b, True)
+        torch.testing.assert_close(actual, first.clamp(low - margin, high + margin))
+        assert torch.equal(blind, predict(model, b, False))

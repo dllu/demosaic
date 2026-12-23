@@ -23,6 +23,7 @@ def directional_bands(z):
 class DirectionalNAFNet(DetailNAFNet):
     def __init__(self, likelihood):
         super().__init__(likelihood)
+        self.joint_bound = False
         # RGB, Hessian, widths, offsets, evidence from the detector and noise.
         self.directional_head = nn.Sequential(
             nn.Conv2d(23, 24, 1),
@@ -48,7 +49,7 @@ class DirectionalNAFNet(DetailNAFNet):
         saturation_cutoff=None,
         return_gat=False,
     ):
-        z = super().forward(
+        z, base = super().forward(
             packed,
             variance,
             colors,
@@ -59,6 +60,7 @@ class DirectionalNAFNet(DetailNAFNet):
             blur_sigma=blur_sigma,
             saturation_cutoff=saturation_cutoff,
             return_gat=True,
+            return_base=True,
         )
         sigma = self.optical_sigma if blur_sigma is None else blur_sigma
         if sigma is not None or lens_offsets is not None:
@@ -116,8 +118,9 @@ class DirectionalNAFNet(DetailNAFNet):
                 widths.clamp_max(1) * (wx * bands[0] + wy * bands[1] + wxy * bands[2])
                 + wg * amplitude * guide
             )
-            low = -F.max_pool2d(-z, 5, 1, 2)
-            high = F.max_pool2d(z, 5, 1, 2)
+            reference = base if self.joint_bound else z
+            low = -F.max_pool2d(-reference, 5, 1, 2)
+            high = F.max_pool2d(reference, 5, 1, 2)
             allowance = 0.005 * (high - low)
             z = z + change.clamp(low - z - allowance, high - z + allowance)
         return z if return_gat else signed_gat(z, self.shot, self.read, inverse=True)
@@ -133,11 +136,18 @@ def shrink(model, selection):
     groups = block_groups(model)
     if len(selection) != len(groups):
         raise ValueError("Incomplete student depth specification")
+    # The original student halves every group. The selective student halves
+    # just the final encoder and bottleneck, preserving every decoder block.
+    depths = [len(g) for g in groups]
+    if [len(x) for x in selection] not in (
+        [d // 2 for d in depths],
+        [d // 2 if i in (3, 4) else d for i, d in enumerate(depths)],
+    ):
+        raise ValueError("Invalid student group depths")
     for group, indices in zip(groups, selection, strict=True):
         if (
-            len(indices) != len(group) // 2
+            any(type(i) is not int or not 0 <= i < len(group) for i in indices)
             or sorted(set(indices)) != indices
-            or any(type(i) is not int or not 0 <= i < len(group) for i in indices)
         ):
             raise ValueError("Invalid student block selection")
     for group, indices in zip(groups, selection, strict=True):

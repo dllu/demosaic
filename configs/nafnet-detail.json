@@ -45,5 +45,26 @@
     "save_every": 500,
     "snapshot_every": 6000,
     "seed": 20261221
-  }
+  },
+  "selective": {
+    "teacher_sha256": "1865f12d5c51ecc9f28da2a3e2e8f1376f6d84a786749515e9003eb1ec723364",
+    "student_blocks": [[0, 1], [0, 1], [0, 1, 2, 3], [0, 1, 2, 7], [0, 1, 2, 9, 10, 11], [0, 1], [0, 1], [0, 1], [0, 1]],
+    "steps": 12000,
+    "patch_schedule": [[10000, 256], [12000, 320]],
+    "batch": 24,
+    "micro": 4,
+    "warmup": 400,
+    "decay_start": 7500,
+    "lr_peak": 0.00003,
+    "lr_floor": 0.000003,
+    "save_every": 500,
+    "snapshot_every": 3000,
+    "seed": 20261223,
+    "feature_weight": 0.08
+  },
+  "followups": ["compact", "bands", "locality", "envelope"],
+  "compact":  {"run_name": "nafnet-compact",  "structured_noise": false, "ring_loss": false, "joint_bound": false},
+  "bands":    {"run_name": "nafnet-bands",    "structured_noise": true,  "ring_loss": false, "joint_bound": false},
+  "locality": {"run_name": "nafnet-locality", "structured_noise": true,  "ring_loss": true,  "joint_bound": false},
+  "envelope": {"run_name": "nafnet-envelope", "structured_noise": true,  "ring_loss": true,  "joint_bound": true}
 }

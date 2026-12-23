@@ -66,7 +66,10 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--size", type=int, default=384)
     parser.add_argument("--single-pass", action="store_true")
+    parser.add_argument("--narrow-overlap", action="store_true")
     a = parser.parse_args()
+    if a.narrow_overlap and not (a.single_pass and a.size == 384):
+        parser.error("The 32-pixel overlap trial requires one pass per 384-pixel tile")
     if a.single_pass and (a.size not in (384, 1024) or a.family != "nafnet" or not a.checkpoint):
         parser.error("Single pass requires a trained 384- or 1024-pixel NAFNet tile")
     size = a.size
@@ -135,6 +138,7 @@ def main():
         json.dumps(
             {
                 **({"single_pass": True, "overlap": 128 if size == 1024 else 64} if a.single_pass else {}),
+                **({"narrow_overlap": True, "overlap": 32} if a.narrow_overlap else {}),
                 "family": a.family,
                 "size": size,
                 "donor": DONORS[a.family],
@@ -158,6 +162,8 @@ def main():
         root = graph_path(a.family, 384, 384, checkpoint_sha).parent
         if a.single_pass:
             directory = root / ("single-pass" if size == 1024 else "local-pass")
+            if a.narrow_overlap:
+                directory = root / "local-pass-32"
             directory.mkdir(exist_ok=True)
             entry = bindings[f"{size}x{size}"]
             name = f"{a.family}-{entry['graph_sha256'][:16]}-{trt.__version__}.plan"

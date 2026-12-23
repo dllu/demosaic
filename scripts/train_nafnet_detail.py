@@ -11,7 +11,7 @@ from pathlib import Path
 import torch
 from benchmark_sensor_backbones import ROOT, digest
 from nafnet_continuation_data import CONFIG, frozen_photos, parent_endpoint, read
-from nafnet_detail_data import DetailBatches, detail_risk
+from nafnet_detail_data import DetailBatches, detail_risk, stage_plan
 from nafnet_directional_training import optical_batch, optical_risk, rank_blocks
 from safetensors.torch import load_file
 from sensor_tail_training import SensorTailCalibration, fit_read_likelihood
@@ -24,10 +24,37 @@ from demosaic.native_detail import DetailNAFNet
 DETAIL = Path("configs/nafnet-detail.json")
 
 
+def feature_taps(model):
+    """Training patches make one pass through each pruned group."""
+    features = {}
+    for name, group in (
+        ("encoder", model.backbone.encoders[-1]),
+        ("middle", model.backbone.middle_blks),
+    ):
+
+        def capture(module, inputs, output, key=name):
+            features[key] = output
+
+        group.register_forward_hook(capture)
+    return features
+
+
+def feature_risk(student, teacher):
+    costs = []
+    for key in ("encoder", "middle"):
+        a = student.pop(key).float().clamp(-32, 32)
+        b = teacher.pop(key).detach().float().clamp(-32, 32)
+        power = b.square().mean((1, 2, 3))
+        costs.append(torch.log1p((a - b).square().mean((1, 2, 3)) / (power + 1e-6)))
+    return torch.stack(costs).mean()
+
+
 def train(stage, until):
     cfg = read(DETAIL)
     data = read(CONFIG)
-    plan = cfg[stage]
+    plan = stage_plan(cfg, stage)
+    selective = stage in cfg.get("followups", ())
+    student = stage == "student" or selective
     torch.set_num_threads(3)
     torch.manual_seed(plan["seed"])
     torch.backends.cudnn.benchmark = False
@@ -40,6 +67,8 @@ def train(stage, until):
         step = upstream["steps"]
         expected = None
     ck, sha, previous, meta = parent_endpoint(parent, step, expected)
+    if selective and sha != plan["teacher_sha256"]:
+        raise ValueError("Selective block indices belong to a different teacher")
     if stage != "detail" and (
         any(previous.get(k) != v for k, v in upstream.items())
         or previous["sources"]["camera_linear"] != cfg["raw_receipt_sha256"]
@@ -54,7 +83,7 @@ def train(stage, until):
         or release != previous["corpus"]
         or meta.get("native_naf_tail") != "tanh"
         or meta.get("native_optical_readout")
-        != ("directional-v2" if stage == "student" else "local-derivatives-v1")
+        != ("directional-v2" if student else "local-derivatives-v1")
     ):
         raise ValueError("Wrong input corpus, tail calibration or parent architecture")
     likelihood = fit_read_likelihood(fit)
@@ -96,7 +125,9 @@ def train(stage, until):
             teacher.set_electron_anchors(json.loads(meta["electron_anchors"]))
             teacher.to(device="cuda", memory_format=torch.channels_last)
             recipe_file = ROOT / plan["run_name"] / "recipe.json"
-            if recipe_file.exists():
+            if selective:
+                selection = plan["student_blocks"]
+            elif recipe_file.exists():
                 selection = read(recipe_file)["student_blocks"]
             else:
                 selection = rank_blocks(
@@ -106,6 +137,13 @@ def train(stage, until):
             meta["native_student"] = json.dumps(selection)
             objective = "75% mixed detail, 25% calibrated optics, same-input GAT distillation plus independent supervision"
             trainable = "student including optical heads"
+            if selective:
+                student_features = feature_taps(model)
+                teacher_features = feature_taps(teacher)
+                objective += ", final encoder and bottleneck feature distillation"
+                if plan["joint_bound"]:
+                    model.joint_bound = True
+                    meta["native_optical_readout"] = "directional-bounded-v3"
     impl = freeze_sources()
     recipe = {
         **plan,
@@ -133,22 +171,28 @@ def train(stage, until):
     }
 
     def make_batch(step, *args):
-        if stage == "directional" or (stage == "student" and step % 4 == 0):
+        if stage == "directional" or (student and step % 4 == 0):
             return optical(step, *args)
-        return src.detail(step, *args)
+        return src.detail(step, *args, structured_noise=plan.get("structured_noise", False))
 
     def extra(z, b):
         value = 0.0
         if b.get("optical_pair"):
             value = optical_risk(z, b)
         elif b["domain"] in ("strand", "repeat"):
-            value = (0.065 if b["domain"] == "strand" else 0.10) * detail_risk(z, b)
-        if stage == "student":
+            value = (0.065 if b["domain"] == "strand" else 0.10) * detail_risk(
+                z, b, ring_loss=plan.get("ring_loss", False)
+            )
+        if student:
             with torch.no_grad():
                 target = predict(teacher, b, b.get("optical_pair", False))
             scale = 0.004 + 0.35 * b["shot"][:, None, None, None].sqrt()
             error = ((z - target) / scale)[..., 8:-8, 8:-8]
             value = value + 0.12 * torch.log1p(error.square().mean((1, 2, 3))).mean()
+            if selective:
+                value = value + plan["feature_weight"] * feature_risk(
+                    student_features, teacher_features
+                )
         return value
 
     optimize(
@@ -159,12 +203,15 @@ def train(stage, until):
         plan["steps"] if until is None else until,
         make_batch,
         lambda m, b: loss(m, b, b.get("optical_pair", False), extra=extra),
+        pause_file=ROOT / "dec26/selective.pause" if selective else None,
     )
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["detail", "directional", "student"])
+    parser.add_argument(
+        "stage", choices=["detail", "directional", "student", *read(DETAIL).get("followups", [])]
+    )
     parser.add_argument("--until", type=int)
     args = parser.parse_args()
     with (ROOT / "training.lock").open("a") as lock:

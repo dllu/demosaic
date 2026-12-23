@@ -14,7 +14,7 @@ from demosaic.unified_inference import load_unified
 
 
 @torch.inference_mode()
-def audit(ck):
+def audit(ck, *, narrow_overlap=False):
     sha = digest(ck)
     root = ROOT / "trt" / sha
     g = torch.Generator(device="cuda").manual_seed(758223)
@@ -31,11 +31,14 @@ def audit(ck):
     lamp = base.clone()
     lamp[..., 28:36, 28:36] = 1
     rows = {}
-    for key, directory in (
+    policies = [
         ("bounded", root),
         ("single", root / "single-pass"),
         ("local", root / "local-pass"),
-    ):
+    ]
+    if narrow_overlap:
+        policies.append(("local32", root / "local-pass-32"))
+    for key, directory in policies:
         model, state, policy = load_unified(ck, sha, device="cuda")
         binding = load_naf_engine(directory, model, state, policy)
 
@@ -86,5 +89,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--narrow-overlap", action="store_true")
     a = parser.parse_args()
-    publish(a.output, audit(a.checkpoint))
+    publish(a.output, audit(a.checkpoint, narrow_overlap=a.narrow_overlap))
