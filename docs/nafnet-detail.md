@@ -9,9 +9,15 @@ The [Stage 2 EMA](results/native-nafnet-corpus-v2-optics-024000/report.md) is th
 - Detail improves both mesh directions across all four cab cases. Many left crossings are still absent, and the interrupted-wire test shows more influence beyond the edited strand. The original Stage 2 and Detail score 37.54250 and 37.54483 dB on all 427 photos. The five ordinary conditions gain 0.009 dB. Measured camera PSNR falls 0.060 dB on known and 0.192 dB on unseen scenes.
 - Directional keeps the same scores at zero lens prior. With the same calibrated field, star width drops from 2.86 to 2.68 px. Worst adjacent-row overshoot remains 5.44%. Both models have zero flagged dark cab spots, as does [Quality 2](results/quality2-preview/report.md). Keep Quality 2 as the local recommendation.
 
+## December 25 student result
+
+The [18-block student at 84k](results/native-nafnet-detail-student-084000/report.md) finished training in 47.75 active hours. Its three full panels and 37-case review are complete. The 384 px TensorRT layout with 64 px overlap averaged **29.44 s on the cab and 29.35 s on the platform**. The separate FP32 photo panel fell to 36.535 dB, down 1.010 dB from Directional. The [cab comparison](results/native-nafnet-detail-student-084000/cab-comparison.png) shows weaker crossings with both noise profiles. Keep Quality 2 for restoration.
+
+On the same 80 ordinary-noise observations of 16 development photos, [Compact at 100 updates](results/nafnet-student-preview/compact-000100.json) reached 37.37 dB versus [36.90 for the finished student](results/native-nafnet-detail-student-084000/review.json), [37.60 for Quality and 37.69 for Directional](results/nafnet-student-preview/student72-matched-summary.json). This subset helped select the 26-block design. Compact still needs a full evaluation.
+
 ## December 24 student check
 
-The [72k EMA](results/nafnet-student-preview/nafnet-detail-student-072000.json) is an intermediate result. On the [same 16 development photos](results/nafnet-student-preview/student72-matched-summary.json), the five ordinary-noise conditions averaged [36.45 dB at 42k](results/nafnet-student-preview/nafnet-detail-student-042000.json), [36.68 at 60k](results/nafnet-student-preview/student-060000.json) and [36.86 at 72k](results/nafnet-student-preview/student-072000.json). Quality scored 37.60 and Directional scored 37.69. The student trailed Quality on all 80 observations. The measured-camera subset also trails Quality by 0.073 dB on known and 0.217 dB on unseen scenes. The 84k endpoint, full panels and native review remain pending.
+The [72k EMA](results/nafnet-student-preview/nafnet-detail-student-072000.json) is an intermediate result. On the [same 16 development photos](results/nafnet-student-preview/student72-matched-summary.json), the five ordinary-noise conditions averaged [36.45 dB at 42k](results/nafnet-student-preview/nafnet-detail-student-042000.json), [36.68 at 60k](results/nafnet-student-preview/student-060000.json) and [36.86 at 72k](results/nafnet-student-preview/student-072000.json). Quality scored 37.60 and Directional scored 37.69. The student trailed Quality on all 80 observations. The measured-camera subset also trails Quality by 0.073 dB on known and 0.217 dB on unseen scenes. See the [completed 84k review](#december-25-student-result) for the final measurements.
 
 On [96 crossing tests with the 72k EMA](results/nafnet-student-preview/student72-crossing-cpu.json), the 48–96 px response fell to 1.61 DN16 RMS from [Directional’s 3.35](results/native-nafnet-directional-024000/crossing-leakage.json). Quality reached 1.34. Transfer on intact wires fell to 0.452 versus 0.545 for Directional and 0.478 for Quality. The student used CPU FP32 with the same seeds and scoring as the CUDA FP32 controls.
 
@@ -48,7 +54,7 @@ For supported camera RAWs, `--mode unified --ca-prior decentered` tests two-dime
 
 ## Selective students
 
-Four experiments are queued behind the 84k student and its evaluation. They all start from the same [Directional 24k EMA](results/native-nafnet-directional-024000/report.md). The 84k weights play no role in their initialization. Each keeps all three early encoders and every decoder, removing four residual blocks from the last encoder and six from the bottleneck. This preserves 26 of 36 blocks.
+Compact is training, followed by Bands, Locality and Envelope. They all start from the same [Directional 24k EMA](results/native-nafnet-directional-024000/report.md). The 84k weights play no role in their initialization. Each keeps all three early encoders and every decoder, removing four residual blocks from the last encoder and six from the bottleneck. This preserves 26 of 36 blocks.
 
 In a [CPU FP32 initialization check](results/nafnet-student-preview/selective-init.jsonl), bypassing those ten blocks gave 37.251 dB versus 37.688 dB for the intact teacher on the same 80 ordinary-noise observations of 16 development photos. The record's `ids` selects the groups where `keep` applies. We used this subset to choose the design. The full photo, measured-camera and native results for all four trained models are pending.
 
@@ -61,18 +67,18 @@ In a [CPU FP32 initialization check](results/nafnet-student-preview/selective-in
 
 Each independent run uses the [same seed and schedule](../configs/nafnet-detail.json), 12,000 updates of 24 examples, and the same frozen teacher. The last 2,000 updates use 320-pixel patches. Preview checkpoints are at 100, 3,000 and 6,000 updates. Evaluate each endpoint against Directional and compare adjacent experiments to isolate each change.
 
-For each endpoint, time both cached 102 MP GFX100S RAWs through RGB16 export. The extra 384-pixel TensorRT trial uses 32 pixels of overlap, reducing the grid from 1,036 to 850 tiles. It has a separate engine receipt and runs alongside the 64-pixel control and both 1,024-pixel policies. Check the shifted-grid and distant-lamp responses alongside elapsed time. The selective students have no speed or image quality measurements yet.
+For each endpoint, time both cached 102 MP GFX100S RAWs through RGB16 export. The extra 384-pixel TensorRT trial uses 32 pixels of overlap, reducing the grid from 1,036 to 850 tiles. It has a separate engine receipt and runs alongside the 64-pixel control and both 1,024-pixel policies. Check the shifted-grid and distant-lamp responses alongside elapsed time. The selective students still need export measurements and native review.
 
 ## Operation
 
-The `demosaic-selective` service now runs the original student through 84k, then its evaluations and the four selective students. It shares the GPU lock and has no calendar cutoff. The old `demosaic-dec26` status records a failed optical batch at step 72,004. The [recovery](../diary/2026-12-24-19-12-36-student-optics-recovery.md) preserves the 72k optimizer and redraws undersized 2× optical sources using the eligible training weights.
+The `demosaic-selective` service completed the 84k student and its evaluations and is running the four selective experiments. It shares the GPU lock and has no calendar cutoff. The old `demosaic-dec26` status records a failed optical batch at step 72,004. The [recovery](../diary/2026-12-24-19-12-36-student-optics-recovery.md) preserves the 72k optimizer and redraws undersized 2× optical sources using the eligible training weights.
 
-The follow-up service runs with lower CPU and I/O priority. It can still occupy the GPU. Use `pause` to save the selective student's optimizer after the current update and release the GPU. During evaluation, the current panel or benchmark can finish first. These controls leave the original 84k trainer alone.
+The follow-up service runs with lower CPU and I/O priority. It can still occupy the GPU. Use `pause` to save the selective student's optimizer after the current update and release the GPU. During evaluation, the current panel or benchmark can finish first.
 
 ```bash
 systemctl --user status demosaic-selective
 cat .cache/unified-v11/dec26/selective-status.json
-tail -1 .cache/unified-v11/nafnet-detail-student/updates.jsonl
+tail -1 .cache/unified-v11/nafnet-compact/updates.jsonl
 scripts/arm_nafnet_detail.sh pause
 scripts/arm_nafnet_detail.sh resume
 ```

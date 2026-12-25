@@ -1,0 +1,157 @@
+{
+  "experiment": "native-nafnet-detail-student-084000",
+  "review_date_pacific": "2026-12-25",
+  "checkpoint_sha256": "b0c59f30453eef33a45afa09bfc61df3ead73abf738bb549f315f6ea9302c889",
+  "training": "complete",
+  "panels": {
+    "photo": 11956,
+    "known": 72,
+    "unseen": 90
+  },
+  "native_inspection": "complete",
+  "cases_inspected": [
+    "platform/station-fit/overcast-sky",
+    "platform/station-fit/building-detail",
+    "platform/station-fit/foliage",
+    "platform/station-fit/chain-link-fence",
+    "cab/iso6400/fine-green-mesh-left",
+    "cab/iso6400/fine-green-mesh-right",
+    "cab/station-fit/fine-green-mesh-left",
+    "cab/station-fit/fine-green-mesh-right",
+    "bark/iso12800/bark",
+    "fur/iso12800/fur",
+    "commons-sheet/iso6400/almaty-rooftops",
+    "commons-sheet/iso6400/handorf-facade",
+    "plaque/plaque-fit/celebration",
+    "ifc/iso700/helipad",
+    "ifc/iso700/tower-sky",
+    "ifc/iso700/halo",
+    "ifc/iso700/grid-shift",
+    "ifc/iso700/open-sky-west",
+    "ifc/iso700/open-sky-midwest",
+    "ifc/iso700/open-sky-east",
+    "ifc/iso700/open-sky-far-east",
+    "ifc/iso1600/helipad",
+    "ifc/iso1600/tower-sky",
+    "ifc/iso1600/halo",
+    "ifc/iso1600/grid-shift",
+    "ifc/iso1600/open-sky-west",
+    "ifc/iso1600/open-sky-midwest",
+    "ifc/iso1600/open-sky-east",
+    "ifc/iso1600/open-sky-far-east",
+    "ifc/iso2500/helipad",
+    "ifc/iso2500/tower-sky",
+    "ifc/iso2500/halo",
+    "ifc/iso2500/grid-shift",
+    "ifc/iso2500/open-sky-west",
+    "ifc/iso2500/open-sky-midwest",
+    "ifc/iso2500/open-sky-east",
+    "ifc/iso2500/open-sky-far-east"
+  ],
+  "fixed_runs": {
+    "fringe-q2-cpu": {
+      "receipt_sha256": "f734641a2c8a6852b1f6dd94db3b23865bc9cfd29bc613079373b666621d7afc",
+      "checkpoint_sha256": "36fd164291490f62a4ec40cfef9bd8be32599b8e46761066fdec4fdca1ef8853",
+      "policy": {
+        "tile": 512,
+        "overlap": 128,
+        "batch_size": 2,
+        "device": "cpu",
+        "precision": "float32"
+      }
+    },
+    "plaque-v1-fast": {
+      "receipt_sha256": "698af0627308f7b6d704df110df150a08c27fe49e5e950669b23fb406de4010a",
+      "checkpoint_sha256": "8bc0a42fb0a27f6d7c629ab1d420404ac0ce41721a24418c80828c0c72507e8d",
+      "policy": {
+        "tile": 1472,
+        "overlap": 16,
+        "batch_size": 1,
+        "device": "cuda",
+        "precision": "float16",
+        "refinement_precision": "float32",
+        "fused_vst": true,
+        "smooth_regions": true,
+        "clipped_lights": true,
+        "feather_overlap": true,
+        "residual_grain": true,
+        "trt_preview_limit": 16
+      }
+    },
+    "plaque-v1-quality": {
+      "receipt_sha256": "7eacbec02f18acb0ae28053da742d8ca62474702e101bee809b0164c15145bad",
+      "checkpoint_sha256": "9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09",
+      "policy": {
+        "tile": 512,
+        "overlap": 64,
+        "batch_size": 4,
+        "device": "cuda",
+        "precision": "float16",
+        "refinement_precision": "float32",
+        "fused_vst": true,
+        "smooth_regions": true,
+        "clipped_lights": true,
+        "feather_overlap": false,
+        "residual_grain": false,
+        "trt_preview_limit": null
+      }
+    },
+    "native-nafnet-corpus-v2-optics-024000": {
+      "receipt_sha256": "e854b330199c0461b4697ebdb9af2b2c2e01e50d02ea155d7e27bbec9a6c86b3",
+      "checkpoint_sha256": "36fd164291490f62a4ec40cfef9bd8be32599b8e46761066fdec4fdca1ef8853",
+      "policy": {
+        "tile": 512,
+        "overlap": 128,
+        "batch_size": 2,
+        "device": "cuda",
+        "precision": "float16"
+      }
+    },
+    "native-nafnet-directional-024000": {
+      "receipt_sha256": "2630a9c7e01654df8e7e8252a24470e01aa72c69db6abf9a161c64eee275e660",
+      "checkpoint_sha256": "1865f12d5c51ecc9f28da2a3e2e8f1376f6d84a786749515e9003eb1ec723364",
+      "policy": {
+        "tile": 512,
+        "overlap": 128,
+        "batch_size": 2,
+        "device": "cuda",
+        "precision": "float16"
+      }
+    },
+    "native-nafnet-detail-student-084000": {
+      "receipt_sha256": "23f9cbadfaf462fc8dc05c002455956750bd444bffab0d530288f3130668b09e",
+      "checkpoint_sha256": "b0c59f30453eef33a45afa09bfc61df3ead73abf738bb549f315f6ea9302c889",
+      "policy": {
+        "tile": 512,
+        "overlap": 128,
+        "batch_size": 2,
+        "device": "cuda",
+        "precision": "float16"
+      }
+    }
+  },
+  "review_files_sha256": {
+    "fixed.json": "5cc02fe6e32de784462363d2e619010e255dd63d9b72e047a691c3150a17bc5a",
+    "fixed-run.json": "23f9cbadfaf462fc8dc05c002455956750bd444bffab0d530288f3130668b09e",
+    "calibrated-plaque.json": "1e61d57c1080510e454b3594cfc494aca7d78f1de6c5fb2622f1f0de44762904",
+    "cab-comparison.png": "24e0d5588f70e7d82e69f4c034f5e285b6cb07b9259b33658f33e80e5e71f18c",
+    "triplets.json": "bcf363d86e17e50c3fd991bbb3e5974d8b7568a35c6973c1ae7aa5f91ffeb2e3",
+    "primary.json": "c93419f0c0cb7241b59e3be6559a2fe3931fa78e4d7e3465f637b5ea63b9fb33",
+    "training.json": "c79499d20822a8678336109ba725603c6b10fec2250d7b87b64cdd4c5280b3e9"
+  },
+  "preview": {
+    "compact_100_sha256": "f1bda8008aae1acad0d027504d6e064e7e6b597f67ec14f4a9764a89abaac8e5",
+    "student_source_sha256": "573ee729734d0c4615943326bf7d908ea272f7b090721b3c65a57eb594f123bf",
+    "matching": [
+      "id",
+      "input_sha256"
+    ],
+    "ordinary_n": 80,
+    "student_84000_srgb_psnr": 36.903925037384035,
+    "compact_100_srgb_psnr": 37.36671679019928
+  },
+  "pending": [
+    "Full panel and native quality at the 384 px TensorRT export settings",
+    "Separate Leica, Sony and GFX50R review"
+  ]
+}

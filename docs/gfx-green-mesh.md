@@ -1,5 +1,7 @@
 # Fine green fence beside the red train
 
+**Reviewed December 25, 2026.** The [84k student](results/native-nafnet-detail-student-084000/report.md#ochanomizu-fences) loses more crossings than Directional in both crops under both noise profiles. The detector found no dark specks. A small blue point persists. [Matched controls](results/native-nafnet-detail-student-084000/cab-comparison.png) · [Student and both JPEGs](results/native-nafnet-detail-student-084000/cab.png)
+
 **Reviewed December 22, 2026.** [Detail 72k](results/native-nafnet-detail-072000/report.md) and [Directional 24k](results/native-nafnet-directional-024000/report.md) recover more right-hand crossings than Stage 2 and have zero flagged dark specks across the four cases. Missing left crossings and isolated colored points persist. [Side by side with Quality 2](results/native-nafnet-directional-024000/cab-comparison.png) · [Detail with both JPEGs](results/native-nafnet-detail-072000/cab.png) · [Directional with both JPEGs](results/native-nafnet-directional-024000/cab.png) · [Quality 2 controls](results/quality2-preview/report.md#dark-spots-and-mesh)
 
 The [Ochanomizu gallery](comparisons/unified-stage2/README.md#ochanomizu) compares Unified Stage 2, bundled V7, Fast, Quality, Direct CA and Spectral CA.

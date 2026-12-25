@@ -1,5 +1,7 @@
 # GFX100S qualitative comparisons
 
+**Reviewed December 25, 2026.** The [84k student](results/native-nafnet-detail-student-084000/report.md#ochanomizu-fences) keeps the broad fence diamonds and a smooth overcast sky. Fine foliage and diagonal braces soften and the lower crossings look uneven. [Platform crops](results/native-nafnet-detail-student-084000/platform.png)
+
 **Reviewed December 22, 2026.** [Detail 72k](results/native-nafnet-detail-072000/report.md) and [Directional 24k](results/native-nafnet-directional-024000/report.md) both retain a smooth sky and broad fence diamonds. Leaf edges, lower crossings and diagonal braces remain softer than the independent DSCF3880 view. [Detail board](results/native-nafnet-detail-072000/platform.png) · [Directional board](results/native-nafnet-directional-024000/platform.png) · [Quality 2 and release controls](results/quality2-preview/platform.png)
 
 The [Ochanomizu gallery](comparisons/unified-stage2/README.md#ochanomizu) compares Unified Stage 2, bundled V7, Fast, Quality, Direct CA and Spectral CA.

@@ -1,21 +1,21 @@
 # Experiment status and workflow
 
-Reviewed December 24, 2026. [Choose a model](current-model.md) · [Compare all six checkpoints on the same observations](comparisons/unified-stage2/README.md) · [Research checkout](../research/README.md)
+Reviewed December 25, 2026. [Choose a model](current-model.md) · [Compare all six checkpoints on the same observations](comparisons/unified-stage2/README.md) · [Research checkout](../research/README.md)
 
 ## Active and unresolved work
 
-The [NAFNet queue](nafnet-detail.md) has reached student training. The original Stage 2 weights with Quality 2 corrections remain the preferred local installation.
+The [NAFNet queue](nafnet-detail.md) is running Compact, the first 26-block student. The original Stage 2 weights with Quality 2 corrections remain the preferred local installation.
 
 | Study | Evidence so far | Pending |
 | --- | --- | --- |
 | [Quality 2 inference](results/quality2-preview/report.md) | Stage 2 weights with the training-only sensor fit and spatially checked CA. Replayed the 37 registered cases. The model directory controls the local default. | Check general photo and measured-camera PSNR, throughput and the separate Leica, Sony and GFX50R panel before replacing the benchmark reference. |
-| [Smaller student](nafnet-detail.md#december-24-student-check) | Resumed at 72k. Ordinary noise trails Quality by 0.75 dB on 16 photos. Two experimental 102 MP cab exports finished under 27 seconds each. | Finish 84k, full panels, native review, both 102 MP scenes and validation of narrower overlap. |
-| [Selective students](nafnet-detail.md#selective-students) | Four matched 12k runs queued after the 84k student. The 26-block initialization scores 37.25 dB on that development subset before retraining. | Training, full panels, native review and 102 MP exports at both 32- and 64-pixel overlap. |
+| [Selective students](nafnet-detail.md#selective-students) | Compact reached 37.37 dB at 100 steps on the 16-photo ordinary-noise preview. Bands, Locality and Envelope follow. | Finish four 12k runs, full panels, native inspection and 102 MP exports including 32 and 64 px overlap. |
 
 ## Completed comparisons that guide the next work
 
 | Completed study | Result and limitations |
 | --- | --- |
+| [18-block student, 84k](results/native-nafnet-detail-student-084000/report.md) | Training, three panels and 37-case review complete. The 384 px TensorRT path averaged 29.4 s on each 102 MP scene. The FP32 photo panel trailed Quality by 0.712 dB. Weaker fine mesh than Directional. Full quality checks at the fast export settings remain open. |
 | [Directional NAFNet, 24k](results/native-nafnet-directional-024000/report.md) | Training, three panels and native review complete. Same zero-prior scores as Detail. Refined star edges narrow from 2.86 to 2.68 px. Worst bright overshoot remains 5.44%. |
 | [Detail NAFNet, 72k](results/native-nafnet-detail-072000/report.md) | Training, three panels and native review complete. Stronger fine mesh and +0.009 dB under ordinary noise versus Stage 2. More distant wire response and −0.192 dB on unseen cameras. |
 | [NAFNet Stage 2, 24k](results/native-nafnet-corpus-v2-optics-024000/report.md) | Training, 427 photos, both camera panels and 37-case native review complete. Preserves Stage 1B’s ordinary photo lead. Refined CA sharpens the plaque. Dark points, ringing and lost wires remain. [Six models](comparisons/unified-stage2/README.md) · [Additional photographic tests](comparisons/unified-stage2/README.md#additional-captures) |
