@@ -41,14 +41,30 @@ class CorpusPhotos:
         self.cdf[-1] = 1.0
         self.seed = seed
         self.verified = {}
+        self._eligible = {}
 
-    def patch(self, position, size):
+    def draw(self, position, size, *, redraw_small=False):
         if position < 0 or size < 1:
             raise ValueError("Invalid sample index or patch size")
         # Stateless keyed draws allow independent loader workers and exact replay
         # after a partial batch, without depending on the number of workers.
         rng = np.random.default_rng(np.random.SeedSequence([self.seed, position]))
         row = self.rows[int(np.searchsorted(self.cdf, rng.random(), side="right"))]
+        # Keep every valid keyed draw (including its crop and orientation) intact.
+        # Supersampled optics can need a larger image than the release minimum.
+        if redraw_small and min(row["shape"][:2]) < size:
+            if size not in self._eligible:
+                rows = [r for r in self.rows if min(r["shape"][:2]) >= size]
+                if not rows:
+                    raise ValueError("No training photograph can supply requested native patch")
+                cdf = np.cumsum([r["sampling_probability"] for r in rows], dtype=np.float64)
+                self._eligible[size] = rows, cdf / cdf[-1]
+            rows, cdf = self._eligible[size]
+            row = rows[int(np.searchsorted(cdf, rng.random(), side="right"))]
+        return row, rng
+
+    def patch(self, position, size, *, redraw_small=False):
+        row, rng = self.draw(position, size, redraw_small=redraw_small)
         cache = self.root / row["cache"]
         info = cache.stat()
         identity = (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)

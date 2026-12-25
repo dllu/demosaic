@@ -43,7 +43,8 @@ def wait_if_paused():
 
 def train(stage, plan, boundary):
     out = ROOT / plan["run_name"]
-    source = (WORK / (stage + "-source")).resolve()
+    slot = stage if stage in ("detail", "directional") else stage + "-native"
+    source = (WORK / (slot + "-source")).resolve()
     if stage_plan(read(source / CONFIG), stage) != plan:
         raise ValueError("Frozen stage differs from the supervisor")
     ck = verified_endpoint(out.name, boundary)

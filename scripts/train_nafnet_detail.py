@@ -22,6 +22,42 @@ from demosaic.directional_nafnet import DirectionalNAFNet, shrink
 from demosaic.native_detail import DetailNAFNet
 
 DETAIL = Path("configs/nafnet-detail.json")
+STUDENT_RECIPE = "88c308291a6a9bc5f625650298c91e6bfdc38ac7061e5ab5bfe774a58b436728"
+STUDENT_STATE = "13026df1fe299ffbe49bdb3201dc6cb772959f0fe6d4a889308289d8f275d937"
+OPTICAL_SAMPLING = "redraw undersized 2x optics sources by eligible manifest weights v1"
+
+
+def bind_student_sampling(out, recipe, impl):
+    """Keep the original optimizer binding. Record the repair in each new segment."""
+    path = out / "recipe.json"
+    if not path.exists() or digest(path) != STUDENT_RECIPE:
+        return {**recipe, "optical_sampling": OPTICAL_SAMPLING}
+    original = read(path)
+    provenance = ("source_commit", "training_source_manifest")
+    if recipe != {**original, **{k: recipe[k] for k in provenance}}:
+        raise ValueError("Student recipe changed beyond the crop recovery")
+    resume = out / "resume.pt"
+    state = torch.load(resume, map_location="cpu", weights_only=True, mmap=True)
+    if state["recipe"] != STUDENT_RECIPE or state["step"] < 72000:
+        raise ValueError("Expected student recovery at or after update 72000")
+    repair = {
+        "source_commit": recipe["source_commit"],
+        "optical_sampling": OPTICAL_SAMPLING,
+        "from_step": 72000,
+        "optimizer_sha256": STUDENT_STATE,
+    }
+    if state["step"] == 72000:
+        if digest(resume) != STUDENT_STATE:
+            raise ValueError("Student recovery optimizer changed")
+    else:
+        last = json.loads((out / "segments.jsonl").read_text().splitlines()[-1])
+        if (
+            last["implementation"].get("recovery") != repair
+            or last["implementation"]["manifest"] != impl["manifest"]
+        ):
+            raise ValueError("Student recovery implementation changed")
+    impl["recovery"] = repair
+    return original
 
 
 def feature_taps(model):
@@ -169,6 +205,8 @@ def train(stage, until):
         "training_source_manifest": impl["manifest"],
         "source_commit": Path("REVISION").read_text().strip(),
     }
+    if student:
+        recipe = bind_student_sampling(ROOT / plan["run_name"], recipe, impl)
 
     def make_batch(step, *args):
         if stage == "directional" or (student and step % 4 == 0):

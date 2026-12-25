@@ -141,3 +141,34 @@ def test_narrow_benchmark_is_an_additional_policy(tmp_path, monkeypatch):
         for key in ("bounded", "single", "local", "local32")
         for scene in ("cab", "platform")
     ]
+
+
+def test_student_recovery_binds_original_optimizer_and_new_source(tmp_path, monkeypatch):
+    import json
+
+    import torch
+    import train_nafnet_detail as trainer
+
+    original = {"source_commit": "old", "training_source_manifest": "a", "seed": 9}
+    current = {**original, "source_commit": "new", "training_source_manifest": "b"}
+    recipe = tmp_path / "recipe.json"
+    impl = {"manifest": "b"}
+    assert trainer.bind_student_sampling(tmp_path, current, impl)["optical_sampling"]
+    queue.publish(recipe, original)
+    sha = queue.digest(recipe)
+    monkeypatch.setattr(trainer, "STUDENT_RECIPE", sha)
+    state = tmp_path / "resume.pt"
+    torch.save({"step": 72000, "recipe": sha}, state)
+    with pytest.raises(ValueError, match="optimizer changed"):
+        trainer.bind_student_sampling(tmp_path, current, impl)
+    monkeypatch.setattr(trainer, "STUDENT_STATE", queue.digest(state))
+    with pytest.raises(ValueError, match="recipe changed"):
+        trainer.bind_student_sampling(tmp_path, {**current, "seed": 10}, impl)
+    assert trainer.bind_student_sampling(tmp_path, current, impl) == original
+    assert impl["recovery"]["source_commit"] == "new"
+    assert queue.digest(recipe) == sha
+    (tmp_path / "segments.jsonl").write_text(json.dumps({"implementation": impl}) + "\n")
+    torch.save({"step": 72500, "recipe": sha}, state)
+    assert trainer.bind_student_sampling(tmp_path, current, {"manifest": "b"}) == original
+    with pytest.raises(ValueError, match="implementation changed"):
+        trainer.bind_student_sampling(tmp_path, current, {"manifest": "c"})

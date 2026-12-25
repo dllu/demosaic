@@ -105,9 +105,12 @@ class ContinuationBatches(StageOne):
         self.sources = {**banks, "photo": photos.manifest_sha256}
         self.patterns = torch.stack([color_indices(k, device="cuda") for k in PATTERNS])
 
-    def photos(self, first, count, size, rng):
+    def photos(self, first, count, size, rng, *, redraw_small=False):
         # The release sampler keys source, crop and orientation by seed and position.
-        patches = [self.sampler.patch(i, size)[1] for i in range(first, first + count)]
+        patches = [
+            self.sampler.patch(i, size, redraw_small=redraw_small)[1]
+            for i in range(first, first + count)
+        ]
         return torch.from_numpy(np.stack(patches)).cuda().int()
 
     def batch(self, step, offset, n, size, effective):

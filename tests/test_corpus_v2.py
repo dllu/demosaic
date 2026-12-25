@@ -311,3 +311,51 @@ def test_sampler_replays_and_checks_cache_integrity(tmp_path):
     np.save(cache, image + 1)
     with pytest.raises(ValueError, match="Changed target"):
         sampler.patch(42, 8)
+
+
+def test_redraw_preserves_eligible_samples_and_checks_replacements(tmp_path):
+    rows = []
+    for i, size in enumerate((6, 12, 15)):
+        cache = tmp_path / f"{i}.npy"
+        image = np.arange(size * size * 3, dtype=np.uint16).reshape(size, size, 3)
+        np.save(cache, image)
+        rows.append(
+            {
+                "id": str(i),
+                "cache": cache.name,
+                "cache_sha256": sha(cache),
+                "shape": list(image.shape),
+                "sampling_probability": (0.5, 0.1, 0.4)[i],
+                "split": "train",
+                "dtype": "uint16",
+                "color_space": "linear-sRGB",
+            }
+        )
+    manifest = tmp_path / "manifest.jsonl"
+    manifest.write_text("".join(json.dumps(row) + "\n" for row in rows))
+    (tmp_path / "receipt.json").write_text(
+        json.dumps({"photos": 3, "files": {"manifest.jsonl": sha(manifest)}})
+    )
+    sampler = CorpusPhotos(tmp_path, seed=91)
+    replay = CorpusPhotos(tmp_path, seed=91)
+    found = set()
+    for pos in range(40):
+        rng = np.random.default_rng(np.random.SeedSequence([91, pos]))
+        small = rng.random() < 0.5
+        key, patch = sampler.patch(pos, 8, redraw_small=True)
+        if small:
+            with pytest.raises(ValueError, match="cannot supply"):
+                sampler.patch(pos, 8)
+            assert key == ("1" if rng.random() < 0.2 else "2")
+            found.add(key)
+            again = replay.patch(pos, 8, redraw_small=True)
+        else:
+            again = sampler.patch(pos, 8)
+        assert key == again[0] and np.array_equal(patch, again[1])
+    assert found == {"1", "2"}
+    assert sampler.patch(1, 14, redraw_small=True)[0] == "2"
+    with pytest.raises(ValueError, match="No training photograph"):
+        sampler.patch(1, 16, redraw_small=True)
+    (tmp_path / "2.npy").write_bytes(b"damaged")
+    with pytest.raises(ValueError, match="Changed target"):
+        sampler.patch(1, 14, redraw_small=True)

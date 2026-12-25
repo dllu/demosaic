@@ -14,7 +14,7 @@ from demosaic.unified_gat import signed_gat
 
 def optical_batch(src, step, offset, count, size, effective):
     first = ((step - 1) * effective + offset) // 2
-    image = src.photos(first, count // 2, 2 * size, None)
+    image = src.photos(first, count // 2, 2 * size, None, redraw_small=True)
     seed = src.sampler.seed + 8192 * step + offset
     rng = np.random.default_rng(seed)
     g = torch.Generator(device=image.device).manual_seed(seed)

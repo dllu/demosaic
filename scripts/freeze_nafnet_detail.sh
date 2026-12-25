@@ -9,19 +9,25 @@ work="$project/.cache/unified-v11/dec26"
 mkdir -p "$work"
 exec 9>"$work/installation.lock"
 flock 9
-if [[ ! -L "$work/$stage-source" ]]; then
+# Preserve the pre-recovery checkouts and their original links.
+slot="$stage"
+case "$stage" in
+    detail|directional) ;;
+    *) slot="$stage-native" ;;
+esac
+if [[ ! -L "$work/$slot-source" ]]; then
     revision=$(git rev-parse HEAD)
-    checkout=$(mktemp -d "$work/$stage-$revision.XXXXXX")
+    checkout=$(mktemp -d "$work/$slot-$revision.XXXXXX")
     git archive "$revision" -- scripts src configs pyproject.toml \
         ':(exclude)src/demosaic/weights' \
         ':(glob)docs/results/v11-backbone-gate0/nafnet-training-kernels*.json' \
         docs/results/unified-native-sensor-v10/training-tail-calibration.json | tar -xf - -C "$checkout"
     ln -s "$project/.cache" "$checkout/.cache"
     echo "$revision" > "$checkout/REVISION"
-    ln -s "$(basename "$checkout")" "$work/$stage-source"
+    ln -s "$(basename "$checkout")" "$work/$slot-source"
 fi
 run=$(.venv/bin/python -c 'import json,sys; print(json.load(open(sys.argv[1]))[sys.argv[2]]["run_name"])' \
-    "$work/$stage-source/configs/nafnet-detail.json" "$stage")
+    "$work/$slot-source/configs/nafnet-detail.json" "$stage")
 external="/mnt/external/demosaic/workspace-cache/runs/$run"
 mkdir -p "$external"
 if [[ ! -L ".cache/unified-v11/$run" ]]; then
