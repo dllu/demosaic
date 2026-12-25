@@ -8,7 +8,14 @@ The [Stage 2 EMA](results/native-nafnet-corpus-v2-optics-024000/report.md) is th
 
 - Detail improves both mesh directions across all four cab cases. Many left crossings are still absent, and the interrupted-wire test shows more influence beyond the edited strand. The original Stage 2 and Detail score 37.54250 and 37.54483 dB on all 427 photos. The five ordinary conditions gain 0.009 dB. Measured camera PSNR falls 0.060 dB on known and 0.192 dB on unseen scenes.
 - Directional keeps the same scores at zero lens prior. With the same calibrated field, star width drops from 2.86 to 2.68 px. Worst adjacent-row overshoot remains 5.44%. Both models have zero flagged dark cab spots, as does [Quality 2](results/quality2-preview/report.md). Keep Quality 2 as the local recommendation.
-- The [smaller student](results/nafnet-student-preview/recipe.json) is training. On the fixed 16-photo development subset, ordinary sRGB PSNR rose from [34.17 dB at 6k](results/nafnet-student-preview/student6-cuda.json) to [35.21 at 12k](results/nafnet-student-preview/student12-cpu.json) versus 37.69 for its teacher on the same 80 observations. The first preview and teacher used CUDA FP32, the [12k EMA](results/nafnet-student-preview/nafnet-detail-student-012000.json) used CPU FP32. The [gradient norm](results/nafnet-student-preview/gradient-windows.json) exceeded the clipping threshold of 10 on 1,999 of steps 13,501–15,500. The median photo loss continued to fall. The 42k check and 84k endpoint will test how much of that gap closes. The student has no full-panel, native or 102 MP result yet.
+
+## December 24 student check
+
+The [72k EMA](results/nafnet-student-preview/nafnet-detail-student-072000.json) is an intermediate result. On the [same 16 development photos](results/nafnet-student-preview/student72-matched-summary.json), the five ordinary-noise conditions averaged [36.45 dB at 42k](results/nafnet-student-preview/nafnet-detail-student-042000.json), [36.68 at 60k](results/nafnet-student-preview/student-060000.json) and [36.86 at 72k](results/nafnet-student-preview/student-072000.json). Quality scored 37.60 and Directional scored 37.69. The student trailed Quality on all 80 observations. The measured-camera subset also trails Quality by 0.073 dB on known and 0.217 dB on unseen scenes. The 84k endpoint, full panels and native review remain pending.
+
+On [96 crossing tests with the 72k EMA](results/nafnet-student-preview/student72-crossing-cpu.json), the 48–96 px response fell to 1.61 DN16 RMS from [Directional’s 3.35](results/native-nafnet-directional-024000/crossing-leakage.json). Quality reached 1.34. Transfer on intact wires fell to 0.452 versus 0.545 for Directional and 0.478 for Quality. The student used CPU FP32 with the same seeds and scoring as the CUDA FP32 controls.
+
+The [102 MP cab export](results/nafnet-student-preview/student72-local32-cab.json) took 26.29 and 24.84 seconds including I/O, or 26.89 and 25.40 seconds by process wall clock. Both RGB16 hashes match. The [experimental TensorRT policy](results/nafnet-student-preview/student72-local32-engine.json) used 850 tiles of 384 pixels with 32 pixels of overlap. The speed result is specific to this scene and layout. The PSNR checks above use separate FP32 inference. Image quality at this overlap still needs review.
 
 ## Goals and controls
 
@@ -54,22 +61,23 @@ In a [CPU FP32 initialization check](results/nafnet-student-preview/selective-in
 
 Each independent run uses the [same seed and schedule](../configs/nafnet-detail.json), 12,000 updates of 24 examples, and the same frozen teacher. The last 2,000 updates use 320-pixel patches. Preview checkpoints are at 100, 3,000 and 6,000 updates. Evaluate each endpoint against Directional and compare adjacent experiments to isolate each change.
 
-For each endpoint, time both cached 102 MP GFX100S RAWs through RGB16 export. The extra 384-pixel TensorRT trial uses 32 pixels of overlap, reducing the grid from 1,036 to 850 tiles. It has a separate engine receipt and runs alongside the 64-pixel control and both 1,024-pixel policies. Check the shifted-grid and distant-lamp responses alongside elapsed time. The 30-second target and photographic quality of the narrower overlap remain unverified.
+For each endpoint, time both cached 102 MP GFX100S RAWs through RGB16 export. The extra 384-pixel TensorRT trial uses 32 pixels of overlap, reducing the grid from 1,036 to 850 tiles. It has a separate engine receipt and runs alongside the 64-pixel control and both 1,024-pixel policies. Check the shifted-grid and distant-lamp responses alongside elapsed time. The selective students have no speed or image quality measurements yet.
 
 ## Operation
 
-The active `demosaic-dec26` service retains its original timer through December 25 at 23:30 Pacific. The new `demosaic-selective` service waits for its queue lock. It verifies the 84k student, resumes any interrupted work from the frozen trainer, and completes outstanding evaluations before starting the four experiments. New launches have no calendar cutoff. Both supervisors share the GPU lock with other native jobs.
+The `demosaic-selective` service now runs the original student through 84k, then its evaluations and the four selective students. It shares the GPU lock and has no calendar cutoff. The old `demosaic-dec26` status records a failed optical batch at step 72,004. The [recovery](../diary/2026-12-24-19-12-36-student-optics-recovery.md) preserves the 72k optimizer and redraws undersized 2× optical sources using the eligible training weights.
 
 The follow-up service runs with lower CPU and I/O priority. It can still occupy the GPU. Use `pause` to save the selective student's optimizer after the current update and release the GPU. During evaluation, the current panel or benchmark can finish first. These controls leave the original 84k trainer alone.
 
 ```bash
 systemctl --user status demosaic-selective
-cat .cache/unified-v11/dec26/{status,selective-status}.json
+cat .cache/unified-v11/dec26/selective-status.json
+tail -1 .cache/unified-v11/nafnet-detail-student/updates.jsonl
 scripts/arm_nafnet_detail.sh pause
 scripts/arm_nafnet_detail.sh resume
 ```
 
-The transient services survive logout. After reboot, run `scripts/arm_nafnet_detail.sh --followups` to recover the student and selective queue on this host. The trainer snapshots are pinned at `c32edf36` for detail, `63a32636` for directional and student, and `3ab3d00d` for the four follow-ups. Each lives under `.cache/unified-v11/dec26/`. The shared cache points to the external run directories. Optimizer saves occur every 500 updates and include raw and EMA state. If rebuilding on another host, use the same stage revisions and data hashes. The engine exporter also requires ONNX. On this machine the export-only packages are isolated under the job cache.
+The transient service survives logout. After reboot, run `scripts/arm_nafnet_detail.sh --followups` to recover the student and selective queue on this host. The trainer snapshots are pinned at `c32edf36` for Detail, `63a32636` for Directional and the original student through 72k, and `a2727186` for student recovery and the four follow-ups. The original `3ab3d00d` follow-up snapshots remain archived. Each lives under `.cache/unified-v11/dec26/`. The shared cache points to the external run directories. Optimizer saves occur every 500 updates and include raw and EMA state. If rebuilding on another host, use the same stage revisions and data hashes. The engine exporter also requires ONNX. On this machine the export-only packages are isolated under the job cache.
 
 The queue checks a 16-photo development panel at 100 updates, the first scheduled EMA and halfway. Full evaluations include 427 photos, measured cameras, repeat noise, PixelShift, optical response, interrupted wires, flat fields and the fixed scenes. The supervisor records training and numerical results. See the endpoint reports above for the subsequent visual reviews.
 

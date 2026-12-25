@@ -1,6 +1,6 @@
 # Experiment status and workflow
 
-Reviewed December 22, 2026. [Choose a model](current-model.md) · [Compare all six checkpoints on the same observations](comparisons/unified-stage2/README.md) · [Research checkout](../research/README.md)
+Reviewed December 24, 2026. [Choose a model](current-model.md) · [Compare all six checkpoints on the same observations](comparisons/unified-stage2/README.md) · [Research checkout](../research/README.md)
 
 ## Active and unresolved work
 
@@ -9,7 +9,7 @@ The [NAFNet queue](nafnet-detail.md) has reached student training. The original 
 | Study | Evidence so far | Pending |
 | --- | --- | --- |
 | [Quality 2 inference](results/quality2-preview/report.md) | Stage 2 weights with the training-only sensor fit and spatially checked CA. Replayed the 37 registered cases. The model directory controls the local default. | Check general photo and measured-camera PSNR, throughput and the separate Leica, Sony and GFX50R panel before replacing the benchmark reference. |
-| [Smaller student](nafnet-detail.md#december-22-results) | Training toward 84k. On the 16-photo subset, 12k reaches 35.21 dB on ordinary noise versus 37.69 for the teacher. | 42k preview, full evaluation, native review and 102 MP timing after training. |
+| [Smaller student](nafnet-detail.md#december-24-student-check) | Resumed at 72k. Ordinary noise trails Quality by 0.75 dB on 16 photos. Two experimental 102 MP cab exports finished under 27 seconds each. | Finish 84k, full panels, native review, both 102 MP scenes and validation of narrower overlap. |
 | [Selective students](nafnet-detail.md#selective-students) | Four matched 12k runs queued after the 84k student. The 26-block initialization scores 37.25 dB on that development subset before retraining. | Training, full panels, native review and 102 MP exports at both 32- and 64-pixel overlap. |
 
 ## Completed comparisons that guide the next work
