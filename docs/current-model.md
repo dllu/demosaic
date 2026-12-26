@@ -1,6 +1,6 @@
 # Choosing a restoration mode
 
-Reviewed December 25, 2026. [Run the CLI](usage.md) · [Compare all six checkpoints at native resolution](comparisons/unified-stage2/README.md)
+Reviewed December 26, 2026. [Run the CLI](usage.md) · [Compare all six checkpoints at native resolution](comparisons/unified-stage2/README.md)
 
 **Quality 2** is the preferred local installation. It runs the completed Stage 2 NAFNet with a correction for extreme negative sensor readings and a lens fit checked on unseen parts of the frame. [Install or select it](usage.md#standalone-joint-restoration) · [Native review and inference controls](results/quality2-preview/report.md)
 
@@ -27,6 +27,8 @@ Keep [the original Stage 2 policy](results/native-nafnet-corpus-v2-optics-024000
 
 | Checkpoint | All seven photo conditions (dB) | Known cameras (dB) | Unseen cameras (dB) |
 | --- | ---: | ---: | ---: |
+| [Compact 12k](results/native-nafnet-compact-012000/report.md), zero lens prior | 37.400 | 54.119 | 53.802 |
+| [Bands 12k](results/native-nafnet-bands-012000/report.md), zero lens prior | 37.399 | 54.119 | 53.803 |
 | [Student 84k](results/native-nafnet-detail-student-084000/report.md), zero lens prior | 36.535 | 53.578 | 53.548 |
 | [Detail 72k](results/native-nafnet-detail-072000/report.md) and [Directional 24k](results/native-nafnet-directional-024000/report.md), zero lens prior | **37.545** | 53.725 | 53.640 |
 | Unified Stage 2 | 37.542 | 53.785 | 53.832 |
@@ -42,6 +44,8 @@ Stage 2 beats Quality on 416 of 427 source means across all seven conditions. It
 
 The [Detail and Directional models](results/native-nafnet-directional-024000/cab-comparison.png) recover more of the right-hand cab mesh. Detail gains 0.025 dB in shadows and 0.019 dB at ISO 12800 over Stage 2. Quality still leads in both. Calibrated star transitions measure 2.68 px for Directional, 2.81 for the student and 2.84 for Stage 2. Measured camera losses, greater [wire leakage](results/native-nafnet-detail-072000/report.md#noise-and-fine-structure) and persistent bright rims argue for keeping the current default.
 
+The [26-block models](nafnet-detail.md#december-26-selective-results) improve both camera panels over Directional. On ordinary photos they trail Quality by about 0.036 dB. The [right cab mesh](results/native-nafnet-compact-012000/cab-comparison.png) recovers much of the contrast lost in the 18-block student. Calibrated stars narrow to 2.59 px but worst bright overshoot reaches 5.85%. Both models pass the dark-speck check.
+
 ## Speed
 
 For 100–102 MP RAW to linear RGB16 on an NVIDIA GB10, [Fast](native-corpus-budget.md) takes about 8–9 s with cached TensorRT engines. The [packaged V7 benchmark](comparisons/unified-frame/README.md#full-endpoints-and-costs) measured 36.60 s with embedded calibration on the cab frame. Timings come from different runs.
@@ -49,6 +53,8 @@ For 100–102 MP RAW to linear RGB16 on an NVIDIA GB10, [Fast](native-corpus-bud
 [Stage 2 export measurements](results/native-nafnet-corpus-v2-optics-024000/report.md#gb10-speed-and-spatial-support) include decoding and writing. The bounded TensorRT implementation took 66–67 s on the cab and platform, compared with about 33 s for Quality. Experimental 384 px tiles took 38.21 and 38.35 s on the cab. Engine builds are excluded. This layout changes the spatial context and still needs full quality evaluation. The gallery uses 512 px tiles for both Unified models. The [Detail](results/native-nafnet-detail-072000/report.md#102-mp-export) and [Directional](results/native-nafnet-directional-024000/report.md#102-mp-export) models take about 40–41 s with the 384 px layout and 65–66 s with the bounded layout.
 
 The [18-block student](results/native-nafnet-detail-student-084000/report.md#102-mp-export) averaged 29.44 s on the cab and 29.35 s on the platform with 384 px tiles and 64 px overlap. Its bounded path took about 45 s. Separate native tests showed less distant wire leakage than Directional, weaker real mesh crossings and wider star transitions. Quality at the faster export settings remains unverified.
+
+At 384 px with 32 px overlap, [Compact](results/native-nafnet-compact-012000/report.md#102-mp-export) averaged 32.7 s and [Bands](results/native-nafnet-bands-012000/report.md#102-mp-export) 31.7–31.9 s. The same architecture took 38–39 s with 64 px overlap. Full-panel scores and fixed crops use different settings from the timed exports.
 
 ## Checkpoints
 

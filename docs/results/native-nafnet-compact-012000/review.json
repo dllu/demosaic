@@ -1,0 +1,162 @@
+{
+  "experiment": "native-nafnet-compact-012000",
+  "review_date_pacific": "2026-12-26",
+  "checkpoint_sha256": "1b97ee979a57a1df3d74e0194521f326bc7221e91830dc35626a20bdd7f1126a",
+  "training": "complete",
+  "panels": {
+    "photo": 11956,
+    "known": 72,
+    "unseen": 90
+  },
+  "native_inspection": "complete",
+  "cases_inspected": [
+    "platform/station-fit/overcast-sky",
+    "platform/station-fit/building-detail",
+    "platform/station-fit/foliage",
+    "platform/station-fit/chain-link-fence",
+    "cab/iso6400/fine-green-mesh-left",
+    "cab/iso6400/fine-green-mesh-right",
+    "cab/station-fit/fine-green-mesh-left",
+    "cab/station-fit/fine-green-mesh-right",
+    "bark/iso12800/bark",
+    "fur/iso12800/fur",
+    "commons-sheet/iso6400/almaty-rooftops",
+    "commons-sheet/iso6400/handorf-facade",
+    "plaque/plaque-fit/celebration",
+    "ifc/iso700/helipad",
+    "ifc/iso700/tower-sky",
+    "ifc/iso700/halo",
+    "ifc/iso700/grid-shift",
+    "ifc/iso700/open-sky-west",
+    "ifc/iso700/open-sky-midwest",
+    "ifc/iso700/open-sky-east",
+    "ifc/iso700/open-sky-far-east",
+    "ifc/iso1600/helipad",
+    "ifc/iso1600/tower-sky",
+    "ifc/iso1600/halo",
+    "ifc/iso1600/grid-shift",
+    "ifc/iso1600/open-sky-west",
+    "ifc/iso1600/open-sky-midwest",
+    "ifc/iso1600/open-sky-east",
+    "ifc/iso1600/open-sky-far-east",
+    "ifc/iso2500/helipad",
+    "ifc/iso2500/tower-sky",
+    "ifc/iso2500/halo",
+    "ifc/iso2500/grid-shift",
+    "ifc/iso2500/open-sky-west",
+    "ifc/iso2500/open-sky-midwest",
+    "ifc/iso2500/open-sky-east",
+    "ifc/iso2500/open-sky-far-east"
+  ],
+  "fixed_runs": {
+    "plaque-v1-quality": {
+      "receipt_sha256": "7eacbec02f18acb0ae28053da742d8ca62474702e101bee809b0164c15145bad",
+      "checkpoint_sha256": "9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09",
+      "policy": {
+        "tile": 512,
+        "overlap": 64,
+        "batch_size": 4,
+        "device": "cuda",
+        "precision": "float16",
+        "refinement_precision": "float32",
+        "fused_vst": true,
+        "smooth_regions": true,
+        "clipped_lights": true,
+        "feather_overlap": false,
+        "residual_grain": false,
+        "trt_preview_limit": null
+      }
+    },
+    "fringe-q2-cpu": {
+      "receipt_sha256": "f734641a2c8a6852b1f6dd94db3b23865bc9cfd29bc613079373b666621d7afc",
+      "checkpoint_sha256": "36fd164291490f62a4ec40cfef9bd8be32599b8e46761066fdec4fdca1ef8853",
+      "policy": {
+        "tile": 512,
+        "overlap": 128,
+        "batch_size": 2,
+        "device": "cpu",
+        "precision": "float32"
+      }
+    },
+    "plaque-v1-fast": {
+      "receipt_sha256": "698af0627308f7b6d704df110df150a08c27fe49e5e950669b23fb406de4010a",
+      "checkpoint_sha256": "8bc0a42fb0a27f6d7c629ab1d420404ac0ce41721a24418c80828c0c72507e8d",
+      "policy": {
+        "tile": 1472,
+        "overlap": 16,
+        "batch_size": 1,
+        "device": "cuda",
+        "precision": "float16",
+        "refinement_precision": "float32",
+        "fused_vst": true,
+        "smooth_regions": true,
+        "clipped_lights": true,
+        "feather_overlap": true,
+        "residual_grain": true,
+        "trt_preview_limit": 16
+      }
+    },
+    "native-nafnet-detail-student-084000": {
+      "receipt_sha256": "23f9cbadfaf462fc8dc05c002455956750bd444bffab0d530288f3130668b09e",
+      "checkpoint_sha256": "b0c59f30453eef33a45afa09bfc61df3ead73abf738bb549f315f6ea9302c889",
+      "policy": {
+        "tile": 512,
+        "overlap": 128,
+        "batch_size": 2,
+        "device": "cuda",
+        "precision": "float16"
+      }
+    },
+    "native-nafnet-directional-024000": {
+      "receipt_sha256": "2630a9c7e01654df8e7e8252a24470e01aa72c69db6abf9a161c64eee275e660",
+      "checkpoint_sha256": "1865f12d5c51ecc9f28da2a3e2e8f1376f6d84a786749515e9003eb1ec723364",
+      "policy": {
+        "tile": 512,
+        "overlap": 128,
+        "batch_size": 2,
+        "device": "cuda",
+        "precision": "float16"
+      }
+    },
+    "native-nafnet-compact-012000": {
+      "receipt_sha256": "f32f7af83207761b09aa813aec14c9e5c788f63c47a62a2fd80e6b41348f93c3",
+      "checkpoint_sha256": "1b97ee979a57a1df3d74e0194521f326bc7221e91830dc35626a20bdd7f1126a",
+      "policy": {
+        "tile": 512,
+        "overlap": 128,
+        "batch_size": 2,
+        "device": "cuda",
+        "precision": "float16"
+      }
+    },
+    "native-nafnet-bands-012000": {
+      "receipt_sha256": "341c334f5496efbff6581f3955c80e80311b26368ce9655af43b3dc30bcd534f",
+      "checkpoint_sha256": "5a300f84ef49b55a6dff619e678c35e59f3af4391d3f433d3406ab744338c881",
+      "policy": {
+        "tile": 512,
+        "overlap": 128,
+        "batch_size": 2,
+        "device": "cuda",
+        "precision": "float16"
+      }
+    }
+  },
+  "review_files_sha256": {
+    "fixed.json": "c05a6cb11ee8799dd32a855966eea4a5cc53efa571d215abbf82bb9c674ed3cc",
+    "fixed-run.json": "f32f7af83207761b09aa813aec14c9e5c788f63c47a62a2fd80e6b41348f93c3",
+    "calibrated-plaque.json": "11fde66fb694959297504d689a5c55172debd42e3b49eda94ae657eb0bcdd24d",
+    "triplets.json": "bb13bff2fc988cd841ada04d89afa4fdb1076789d9aec3c96174c75d60a47dd4",
+    "primary.json": "09d9d3925ae1900cabb8402586e5bd519c8c09f926e0a4120564024a806997d0",
+    "training.json": "597ab8a3efd33b16c71c6f6ca5d4cab96b953afd7759a5a4d71903d15e9d0c8b",
+    "ordinary.json": "3960d16b26c97974c77727260bc1b05943a6fd5cc7c80572ee3b6206f6476639"
+  },
+  "shared_comparison_boards": {
+    "docs/results/native-nafnet-compact-012000/cab-comparison.png": "eddad490513d6234c3e9aa5d69eedc539950350c0836429768232a94d34fcd28",
+    "docs/results/native-nafnet-compact-012000/exact-comparison.png": "03db8007d0771f06a8481f1a323d55d9819d835b215c2a85ac0e39be4ac04652",
+    "docs/results/native-nafnet-compact-012000/platform-comparison.png": "19d1b34412ccdb8ebdc28e07864984f0dd08491712cd3c7d3aca4ac9892efa8a"
+  },
+  "pending": [
+    "Full panel and native image quality under the 384 px TensorRT export settings",
+    "Separate Leica, Sony and GFX50R comparison"
+  ]
+}

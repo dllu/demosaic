@@ -13,7 +13,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 MODEL_SELECTION = REPO / "configs/current-model.json"
-CORPUS_REGISTRY_VERSION = 63
+CORPUS_REGISTRY_VERSION = 64
 NATIVE_SENSOR_ENDPOINTS = {
     "native-nafx-warm-002000": ("Warm NAF-X at 2k", "comparisons/unified-frame/native-nafx-2000.md"),
     "native-nafx-two-002000": ("Two-block NAF-X at 2k", "comparisons/unified-frame/native-bakeoff-triage.md"),
@@ -25,6 +25,8 @@ NATIVE_SENSOR_ENDPOINTS = {
     "native-nafnet-detail-072000": ("NAFNet detail +72k", "results/native-nafnet-detail-072000/report.md"),
     "native-nafnet-directional-024000": ("NAFNet directional +24k", "results/native-nafnet-directional-024000/report.md"),
     "native-nafnet-detail-student-084000": ("NAFNet student +84k", "results/native-nafnet-detail-student-084000/report.md"),
+    "native-nafnet-compact-012000": ("NAFNet Compact +12k", "results/native-nafnet-compact-012000/report.md"),
+    "native-nafnet-bands-012000": ("NAFNet Bands +12k", "results/native-nafnet-bands-012000/report.md"),
     "native-nafnet-warm-080000": ("Warm NAFNet at 80k", "results/native-nafnet-warm-080000/report.md"),
     "cfa-rank4-static": ("Rank-four backbone transfer", "comparisons/unified-frame/single-decoder-comparison.md"),
     "cfa-joint-6000": ("Crossed Bayer readouts 6k", "comparisons/unified-frame/single-decoder-comparison.md"),
@@ -102,12 +104,15 @@ NATIVE_SENSOR_ENDPOINTS = {
 }
 NATIVE_CORPUS_STEPS = (1000, 5000, 18_000, 50_000, 100_000)
 COVERAGE_NOTE = (
-    "**Coverage reviewed December 25, 2026.** The [18-block student at 84k](results/native-nafnet-detail-student-084000/report.md) "
+    "**Coverage reviewed December 26, 2026.** [Compact](results/native-nafnet-compact-012000/report.md) and "
+    "[Bands](results/native-nafnet-bands-012000/report.md) at 12k beat Quality by 0.153 and 0.152 dB across seven photo conditions. "
+    "Both trail Quality on ordinary noise and the two camera panels. "
+    "The [18-block student at 84k](results/native-nafnet-detail-student-084000/report.md) "
     "trails its Directional parent by 1.010 dB on photos, 0.147 dB on known cameras and 0.091 dB on unseen cameras. "
     "[Detail 72k](results/native-nafnet-detail-072000/report.md) and "
     "[Directional 24k](results/native-nafnet-directional-024000/report.md) match on all three panels with zero lens prior. "
     "Both gain 0.002 dB on photos and lose 0.060 and 0.192 dB on known and unseen cameras relative to the original Stage 2. "
-    "The [Quality 2 policy](results/quality2-preview/report.md) and unfinished selective students have no full-panel entries. "
+    "The [Quality 2 policy](results/quality2-preview/report.md), Locality and Envelope have no full-panel entries. "
     "Both [Stage 1B](results/native-nafnet-warm-corpus-v2-240000/report.md) and "
     "[Stage 2](results/native-nafnet-corpus-v2-optics-024000/report.md) completed all three panels. Their zero-prior scores match because Stage 2 changes only the optical readout. "
     "The [completed 80k NAFNet](results/native-nafnet-warm-080000/report.md) "

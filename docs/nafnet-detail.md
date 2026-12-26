@@ -2,6 +2,20 @@
 
 The [Stage 2 EMA](results/native-nafnet-corpus-v2-optics-024000/report.md) is the parent. The [Stage 1B review](results/native-nafnet-warm-corpus-v2-240000/report.md) separates training on the new corpus from fitting the optical head. The [six-model gallery](comparisons/unified-stage2/README.md) compares Stage 2 with the five packaged inference modes. The 100- and 24,000-update checks below are intermediate results.
 
+## December 26 selective results
+
+[Compact](results/native-nafnet-compact-012000/report.md) and [Bands](results/native-nafnet-bands-012000/report.md) finished all three panels, both 102 MP exports and native inspection of 37 registered cases each. Both 26-block models gain about 0.15 dB over Quality across seven conditions. On [ordinary noise](results/native-nafnet-compact-012000/ordinary.json) both score 37.408 dB, below Quality at 37.445 and Directional at 37.533. Bands leaves the 0.218 dB shadow deficit unchanged. Both recover about 0.39 dB on known cameras and 0.16 dB on unseen cameras over Directional.
+
+The [cab mesh](results/native-nafnet-compact-012000/cab-comparison.png) is much clearer than with the 18-block student, especially on the right. Weak left crossings, bright points and [star ringing](results/native-nafnet-compact-012000/calibrated-star-row.png) persist. The fastest 102 MP means were 32.7 s for Compact and 31.7–31.9 s for Bands with 32 px overlap. These export settings still need quality validation. Keep Quality 2 for everyday use. [Platform](results/native-nafnet-compact-012000/platform-comparison.png) · [Exact targets](results/native-nafnet-compact-012000/exact-comparison.png) · [PSNR history](performance-history.md)
+
+The following development scores use the same 80 ordinary observations on 16 photographs. This subset helped select the design. [Quality averaged 37.604 and Directional 37.688](results/nafnet-student-preview/student72-matched-summary.json).
+
+| Model | 100 steps | 3k | 6k | 12k |
+| --- | ---: | ---: | ---: | ---: |
+| Compact | [37.367](results/nafnet-student-preview/compact-000100.json) | [37.530](results/nafnet-student-preview/compact-003000.json) | [37.547](results/nafnet-student-preview/compact-006000.json) | [37.561](results/native-nafnet-compact-012000/ordinary.json) |
+| Bands | [37.367](results/nafnet-student-preview/bands-000100.json) | [37.530](results/nafnet-student-preview/bands-003000.json) | [37.547](results/nafnet-student-preview/bands-006000.json) | [37.561](results/native-nafnet-bands-012000/ordinary.json) |
+| Locality | [37.366](results/nafnet-student-preview/locality-000100.json) | [37.529](results/nafnet-student-preview/locality-003000.json) | [37.546](results/nafnet-student-preview/locality-006000.json) | Pending |
+
 ## December 22 results
 
 [Detail 72k](results/native-nafnet-detail-072000/report.md) and [Directional 24k](results/native-nafnet-directional-024000/report.md) completed training, the three full panels and visual review of all 37 registered cases. [PSNR history](performance-history.md) · [Cab mesh at native resolution](results/native-nafnet-directional-024000/cab-comparison.png) · [Matched star profiles](results/native-nafnet-directional-024000/report.md#union-pacific-plaque)
@@ -13,7 +27,7 @@ The [Stage 2 EMA](results/native-nafnet-corpus-v2-optics-024000/report.md) is th
 
 The [18-block student at 84k](results/native-nafnet-detail-student-084000/report.md) finished training in 47.75 active hours. Its three full panels and 37-case review are complete. The 384 px TensorRT layout with 64 px overlap averaged **29.44 s on the cab and 29.35 s on the platform**. The separate FP32 photo panel fell to 36.535 dB, down 1.010 dB from Directional. The [cab comparison](results/native-nafnet-detail-student-084000/cab-comparison.png) shows weaker crossings with both noise profiles. Keep Quality 2 for restoration.
 
-On the same 80 ordinary-noise observations of 16 development photos, [Compact at 100 updates](results/nafnet-student-preview/compact-000100.json) reached 37.37 dB versus [36.90 for the finished student](results/native-nafnet-detail-student-084000/review.json), [37.60 for Quality and 37.69 for Directional](results/nafnet-student-preview/student72-matched-summary.json). This subset helped select the 26-block design. Compact still needs a full evaluation.
+The [finished student](results/native-nafnet-detail-student-084000/review.json) scored 36.90 dB on the 16-photo preview above.
 
 ## December 24 student check
 
@@ -54,9 +68,9 @@ For supported camera RAWs, `--mode unified --ca-prior decentered` tests two-dime
 
 ## Selective students
 
-Compact is training, followed by Bands, Locality and Envelope. They all start from the same [Directional 24k EMA](results/native-nafnet-directional-024000/report.md). The 84k weights play no role in their initialization. Each keeps all three early encoders and every decoder, removing four residual blocks from the last encoder and six from the bottleneck. This preserves 26 of 36 blocks.
+Compact and Bands are complete. Locality is training, with Envelope queued. They all start from the same [Directional 24k EMA](results/native-nafnet-directional-024000/report.md). The 84k weights play no role in their initialization. Each keeps all three early encoders and every decoder, removing four residual blocks from the last encoder and six from the bottleneck. This preserves 26 of 36 blocks.
 
-In a [CPU FP32 initialization check](results/nafnet-student-preview/selective-init.jsonl), bypassing those ten blocks gave 37.251 dB versus 37.688 dB for the intact teacher on the same 80 ordinary-noise observations of 16 development photos. The record's `ids` selects the groups where `keep` applies. We used this subset to choose the design. The full photo, measured-camera and native results for all four trained models are pending.
+In a [CPU FP32 initialization check](results/nafnet-student-preview/selective-init.jsonl), bypassing those ten blocks gave 37.251 dB versus 37.688 dB for the intact teacher on the same 80 ordinary-noise observations of 16 development photos. The record's `ids` selects the groups where `keep` applies. We used this subset to choose the design. See the [completed comparisons](#december-26-selective-results) for Compact and Bands.
 
 | Run | Change from the preceding recipe | Main check |
 | --- | --- | --- |
@@ -67,7 +81,7 @@ In a [CPU FP32 initialization check](results/nafnet-student-preview/selective-in
 
 Each independent run uses the [same seed and schedule](../configs/nafnet-detail.json), 12,000 updates of 24 examples, and the same frozen teacher. The last 2,000 updates use 320-pixel patches. Preview checkpoints are at 100, 3,000 and 6,000 updates. Evaluate each endpoint against Directional and compare adjacent experiments to isolate each change.
 
-For each endpoint, time both cached 102 MP GFX100S RAWs through RGB16 export. The extra 384-pixel TensorRT trial uses 32 pixels of overlap, reducing the grid from 1,036 to 850 tiles. It has a separate engine receipt and runs alongside the 64-pixel control and both 1,024-pixel policies. Check the shifted-grid and distant-lamp responses alongside elapsed time. The selective students still need export measurements and native review.
+For each endpoint, time both cached 102 MP GFX100S RAWs through RGB16 export. The extra 384-pixel TensorRT trial uses 32 pixels of overlap, reducing the grid from 1,036 to 850 tiles. It has a separate engine receipt and runs alongside the 64-pixel control and both 1,024-pixel policies. Check the shifted-grid and distant-lamp responses alongside elapsed time. Locality and Envelope still need export measurements and native review.
 
 ## Operation
 
@@ -78,7 +92,7 @@ The follow-up service runs with lower CPU and I/O priority. It can still occupy 
 ```bash
 systemctl --user status demosaic-selective
 cat .cache/unified-v11/dec26/selective-status.json
-tail -1 .cache/unified-v11/nafnet-compact/updates.jsonl
+tail -1 .cache/unified-v11/nafnet-locality/updates.jsonl
 scripts/arm_nafnet_detail.sh pause
 scripts/arm_nafnet_detail.sh resume
 ```

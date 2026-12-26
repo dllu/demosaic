@@ -1,5 +1,7 @@
 # GFX100S qualitative comparisons
 
+**Reviewed December 26, 2026.** [Compact](results/native-nafnet-compact-012000/report.md) and [Bands](results/native-nafnet-bands-012000/report.md) keep broad chain-link diamonds and a smooth sky. Lower crossings, leaves and diagonal braces remain soft. [Platform and matched controls](results/native-nafnet-compact-012000/platform-comparison.png) · [Compact](results/native-nafnet-compact-012000/platform.png) · [Bands](results/native-nafnet-bands-012000/platform.png)
+
 **Reviewed December 25, 2026.** The [84k student](results/native-nafnet-detail-student-084000/report.md#ochanomizu-fences) keeps the broad fence diamonds and a smooth overcast sky. Fine foliage and diagonal braces soften and the lower crossings look uneven. [Platform crops](results/native-nafnet-detail-student-084000/platform.png)
 
 **Reviewed December 22, 2026.** [Detail 72k](results/native-nafnet-detail-072000/report.md) and [Directional 24k](results/native-nafnet-directional-024000/report.md) both retain a smooth sky and broad fence diamonds. Leaf edges, lower crossings and diagonal braces remain softer than the independent DSCF3880 view. [Detail board](results/native-nafnet-detail-072000/platform.png) · [Directional board](results/native-nafnet-directional-024000/platform.png) · [Quality 2 and release controls](results/quality2-preview/platform.png)

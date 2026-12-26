@@ -1,6 +1,6 @@
 # Unified Stage 2 at native resolution
 
-Reviewed December 20, 2026. These boards compare **Unified S2** (the 24k NAFNet optical EMA), **Unified V7** (the bundled 64k DRUNet), Fast, Quality, Direct CA and Spectral CA. The [model guide](../../current-model.md) covers full-panel scores, export times and all six checkpoint hashes. The later [Detail and Directional reviews](../../nafnet-detail.md#december-22-results) and [84k student review](../../results/native-nafnet-detail-student-084000/report.md) use their own boards. This gallery retains its original six models.
+Reviewed December 20, 2026. These boards compare **Unified S2** (the 24k NAFNet optical EMA), **Unified V7** (the bundled 64k DRUNet), Fast, Quality, Direct CA and Spectral CA. The [model guide](../../current-model.md) covers full-panel scores, export times and all six checkpoint hashes. The later [Detail and Directional reviews](../../nafnet-detail.md#december-22-results) and [student reviews through Compact and Bands](../../nafnet-detail.md#december-26-selective-results) use their own boards. This gallery retains its original six models.
 
 [Stars](#union-pacific) · [Exact targets](#exact-targets) · [Fences](#ochanomizu) · [Night sky](#guangzhou-ifc) · [Additional captures](#additional-captures) · [Provenance](#provenance)
 
