@@ -118,7 +118,11 @@ class NativeSensorBackbone(SensorRadiometry, nn.Module):
             # out-of-range radiance in the anchor and signed measurement stem.
             x = self.backbone.embed(((anchor - black) / span).clamp(0, 1))
             features = x + self.stem(sites) + self.metadata(metadata)[:, :, None, None]
-        residual = self.sensor_residual(features)
+            conditioning = ()
+            if hasattr(self, "sensor_film"):
+                code = torch.cat((metadata, span.log().flatten(1)), 1)
+                conditioning = (self.sensor_film(code),)
+        residual = self.sensor_residual(features, *conditioning)
         with torch.autocast(device.type, enabled=False):
             restored = anchor + span * residual
             # Only a quantization-only acquisition can constrain a detector site exactly.
@@ -140,13 +144,13 @@ class NativeSensorBackbone(SensorRadiometry, nn.Module):
                 )
             return restored if return_gat else signed_gat(restored, shot, read, inverse=True)
 
-    def sensor_residual(self, features):
+    def sensor_residual(self, features, *conditioning):
         # Bound the *composed* receptive field. Local attention alone still
         # relays a lamp through many successive windows. Large inputs use
         # 256-pixel cores and 64 pixels of real surrounding sensor context.
         h, w = features.shape[-2:]
         if max(h, w) <= 384:
-            return self.patch_residual(features)
+            return self.patch_residual(features, *conditioning)
         rows = []
         for y in range(0, h, 256):
             row = []
@@ -154,12 +158,12 @@ class NativeSensorBackbone(SensorRadiometry, nn.Module):
                 y0, x0 = max(0, y - 64), max(0, x - 64)
                 y1, x1 = min(h, y + 256), min(w, x + 256)
                 patch = features[..., y0 : y1 + 64, x0 : x1 + 64]
-                restored = self.patch_residual(patch)
+                restored = self.patch_residual(patch, *conditioning)
                 row.append(restored[..., y - y0 : y1 - y0, x - x0 : x1 - x0])
             rows.append(torch.cat(row, -1))
         return torch.cat(rows, -2)
 
-    def patch_residual(self, features):
+    def patch_residual(self, features, *conditioning):
         h, w = features.shape[-2:]
         divisor = self.backbone.divisor
         pad = (0, -w % divisor, 0, -h % divisor)
@@ -173,10 +177,11 @@ class NativeSensorBackbone(SensorRadiometry, nn.Module):
         )
         features = features.to(dtype).contiguous(memory_format=torch.channels_last)
         engine = getattr(self, "neural_engine", None)
+        condition = tuple(code.to(dtype).contiguous() for code in conditioning)
         hidden = (
-            engine(features)
+            engine(features, *condition)
             if engine is not None and engine.accepts(features)
-            else self.backbone(features)
+            else self.backbone(features, *condition)
         )
         with torch.autocast(device, enabled=False):
             return self.backbone.residual(hidden.float())[..., :h, :w]

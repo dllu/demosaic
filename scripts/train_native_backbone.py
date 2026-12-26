@@ -142,9 +142,9 @@ def recover_log(path, step):
         atomic(path, lambda p: p.write_bytes(b"".join(committed)))
 
 
-def objective(z, b):
+def objective(z, b, *, paired_weight=0.20):
     if b["mask"] is not None:
-        return 0.20 * measured_loss(z, b)
+        return paired_weight * measured_loss(z, b)
     a, v = (b[k].reshape(-1, 1, 1, 1) for k in ("shot", "read"))
     cut = (..., slice(8, -8), slice(8, -8))
     target, pred = b["target"][cut], signed_gat(z[cut], a, v, inverse=True)

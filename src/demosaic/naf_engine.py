@@ -4,6 +4,7 @@ import hashlib
 import importlib.util
 import json
 import math
+import threading
 from pathlib import Path
 
 import torch
@@ -24,22 +25,31 @@ def native_trunk_sources(model=None):
     return {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in names}
 
 
+def trial_name(size, batch, level, replay):
+    return f"trial-{size}-b{batch}-l{level}" + ("-graph" if replay else "")
+
+
 class NativePatchEngines:
     """Dispatch the four native patch shapes used by a 1024-pixel sensor tile."""
 
     tile, batch_size = 1024, 1
 
-    def __init__(self, plans, device):
+    def __init__(self, plans, device, *, batch=1, replay=False):
         self.plans, self.device = plans, device
+        self.batch_size = batch
+        self.replay = replay
+        self.local = threading.local()
 
     @property
     def tiles(self):
+        if self.replay:
+            return getattr(self.local, "tiles", 0)
         return sum(plan.tiles for plan in self.plans.values())
 
     def accepts(self, x):
         return (
             x.shape[-2:] in self.plans
-            and len(x) == 1
+            and 1 <= len(x) <= self.batch_size
             and x.device == self.device
             and x.dtype == torch.float16
             and torch.is_inference_mode_enabled()
@@ -47,8 +57,24 @@ class NativePatchEngines:
             and torch.get_autocast_dtype("cuda") == torch.float16
         )
 
-    def __call__(self, x):
-        return self.plans[x.shape[-2:]](x)[0]
+    def __call__(self, x, *condition):
+        plan = self.plans[x.shape[-2:]]
+        if not self.replay:
+            return plan(x, *condition)[0]
+        # Capture the layout conversion and TRT enqueue once per stream and
+        # batch shape. The RGB projection consumes this scratch on that same
+        # stream before it can be reused. No shared output in generic Engine.
+        from .tile_graph import TileGraph
+
+        if not hasattr(self.local, "graphs"):
+            self.local.graphs = {}
+        key = (torch.cuda.current_stream(self.device).cuda_stream, tuple(x.shape))
+        inputs = (x, *condition)
+        if key not in self.local.graphs:
+            self.local.graphs[key] = TileGraph(lambda *args: plan(*args)[0], inputs)
+        result = self.local.graphs[key](*inputs)
+        self.local.tiles = self.tiles + len(x)
+        return result
 
 
 def load_native_patch_engines(directory, model, state, policy, trt):
@@ -60,9 +86,27 @@ def load_native_patch_engines(directory, model, state, policy, trt):
     single = report.get("single_pass") is True
     narrow = report.get("narrow_overlap") is True
     size = report["size"]
+    batch = report.get("batch_size", 1)
+    level = report.get("builder_level", 2)
+    replay = report.get("trunk_replay", False)
+    trial = batch != 1 or size == 512 or replay or level != 2
+    inputs = ("features", "condition") if hasattr(model, "sensor_film") else ("features",)
     shapes = [(size, size)] if single else [(h, w) for h in (320, 384) for w in (320, 384)]
     if not (
-        (size == 1024 or (single and size == 384))
+        (size == 1024 or (single and size in (384, 512)))
+        and batch in (1, 4, 8)
+        and level in (2, 4, 5)
+        and isinstance(replay, bool)
+        and (
+            not trial or (single and not narrow and size in (384, 512) and model.family == "nafnet")
+        )
+        and tuple(report.get("inputs", ["features"])) == inputs
+        and (
+            batch == 1
+            or (
+                report.get("profile") == [1, 4, 8] and 0 <= report.get("singleton_rms", -1) <= 0.001
+            )
+        )
         and (not narrow or (single and size == 384))
         and (not single or report["overlap"] == (32 if narrow else 128 if size == 1024 else 64))
         and report["checkpoint_sha256"] == state["loaded_sha256"]
@@ -93,12 +137,12 @@ def load_native_patch_engines(directory, model, state, policy, trt):
             blob,
             device,
             h,
-            1,
-            ("features",),
+            batch,
+            inputs,
             [("decoded", torch.float16)],
             input_dtype=torch.float16,
         )
-    model.neural_engine = NativePatchEngines(plans, device)
+    model.neural_engine = NativePatchEngines(plans, device, batch=batch, replay=replay)
     model.trt_stream = torch.cuda.Stream(device=device)
     if single:
         # One local-attention pass per sensor tile. Bind this only to an explicit
@@ -106,7 +150,7 @@ def load_native_patch_engines(directory, model, state, policy, trt):
         model.sensor_residual = model.patch_residual
         model.neural_engine.tile = size
         model.native_tile_alignment = report["overlap"]
-        policy.update(tile=size, overlap=report["overlap"], batch_size=1, feather_overlap=True)
+        policy.update(tile=size, overlap=report["overlap"], batch_size=batch, feather_overlap=True)
     else:
         policy.update(tile=1024, overlap=64, batch_size=1)
     return hashlib.sha256(record).hexdigest()

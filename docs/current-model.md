@@ -57,7 +57,7 @@ For 100–102 MP RAW to linear RGB16 on an NVIDIA GB10, [Fast](native-corpus-bud
 
 The [18-block student](results/native-nafnet-detail-student-084000/report.md#102-mp-export) averaged 29.44 s on the cab and 29.35 s on the platform with 384 px tiles and 64 px overlap. Its bounded path took about 45 s. Separate native tests showed less distant wire leakage than Directional, weaker real mesh crossings and wider star transitions. Quality at the faster export settings remains unverified.
 
-At 384 px with 32 px overlap, [Compact](results/native-nafnet-compact-012000/report.md#102-mp-export) averaged 32.7 s and [Bands](results/native-nafnet-bands-012000/report.md#102-mp-export) 31.7–31.9 s. The same architecture took 38–39 s with 64 px overlap. Full-panel scores and fixed crops use different settings from the timed exports.
+At 384 px with 32 px overlap, [Compact](results/native-nafnet-compact-012000/report.md#102-mp-export) averaged 32.7 s and [Bands](results/native-nafnet-bands-012000/report.md#102-mp-export) 31.7–31.9 s. The same architecture took 38–39 s with 64 px overlap. [Locality](results/native-nafnet-locality-012000/report.md#102-mp-export) took 41.8–50.7 s at 384/32 under variable GPU load, with paired Quality at 48–49 s. Full-panel scores and fixed crops use different settings from the timed exports.
 
 ## Checkpoints
 

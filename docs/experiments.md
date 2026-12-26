@@ -4,12 +4,13 @@ Reviewed December 26, 2026. [Choose a model](current-model.md) · [Compare all s
 
 ## Active and unresolved work
 
-The [NAFNet queue](nafnet-detail.md) has completed training for Compact, Bands and Locality. Envelope follows Locality’s export tests. The original Stage 2 weights with Quality 2 corrections remain the preferred local installation.
+The [NAFNet queue](nafnet-detail.md) has completed training for Compact, Bands and Locality. Envelope is training. The original Stage 2 weights with Quality 2 corrections remain the preferred local installation.
 
 | Study | Evidence so far | Pending |
 | --- | --- | --- |
 | [Quality 2 inference](results/quality2-preview/report.md) | Stage 2 weights with the training-only sensor fit and spatially checked CA. Replayed the 37 registered cases. The model directory controls the local default. | Check general photo and measured-camera PSNR, throughput and the separate Leica, Sony and GFX50R panel before replacing the benchmark reference. |
-| [Selective students](nafnet-detail.md#selective-students) | Locality 12k has all three panels and the 37-case native review. [Bands 12k](results/native-nafnet-bands-012000/report.md#102-mp-export) is the last checkpoint with complete 102 MP timings. | The GPU queue runs Locality exports after the image checks, then Envelope training, quality tests and timings. Check its bright edge overshoot. |
+| [Selective students](nafnet-detail.md#selective-students) | Locality 12k has all three panels, 37 native cases and [102 MP timings](results/native-nafnet-locality-012000/report.md#102-mp-export). | Complete Envelope 12k, its panels, native review and timings. Compare the combined optical bound on star edges. |
+| [Post-Envelope pilots](results/nafnet-pilots/report.md) | Synthetic gradient checks passed on a Colab T4. The raw input audit covers two measured scenes. | After Envelope, isolate read correction, optical stages and seam effects, benchmark batched inference and train Fade, Balance and FiLM. No pilot has a trained score. |
 
 ## Completed comparisons that guide the next work
 

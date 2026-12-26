@@ -12,6 +12,7 @@ import tifffile
 from benchmark_sensor_backbones import ROOT, digest
 from fixed_qualitative import CACHE, REGISTRY, checked
 
+from demosaic.naf_engine import trial_name
 from demosaic.release_models import MODES
 
 
@@ -19,12 +20,24 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--eager", action="store_true", help="Use the checkpoint's default PyTorch inference policy")
+    parser.add_argument(
+        "--eager", action="store_true", help="Use the checkpoint's default PyTorch inference policy"
+    )
     parser.add_argument("--scene", choices=("cab", "platform"), default="cab")
     parser.add_argument("--single-pass", action="store_true")
     parser.add_argument("--local-pass", action="store_true")
     parser.add_argument("--narrow-overlap", action="store_true")
+    parser.add_argument("--trial-size", type=int, choices=(384, 512))
+    parser.add_argument("--batch-size", type=int, choices=(1, 4, 8), default=1)
+    parser.add_argument("--builder-level", type=int, choices=(2, 4, 5), default=2)
+    parser.add_argument("--trunk-replay", action="store_true")
     a = parser.parse_args()
+    if a.trial_size and (a.single_pass or a.local_pass or a.narrow_overlap):
+        parser.error("Use the trial geometry alone")
+    if not a.trial_size and (a.batch_size != 1 or a.builder_level != 2 or a.trunk_replay):
+        parser.error("Batch and graph options require a trial geometry")
+    if a.trial_size:
+        a.local_pass = True
     if a.narrow_overlap and not a.local_pass:
         parser.error("The 32-pixel overlap trial requires --local-pass")
     if a.local_pass and a.single_pass:
@@ -38,6 +51,10 @@ def main():
         directory /= "local-pass" if a.local_pass else "single-pass"
         if a.narrow_overlap:
             directory = directory.with_name("local-pass-32")
+        if a.trial_size:
+            directory = directory.with_name(
+                trial_name(a.trial_size, a.batch_size, a.builder_level, a.trunk_replay)
+            )
     evidence = directory / "benchmark.json"
     registry = json.loads(REGISTRY.read_text())
     src = registry["sources"][registry["scenes"][a.scene]["input"]]
@@ -64,10 +81,18 @@ def main():
             if validation["overlap"] != expected:
                 raise ValueError("Wrong single-pass overlap")
             report["overlap"] = expected
-        if validation["checkpoint_sha256"] != binding or validation["size"] != (384 if a.local_pass else 1024):
+        if a.trial_size and any(
+            validation[k] != getattr(a, k) for k in ("batch_size", "builder_level", "trunk_replay")
+        ):
+            raise ValueError("Wrong batch or TensorRT policy")
+        if validation["checkpoint_sha256"] != binding or validation["size"] != (
+            a.trial_size or (384 if a.local_pass else 1024)
+        ):
             raise ValueError("No matched whole-tile benchmark")
         report["benchmark_sha256"] = digest(evidence)
         precision_ok = all(0 <= row["engine"]["rms"] <= 0.001 for row in validation["rows"])
+        if a.batch_size > 1:
+            precision_ok &= 0 <= validation["singleton_rms"] <= 0.001
     if not precision_ok:
         report["status"] = "FP16 precision target missed; no whole-image time measured"
     else:
@@ -95,7 +120,9 @@ def main():
                     raise ValueError("The CLI restored the wrong model")
                 if mode == "unified" and not a.eager:
                     use = meta["unified_neural_engine"]
-                    if use["sha256"] != digest(evidence) or use["tiles"] != meta["tiles"] * (1 if a.single_pass else 16):
+                    if use["sha256"] != digest(evidence) or use["tiles"] != meta["tiles"] * (
+                        1 if a.single_pass else 16
+                    ):
                         raise ValueError("Some of the full-frame native patches bypassed TensorRT")
                 with tifffile.TiffFile(image) as tiff:
                     shape = tiff.pages[0].shape

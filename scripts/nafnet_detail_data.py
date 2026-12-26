@@ -60,7 +60,7 @@ class CameraBank:
         }
 
 
-def strand_pair(rgb, g):
+def strand_pair(rgb, g, *, fine=False):
     """Render a finite change to one family of crossing strands at 2x, then integrate."""
     n, _, h, w = rgb.shape
 
@@ -70,7 +70,7 @@ def strand_pair(rgb, g):
     y, x = torch.meshgrid(
         *[(torch.arange(2 * s, device=rgb.device) + 0.5 - s) * 0.5 for s in (h, w)], indexing="ij"
     )
-    angle = draw() * torch.pi
+    angle = (35 + 20 * draw()) * (torch.pi / 180) if fine else draw() * torch.pi
 
     def coords(a):
         return x * a.cos() + y * a.sin(), y * a.cos() - x * a.sin()
@@ -80,9 +80,15 @@ def strand_pair(rgb, g):
         return (0.5 + 2 * (width * 0.5 - d)).clamp(0, 1)
 
     u, v = coords(angle)
-    _, cross = coords(angle + 0.55 + draw() * 2)
-    width = 0.45 + 2.1 * draw()
-    period = 4.5 + 18 * draw()
+    if fine:
+        _, cross = coords(-(35 + 20 * draw()) * (torch.pi / 180))
+        width = 0.35 + 0.85 * draw()
+        # Include longer pitch too. The measured cab peaks span several frequencies.
+        period = 2.5 + 3.5 * draw() + 3.5 * (draw() < 0.25)
+    else:
+        _, cross = coords(angle + 0.55 + draw() * 2)
+        width = 0.45 + 2.1 * draw()
+        period = 4.5 + 18 * draw()
     phase = v + draw() * period
     fixed = strand(cross + draw() * period, period * (0.8 + 0.6 * draw()), width) * (draw() > 0.15)
     wire = strand(phase, period, width)
@@ -104,6 +110,16 @@ def strand_pair(rgb, g):
     tint = level * torch.exp2(3 * draw() - 1.8 + 1.6 * (draw(3) - 0.5))
     other = tint * torch.exp2(2 * draw(3) - 1)
 
+    if fine:
+        # The second state of some pairs has no wires at all. Keep the
+        # perturbation local so distant response still has a negative control.
+        empty = draw() < 0.2
+        wire = torch.where(empty, wire * gate, wire)
+        changed = torch.where(empty, 0.0, changed)
+        fixed = torch.where(empty, 0.0, fixed)
+        opacity = 0.08 + 0.25 * draw()
+        wire, changed, fixed = (m * opacity for m in (wire, changed, fixed))
+
     def render(mask, color):
         # Finite support, including the attenuated edge on a neighboring pixel.
         a = F.avg_pool2d(mask, 2)
@@ -121,12 +137,18 @@ def strand_pair(rgb, g):
 
 
 def stage_plan(config, stage):
+    if stage in config.get("pilots", ()):
+        plan = stage_plan(config, "envelope")
+        for key in config["pilots"]:
+            plan.update(config[key])
+            if key == stage:
+                return plan
     if stage in config.get("followups", ()):
         return {**config["selective"], **config[stage]}
     return config[stage]
 
 
-def read_offsets(raw, variance, generator):
+def read_offsets(raw, variance, generator, *, pedestal=False):
     """Perturb black level and read lines in physical sensor order before ADC rounding."""
     n, _, h, w = raw.shape
 
@@ -135,20 +157,25 @@ def read_offsets(raw, variance, generator):
         noise = torch.randn((n, *shape), device=raw.device, generator=generator)
         return limit * gain * noise
 
-    phases = draw((4, 1, 1), 0.15)
+    if pedestal:
+        phases = raw.new_empty(n, 4, 1, 1).uniform_(-0.25, 0.25, generator=generator)
+    else:
+        phases = draw((4, 1, 1), 0.15)
     rows = draw((2, h, 1), 0.20).repeat_interleave(2, 1)
     cols = draw((2, 1, w), 0.08).repeat(1, 2, 1, 1)
     return (phases + rows + cols) * variance.sqrt()[:, None, None, None]
 
 
-def acquire(rgb, colors, wb, matrix, profile, g, tails, *, repeat, offsets=None):
+def acquire(
+    rgb, colors, wb, matrix, profile, g, tails, *, repeat, offsets=None, fine=False, pedestal=False
+):
     shot, read = profile
     k = 4 if repeat else 2
 
     def shared(x):
         return torch.cat([x] * k)
 
-    target = shared(rgb) if repeat else strand_pair(rgb, g)
+    target = shared(rgb) if repeat else strand_pair(rgb, g, fine=fine)
     colors = shared(colors)
     mean = mosaic(target, colors).clamp_min(0)
     a, v = (rgb.new_full((len(target),), s) for s in (shot, read))
@@ -170,13 +197,32 @@ def acquire(rgb, colors, wb, matrix, profile, g, tails, *, repeat, offsets=None)
         if len(rgb) != 1:
             raise ValueError("One scene per group of four independent reads")
         if offsets is not None:
-            b["raw"] = (b["raw"] + read_offsets(b["raw"], v, offsets)).clamp_min(-0.025)
+            b["raw"] = (b["raw"] + read_offsets(b["raw"], v, offsets, pedestal=pedestal)).clamp_min(
+                -0.025
+            )
         calibrate_adc(b, g, repeats_per_scene=4)
     else:
         calibrate_adc(b, g, states=2)
         del b["optical_pair"]
     b["domain"] = "repeat" if repeat else "strand"
     return b
+
+
+def detail_domain(step, seed, curriculum, *, optical_slots=True):
+    """Preserve every measured, optical, native, pixel-shift and flat slot."""
+    if optical_slots and step % 4 == 0:
+        return "optical"
+    domain = DOMAINS[(step + 320000 - 1) % len(DOMAINS)]
+    if domain != "photo":
+        return domain
+    choice = np.random.default_rng(seed).random()
+    # Only 55 of 100 updates remain eligible after the optical override.
+    repeat, strand = (25 / 55, 20 / 55) if curriculum else (0.22, 0.18)
+    if choice < repeat:
+        return "repeat"
+    if choice < repeat + strand:
+        return "fine" if curriculum and choice >= repeat + strand / 2 else "strand"
+    return domain
 
 
 class DetailBatches(ContinuationBatches):
@@ -186,19 +232,22 @@ class DetailBatches(ContinuationBatches):
         self.native = CameraBank(Path(config["raw_release"]), sha)
         self.sources["camera_linear"] = sha
 
-    def detail(self, step, offset, n, size, effective, *, structured_noise=False):
+    def detail(self, step, offset, n, size, effective, *, structured_noise=False, curriculum=False):
         absolute = step + 320000
         seed = self.sampler.seed + 8192 * absolute
-        choice = np.random.default_rng(seed).random()
-        if DOMAINS[(absolute - 1) % len(DOMAINS)] != "photo" or choice >= 0.40:
+        # The student dispatcher already took optical slots. Original Detail
+        # and the pruning calibration use all updates, including every fourth.
+        domain = detail_domain(step, seed, curriculum, optical_slots=False)
+        if domain not in ("repeat", "strand", "fine"):
             return self.batch(absolute, offset, n, size, effective)
         if n != 4:
             raise ValueError("Detail training requires microbatches of four")
-        repeat = choice < 0.22
+        repeat, fine = domain == "repeat", domain == "fine"
         rng = np.random.default_rng(seed + offset + 1)
         g = torch.Generator(device="cuda").manual_seed(seed + offset)
         img = self.photos(absolute * effective + offset, 1 if repeat else 2, size, None)
-        profile = PROFILES[int(rng.integers(4 if repeat else 0, len(PROFILES)))]
+        dark = fine or (curriculum and repeat and rng.random() < 0.5)
+        profile = PROFILES[int(rng.integers(5 if dark else 4 if repeat else 0, len(PROFILES)))]
         _, colors, wb, rgb, matrix = native(
             img,
             size,
@@ -207,8 +256,8 @@ class DetailBatches(ContinuationBatches):
             return_matrix=True,
             natural_exposure=True,
             sensor_radiance=True,
-            exposure_range=(-4.0, 0.5) if repeat else (-3.2, 2.0),
-            natural_fraction=0.25 if repeat else 0.5,
+            exposure_range=(-4.0, -1.5) if dark else (-4.0, 0.5) if repeat else (-3.2, 2.0),
+            natural_fraction=0.0 if dark else 0.25 if repeat else 0.5,
             quantize=False,
         )
         # Keep photons, tail draws and ADC settings matched across all four arms.
@@ -216,7 +265,17 @@ class DetailBatches(ContinuationBatches):
         if repeat and structured_noise:
             offsets = torch.Generator(device=g.device).manual_seed((seed + offset) ^ 0x6C3815)
         return acquire(
-            rgb, colors, wb, matrix, profile, g, self.tails, repeat=repeat, offsets=offsets
+            rgb,
+            colors,
+            wb,
+            matrix,
+            profile,
+            g,
+            self.tails,
+            repeat=repeat,
+            offsets=offsets,
+            fine=fine,
+            pedestal=curriculum,
         )
 
 
@@ -240,7 +299,7 @@ def ring_risk(response, changed, scale):
     return torch.stack(costs).mean()
 
 
-def detail_risk(z, b, *, ring_loss=False):
+def detail_risk(z, b, *, ring_loss=False, multiscale=False):
     """Separate noise variance from mean error, or regress the signed paired response."""
     full = signed_gat(b["target"], b["shot"], b["read"])
     target = full[..., 8:-8, 8:-8]
@@ -251,7 +310,18 @@ def detail_risk(z, b, *, ring_loss=False):
         contrast = target[:1] - F.avg_pool2d(target[:1], 5, 1, 2, count_include_pad=False)
         smooth = 1 / (1 + (contrast / (0.25 * scale[:1])).square())
         variance = err.var(0, unbiased=True)
-        return torch.log1p(err.mean(0).square().mean()) + torch.log1p((variance * smooth).mean())
+        risk = torch.log1p(err.mean(0).square().mean()) + torch.log1p((variance * smooth).mean())
+        if multiscale:
+            # Variance of the pooled error measures coherent variation across
+            # reads. The pooled mean also detects a bias shared by every read.
+            costs = []
+            for k in (2, 4, 8):
+                pooled = F.avg_pool2d(err, k)
+                weight = F.avg_pool2d(smooth, k)
+                power = pooled.var(0) + pooled.mean(0).square()
+                costs.append(torch.log1p((weight * power).mean()))
+            risk = risk + torch.stack(costs).mean()
+        return risk
     a, c = target.chunk(2)
     actual = a - c
     a, c = z.chunk(2)

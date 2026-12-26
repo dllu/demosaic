@@ -37,14 +37,20 @@ from demosaic.unified_backbone import NativeSensorBackbone
 from demosaic.unified_gat import signed_gat
 
 
-def predict(model, b, optics):
+def predict(model, b, optics, *, return_stages=False):
     model.set_noise(b["shot"], b["read"])
     kwargs = (
         {"lens_offsets": b["field"], "prior_present": b["available"], "blur_sigma": b["sigma"]}
         if optics
         else {}
     )
-    with torch.autocast(b["raw"].device.type, dtype=torch.bfloat16, enabled=b["raw"].is_cuda):
+    if return_stages:
+        kwargs["return_stages"] = True
+    with torch.autocast(
+        b["raw"].device.type,
+        dtype=torch.bfloat16,
+        enabled=b["raw"].is_cuda and not b.get("benchmark_fp32", False),
+    ):
         z = model(
             b["raw"],
             None,
@@ -58,11 +64,15 @@ def predict(model, b, optics):
     return z
 
 
-def loss(model, b, optics, *, extra=None):
-    z = predict(model, b, optics)
-    value = objective(z, b)
+def loss(model, b, optics, *, extra=None, preclamp=False, paired_weight=0.20):
+    stages = None
+    if optics and preclamp:
+        z, stages = predict(model, b, optics, return_stages=True)
+    else:
+        z = predict(model, b, optics)
+    value = objective(z, b, paired_weight=paired_weight)
     if extra is not None:
-        value = value + extra(z, b)
+        value = value + (extra(z, b, stages) if stages is not None else extra(z, b))
     if optics:
         value = value + 0.03 * calibrated_psf_response(z, b) + 0.015 * optical_profile_risk(z, b)
     elif b["domain"] == "flat":
@@ -295,7 +305,9 @@ def optimize(model, recipe, meta, impl, until, make_batch, compute_loss, *, paus
             norm = torch.nn.utils.clip_grad_norm_(params, 10, error_if_nonfinite=True)
             opt.step()
             with torch.no_grad():
-                torch._foreach_lerp_(avg, params, 1 - min(0.9995, (1 + step) / (10 + step)))
+                torch._foreach_lerp_(
+                    avg, params, 1 - min(plan["ema_decay"], (1 + step) / (10 + step))
+                )
             row = {
                 "step": step,
                 "examples": step * batch,

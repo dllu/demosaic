@@ -21,6 +21,7 @@ from run_native_bakeoff import evaluate_panel, run, verified_endpoint, wait_for_
 WORK = ROOT / "dec26"
 CONFIG = Path("configs/nafnet-detail.json")
 FOLLOWUPS = False
+PILOTS = False
 
 
 def status(state, **details):
@@ -29,7 +30,8 @@ def status(state, **details):
         "utc": datetime.now(UTC).isoformat(),
         **details,
     }
-    publish(WORK / ("selective-status.json" if FOLLOWUPS else "status.json"), data)
+    prefix = "pilot-" if PILOTS else "selective-" if FOLLOWUPS else ""
+    publish(WORK / (prefix + "status.json"), data)
     print(json.dumps(data), flush=True)
 
 
@@ -191,7 +193,7 @@ def timing(ck, *, narrow=False):
 
 def run_stage(cfg, stage, parent, pending):
     plan = stage_plan(cfg, stage)
-    selective = stage in cfg.get("followups", ())
+    selective = "teacher_sha256" in plan
     for boundary in (100, plan["snapshot_every"], plan["steps"] // 2, plan["steps"]):
         while True:
             try:
@@ -225,6 +227,8 @@ def run_stage(cfg, stage, parent, pending):
         traceback.print_exc()
         pending.append(ck.name)
         filename = "selective-timings-pending.json" if FOLLOWUPS else "timings-pending.json"
+        if PILOTS:
+            filename = "pilot-timings-pending.json"
         publish(WORK / filename, {"checkpoints": pending})
     return ck
 

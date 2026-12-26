@@ -36,7 +36,7 @@ def optical_batch(src, step, offset, count, size, effective):
     return b
 
 
-def optical_risk(z, b):
+def optical_risk(z, b, *, stages=None, edge_weight=0.04):
     """Reproject linear errors at the true color positions and bound edge overshoot."""
     pred = signed_gat(z, b["shot"], b["read"], inverse=True)
     target = b["target"]
@@ -57,8 +57,23 @@ def optical_risk(z, b):
     ).sqrt()
     excess = (pred - high).relu() + (low - pred).relu()
     edge = span.square() / (span.square() + 9 * noise.square() + 0.002**2)
-    risk = edge * torch.log1p((excess / (0.009 * span + 0.2 * noise + 0.0002)).square())
-    return 0.045 * projection[..., 5:-5, 5:-5].mean() + 0.04 * risk[..., 10:-10, 10:-10].mean()
+    if stages is None:
+        risk = edge * torch.log1p((excess / (0.009 * span + 0.2 * noise + 0.0002)).square())
+    else:
+        # Use the optical target's range, independent of the learned base.
+        # A finite noise floor limits gradients on low-contrast edges.
+        def penalty(amount):
+            scaled = (amount - 0.004 * span).relu() / (0.009 * span + 0.2 * noise + 0.0002)
+            return F.smooth_l1_loss(scaled, torch.zeros_like(scaled), reduction="none")
+
+        risk = 0.5 * penalty(excess)
+        for key in ("optical", "proposal"):
+            linear = signed_gat(stages[key], b["shot"], b["read"], inverse=True)
+            risk = risk + 0.25 * penalty((linear - high).relu() + (low - linear).relu())
+        risk = edge * risk
+    return (
+        0.045 * projection[..., 5:-5, 5:-5].mean() + edge_weight * risk[..., 10:-10, 10:-10].mean()
+    )
 
 
 @torch.no_grad()

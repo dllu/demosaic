@@ -16,7 +16,7 @@ from demosaic.naf_engine import native_trunk_sources
 from demosaic.unified_inference import load_unified
 
 
-def graph_path(family, height, width, checkpoint_sha=None):
+def graph_path(family, height, width, checkpoint_sha=None, *, batched=False):
     shape = str(height) if height == width else f"{height}x{width}"
     directory = ROOT / "trt"
     if checkpoint_sha:
@@ -31,7 +31,7 @@ def graph_path(family, height, width, checkpoint_sha=None):
         }
         identity = hashlib.sha256(json.dumps(sources, sort_keys=True).encode()).hexdigest()
         shape += f"-{identity[:16]}"
-    return directory / f"{family}-{shape}.onnx"
+    return directory / f"{family}-{shape}{'-dynamic' if batched else ''}.onnx"
 
 
 def model_for_export(family, checkpoint, device):
@@ -86,6 +86,7 @@ def main():
         help="Export this trained EMA in its own content-addressed directory",
     )
     p.add_argument("--size", type=int, default=384)
+    p.add_argument("--batched", action="store_true")
     p.add_argument(
         "--width", type=int, help="Rectangular hidden patch width, default equal to height"
     )
@@ -99,7 +100,10 @@ def main():
     trunk = copy.deepcopy(model.backbone).eval().half()
     prepare_static_onnx(trunk)
     channels = model.stem.out_channels
-    path = graph_path(args.family, args.size, width, checkpoint_sha)
+    path = graph_path(args.family, args.size, width, checkpoint_sha, batched=args.batched)
+    inputs = {"features": torch.zeros(1, channels, args.size, width, dtype=torch.float16)}
+    if hasattr(model, "sensor_film"):
+        inputs["condition"] = torch.zeros(1, 64, dtype=torch.float16)
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=path.parent, suffix=".onnx", delete=False) as staging:
         tmp = Path(staging.name)
@@ -107,10 +111,13 @@ def main():
         with torch.no_grad():
             torch.onnx.export(
                 trunk,
-                torch.zeros(1, channels, args.size, width, dtype=torch.float16),
+                tuple(inputs.values()),
                 str(tmp),
-                input_names=["features"],
+                input_names=list(inputs),
                 output_names=["decoded"],
+                dynamic_axes={k: {0: "batch"} for k in (*inputs, "decoded")}
+                if args.batched
+                else None,
                 dynamo=False,
                 opset_version=18,
                 do_constant_folding=True,

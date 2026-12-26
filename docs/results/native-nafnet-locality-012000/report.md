@@ -112,6 +112,17 @@ Source `49532c6d803139b3503ff0e518d20c8362eee177`, detector ROI `[2462, 968, 96,
 
 Source `7d1709a77030a49ab0863ba15346b891041da69f`, detector ROI `[10542, 3586, 96, 96]`, RGGB, shot 8.465e-06, read variance 5.203e-10, display +0 EV.
 
-## Pending measurements
+## 102 MP export
 
-The supervisor runs the 102 MP cab and platform export tests after the native checks. The queue started timing this checkpoint at 13:11 Pacific. Results were pending at review time. [Bands 12k](../native-nafnet-bands-012000/report.md#102-mp-export) is the last checkpoint with a complete set of export timings. Training time and panel evaluation time above are separate from export latency.
+Each cell gives mean seconds from RAW to RGB16 TIFF on the GB10, including I/O with a cached TensorRT engine. Quality ran before and after two Locality exports. Within each pair the checksums matched. These policies differ from the 512/128 native review above.
+
+| Policy (tile / overlap) | Cab DSCF3842 | Paired Quality | Platform DSCF3879 | Paired Quality |
+| --- | ---: | ---: | ---: | ---: |
+| [384 / 32](local32-engine.json) | [41.84](local32-cab.json) | [48.15](local32-cab.json) | [50.74](local32-platform.json) | [48.92](local32-platform.json) |
+| [384 / 64](local-engine.json) | [41.14](local-cab.json) | [37.55](local-cab.json) | [44.22](local-platform.json) | [35.38](local-platform.json) |
+| [1024 / 128](single-engine.json) | [46.96](single-cab.json) | [35.47](single-cab.json) | [45.83](single-platform.json) | [35.12](single-platform.json) |
+| [Bounded 1024 / 64](bounded-engine.json) | [87.77](bounded-cab.json) | [42.75](bounded-cab.json) | [71.22](bounded-platform.json) | [36.40](bounded-platform.json) |
+
+No run reached 30 s. Other GPU workloads were active during the last trials, and the paired Quality means range from 35.12 to 48.92 s. The timings cannot establish a model slowdown relative to [Bands](../native-nafnet-bands-012000/report.md#102-mp-export).
+
+Both 384 px policies had zero far-strip response to the [isolated lamp](context.json). Moving the grid by 128 px changed the interior by 2.46 DN16 RMS at overlap 32 and 2.38 at overlap 64. The 1024 px single pass had 0.25 DN16 RMS distant response. The benchmark does not establish parity on real seams.

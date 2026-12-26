@@ -35,6 +35,12 @@ class DirectionalNAFNet(DetailNAFNet):
         nn.init.zeros_(self.directional_head[-1].weight)
         nn.init.zeros_(self.directional_head[-1].bias)
 
+    def enable_stage_film(self):
+        # The 15 calibrated stem features plus log exposure span. Only the
+        # projections onto the first normalization in each stage start at zero.
+        self.sensor_film = nn.Sequential(nn.Linear(16, 64), nn.SiLU(), nn.Linear(64, 64))
+        self.backbone.enable_stage_film()
+
     def forward(
         self,
         packed,
@@ -48,6 +54,7 @@ class DirectionalNAFNet(DetailNAFNet):
         blur_sigma=None,
         saturation_cutoff=None,
         return_gat=False,
+        return_stages=False,
     ):
         z, base = super().forward(
             packed,
@@ -63,6 +70,8 @@ class DirectionalNAFNet(DetailNAFNet):
             return_base=True,
         )
         sigma = self.optical_sigma if blur_sigma is None else blur_sigma
+        if return_stages:
+            optical = proposal = z
         if sigma is not None or lens_offsets is not None:
             b, _, h, w = z.shape
             with torch.autocast(z.device.type, enabled=False):
@@ -119,10 +128,16 @@ class DirectionalNAFNet(DetailNAFNet):
                 + wg * amplitude * guide
             )
             reference = base if self.joint_bound else z
+            if return_stages:
+                proposal = z + change
             low = -F.max_pool2d(-reference, 5, 1, 2)
             high = F.max_pool2d(reference, 5, 1, 2)
             allowance = 0.005 * (high - low)
             z = z + change.clamp(low - z - allowance, high - z + allowance)
+        if return_stages:
+            if not return_gat:
+                raise ValueError("Optical intermediates require signed GAT coordinates")
+            return z, {"base": base, "optical": optical, "proposal": proposal}
         return z if return_gat else signed_gat(z, self.shot, self.read, inverse=True)
 
 

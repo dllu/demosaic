@@ -70,7 +70,7 @@ For supported camera RAWs, `--mode unified --ca-prior decentered` tests two-dime
 
 ## Selective students
 
-Compact, Bands and Locality have finished training. Envelope follows Locality’s export tests. They all start from the same [Directional 24k EMA](results/native-nafnet-directional-024000/report.md). The 84k weights play no role in their initialization. Each keeps all three early encoders and every decoder, removing four residual blocks from the last encoder and six from the bottleneck. This preserves 26 of 36 blocks.
+Compact, Bands and Locality have finished training. Envelope is training. The [next three pilots](results/nafnet-pilots/report.md) wait for its evaluations. They all start from the same [Directional 24k EMA](results/native-nafnet-directional-024000/report.md). The 84k weights play no role in their initialization. Each keeps all three early encoders and every decoder, removing four residual blocks from the last encoder and six from the bottleneck. This preserves 26 of 36 blocks.
 
 In a [CPU FP32 initialization check](results/nafnet-student-preview/selective-init.jsonl), bypassing those ten blocks gave 37.251 dB versus 37.688 dB for the intact teacher on the same 80 ordinary-noise observations of 16 development photos. The record's `ids` selects the groups where `keep` applies. We used this subset to choose the design. See the [completed comparisons](#december-26-selective-results) for Compact, Bands and Locality.
 
@@ -83,23 +83,24 @@ In a [CPU FP32 initialization check](results/nafnet-student-preview/selective-in
 
 Each independent run uses the [same seed and schedule](../configs/nafnet-detail.json), 12,000 updates of 24 examples, and the same frozen teacher. The last 2,000 updates use 320-pixel patches. Preview checkpoints are at 100, 3,000 and 6,000 updates. Evaluate each endpoint against Directional and compare adjacent experiments to isolate each change.
 
-For each endpoint, time both cached 102 MP GFX100S RAWs through RGB16 export. The extra 384-pixel TensorRT trial uses 32 pixels of overlap, reducing the grid from 1,036 to 850 tiles. It has a separate engine receipt and runs alongside the 64-pixel control and both 1,024-pixel policies. Check the shifted-grid and distant-lamp responses alongside elapsed time. Locality has a native review. Its 102 MP export tests are pending, and Envelope still needs all measurements.
+For each endpoint, time both cached 102 MP GFX100S RAWs through RGB16 export. The extra 384-pixel TensorRT trial uses 32 pixels of overlap, reducing the grid from 1,036 to 850 tiles. It has a separate engine receipt and runs alongside the 64-pixel control and both 1,024-pixel policies. Check the shifted-grid and distant-lamp responses alongside elapsed time. [Locality’s completed exports](results/native-nafnet-locality-012000/report.md#102-mp-export) missed 30 s under variable GPU load. Envelope still needs endpoint evaluation.
 
 ## Operation
 
 The `demosaic-selective` service completed the 84k student and its evaluations and is running the four selective experiments. It shares the GPU lock and has no calendar cutoff. The old `demosaic-dec26` status records a failed optical batch at step 72,004. The [recovery](../diary/2026-12-24-19-12-36-student-optics-recovery.md) preserves the 72k optimizer and redraws undersized 2× optical sources using the eligible training weights.
 
-The follow-up service runs with lower CPU and I/O priority. It can still occupy the GPU. Use `pause` to save the selective student's optimizer after the current update and release the GPU. During evaluation, the current panel or benchmark can finish first.
+Both follow-up services run with lower CPU and I/O priority. Either can still occupy the GPU. Use `pause` to save the selective student's optimizer after the current update and release the GPU. During evaluation, the current panel or benchmark can finish first.
 
 ```bash
-systemctl --user status demosaic-selective
+systemctl --user status demosaic-selective demosaic-nafnet-pilots
+cat .cache/unified-v11/dec26/pilot-status.json
 cat .cache/unified-v11/dec26/selective-status.json
 tail -1 .cache/unified-v11/dec26/selective-queue.log
 scripts/arm_nafnet_detail.sh pause
 scripts/arm_nafnet_detail.sh resume
 ```
 
-The transient service survives logout. After reboot, run `scripts/arm_nafnet_detail.sh --followups` to recover the student and selective queue on this host. The trainer snapshots are pinned at `c32edf36` for Detail, `63a32636` for Directional and the original student through 72k, and `a2727186` for student recovery and the four follow-ups. The original `3ab3d00d` follow-up snapshots remain archived. Each lives under `.cache/unified-v11/dec26/`. The shared cache points to the external run directories. Optimizer saves occur every 500 updates and include raw and EMA state. If rebuilding on another host, use the same stage revisions and data hashes. The engine exporter also requires ONNX. On this machine the export-only packages are isolated under the job cache.
+The transient services survive logout. To rearm the post-Envelope queue after reboot, run `scripts/arm_nafnet_detail.sh --pilots`. It waits while the selective queue is unfinished. After reboot, run `scripts/arm_nafnet_detail.sh --followups` to recover the student and selective queue on this host. The trainer snapshots are pinned at `c32edf36` for Detail, `63a32636` for Directional and the original student through 72k, and `a2727186` for student recovery and the four follow-ups. The original `3ab3d00d` follow-up snapshots remain archived. Each lives under `.cache/unified-v11/dec26/`. The shared cache points to the external run directories. Optimizer saves occur every 500 updates and include raw and EMA state. If rebuilding on another host, use the same stage revisions and data hashes. The engine exporter also requires ONNX. On this machine the export-only packages are isolated under the job cache.
 
 The queue checks a 16-photo development panel at 100 updates, the first scheduled EMA and halfway. Full evaluations include 427 photos, measured cameras, repeat noise, PixelShift, optical response, interrupted wires, flat fields and the fixed scenes. The supervisor records training and numerical results. See the endpoint reports above for the subsequent visual reviews.
 

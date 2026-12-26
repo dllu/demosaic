@@ -85,11 +85,20 @@ def feature_risk(student, teacher):
     return torch.stack(costs).mean()
 
 
+def teacher_weight(plan, step, optical):
+    if "teacher_fade" not in plan:
+        return 1.0
+    start, end = plan["teacher_fade"]
+    if not 0 < start < end < plan["steps"]:
+        raise ValueError("Expected a supervised phase after teacher fade")
+    return 0.0 if optical else min(1.0, max(0.0, (end - step) / (end - start)))
+
+
 def train(stage, until):
     cfg = read(DETAIL)
     data = read(CONFIG)
     plan = stage_plan(cfg, stage)
-    selective = stage in cfg.get("followups", ())
+    selective = "teacher_sha256" in plan
     student = stage == "student" or selective
     torch.set_num_threads(3)
     torch.manual_seed(plan["seed"])
@@ -174,12 +183,21 @@ def train(stage, until):
             objective = "75% mixed detail, 25% calibrated optics, same-input GAT distillation plus independent supervision"
             trainable = "student including optical heads"
             if selective:
+                if plan.get("stage_film"):
+                    model.enable_stage_film()
+                    meta["native_stage_film"] = "sensor-v1"
                 student_features = feature_taps(model)
                 teacher_features = feature_taps(teacher)
                 objective += ", final encoder and bottleneck feature distillation"
                 if plan["joint_bound"]:
                     model.joint_bound = True
                     meta["native_optical_readout"] = "directional-bounded-v3"
+                if "teacher_fade" in plan:
+                    objective += ", both teacher terms fade on non-optical batches only"
+                if plan.get("shadow_curriculum"):
+                    objective += (
+                        ", multiscale repeats, fine dark lattices, pre/post-bound edge risk"
+                    )
     impl = freeze_sources()
     recipe = {
         **plan,
@@ -200,7 +218,7 @@ def train(stage, until):
         "objective": objective,
         "trainable": trainable,
         **({"student_blocks": selection} if selection is not None else {}),
-        "ema_decay": 0.9995,
+        "ema_decay": plan.get("ema_decay", 0.9995),
         "optimizer": "fresh AdamW (0.9,0.99), weight decay 0.0001, clip norm 10",
         "training_source_manifest": impl["manifest"],
         "source_commit": Path("REVISION").read_text().strip(),
@@ -210,27 +228,46 @@ def train(stage, until):
 
     def make_batch(step, *args):
         if stage == "directional" or (student and step % 4 == 0):
-            return optical(step, *args)
-        return src.detail(step, *args, structured_noise=plan.get("structured_noise", False))
+            b = optical(step, *args)
+        else:
+            b = src.detail(
+                step,
+                *args,
+                structured_noise=plan.get("structured_noise", False),
+                curriculum=plan.get("shadow_curriculum", False),
+            )
+        b["teacher_weight"] = teacher_weight(plan, step, b.get("optical_pair", False))
+        return b
 
-    def extra(z, b):
+    def extra(z, b, stages=None):
         value = 0.0
         if b.get("optical_pair"):
-            value = optical_risk(z, b)
+            value = optical_risk(z, b, stages=stages, edge_weight=plan.get("edge_weight", 0.04))
         elif b["domain"] in ("strand", "repeat"):
-            value = (0.065 if b["domain"] == "strand" else 0.10) * detail_risk(
-                z, b, ring_loss=plan.get("ring_loss", False)
+            weight = (
+                plan.get("strand_weight", 0.065)
+                if b["domain"] == "strand"
+                else plan.get("repeat_weight", 0.10)
             )
-        if student:
+            value = weight * detail_risk(
+                z,
+                b,
+                ring_loss=plan.get("ring_loss", False),
+                multiscale=plan.get("shadow_curriculum", False),
+            )
+        factor = b["teacher_weight"]
+        if student and factor:
             with torch.no_grad():
                 target = predict(teacher, b, b.get("optical_pair", False))
             scale = 0.004 + 0.35 * b["shot"][:, None, None, None].sqrt()
             error = ((z - target) / scale)[..., 8:-8, 8:-8]
-            value = value + 0.12 * torch.log1p(error.square().mean((1, 2, 3))).mean()
+            value = value + factor * 0.12 * torch.log1p(error.square().mean((1, 2, 3))).mean()
             if selective:
-                value = value + plan["feature_weight"] * feature_risk(
+                value = value + factor * plan["feature_weight"] * feature_risk(
                     student_features, teacher_features
                 )
+        elif selective:
+            student_features.clear()
         return value
 
     optimize(
@@ -240,7 +277,14 @@ def train(stage, until):
         impl,
         plan["steps"] if until is None else until,
         make_batch,
-        lambda m, b: loss(m, b, b.get("optical_pair", False), extra=extra),
+        lambda m, b: loss(
+            m,
+            b,
+            b.get("optical_pair", False),
+            extra=extra,
+            preclamp="edge_weight" in plan,
+            paired_weight=plan.get("paired_weight", 0.20),
+        ),
         pause_file=ROOT / "dec26/selective.pause" if selective else None,
     )
 
@@ -248,7 +292,14 @@ def train(stage, until):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "stage", choices=["detail", "directional", "student", *read(DETAIL).get("followups", [])]
+        "stage",
+        choices=[
+            "detail",
+            "directional",
+            "student",
+            *read(DETAIL)["followups"],
+            *read(DETAIL)["pilots"],
+        ],
     )
     parser.add_argument("--until", type=int)
     args = parser.parse_args()

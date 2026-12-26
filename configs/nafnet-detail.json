@@ -66,5 +66,18 @@
   "compact":  {"run_name": "nafnet-compact",  "structured_noise": false, "ring_loss": false, "joint_bound": false},
   "bands":    {"run_name": "nafnet-bands",    "structured_noise": true,  "ring_loss": false, "joint_bound": false},
   "locality": {"run_name": "nafnet-locality", "structured_noise": true,  "ring_loss": true,  "joint_bound": false},
-  "envelope": {"run_name": "nafnet-envelope", "structured_noise": true,  "ring_loss": true,  "joint_bound": true}
+  "envelope": {"run_name": "nafnet-envelope", "structured_noise": true,  "ring_loss": true,  "joint_bound": true},
+  "pilots": ["fade", "balance", "film"],
+  "fade": {"run_name": "nafnet-fade", "teacher_fade": [4000, 8000]},
+  "balance": {
+    "run_name": "nafnet-balance",
+    "lr_peak": 0.00006,
+    "ema_decay": 0.999,
+    "paired_weight": 0.30,
+    "repeat_weight": 0.22,
+    "strand_weight": 0.12,
+    "edge_weight": 0.12,
+    "shadow_curriculum": true
+  },
+  "film": {"run_name": "nafnet-film", "stage_film": true}
 }
