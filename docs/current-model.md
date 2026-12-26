@@ -27,6 +27,7 @@ Keep [the original Stage 2 policy](results/native-nafnet-corpus-v2-optics-024000
 
 | Checkpoint | All seven photo conditions (dB) | Known cameras (dB) | Unseen cameras (dB) |
 | --- | ---: | ---: | ---: |
+| [Locality 12k](results/native-nafnet-locality-012000/report.md), zero lens prior | 37.399 | 54.128 | 53.811 |
 | [Compact 12k](results/native-nafnet-compact-012000/report.md), zero lens prior | 37.400 | 54.119 | 53.802 |
 | [Bands 12k](results/native-nafnet-bands-012000/report.md), zero lens prior | 37.399 | 54.119 | 53.803 |
 | [Student 84k](results/native-nafnet-detail-student-084000/report.md), zero lens prior | 36.535 | 53.578 | 53.548 |
@@ -45,6 +46,8 @@ Stage 2 beats Quality on 416 of 427 source means across all seven conditions. It
 The [Detail and Directional models](results/native-nafnet-directional-024000/cab-comparison.png) recover more of the right-hand cab mesh. Detail gains 0.025 dB in shadows and 0.019 dB at ISO 12800 over Stage 2. Quality still leads in both. Calibrated star transitions measure 2.68 px for Directional, 2.81 for the student and 2.84 for Stage 2. Measured camera losses, greater [wire leakage](results/native-nafnet-detail-072000/report.md#noise-and-fine-structure) and persistent bright rims argue for keeping the current default.
 
 The [26-block models](nafnet-detail.md#december-26-selective-results) improve both camera panels over Directional. On ordinary photos they trail Quality by about 0.036 dB. The [right cab mesh](results/native-nafnet-compact-012000/cab-comparison.png) recovers much of the contrast lost in the 18-block student. Calibrated stars narrow to 2.59 px but worst bright overshoot reaches 5.85%. Both models pass the dark-speck check.
+
+[Locality’s extra penalty](results/native-nafnet-locality-012000/report.md#wire-leakage) reduces the distant response to a crossing from 2.23 to 2.19 DN16 RMS versus Bands. Quality reaches 1.34. The response to intact wires weakens slightly. Locality’s [native mesh](results/native-nafnet-locality-012000/cab-comparison.png) looks close to Bands and both still trail Quality in shadows.
 
 ## Speed
 

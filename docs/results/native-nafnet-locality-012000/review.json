@@ -1,0 +1,164 @@
+{
+  "experiment": "native-nafnet-locality-012000",
+  "review_date_pacific": "2026-12-26",
+  "checkpoint_sha256": "3d3cc5817b2db04bf8a7f4e45ddcc7e064c527e92ca728f47f3a3602ce20cdbb",
+  "training": "complete",
+  "panels": {
+    "photo": 11956,
+    "known": 72,
+    "unseen": 90
+  },
+  "native_inspection": "complete",
+  "cases_inspected": [
+    "platform/station-fit/overcast-sky",
+    "platform/station-fit/building-detail",
+    "platform/station-fit/foliage",
+    "platform/station-fit/chain-link-fence",
+    "cab/iso6400/fine-green-mesh-left",
+    "cab/iso6400/fine-green-mesh-right",
+    "cab/station-fit/fine-green-mesh-left",
+    "cab/station-fit/fine-green-mesh-right",
+    "bark/iso12800/bark",
+    "fur/iso12800/fur",
+    "commons-sheet/iso6400/almaty-rooftops",
+    "commons-sheet/iso6400/handorf-facade",
+    "plaque/plaque-fit/celebration",
+    "ifc/iso700/helipad",
+    "ifc/iso700/tower-sky",
+    "ifc/iso700/halo",
+    "ifc/iso700/grid-shift",
+    "ifc/iso700/open-sky-west",
+    "ifc/iso700/open-sky-midwest",
+    "ifc/iso700/open-sky-east",
+    "ifc/iso700/open-sky-far-east",
+    "ifc/iso1600/helipad",
+    "ifc/iso1600/tower-sky",
+    "ifc/iso1600/halo",
+    "ifc/iso1600/grid-shift",
+    "ifc/iso1600/open-sky-west",
+    "ifc/iso1600/open-sky-midwest",
+    "ifc/iso1600/open-sky-east",
+    "ifc/iso1600/open-sky-far-east",
+    "ifc/iso2500/helipad",
+    "ifc/iso2500/tower-sky",
+    "ifc/iso2500/halo",
+    "ifc/iso2500/grid-shift",
+    "ifc/iso2500/open-sky-west",
+    "ifc/iso2500/open-sky-midwest",
+    "ifc/iso2500/open-sky-east",
+    "ifc/iso2500/open-sky-far-east"
+  ],
+  "fixed_runs": {
+    "plaque-v1-quality": {
+      "receipt_sha256": "7eacbec02f18acb0ae28053da742d8ca62474702e101bee809b0164c15145bad",
+      "checkpoint_sha256": "9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09",
+      "policy": {
+        "tile": 512,
+        "overlap": 64,
+        "batch_size": 4,
+        "device": "cuda",
+        "precision": "float16",
+        "refinement_precision": "float32",
+        "fused_vst": true,
+        "smooth_regions": true,
+        "clipped_lights": true,
+        "feather_overlap": false,
+        "residual_grain": false,
+        "trt_preview_limit": null
+      }
+    },
+    "fringe-q2-cpu": {
+      "receipt_sha256": "f734641a2c8a6852b1f6dd94db3b23865bc9cfd29bc613079373b666621d7afc",
+      "checkpoint_sha256": "36fd164291490f62a4ec40cfef9bd8be32599b8e46761066fdec4fdca1ef8853",
+      "policy": {
+        "tile": 512,
+        "overlap": 128,
+        "batch_size": 2,
+        "device": "cpu",
+        "precision": "float32"
+      }
+    },
+    "plaque-v1-fast": {
+      "receipt_sha256": "698af0627308f7b6d704df110df150a08c27fe49e5e950669b23fb406de4010a",
+      "checkpoint_sha256": "8bc0a42fb0a27f6d7c629ab1d420404ac0ce41721a24418c80828c0c72507e8d",
+      "policy": {
+        "tile": 1472,
+        "overlap": 16,
+        "batch_size": 1,
+        "device": "cuda",
+        "precision": "float16",
+        "refinement_precision": "float32",
+        "fused_vst": true,
+        "smooth_regions": true,
+        "clipped_lights": true,
+        "feather_overlap": true,
+        "residual_grain": true,
+        "trt_preview_limit": 16
+      }
+    },
+    "native-nafnet-directional-024000": {
+      "receipt_sha256": "2630a9c7e01654df8e7e8252a24470e01aa72c69db6abf9a161c64eee275e660",
+      "checkpoint_sha256": "1865f12d5c51ecc9f28da2a3e2e8f1376f6d84a786749515e9003eb1ec723364",
+      "policy": {
+        "tile": 512,
+        "overlap": 128,
+        "batch_size": 2,
+        "device": "cuda",
+        "precision": "float16"
+      }
+    },
+    "native-nafnet-compact-012000": {
+      "receipt_sha256": "f32f7af83207761b09aa813aec14c9e5c788f63c47a62a2fd80e6b41348f93c3",
+      "checkpoint_sha256": "1b97ee979a57a1df3d74e0194521f326bc7221e91830dc35626a20bdd7f1126a",
+      "policy": {
+        "tile": 512,
+        "overlap": 128,
+        "batch_size": 2,
+        "device": "cuda",
+        "precision": "float16"
+      }
+    },
+    "native-nafnet-bands-012000": {
+      "receipt_sha256": "341c334f5496efbff6581f3955c80e80311b26368ce9655af43b3dc30bcd534f",
+      "checkpoint_sha256": "5a300f84ef49b55a6dff619e678c35e59f3af4391d3f433d3406ab744338c881",
+      "policy": {
+        "tile": 512,
+        "overlap": 128,
+        "batch_size": 2,
+        "device": "cuda",
+        "precision": "float16"
+      }
+    },
+    "native-nafnet-locality-012000": {
+      "receipt_sha256": "fcb72d372b45bee3ef36faad489a838461fadc565f9ac6b61590a6e173b46adc",
+      "checkpoint_sha256": "3d3cc5817b2db04bf8a7f4e45ddcc7e064c527e92ca728f47f3a3602ce20cdbb",
+      "policy": {
+        "tile": 512,
+        "overlap": 128,
+        "batch_size": 2,
+        "device": "cuda",
+        "precision": "float16"
+      }
+    }
+  },
+  "review_files_sha256": {
+    "fixed.json": "a9bb3a40f9e03a005464d096773d3d2dfdc1c31e56b0bb1a60267138058e34b6",
+    "fixed-run.json": "fcb72d372b45bee3ef36faad489a838461fadc565f9ac6b61590a6e173b46adc",
+    "calibrated-plaque.json": "dbf265044edac711a937de04f240e637f3f7edb77d90a9e7555361c582ca7b25",
+    "triplets.json": "598a19568f3a28ee3e142895237951672a3033fb06f9600112eb895304123087",
+    "primary.json": "3076d472936e150a14a4db029077ceed7e22a47612ec652837bc40d7d842dfb0",
+    "training.json": "a279a0c257d055b4f55d465d6681413fae61a17e732df264775c4ef398377119",
+    "ordinary.json": "34306043686537b37a92b76ba7e69e901528b093898f3c954a7dce09bde4e252",
+    "paired-leakage.json": "06ee1cbad3ded7b177432d02640a75cce744f50218f1a7ef43c047eea6cf12f7",
+    "grid.json": "41b08e47c4ae135be367d2541cc758bb1c16076792c9588b401c5fc018d009b0",
+    "open-sky-grid.json": "73a72105993690f6176fc83c9845304ce329617e528334d8c6f4657bc5c9439f",
+    "shadow-specks/vs-80k.json": "0bfc63cde2adb09daa18e682335575057d2ad179f8a76c98025dc9d53c51c555",
+    "cab-comparison.png": "c029bb0c601f92a5a9b6be997be55113a96b21b840a4d3cfaacda61234205569",
+    "platform-comparison.png": "d8ecca4b7da8a337ed065a5fdee2cc00d2030ebe06d209b1ac2b3067eb6f8241",
+    "exact-comparison.png": "60ffa7274d70e10ad4b0d967b5f8f15b280fc8ca93371e1c3e17872772e97cc6"
+  },
+  "pending": [
+    "Locality 102 MP timings, scheduled by the supervisor after the native evaluations. Bands 12k is the last timed checkpoint.",
+    "Separate Leica, Sony and GFX50R comparison"
+  ]
+}

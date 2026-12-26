@@ -1,6 +1,8 @@
 # Fine green fence beside the red train
 
-**Reviewed December 26, 2026.** [Compact](results/native-nafnet-compact-012000/report.md) and [Bands](results/native-nafnet-bands-012000/report.md) recover much of the right lattice lost by the 18-block student. The left still has missing crossings and isolated color. Both pass all four dark-speck checks. [Both crops, profiles and controls](results/native-nafnet-compact-012000/cab-comparison.png) · [Compact and both JPEGs](results/native-nafnet-compact-012000/cab.png) · [Bands and both JPEGs](results/native-nafnet-bands-012000/cab.png)
+**Reviewed December 26, 2026.** [Locality 12k](results/native-nafnet-locality-012000/report.md#ochanomizu-fences) looks close to Bands, with weaker contrast under station conditioning. Left crossings still break. [Both regions and profiles](results/native-nafnet-locality-012000/cab-comparison.png) · [Locality and both camera JPEGs](results/native-nafnet-locality-012000/cab.png)
+
+[Compact](results/native-nafnet-compact-012000/report.md) and [Bands](results/native-nafnet-bands-012000/report.md) recover much of the right lattice lost by the 18-block student. The left still has missing crossings and isolated color. Both pass all four dark-speck checks. [Both crops, profiles and controls](results/native-nafnet-compact-012000/cab-comparison.png) · [Compact and both JPEGs](results/native-nafnet-compact-012000/cab.png) · [Bands and both JPEGs](results/native-nafnet-bands-012000/cab.png)
 
 **Reviewed December 25, 2026.** The [84k student](results/native-nafnet-detail-student-084000/report.md#ochanomizu-fences) loses more crossings than Directional in both crops under both noise profiles. The detector found no dark specks. A small blue point persists. [Matched controls](results/native-nafnet-detail-student-084000/cab-comparison.png) · [Student and both JPEGs](results/native-nafnet-detail-student-084000/cab.png)
 

@@ -4,6 +4,8 @@ The [Stage 2 EMA](results/native-nafnet-corpus-v2-optics-024000/report.md) is th
 
 ## December 26 selective results
 
+[Locality 12k](results/native-nafnet-locality-012000/report.md) completed training, all three panels and native review. [False response on distant crossings](results/native-nafnet-locality-012000/report.md#wire-leakage) falls 1.8% versus Bands with a 0.7% loss of intact wire signal. Photo PSNR is 37.399 dB. The paired change against Bands is −0.0003 dB across seven conditions. The known and unseen camera panels gain 0.0094 and 0.0085 dB. [Paired measurements](results/native-nafnet-locality-012000/ordinary.json) · [Cab](results/native-nafnet-locality-012000/cab-comparison.png) · [Platform](results/native-nafnet-locality-012000/platform-comparison.png) · [Exact targets](results/native-nafnet-locality-012000/exact-comparison.png)
+
 [Compact](results/native-nafnet-compact-012000/report.md) and [Bands](results/native-nafnet-bands-012000/report.md) finished all three panels, both 102 MP exports and native inspection of 37 registered cases each. Both 26-block models gain about 0.15 dB over Quality across seven conditions. On [ordinary noise](results/native-nafnet-compact-012000/ordinary.json) both score 37.408 dB, below Quality at 37.445 and Directional at 37.533. Bands leaves the 0.218 dB shadow deficit unchanged. Both recover about 0.39 dB on known cameras and 0.16 dB on unseen cameras over Directional.
 
 The [cab mesh](results/native-nafnet-compact-012000/cab-comparison.png) is much clearer than with the 18-block student, especially on the right. Weak left crossings, bright points and [star ringing](results/native-nafnet-compact-012000/calibrated-star-row.png) persist. The fastest 102 MP means were 32.7 s for Compact and 31.7–31.9 s for Bands with 32 px overlap. These export settings still need quality validation. Keep Quality 2 for everyday use. [Platform](results/native-nafnet-compact-012000/platform-comparison.png) · [Exact targets](results/native-nafnet-compact-012000/exact-comparison.png) · [PSNR history](performance-history.md)
@@ -14,7 +16,7 @@ The following development scores use the same 80 ordinary observations on 16 pho
 | --- | ---: | ---: | ---: | ---: |
 | Compact | [37.367](results/nafnet-student-preview/compact-000100.json) | [37.530](results/nafnet-student-preview/compact-003000.json) | [37.547](results/nafnet-student-preview/compact-006000.json) | [37.561](results/native-nafnet-compact-012000/ordinary.json) |
 | Bands | [37.367](results/nafnet-student-preview/bands-000100.json) | [37.530](results/nafnet-student-preview/bands-003000.json) | [37.547](results/nafnet-student-preview/bands-006000.json) | [37.561](results/native-nafnet-bands-012000/ordinary.json) |
-| Locality | [37.366](results/nafnet-student-preview/locality-000100.json) | [37.529](results/nafnet-student-preview/locality-003000.json) | [37.546](results/nafnet-student-preview/locality-006000.json) | Pending |
+| Locality | [37.366](results/nafnet-student-preview/locality-000100.json) | [37.529](results/nafnet-student-preview/locality-003000.json) | [37.546](results/nafnet-student-preview/locality-006000.json) | [37.560](results/native-nafnet-locality-012000/ordinary.json) |
 
 ## December 22 results
 
@@ -68,9 +70,9 @@ For supported camera RAWs, `--mode unified --ca-prior decentered` tests two-dime
 
 ## Selective students
 
-Compact and Bands are complete. Locality is training, with Envelope queued. They all start from the same [Directional 24k EMA](results/native-nafnet-directional-024000/report.md). The 84k weights play no role in their initialization. Each keeps all three early encoders and every decoder, removing four residual blocks from the last encoder and six from the bottleneck. This preserves 26 of 36 blocks.
+Compact, Bands and Locality have finished training. Envelope follows Locality’s export tests. They all start from the same [Directional 24k EMA](results/native-nafnet-directional-024000/report.md). The 84k weights play no role in their initialization. Each keeps all three early encoders and every decoder, removing four residual blocks from the last encoder and six from the bottleneck. This preserves 26 of 36 blocks.
 
-In a [CPU FP32 initialization check](results/nafnet-student-preview/selective-init.jsonl), bypassing those ten blocks gave 37.251 dB versus 37.688 dB for the intact teacher on the same 80 ordinary-noise observations of 16 development photos. The record's `ids` selects the groups where `keep` applies. We used this subset to choose the design. See the [completed comparisons](#december-26-selective-results) for Compact and Bands.
+In a [CPU FP32 initialization check](results/nafnet-student-preview/selective-init.jsonl), bypassing those ten blocks gave 37.251 dB versus 37.688 dB for the intact teacher on the same 80 ordinary-noise observations of 16 development photos. The record's `ids` selects the groups where `keep` applies. We used this subset to choose the design. See the [completed comparisons](#december-26-selective-results) for Compact, Bands and Locality.
 
 | Run | Change from the preceding recipe | Main check |
 | --- | --- | --- |
@@ -81,7 +83,7 @@ In a [CPU FP32 initialization check](results/nafnet-student-preview/selective-in
 
 Each independent run uses the [same seed and schedule](../configs/nafnet-detail.json), 12,000 updates of 24 examples, and the same frozen teacher. The last 2,000 updates use 320-pixel patches. Preview checkpoints are at 100, 3,000 and 6,000 updates. Evaluate each endpoint against Directional and compare adjacent experiments to isolate each change.
 
-For each endpoint, time both cached 102 MP GFX100S RAWs through RGB16 export. The extra 384-pixel TensorRT trial uses 32 pixels of overlap, reducing the grid from 1,036 to 850 tiles. It has a separate engine receipt and runs alongside the 64-pixel control and both 1,024-pixel policies. Check the shifted-grid and distant-lamp responses alongside elapsed time. Locality and Envelope still need export measurements and native review.
+For each endpoint, time both cached 102 MP GFX100S RAWs through RGB16 export. The extra 384-pixel TensorRT trial uses 32 pixels of overlap, reducing the grid from 1,036 to 850 tiles. It has a separate engine receipt and runs alongside the 64-pixel control and both 1,024-pixel policies. Check the shifted-grid and distant-lamp responses alongside elapsed time. Locality has a native review. Its 102 MP export tests are pending, and Envelope still needs all measurements.
 
 ## Operation
 
@@ -92,7 +94,7 @@ The follow-up service runs with lower CPU and I/O priority. It can still occupy 
 ```bash
 systemctl --user status demosaic-selective
 cat .cache/unified-v11/dec26/selective-status.json
-tail -1 .cache/unified-v11/nafnet-locality/updates.jsonl
+tail -1 .cache/unified-v11/dec26/selective-queue.log
 scripts/arm_nafnet_detail.sh pause
 scripts/arm_nafnet_detail.sh resume
 ```

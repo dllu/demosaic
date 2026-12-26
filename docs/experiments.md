@@ -4,17 +4,18 @@ Reviewed December 26, 2026. [Choose a model](current-model.md) · [Compare all s
 
 ## Active and unresolved work
 
-The [NAFNet queue](nafnet-detail.md) has completed Compact and Bands. Locality is training and Envelope is queued. The original Stage 2 weights with Quality 2 corrections remain the preferred local installation.
+The [NAFNet queue](nafnet-detail.md) has completed training for Compact, Bands and Locality. Envelope follows Locality’s export tests. The original Stage 2 weights with Quality 2 corrections remain the preferred local installation.
 
 | Study | Evidence so far | Pending |
 | --- | --- | --- |
 | [Quality 2 inference](results/quality2-preview/report.md) | Stage 2 weights with the training-only sensor fit and spatially checked CA. Replayed the 37 registered cases. The model directory controls the local default. | Check general photo and measured-camera PSNR, throughput and the separate Leica, Sony and GFX50R panel before replacing the benchmark reference. |
-| [Selective students](nafnet-detail.md#selective-students) | Locality matches the first two experiments within 0.001 dB at 6k on the development subset. | Check distant wire response and intact crossings for Locality, then ringing and edge width for Envelope. Both need final panels, native inspection and timings. |
+| [Selective students](nafnet-detail.md#selective-students) | Locality 12k has all three panels and the 37-case native review. [Bands 12k](results/native-nafnet-bands-012000/report.md#102-mp-export) is the last checkpoint with complete 102 MP timings. | The GPU queue runs Locality exports after the image checks, then Envelope training, quality tests and timings. Check its bright edge overshoot. |
 
 ## Completed comparisons that guide the next work
 
 | Completed study | Result and limitations |
 | --- | --- |
+| [Locality 12k](results/native-nafnet-locality-012000/report.md) | Distant response on wire crossings falls 1.8% versus Bands. Intact signal falls 0.7% and distant boundary response stays flat. Ordinary photos and cab mesh remain close to Bands. |
 | [Compact](results/native-nafnet-compact-012000/report.md) and [Bands](results/native-nafnet-bands-012000/report.md), 12k each | Training, three panels and 37-case reviews complete. Better camera scores than Directional and clearer cab mesh than the 18-block student. Both trail Quality on ordinary noise. Fastest 102 MP means of 31.7–32.7 s still need quality evaluation at 32 px overlap. |
 | [18-block student, 84k](results/native-nafnet-detail-student-084000/report.md) | Training, three panels and 37-case review complete. The 384 px TensorRT path averaged 29.4 s on each 102 MP scene. The FP32 photo panel trailed Quality by 0.712 dB. Weaker fine mesh than Directional. Full quality checks at the fast export settings remain open. |
 | [Directional NAFNet, 24k](results/native-nafnet-directional-024000/report.md) | Training, three panels and native review complete. Same zero-prior scores as Detail. Refined star edges narrow from 2.86 to 2.68 px. Worst bright overshoot remains 5.44%. |
