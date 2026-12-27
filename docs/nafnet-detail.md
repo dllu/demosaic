@@ -2,7 +2,11 @@
 
 The [Stage 2 EMA](results/native-nafnet-corpus-v2-optics-024000/report.md) is the parent. The [Stage 1B review](results/native-nafnet-warm-corpus-v2-240000/report.md) separates training on the new corpus from fitting the optical head. The [six-model gallery](comparisons/unified-stage2/README.md) compares Stage 2 with the five packaged inference modes. The 100- and 24,000-update checks below are intermediate results.
 
-## December 26 selective results
+<a id="december-26-selective-results"></a>
+
+## December 27 selective results
+
+[Envelope 12k](results/native-nafnet-envelope-012000/report.md) finished training on December 26. All panels and 37 native cases are complete. Bounding both optical heads together left [ordinary photos](results/native-nafnet-envelope-012000/ordinary.json) within 0.002 dB of Locality. At similar star sharpness the [center-row peak](results/native-nafnet-envelope-012000/report.md#union-pacific-plaque) fell to 1.76%, while the worst of five rows rose to 6.81%. The [fastest 102 MP exports](results/native-nafnet-envelope-012000/report.md#102-mp-export) averaged 30.29 and 30.34 s. [Cab](results/native-nafnet-envelope-012000/cab-comparison.png) · [Platform](results/native-nafnet-envelope-012000/platform-comparison.png) · [Exact targets](results/native-nafnet-envelope-012000/exact-comparison.png)
 
 [Locality 12k](results/native-nafnet-locality-012000/report.md) completed training, all three panels and native review. [False response on distant crossings](results/native-nafnet-locality-012000/report.md#wire-leakage) falls 1.8% versus Bands with a 0.7% loss of intact wire signal. Photo PSNR is 37.399 dB. The paired change against Bands is −0.0003 dB across seven conditions. The known and unseen camera panels gain 0.0094 and 0.0085 dB. [Paired measurements](results/native-nafnet-locality-012000/ordinary.json) · [Cab](results/native-nafnet-locality-012000/cab-comparison.png) · [Platform](results/native-nafnet-locality-012000/platform-comparison.png) · [Exact targets](results/native-nafnet-locality-012000/exact-comparison.png)
 
@@ -17,6 +21,7 @@ The following development scores use the same 80 ordinary observations on 16 pho
 | Compact | [37.367](results/nafnet-student-preview/compact-000100.json) | [37.530](results/nafnet-student-preview/compact-003000.json) | [37.547](results/nafnet-student-preview/compact-006000.json) | [37.561](results/native-nafnet-compact-012000/ordinary.json) |
 | Bands | [37.367](results/nafnet-student-preview/bands-000100.json) | [37.530](results/nafnet-student-preview/bands-003000.json) | [37.547](results/nafnet-student-preview/bands-006000.json) | [37.561](results/native-nafnet-bands-012000/ordinary.json) |
 | Locality | [37.366](results/nafnet-student-preview/locality-000100.json) | [37.529](results/nafnet-student-preview/locality-003000.json) | [37.546](results/nafnet-student-preview/locality-006000.json) | [37.560](results/native-nafnet-locality-012000/ordinary.json) |
+| Envelope | [37.369](results/nafnet-student-preview/envelope-000100.json) | [37.528](results/nafnet-student-preview/envelope-003000.json) | [37.545](results/nafnet-student-preview/envelope-006000.json) | [37.558](results/native-nafnet-envelope-012000/ordinary.json) |
 
 ## December 22 results
 
@@ -70,9 +75,9 @@ For supported camera RAWs, `--mode unified --ca-prior decentered` tests two-dime
 
 ## Selective students
 
-Compact, Bands and Locality have finished training. Envelope is training. The [next three pilots](results/nafnet-pilots/report.md) wait for its evaluations. They all start from the same [Directional 24k EMA](results/native-nafnet-directional-024000/report.md). The 84k weights play no role in their initialization. Each keeps all three early encoders and every decoder, removing four residual blocks from the last encoder and six from the bottleneck. This preserves 26 of 36 blocks.
+Compact, Bands, Locality and Envelope have finished training and evaluation. Fade is the first of [three follow-up pilots](results/nafnet-pilots/report.md). They all start from the same [Directional 24k EMA](results/native-nafnet-directional-024000/report.md). The 84k weights play no role in their initialization. Each keeps all three early encoders and every decoder, removing four residual blocks from the last encoder and six from the bottleneck. This preserves 26 of 36 blocks.
 
-In a [CPU FP32 initialization check](results/nafnet-student-preview/selective-init.jsonl), bypassing those ten blocks gave 37.251 dB versus 37.688 dB for the intact teacher on the same 80 ordinary-noise observations of 16 development photos. The record's `ids` selects the groups where `keep` applies. We used this subset to choose the design. See the [completed comparisons](#december-26-selective-results) for Compact, Bands and Locality.
+In a [CPU FP32 initialization check](results/nafnet-student-preview/selective-init.jsonl), bypassing those ten blocks gave 37.251 dB versus 37.688 dB for the intact teacher on the same 80 ordinary-noise observations of 16 development photos. The record's `ids` selects the groups where `keep` applies. We used this subset to choose the design. See the [completed comparisons](#december-27-selective-results) for Compact, Bands, Locality and Envelope.
 
 | Run | Change from the preceding recipe | Main check |
 | --- | --- | --- |
@@ -83,19 +88,19 @@ In a [CPU FP32 initialization check](results/nafnet-student-preview/selective-in
 
 Each independent run uses the [same seed and schedule](../configs/nafnet-detail.json), 12,000 updates of 24 examples, and the same frozen teacher. The last 2,000 updates use 320-pixel patches. Preview checkpoints are at 100, 3,000 and 6,000 updates. Evaluate each endpoint against Directional and compare adjacent experiments to isolate each change.
 
-For each endpoint, time both cached 102 MP GFX100S RAWs through RGB16 export. The extra 384-pixel TensorRT trial uses 32 pixels of overlap, reducing the grid from 1,036 to 850 tiles. It has a separate engine receipt and runs alongside the 64-pixel control and both 1,024-pixel policies. Check the shifted-grid and distant-lamp responses alongside elapsed time. [Locality’s completed exports](results/native-nafnet-locality-012000/report.md#102-mp-export) missed 30 s under variable GPU load. Envelope still needs endpoint evaluation.
+For each endpoint, time both cached 102 MP GFX100S RAWs through RGB16 export. The extra 384-pixel TensorRT trial uses 32 pixels of overlap, reducing the grid from 1,036 to 850 tiles. It has a separate engine receipt and runs alongside the 64-pixel control and both 1,024-pixel policies. Check the shifted-grid and distant-lamp responses alongside elapsed time. [Locality’s completed exports](results/native-nafnet-locality-012000/report.md#102-mp-export) missed 30 s under variable GPU load. Envelope also missed 30 s, by 0.03 s in its fastest individual trial.
 
 ## Operation
 
-The `demosaic-selective` service completed the 84k student and its evaluations and is running the four selective experiments. It shares the GPU lock and has no calendar cutoff. The old `demosaic-dec26` status records a failed optical batch at step 72,004. The [recovery](../diary/2026-12-24-19-12-36-student-optics-recovery.md) preserves the 72k optimizer and redraws undersized 2× optical sources using the eligible training weights.
+The `demosaic-selective` service completed the 84k student and the four selective experiments. The `demosaic-nafnet-pilots` service now holds the GPU lock and has no calendar cutoff. The old `demosaic-dec26` status records a failed optical batch at step 72,004. The [recovery](../diary/2026-12-24-19-12-36-student-optics-recovery.md) preserves the 72k optimizer and redraws undersized 2× optical sources using the eligible training weights.
 
-Both follow-up services run with lower CPU and I/O priority. Either can still occupy the GPU. Use `pause` to save the selective student's optimizer after the current update and release the GPU. During evaluation, the current panel or benchmark can finish first.
+Both follow-up services run with lower CPU and I/O priority. Either can still occupy the GPU. Use `pause` to save the current pilot’s optimizer after the current update and release the GPU. During evaluation, the current panel or benchmark can finish first.
 
 ```bash
-systemctl --user status demosaic-selective demosaic-nafnet-pilots
+systemctl --user status demosaic-nafnet-pilots
 cat .cache/unified-v11/dec26/pilot-status.json
 cat .cache/unified-v11/dec26/selective-status.json
-tail -1 .cache/unified-v11/dec26/selective-queue.log
+tail -1 .cache/unified-v11/dec26/pilot-queue.log
 scripts/arm_nafnet_detail.sh pause
 scripts/arm_nafnet_detail.sh resume
 ```

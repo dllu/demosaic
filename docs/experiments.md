@@ -1,21 +1,21 @@
 # Experiment status and workflow
 
-Reviewed December 26, 2026. [Choose a model](current-model.md) · [Compare all six checkpoints on the same observations](comparisons/unified-stage2/README.md) · [Research checkout](../research/README.md)
+Reviewed December 27, 2026. [Choose a model](current-model.md) · [Compare all six checkpoints on the same observations](comparisons/unified-stage2/README.md) · [Research checkout](../research/README.md)
 
 ## Active and unresolved work
 
-The [NAFNet queue](nafnet-detail.md) has completed training for Compact, Bands and Locality. Envelope is training. The original Stage 2 weights with Quality 2 corrections remain the preferred local installation.
+All four [selective students](nafnet-detail.md#selective-students) have completed training, numerical evaluation and native review. Fade is training. The original Stage 2 weights with Quality 2 corrections remain the preferred local installation.
 
 | Study | Evidence so far | Pending |
 | --- | --- | --- |
 | [Quality 2 inference](results/quality2-preview/report.md) | Stage 2 weights with the training-only sensor fit and spatially checked CA. Replayed the 37 registered cases. The model directory controls the local default. | Check general photo and measured-camera PSNR, throughput and the separate Leica, Sony and GFX50R panel before replacing the benchmark reference. |
-| [Selective students](nafnet-detail.md#selective-students) | Locality 12k has all three panels, 37 native cases and [102 MP timings](results/native-nafnet-locality-012000/report.md#102-mp-export). | Complete Envelope 12k, its panels, native review and timings. Compare the combined optical bound on star edges. |
-| [Post-Envelope pilots](results/nafnet-pilots/report.md) | Synthetic gradient checks passed on a Colab T4. The raw input audit covers two measured scenes. | After Envelope, isolate read correction, optical stages and seam effects, benchmark batched inference and train Fade, Balance and FiLM. No pilot has a trained score. |
+| [Post-Envelope pilots](results/nafnet-pilots/report.md) | Read correction suppresses the dark cab specks. The optical heads amplify existing overshoot. Batch four slowed 512 px exports. | Evaluate Fade, then train and compare Balance and FiLM. No pilot has a completed endpoint yet. |
 
 ## Completed comparisons that guide the next work
 
 | Completed study | Result and limitations |
 | --- | --- |
+| [Envelope 12k](results/native-nafnet-envelope-012000/report.md) | The combined bound cuts center-row star overshoot from 2.61% to 1.76% but raises the five-row maximum from 5.76% to 6.81%. Photo PSNR stays near Locality. The fastest [102 MP means](results/native-nafnet-envelope-012000/report.md#102-mp-export) are 30.29 and 30.34 s. The separate [three-camera gallery](cross-camera-qualitative.md) still ends at Stage 2. |
 | [Locality 12k](results/native-nafnet-locality-012000/report.md) | Distant response on wire crossings falls 1.8% versus Bands. Intact signal falls 0.7% and distant boundary response stays flat. Ordinary photos and cab mesh remain close to Bands. |
 | [Compact](results/native-nafnet-compact-012000/report.md) and [Bands](results/native-nafnet-bands-012000/report.md), 12k each | Training, three panels and 37-case reviews complete. Better camera scores than Directional and clearer cab mesh than the 18-block student. Both trail Quality on ordinary noise. Fastest 102 MP means of 31.7–32.7 s still need quality evaluation at 32 px overlap. |
 | [18-block student, 84k](results/native-nafnet-detail-student-084000/report.md) | Training, three panels and 37-case review complete. The 384 px TensorRT path averaged 29.4 s on each 102 MP scene. The FP32 photo panel trailed Quality by 0.712 dB. Weaker fine mesh than Directional. Full quality checks at the fast export settings remain open. |

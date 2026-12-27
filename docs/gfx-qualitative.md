@@ -1,6 +1,8 @@
 # GFX100S qualitative comparisons
 
-**Reviewed December 26, 2026.** [Locality 12k](results/native-nafnet-locality-012000/report.md#ochanomizu-fences) keeps broad diamonds and smooth sky. Leaves and the lower crossings still merge. [Matched platform controls](results/native-nafnet-locality-012000/platform-comparison.png) · [Locality platform](results/native-nafnet-locality-012000/platform.png)
+**Reviewed December 27, 2026.** [Envelope 12k](results/native-nafnet-envelope-012000/report.md#ochanomizu-fences) keeps the sky smooth and larger girders visible. Small braces soften and the lower chain-link diamonds and foliage merge. [Matched platform controls](results/native-nafnet-envelope-012000/platform-comparison.png) · [Envelope platform](results/native-nafnet-envelope-012000/platform.png)
+
+[Locality 12k](results/native-nafnet-locality-012000/report.md#ochanomizu-fences) keeps broad diamonds and smooth sky. Leaves and the lower crossings still merge. [Matched platform controls](results/native-nafnet-locality-012000/platform-comparison.png) · [Locality platform](results/native-nafnet-locality-012000/platform.png)
 
 [Compact](results/native-nafnet-compact-012000/report.md) and [Bands](results/native-nafnet-bands-012000/report.md) keep broad chain-link diamonds and a smooth sky. Lower crossings, leaves and diagonal braces remain soft. [Platform and matched controls](results/native-nafnet-compact-012000/platform-comparison.png) · [Compact](results/native-nafnet-compact-012000/platform.png) · [Bands](results/native-nafnet-bands-012000/platform.png)
 

@@ -1,10 +1,26 @@
 # Post-Envelope experiments
 
-December 26, 2026. [Locality 12k](../native-nafnet-locality-012000/report.md) is the last reviewed checkpoint. Envelope is training. The three pilots below have no trained results yet. [Quality 2](../quality2-preview/report.md) remains the recommendation.
+December 27, 2026. [Envelope 12k](../native-nafnet-envelope-012000/report.md) completed training and evaluation. Fade is training. Balance and FiLM are queued. [Quality 2](../quality2-preview/report.md) remains the recommendation.
+
+## Completed controls
+
+The [read-correction replay](read-panels.json) and [full diagnostics](diagnostics.json) use the same frozen observations for all three models. For Envelope, disabling correction gave 26 dark-component detections summed over the four cab cases, which include two noise profiles of the same crops. Both the current correction and the −3.5σ gate gave zero. On 7D-1 disabling correction cost 0.036 dB. The gate gained 0.0019 dB there and 0.0010 on the bedroom tapestry versus the current correction. The two measured scenes give little reason to switch. The IFC flags cluster on the tower and helipad across correction settings. None appeared on open sky or platform.
+
+The [calibrated star replay](../native-nafnet-envelope-012000/report.md#union-pacific-plaque) found a 2.84% peak before optical correction on the worst edge, 5.49% after the first head, then 6.81% before and after the joint bound. Balance tests losses on the unclipped proposals. It changes other training settings too.
+
+The [Envelope screen](speed/screen.json) tested nine configurations. [Directional](speed-directional/screen.json) repeated the selected batch-four policy. Each time below averages two complete 102 MP RGB16 exports in seconds. The 512 / 64 batch-four and batch-one policies also use different TensorRT builder levels.
+
+| Model, batch and builder level | Cab | Platform |
+| --- | ---: | ---: |
+| Envelope 1, level 2 | [34.45](speed/trial-512-b1-l2-cab.json) | [34.37](speed/trial-512-b1-l2-platform.json) |
+| Envelope 4, level 4 | [37.50](speed/trial-512-b4-l4-cab.json) | [37.61](speed/trial-512-b4-l4-platform.json) |
+| Directional 4, level 4 | [39.88](speed-directional/trial-512-b4-l4-cab.json) | [39.98](speed-directional/trial-512-b4-l4-platform.json) |
+
+[Envelope at 384 / 32](../native-nafnet-envelope-012000/report.md#102-mp-export) remained faster. Batch eight and CUDA Graph results are screening estimates only.
 
 ## What the existing data support
 
-- Compact, Bands and Locality score within 0.001 dB on the [427-photo panel](../../performance-history.md). They share architecture, initialization, distillation and most training examples. That comparison alone cannot identify which factor limits PSNR. The published 37.543 dB figure describes [Stage 2](../native-nafnet-corpus-v2-optics-024000/report.md). Quality 2 adds read correction and lens selection. Its full policy still needs a comparable evaluation.
+- Compact, Bands, Locality and Envelope score within 0.002 dB on the [427-photo panel](../../performance-history.md). They share architecture, initialization, distillation and most training examples. That comparison alone cannot identify which factor limits PSNR. The published 37.543 dB figure describes [Stage 2](../native-nafnet-corpus-v2-optics-024000/report.md). Quality 2 adds read correction and lens selection. Its full policy still needs a comparable evaluation.
 - The [Locality update log](../native-nafnet-locality-012000/updates.jsonl.gz) has 1,414 repeat and 1,242 strand updates in 12,000. The optical override takes every fourth step. Only 55% of all steps can become photo, repeat or strand batches. Expanding these two tasks costs ordinary photo draws. Check ordinary noise, ADC-only and highlights separately.
 - The older native bank supplies linear targets for synthetic reacquisition. Adding it would not directly supply measured high-ISO noise. Keep the verified 277-source camera release, 117,213-photo corpus, original paired bank and PixelShift split. All observation panels and protected captures stay evaluation-only.
 - The [input audit](read-inputs.json) covers 18 signed Bayer patches per scene. On 7D-1, 2,822 of 4,718,592 readings fall below −3.5σ. On the bedroom tapestry just 43 do. Replacing the fitted correction with the gated version changes the average by 0.045 and 0.030 DN16 respectively. The corresponding RMS changes are 1.43 and 0.57 DN16. Turning correction off altogether changes the 7D-1 input by 99.50 DN16 RMS. Large isolated changes warrant checking specks separately. These measurements precede reconstruction and include unscored border sites.
