@@ -79,5 +79,24 @@
     "edge_weight": 0.12,
     "shadow_curriculum": true
   },
-  "film": {"run_name": "nafnet-film", "stage_film": true}
+  "film": {"run_name": "nafnet-film", "stage_film": true},
+  "reconstruction": ["multiscale", "profiles", "sustain"],
+  "multiscale": {
+    "run_name": "nafnet-multiscale",
+    "pool_windows": [64, 64, 64, 128, 128]
+  },
+  "profiles": {
+    "run_name": "nafnet-profiles",
+    "profile_weight": 0.04,
+    "edge_chart_every": 8
+  },
+  "sustain": {
+    "run_name": "nafnet-sustain",
+    "steps": 48000,
+    "patch_schedule": [[40000, 256], [48000, 320]],
+    "decay_start": 32000,
+    "snapshot_every": 6000,
+    "restore_photo_share": true,
+    "screen_blocks": true
+  }
 }

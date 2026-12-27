@@ -10,9 +10,15 @@ from pathlib import Path
 
 import torch
 from benchmark_sensor_backbones import ROOT, digest
+from nafnet_block_screen import screen
 from nafnet_continuation_data import CONFIG, frozen_photos, parent_endpoint, read
 from nafnet_detail_data import DetailBatches, detail_risk, stage_plan
-from nafnet_directional_training import optical_batch, optical_risk, rank_blocks
+from nafnet_directional_training import (
+    optical_batch,
+    optical_profile_stages,
+    optical_risk,
+    rank_blocks,
+)
 from safetensors.torch import load_file
 from sensor_tail_training import SensorTailCalibration, fit_read_likelihood
 from train_nafnet_continuation import loss, optimize, predict
@@ -148,8 +154,9 @@ def train(stage, until):
     if set(missing) != permitted or unexpected:
         raise ValueError("Unexpected warm start")
     del weights
-    optical = partial(optical_batch, src)
+    optical = partial(optical_batch, src, edge_chart_every=plan.get("edge_chart_every"))
     selection = None
+    calibration = None
     if stage == "detail":
         model.optical_head.requires_grad_(False)
         objective = "stage-one + flats + four-read mean and variance + signed paired strand response and leakage"
@@ -170,7 +177,14 @@ def train(stage, until):
             teacher.set_electron_anchors(json.loads(meta["electron_anchors"]))
             teacher.to(device="cuda", memory_format=torch.channels_last)
             recipe_file = ROOT / plan["run_name"] / "recipe.json"
-            if selective:
+            if plan.get("screen_blocks"):
+                calibration = (
+                    read(recipe_file)["block_screen"]
+                    if recipe_file.exists()
+                    else screen(copy.deepcopy(teacher), src, plan)
+                )
+                selection = calibration["selected"]
+            elif selective:
                 selection = plan["student_blocks"]
             elif recipe_file.exists():
                 selection = read(recipe_file)["student_blocks"]
@@ -186,6 +200,9 @@ def train(stage, until):
                 if plan.get("stage_film"):
                     model.enable_stage_film()
                     meta["native_stage_film"] = "sensor-v1"
+                if "pool_windows" in plan:
+                    model.set_pool_windows(plan["pool_windows"])
+                    meta["native_pool_windows"] = json.dumps(plan["pool_windows"])
                 student_features = feature_taps(model)
                 teacher_features = feature_taps(teacher)
                 objective += ", final encoder and bottleneck feature distillation"
@@ -198,6 +215,8 @@ def train(stage, until):
                     objective += (
                         ", multiscale repeats, fine dark lattices, pre/post-bound edge risk"
                     )
+                if "profile_weight" in plan:
+                    objective += ", optical charts and linear base/final profile excursions"
     impl = freeze_sources()
     recipe = {
         **plan,
@@ -218,6 +237,7 @@ def train(stage, until):
         "objective": objective,
         "trainable": trainable,
         **({"student_blocks": selection} if selection is not None else {}),
+        **({"block_screen": calibration} if calibration is not None else {}),
         "ema_decay": plan.get("ema_decay", 0.9995),
         "optimizer": "fresh AdamW (0.9,0.99), weight decay 0.0001, clip norm 10",
         "training_source_manifest": impl["manifest"],
@@ -235,6 +255,7 @@ def train(stage, until):
                 *args,
                 structured_noise=plan.get("structured_noise", False),
                 curriculum=plan.get("shadow_curriculum", False),
+                restore_photo_share=plan.get("restore_photo_share", False),
             )
         b["teacher_weight"] = teacher_weight(plan, step, b.get("optical_pair", False))
         return b
@@ -243,6 +264,8 @@ def train(stage, until):
         value = 0.0
         if b.get("optical_pair"):
             value = optical_risk(z, b, stages=stages, edge_weight=plan.get("edge_weight", 0.04))
+            if "profile_weight" in plan:
+                value = value + plan["profile_weight"] * optical_profile_stages(z, stages, b)
         elif b["domain"] in ("strand", "repeat"):
             weight = (
                 plan.get("strand_weight", 0.065)
@@ -299,6 +322,7 @@ if __name__ == "__main__":
             "student",
             *read(DETAIL)["followups"],
             *read(DETAIL)["pilots"],
+            *read(DETAIL)["reconstruction"],
         ],
     )
     parser.add_argument("--until", type=int)

@@ -290,6 +290,10 @@ def load_unified(path, expected_sha256, device=None, *, quality2=False):
         if "native_student" not in metadata or metadata["native_stage_film"] != "sensor-v1":
             raise ValueError("Unknown stage conditioning policy")
         model.enable_stage_film()
+    if "native_pool_windows" in metadata:
+        if "native_student" not in metadata:
+            raise ValueError("Pooling metadata requires a directional student")
+        model.set_pool_windows(json.loads(metadata["native_pool_windows"]))
     model.load_state_dict(load_file(path))
     model.to(device=device, memory_format=torch.channels_last).eval()
     policy = {

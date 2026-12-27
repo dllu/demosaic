@@ -41,6 +41,19 @@ class DirectionalNAFNet(DetailNAFNet):
         self.sensor_film = nn.Sequential(nn.Linear(16, 64), nn.SiLU(), nn.Linear(64, 64))
         self.backbone.enable_stage_film()
 
+    def set_pool_windows(self, windows):
+        """Express each pooling width in sensor pixels, mirrored across the decoder."""
+        if (
+            not isinstance(windows, list)
+            or len(windows) != 5
+            or any(type(w) is not int or w not in (64, 128) for w in windows)
+        ):
+            raise ValueError("Expected five 64 or 128 px sensor windows")
+        for index, group in enumerate(block_groups(self)):
+            level = min(index, 8 - index)
+            for block in group:
+                block.sca[0].window = windows[level] >> level
+
     def forward(
         self,
         packed,

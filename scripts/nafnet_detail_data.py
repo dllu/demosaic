@@ -137,6 +137,14 @@ def strand_pair(rgb, g, *, fine=False):
 
 
 def stage_plan(config, stage):
+    if stage in config.get("reconstruction", ()):
+        plan = stage_plan(config, "film")
+        for key in config["reconstruction"]:
+            plan.update(config[key])
+            if key == stage:
+                if plan.get("screen_blocks"):
+                    plan["reference_blocks"] = plan.pop("student_blocks")
+                return plan
     if stage in config.get("pilots", ()):
         plan = stage_plan(config, "envelope")
         for key in config["pilots"]:
@@ -208,7 +216,7 @@ def acquire(
     return b
 
 
-def detail_domain(step, seed, curriculum, *, optical_slots=True):
+def detail_domain(step, seed, curriculum, *, optical_slots=True, restore_photo_share=False):
     """Preserve every measured, optical, native, pixel-shift and flat slot."""
     if optical_slots and step % 4 == 0:
         return "optical"
@@ -217,7 +225,7 @@ def detail_domain(step, seed, curriculum, *, optical_slots=True):
         return domain
     choice = np.random.default_rng(seed).random()
     # Only 55 of 100 updates remain eligible after the optical override.
-    repeat, strand = (25 / 55, 20 / 55) if curriculum else (0.22, 0.18)
+    repeat, strand = (25 / 55, 20 / 55) if curriculum and not restore_photo_share else (0.22, 0.18)
     if choice < repeat:
         return "repeat"
     if choice < repeat + strand:
@@ -232,12 +240,25 @@ class DetailBatches(ContinuationBatches):
         self.native = CameraBank(Path(config["raw_release"]), sha)
         self.sources["camera_linear"] = sha
 
-    def detail(self, step, offset, n, size, effective, *, structured_noise=False, curriculum=False):
+    def detail(
+        self,
+        step,
+        offset,
+        n,
+        size,
+        effective,
+        *,
+        structured_noise=False,
+        curriculum=False,
+        restore_photo_share=False,
+    ):
         absolute = step + 320000
         seed = self.sampler.seed + 8192 * absolute
         # The student dispatcher already took optical slots. Original Detail
         # and the pruning calibration use all updates, including every fourth.
-        domain = detail_domain(step, seed, curriculum, optical_slots=False)
+        domain = detail_domain(
+            step, seed, curriculum, optical_slots=False, restore_photo_share=restore_photo_share
+        )
         if domain not in ("repeat", "strand", "fine"):
             return self.batch(absolute, offset, n, size, effective)
         if n != 4:

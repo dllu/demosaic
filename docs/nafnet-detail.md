@@ -90,22 +90,41 @@ Each independent run uses the [same seed and schedule](../configs/nafnet-detail.
 
 For each endpoint, time both cached 102 MP GFX100S RAWs through RGB16 export. The extra 384-pixel TensorRT trial uses 32 pixels of overlap, reducing the grid from 1,036 to 850 tiles. It has a separate engine receipt and runs alongside the 64-pixel control and both 1,024-pixel policies. Check the shifted-grid and distant-lamp responses alongside elapsed time. [Locality’s completed exports](results/native-nafnet-locality-012000/report.md#102-mp-export) missed 30 s under variable GPU load. Envelope also missed 30 s, by 0.03 s in its fastest individual trial.
 
+## Reconstruction queue
+
+The [follow-up service](../scripts/run_nafnet_reconstruction.py) waits for the pilot queue to release its lock and report completion. It checks the Fade, Balance and FiLM endpoints and their numerical reviews before running a GB10 gradient and throughput check. All three [new runs](../configs/nafnet-detail.json) start independently from the same Directional 24k EMA as the pilots. They inherit FiLM, the structured noise curriculum and the teacher fade through 8k. None changes the public inference modes.
+
+| Experiment | Budget | Comparison |
+| --- | ---: | --- |
+| Multiscale | 12k | Compare with FiLM. Use 64 px channel pooling at the three highest resolutions, mirrored in the decoder. Retain 128 px in the deepest encoder, bottleneck and corresponding decoder. |
+| Profiles | 12k | Compare with Multiscale. Add linear RGB profile losses before and after sharpening and change one in eight optical batches to synthetic slants, tapered tips and thin strokes. |
+| Sustain | 48k | Combine Profiles with a longer schedule, more ordinary photos and a training-only screen for block selection. Evaluate this as a combined recipe. |
+
+The [pooling probe](../diary/2026-12-27-11-04-23-nafnet-pooling-probe.md) used short windows everywhere. Check both the 48–96 px response on unchanged areas and transfer on intact wires. Also check whether the deeper 128 px windows protect shadow PSNR. In [Profiles](../scripts/nafnet_directional_training.py) the base sees the blurred target and the sharpened output sees the sharp target on matched sensor observations. Each loss measures excursions past the target range along rows and columns. Review all five star rows, transition widths and RGB alignment. The registered photos stay evaluation-only.
+
+Sustain keeps 26 blocks. The [block screen](../scripts/nafnet_block_screen.py) bypasses each of the 20 blocks in the last encoder and bottleneck in turn. It ranks lost sRGB PSNR per measured millisecond within each group on 32 training crops. It keeps the proposed indices only if the joint selection beats the original on another 32 training crops. These eager block timings only guide initialization. The stored recipe fixes the choice through optimizer resumes. Full 102 MP TensorRT exports still measure deployment speed.
+
+Sustain uses 15,836 ordinary photo updates, 5,840 repeats and 4,724 strand updates. The first 12k recover the same 3,944 ordinary photo slots as Envelope. Learning rate decay starts at 32k and the final 8k use 320 px patches. All three runs use 24 examples per update. Their 72,000 updates total 1,728,000 examples.
+
 ## Operation
 
 The `demosaic-selective` service completed the 84k student and the four selective experiments. The `demosaic-nafnet-pilots` service now holds the GPU lock and has no calendar cutoff. The old `demosaic-dec26` status records a failed optical batch at step 72,004. The [recovery](../diary/2026-12-24-19-12-36-student-optics-recovery.md) preserves the 72k optimizer and redraws undersized 2× optical sources using the eligible training weights.
 
-Both follow-up services run with lower CPU and I/O priority. Either can still occupy the GPU. Use `pause` to save the current pilot’s optimizer after the current update and release the GPU. During evaluation, the current panel or benchmark can finish first.
+The follow-up services run with lower CPU and I/O priority. The active one can still occupy the GPU. Use `pause` to save the active optimizer after the current update and release the GPU. During evaluation, the current panel or benchmark can finish first.
 
 ```bash
-systemctl --user status demosaic-nafnet-pilots
+systemctl --user status demosaic-nafnet-pilots demosaic-nafnet-reconstruction
 cat .cache/unified-v11/dec26/pilot-status.json
-cat .cache/unified-v11/dec26/selective-status.json
+cat .cache/unified-v11/dec26/reconstruction-status.json
 tail -1 .cache/unified-v11/dec26/pilot-queue.log
+tail -1 .cache/unified-v11/dec26/reconstruction-queue.log
 scripts/arm_nafnet_detail.sh pause
 scripts/arm_nafnet_detail.sh resume
 ```
 
 The transient services survive logout. To rearm the post-Envelope queue after reboot, run `scripts/arm_nafnet_detail.sh --pilots`. It waits while the selective queue is unfinished. After reboot, run `scripts/arm_nafnet_detail.sh --followups` to recover the student and selective queue on this host. The trainer snapshots are pinned at `c32edf36` for Detail, `63a32636` for Directional and the original student through 72k, and `a2727186` for student recovery and the four follow-ups. The original `3ab3d00d` follow-up snapshots remain archived. Each lives under `.cache/unified-v11/dec26/`. The shared cache points to the external run directories. Optimizer saves occur every 500 updates and include raw and EMA state. If rebuilding on another host, use the same stage revisions and data hashes. The engine exporter also requires ONNX. On this machine the export-only packages are isolated under the job cache.
+
+After reboot, rearm the unfinished reconstruction queue with `scripts/arm_nafnet_detail.sh --reconstruction`. If the earlier pilots are unfinished, also rearm them with `--pilots`. Each service reuses its frozen trainers and verified results. A completed predecessor does not need rearming.
 
 The queue checks a 16-photo development panel at 100 updates, the first scheduled EMA and halfway. Full evaluations include 427 photos, measured cameras, repeat noise, PixelShift, optical response, interrupted wires, flat fields and the fixed scenes. The supervisor records training and numerical results. See the endpoint reports above for the subsequent visual reviews.
 

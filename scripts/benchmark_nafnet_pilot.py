@@ -8,7 +8,7 @@ from pathlib import Path
 
 import torch
 from nafnet_detail_data import acquire, detail_risk, stage_plan
-from nafnet_directional_training import optical_risk
+from nafnet_directional_training import edge_chart, optical_profile_stages, optical_risk
 from paired_optical_training import optical_pair
 from train_nafnet_continuation import loss, predict
 from unified_frame_training import calibrate_adc
@@ -18,10 +18,12 @@ from demosaic.directional_nafnet import DirectionalNAFNet, shrink
 from demosaic.read_likelihood import ReadLikelihood
 
 
-def batch(kind, size, device):
+def batch(kind, size, device, *, chart=False):
     g = torch.Generator(device=device).manual_seed(9711)
     if kind == "optical":
         photo = torch.randint(0, 65536, (2, 2 * size, 2 * size, 3), generator=g, device=device)
+        if chart:
+            photo = edge_chart(photo, g)
         b = optical_pair(
             photo, size, g, 0.00045, 4e-7, pupil_model="field", decentered=True, shared_psf=True
         )
@@ -48,15 +50,18 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--cpu", action="store_true")
     p.add_argument("--recompute", action="store_true")
+    p.add_argument("--stage", choices=("film", "profiles"), default="film")
     args = p.parse_args()
     device = "cpu" if args.cpu else "cuda"
     fp32 = args.cpu or torch.cuda.get_device_capability()[0] < 8
     torch.manual_seed(832516)
     torch.set_num_threads(2)
     cfg = json.loads(Path("configs/nafnet-detail.json").read_text())
-    plan = stage_plan(cfg, "film")
+    plan = stage_plan(cfg, args.stage)
     model = DirectionalNAFNet(ReadLikelihood(0.00075, 3.0))
     shrink(model, plan["student_blocks"])
+    if "pool_windows" in plan:
+        model.set_pool_windows(plan["pool_windows"])
     # Synthetic weights lack the parent's learned nonzero residual gains.
     for layer in model.backbone.modules():
         if hasattr(layer, "beta"):
@@ -89,6 +94,7 @@ def main():
                 "recompute": args.recompute,
                 "torch": str(torch.__version__),
                 "exact_init": True,
+                "stage": args.stage,
                 "fp32": fp32,
                 "parameters": sum(p.numel() for p in model.parameters()),
             }
@@ -98,12 +104,15 @@ def main():
 
     def extra(z, b, stages=None):
         if stages is not None:
-            return optical_risk(z, b, stages=stages, edge_weight=plan["edge_weight"])
+            value = optical_risk(z, b, stages=stages, edge_weight=plan["edge_weight"])
+            if "profile_weight" in plan:
+                value = value + plan["profile_weight"] * optical_profile_stages(z, stages, b)
+            return value
         return plan[b["domain"] + "_weight"] * detail_risk(z, b, ring_loss=True, multiscale=True)
 
     for size in [48] if args.cpu else [256, 320]:
         for kind in ("repeat", "fine", "optical"):
-            b = batch(kind, size, device)
+            b = batch(kind, size, device, chart="profile_weight" in plan)
             b["benchmark_fp32"] = fp32
             times = []
             for i in range(1 if args.cpu else 5):

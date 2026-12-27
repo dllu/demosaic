@@ -12,12 +12,48 @@ from demosaic.sensor_optics import DetectorGrid
 from demosaic.unified_gat import signed_gat
 
 
-def optical_batch(src, step, offset, count, size, effective):
+def edge_chart(image, g):
+    """Subpixel slants, tapered tips and thin H strokes before PSF and CFA integration."""
+    n, h, w, _ = image.shape
+
+    def draw(c=1):
+        return torch.rand(n, c, 1, 1, device=image.device, generator=g)
+
+    y, x = torch.meshgrid(
+        torch.arange(h, device=image.device) + 0.5 - h / 2,
+        torch.arange(w, device=image.device) + 0.5 - w / 2,
+        indexing="ij",
+    )
+    angle = torch.pi * draw()
+    u = x * angle.cos() + y * angle.sin() + (draw() - 0.5) * w / 4
+    v = y * angle.cos() - x * angle.sin() + (draw() - 0.5) * h / 4
+    tip = (u * (0.12 + draw()) - v.abs()).minimum(w * 0.25 - u)
+    half = 0.65 + draw() * 2.5
+    period = 32 + 48 * draw()
+    a = ((u / period + 0.5).remainder(1) - 0.5).abs() * period
+    b = ((v / period + 0.5).remainder(1) - 0.5).abs() * period
+    uprights = (half - (a - period * 0.18).abs()).minimum(period * 0.32 - b)
+    crossbar = (half - b).minimum(period * 0.18 - a)
+    mode = draw()
+    distance = torch.where(
+        mode < 0.33, u, torch.where(mode < 0.66, tip, uprights.maximum(crossbar))
+    )
+    mask = (0.5 + distance).clamp(0, 1)
+    dark = 0.005 + 0.15 * draw(3)
+    bright = 0.28 + 0.69 * draw(3)
+    mask = torch.where(draw() < 0.5, mask, 1 - mask)
+    return (torch.lerp(dark, bright, mask) * 65535).round().to(image.dtype).permute(0, 2, 3, 1)
+
+
+def optical_batch(src, step, offset, count, size, effective, *, edge_chart_every=None):
     first = ((step - 1) * effective + offset) // 2
     image = src.photos(first, count // 2, 2 * size, None, redraw_small=True)
     seed = src.sampler.seed + 8192 * step + offset
     rng = np.random.default_rng(seed)
     g = torch.Generator(device=image.device).manual_seed(seed)
+    chart = edge_chart_every and (step // 4) % edge_chart_every == 0
+    if chart:
+        image = edge_chart(image, torch.Generator(device=image.device).manual_seed(seed ^ 0xA501))
     profile = PROFILES[int(rng.integers(len(PROFILES)))]
     pupil = ("field", "circular", "circular", None)[int(rng.integers(4))]
     b = optical_pair(
@@ -25,15 +61,46 @@ def optical_batch(src, step, offset, count, size, effective):
         size,
         g,
         *profile,
-        shaded=rng.random() < 0.35,
+        shaded=not chart and rng.random() < 0.35,
         shared_psf=True,
         pupil_model=pupil,
         decentered=True,
     )
     src.tails.apply(b, g, negative_only=True)
     calibrate_adc(b, g, states=2)
-    b["domain"] = pupil or "gaussian"
+    b["domain"] = ("chart-" if chart else "") + (pupil or "gaussian")
     return b
+
+
+def profile_excursion(pred, target, shot, read):
+    """Linear RGB excursions beyond each horizontal or vertical target profile."""
+    noise = (target.clamp_min(0) * shot[:, None, None, None] + read[:, None, None, None]).sqrt()
+    cost = 0
+    for kernel, padding in (((1, 9), (0, 4)), ((9, 1), (4, 0))):
+        lo = -F.max_pool2d(-target, kernel, 1, padding)
+        hi = F.max_pool2d(target, kernel, 1, padding)
+        span = hi - lo
+        weight = span.square() / (span.square() + 16 * noise.square() + 0.002**2)
+        excess = (pred - hi).relu() + (lo - pred).relu()
+        residual = (excess - 0.004 * span).relu() / (0.01 * span + 0.5 * noise + 0.0002)
+        error = F.smooth_l1_loss(residual, torch.zeros_like(residual), reduction="none")
+        cost = cost + (weight * error)[..., 10:-10, 10:-10].mean()
+    return cost / 2
+
+
+def optical_profile_stages(z, stages, b):
+    # Identical Bayer samples and lens offsets in the two halves. The base has no
+    # sharpening request, so use the already blurred target for that prediction.
+    if not b.get("shared_psf"):
+        raise ValueError("Profile supervision requires matched optical states")
+    shot, read = b["shot"], b["read"]
+    base = signed_gat(stages["base"], shot, read, inverse=True)
+    final = signed_gat(z, shot, read, inverse=True)
+    n = len(z) // 2
+    return 0.5 * (
+        profile_excursion(base[:n], b["target"][:n], shot[:n], read[:n])
+        + profile_excursion(final[n:], b["target"][n:], shot[n:], read[n:])
+    )
 
 
 def optical_risk(z, b, *, stages=None, edge_weight=0.04):

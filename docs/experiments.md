@@ -10,6 +10,7 @@ All four [selective students](nafnet-detail.md#selective-students) have complete
 | --- | --- | --- |
 | [Quality 2 inference](results/quality2-preview/report.md) | Stage 2 weights with the training-only sensor fit and spatially checked CA. Replayed the 37 registered cases. The model directory controls the local default. | Check general photo and measured-camera PSNR, throughput and the separate Leica, Sony and GFX50R panel before replacing the benchmark reference. |
 | [Post-Envelope pilots](results/nafnet-pilots/report.md) | Read correction suppresses the dark cab specks. The optical heads amplify existing overshoot. Batch four slowed 512 px exports. | Evaluate Fade, then train and compare Balance and FiLM. No pilot has a completed endpoint yet. |
+| [After FiLM](nafnet-detail.md#reconstruction-queue) | The 64 px pooling probe reduced distant response on 96 synthetic crossings at a small cost on ordinary development photos. | Train Multiscale and Profiles for 12k each, then Sustain for 48k. Evaluate each independently. |
 
 ## Completed comparisons that guide the next work
 
