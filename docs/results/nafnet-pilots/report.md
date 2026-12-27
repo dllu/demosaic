@@ -2,6 +2,10 @@
 
 December 27, 2026. [Envelope 12k](../native-nafnet-envelope-012000/report.md) completed training and evaluation. Fade is training. Balance and FiLM are queued. [Quality 2](../quality2-preview/report.md) remains the recommendation.
 
+## Development checks
+
+On the same 16 development photos, the [Fade 9k EMA](fade-009000.json) scores 37.530 dB on ordinary noise versus 37.552 for [Envelope 9k](envelope-009000.json) in CPU FP32. Separately, halving the pooling window on Envelope 12k reduced distant response in all 96 synthetic wire pairs, with a small cost in shadows. [Paired measurements](pooling-probe.json) · [Method and limitations](../../../diary/2026-12-27-11-04-23-nafnet-pooling-probe.md)
+
 ## Completed controls
 
 The [read-correction replay](read-panels.json) and [full diagnostics](diagnostics.json) use the same frozen observations for all three models. For Envelope, disabling correction gave 26 dark-component detections summed over the four cab cases, which include two noise profiles of the same crops. Both the current correction and the −3.5σ gate gave zero. On 7D-1 disabling correction cost 0.036 dB. The gate gained 0.0019 dB there and 0.0010 on the bedroom tapestry versus the current correction. The two measured scenes give little reason to switch. The IFC flags cluster on the tower and helipad across correction settings. None appeared on open sky or platform.
