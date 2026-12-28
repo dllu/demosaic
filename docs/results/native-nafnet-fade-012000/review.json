@@ -1,0 +1,212 @@
+{
+  "experiment": "native-nafnet-fade-012000",
+  "review_date_pacific": "2026-12-27",
+  "checkpoint_sha256": "8ced0b24873476aba49dd3f2acb4c570e4f3fded0a0ef62078fca0726b6ea218",
+  "training": "complete",
+  "panels": {
+    "photo": 11956,
+    "known": 72,
+    "unseen": 90
+  },
+  "native_inspection": "complete",
+  "cases_inspected": [
+    "platform/station-fit/overcast-sky",
+    "platform/station-fit/building-detail",
+    "platform/station-fit/foliage",
+    "platform/station-fit/chain-link-fence",
+    "cab/iso6400/fine-green-mesh-left",
+    "cab/iso6400/fine-green-mesh-right",
+    "cab/station-fit/fine-green-mesh-left",
+    "cab/station-fit/fine-green-mesh-right",
+    "bark/iso12800/bark",
+    "fur/iso12800/fur",
+    "commons-sheet/iso6400/almaty-rooftops",
+    "commons-sheet/iso6400/handorf-facade",
+    "plaque/plaque-fit/celebration",
+    "ifc/iso700/helipad",
+    "ifc/iso700/tower-sky",
+    "ifc/iso700/halo",
+    "ifc/iso700/grid-shift",
+    "ifc/iso700/open-sky-west",
+    "ifc/iso700/open-sky-midwest",
+    "ifc/iso700/open-sky-east",
+    "ifc/iso700/open-sky-far-east",
+    "ifc/iso1600/helipad",
+    "ifc/iso1600/tower-sky",
+    "ifc/iso1600/halo",
+    "ifc/iso1600/grid-shift",
+    "ifc/iso1600/open-sky-west",
+    "ifc/iso1600/open-sky-midwest",
+    "ifc/iso1600/open-sky-east",
+    "ifc/iso1600/open-sky-far-east",
+    "ifc/iso2500/helipad",
+    "ifc/iso2500/tower-sky",
+    "ifc/iso2500/halo",
+    "ifc/iso2500/grid-shift",
+    "ifc/iso2500/open-sky-west",
+    "ifc/iso2500/open-sky-midwest",
+    "ifc/iso2500/open-sky-east",
+    "ifc/iso2500/open-sky-far-east"
+  ],
+  "fixed_runs": {
+    "plaque-v1-quality": {
+      "receipt_sha256": "7eacbec02f18acb0ae28053da742d8ca62474702e101bee809b0164c15145bad",
+      "checkpoint_sha256": "9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09",
+      "policy": {
+        "tile": 512,
+        "overlap": 64,
+        "batch_size": 4,
+        "device": "cuda",
+        "precision": "float16",
+        "refinement_precision": "float32",
+        "fused_vst": true,
+        "smooth_regions": true,
+        "clipped_lights": true,
+        "feather_overlap": false,
+        "residual_grain": false,
+        "trt_preview_limit": null
+      }
+    },
+    "plaque-v1-fast": {
+      "receipt_sha256": "698af0627308f7b6d704df110df150a08c27fe49e5e950669b23fb406de4010a",
+      "checkpoint_sha256": "8bc0a42fb0a27f6d7c629ab1d420404ac0ce41721a24418c80828c0c72507e8d",
+      "policy": {
+        "tile": 1472,
+        "overlap": 16,
+        "batch_size": 1,
+        "device": "cuda",
+        "precision": "float16",
+        "refinement_precision": "float32",
+        "fused_vst": true,
+        "smooth_regions": true,
+        "clipped_lights": true,
+        "feather_overlap": true,
+        "residual_grain": true,
+        "trt_preview_limit": 16
+      }
+    },
+    "fringe-q2-cpu": {
+      "receipt_sha256": "f734641a2c8a6852b1f6dd94db3b23865bc9cfd29bc613079373b666621d7afc",
+      "checkpoint_sha256": "36fd164291490f62a4ec40cfef9bd8be32599b8e46761066fdec4fdca1ef8853",
+      "policy": {
+        "tile": 512,
+        "overlap": 128,
+        "batch_size": 2,
+        "device": "cpu",
+        "precision": "float32"
+      }
+    },
+    "native-nafnet-directional-024000": {
+      "receipt_sha256": "2630a9c7e01654df8e7e8252a24470e01aa72c69db6abf9a161c64eee275e660",
+      "checkpoint_sha256": "1865f12d5c51ecc9f28da2a3e2e8f1376f6d84a786749515e9003eb1ec723364",
+      "policy": {
+        "tile": 512,
+        "overlap": 128,
+        "batch_size": 2,
+        "device": "cuda",
+        "precision": "float16"
+      }
+    },
+    "native-nafnet-compact-012000": {
+      "receipt_sha256": "f32f7af83207761b09aa813aec14c9e5c788f63c47a62a2fd80e6b41348f93c3",
+      "checkpoint_sha256": "1b97ee979a57a1df3d74e0194521f326bc7221e91830dc35626a20bdd7f1126a",
+      "policy": {
+        "tile": 512,
+        "overlap": 128,
+        "batch_size": 2,
+        "device": "cuda",
+        "precision": "float16"
+      }
+    },
+    "native-nafnet-envelope-012000": {
+      "receipt_sha256": "7ae838d9834e7b84a21ac91a2831a87309367b0693830d26e22f96cabfc72864",
+      "checkpoint_sha256": "7d1150e17191384144655b2efcc99e604964da9b466ad698e98ee64437e7cd5a",
+      "policy": {
+        "tile": 512,
+        "overlap": 128,
+        "batch_size": 2,
+        "device": "cuda",
+        "precision": "float16"
+      }
+    },
+    "native-nafnet-fade-012000": {
+      "receipt_sha256": "0d11e29bae4c6c66fb1effa9c1042391412d0eb11904650a74232f58068579f6",
+      "checkpoint_sha256": "8ced0b24873476aba49dd3f2acb4c570e4f3fded0a0ef62078fca0726b6ea218",
+      "policy": {
+        "tile": 512,
+        "overlap": 128,
+        "batch_size": 2,
+        "device": "cuda",
+        "precision": "float16"
+      }
+    }
+  },
+  "review_files_sha256": {
+    "boundary-leakage.json": "98abe0475433496df048f0849d0944854e181a5640178fcd3e7a90d2546fcf3a",
+    "boundary-leakage.png": "d2ff8a2046062f33adc7bacb1fdf3ace3804d2dd70b6c4732a71ad51ce110c24",
+    "bounded-cab.json": "23e19e723d95d2fb57b529f3ff94757209da1297e062f68fc7d7b206f5f14d19",
+    "bounded-engine.json": "824d07017b441c1ecd4b85d5e9f2ea2a6f357bb9ea819f68b6899a596b31260b",
+    "bounded-platform.json": "4630c66e1f0fb8a981014d2df40a2a6d519f8b92a02508c9d7042f9f149b2ed8",
+    "cab-color.json": "4d1482993574da434c59e39fd17cf550135e938c21a6391a45dc2f92fb22768e",
+    "cab-comparison.png": "e56c4c146bf91c9d802c573199cbf7e912430c169f2ddd6d879612b776cf0244",
+    "cab-contrast.json": "b52216bd2118abe2ebd5252803642c602a0d26402643509347197d7e2442d205",
+    "cab-native.png": "cf70e6dc2d50c8737056e5a5c88c14fe8ff038cfeee807defd3741999e933136",
+    "cab.png": "76f764ba476d75675cc2a6f5db817acb9bc1ac2edd0d042e23d7032d839253c4",
+    "calibrated-plaque-detail.json": "a4782acc44f34225fc6eb4ef507cfa9555b8a13db8ce06bf4ea31a79c6f8a0e2",
+    "calibrated-plaque-linear.npy": "4ddefafa186662de992bdee1fe962bd0850557d62be9d79920e6645982c4205c",
+    "calibrated-plaque.json": "770e9bd9cf7cd08702e2f86ee5831ff949c67b348e62caa233c5d800c98f1cba",
+    "calibrated-plaque.png": "83901bd83080fbdba28cd6da2c2ddcee092d539de284f169e87264c460cddd37",
+    "calibrated-star-row.png": "34ee86b570e3ff7abea99e2e8d21a7a5a10f3f3a8fd1e2694bae706f336b0184",
+    "checkpoint.json": "17cc858c0ed70ef29f02a38753b8e2bca6ed8664c63fff235a1091ddd3eb8606",
+    "confirm-snr.json": "5ea7cb7fbf45d83e96eed759bc0b1b7b741f199dee0f85ff33089a22ee287c65",
+    "context.json": "2158b03b2f324acd82aaf8fed528bbcfdd92118671b425e3a5c80a89d33334b9",
+    "crossing-leakage.json": "72d59c5eb14c390fb91e4fd1d541f2184da537a4b11ef7e12b370954535ee745",
+    "crossing-leakage.png": "c43a6e4d60a8913c18fb4cd33d39303cc471e9f6082c76a871c05db2e73b140d",
+    "exact-comparison.png": "9b10fb4df80d572336815da57c2152b9d92ed96ddb1e1b61c3667969a11d756b",
+    "exact-targets.png": "3e761e955eff6c0db606927d35b21e50f0754502aa0c7e728bb41f6713a1ff46",
+    "fixed-run.json": "0d11e29bae4c6c66fb1effa9c1042391412d0eb11904650a74232f58068579f6",
+    "fixed.json": "006c5b84b24983ae75e688dd9ce6f6bbac7578735bded534ccedadfe299d2913",
+    "flat-nulls.json": "66f672f8ab1da3269d513e0ce5f22e75028cbfeb130ecad05c923e95fb609127",
+    "flat-nulls.png": "b69e1f7a71f5f21dc125f41eaba7402873ae90c75b4c7beaaca0f24075d55933",
+    "grid.json": "6903bb4cae4a6e65e2e35464b386bcd654a2e49b8829e5f25ba2699bf17ec188",
+    "ifc-iso1600.png": "1b86265ce85780b926013313b0d703026e53c8bc5b228b8f38f45e89969ff915",
+    "ifc-iso2500.png": "892675f6bffe37b58c6eb0a2a3791e36ae396abe06ff4848e1488aeefd61d204",
+    "ifc-iso700.png": "7ea25d09f521f931aab5a4efbffc3a4c270ab497cfbaa3d3c6fa1b438f499dcf",
+    "local-cab.json": "2321185e8bdb5533b79fad06db6f60952e0640818cc4302ccfca5987e2d8172e",
+    "local-engine.json": "0c0a67e27c2da8e1f633d1e6f843eb27edc317c03639cc42a3cb7d65a293d15d",
+    "local-platform.json": "dbaa420fd7ae9113d512a8243520afeb0e052fd01d3d89977c6d03d2b5fc01e4",
+    "local32-cab.json": "ba90a553b904f0371375e82ac9327bde33f1c6313b3dccaf24dd9de9214c50d5",
+    "local32-engine.json": "eec9e16d9dba92806fc197a9e64ba91ec9936701fe548b17526568fdf40899f6",
+    "local32-platform.json": "54e6883f94ade632278ee949e42c0cc5eff9b7b717cfd508ca1e99c6fd51cb20",
+    "native-checks.json": "27206f2ce6f6a8cce6517b89e58726745bfb2b98cebd387293982a0f2e8d3ef2",
+    "open-sky-grid.json": "128fc5066fde4e83a3afde6bad0500f6a94b7785e9c32c60140e9d6d5b54d172",
+    "optical.json": "6ebf839ee36aafd7c38c4b9cd22a9069b3e7ebc421ddb363bdd60af5b18f5057",
+    "paired-primary.json": "77e231563d3986d10c68b29ce19b060296eecfe13d74f51e859f63c12193edbc",
+    "pixelshift.json": "44930f8e6418a27af8424c31331085dad2fc746e62cee49d4bc1bbc7b7ceca66",
+    "plaque.png": "77c7e83d9e9f21fa9062f4bafa6e887350d7e3fada1207dfaeb8b1cdb78a311c",
+    "platform-comparison.png": "818a9c156d3c149dc4e94c4976dbf7592e212027ab63f14dfdbd6c5b5dba1158",
+    "platform.png": "529fc8180a1ae0ceb9a8523331b2511e03b76226b6fad673b627a07e3c576b7e",
+    "primary-rows.jsonl.gz": "e684438d57ec4d6b07e27e00af52a76bcf20473428f8c89952907ea8e14b6338",
+    "primary.json": "c2692106eec4362f1e75797dbf2e65a1624ecae95a5ee919b3b9d81d009f4d5c",
+    "real-sky-transfer.json": "7822ae2b778b34d0db6a5885b89a08911cd69cda892bbda3b378b5e721e057e6",
+    "single-cab.json": "0bad1a3d9f70433c31bd98f58ac65473ef47e0003195dbc7aebfb4e386801be3",
+    "single-engine.json": "92d9fbc233efc973191e01184e23e2fb435635f5f907f9e5e501455bc6dcd2e1",
+    "single-platform.json": "37ce2bdbf8f7eb9dd824c15d28ab33b12db0fbc17e971ad64b09110a2263192e",
+    "stars.png": "2b2b3d439bafc6964eae281c9ac6c6e3a65c52da6ceaceab5bd202cea8e16c21",
+    "target-1.png": "d5208757d7335ea21b8254372dcb96927211613277d4a9dc26592c307b103b8b",
+    "target-2.png": "cb962dc612766b53ddc0e642577c0448dd38abf6ff6dec6525428558a3049c1c",
+    "target-domains.json": "8e34660fec8482d2825f67ec5ace72eb49c9f909b063b6d8c36001613e64ebbf",
+    "training-source.tar.xz": "fb424962b66151d3a1297a701634ae1e5aa8ddc55362451175bf53dfd79a32b0",
+    "training.json": "01323db511432a7dd2e777e49b7595674259dfcf5c944569195199d890d49e7b",
+    "triplets.json": "fc730f951e2f9ae2ef205ea0e0e043093f5ad5fac5424e6dcdfa6036c5cdf4bf",
+    "updates.jsonl.gz": "9ffbf2d84084f61db5033d3895fdebde730fc8dec8b407d2a507ad70f054287e",
+    "wire-crossings.json": "eeba3601409c79639dbdc35193957b5b7d11b323e3db5280c13cddfd895d3689",
+    "wire-crossings.png": "32a79ba6efc8bfefadc92e173e85f08e8a1f99686014042b34108f150168f48b",
+    "wire-profiles.json": "c7afb7759a0a52d8708bd890dc42f422083bbd70aba81ce2cf22eea5aef5a826",
+    "wire-profiles.png": "62c61a9a4e68d747139771511312df68873e3c84c075bbf2d9716189582bd249"
+  },
+  "pending": [
+    "Full Quality 2 policy PSNR remains unmeasured",
+    "No separate Leica, Sony or GFX50R review for Fade"
+  ]
+}

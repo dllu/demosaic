@@ -1,6 +1,6 @@
 # Post-Envelope experiments
 
-December 27, 2026. [Envelope 12k](../native-nafnet-envelope-012000/report.md) completed training and evaluation. Fade is training. Balance and FiLM are queued. [Quality 2](../quality2-preview/report.md) remains the recommendation.
+December 27, 2026. [Envelope 12k](../native-nafnet-envelope-012000/report.md) completed training and evaluation. [Fade 12k](../native-nafnet-fade-012000/report.md) has completed all panels and native review. Balance is training and FiLM is queued. [Quality 2](../quality2-preview/report.md) remains the recommendation.
 
 ## Development checks
 

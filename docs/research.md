@@ -2,7 +2,7 @@
 
 Reviewed December 27, 2026. [Where spatial context helps and hurts RAW reconstruction](results/nafnet-context/report.md) isolates how NAFNet pooling affects interrupted wires, tile placement and shadows. With Envelope frozen, overlapping averages reduced distant response while slightly increasing background error. The proposed decoder would use local Bayer samples to estimate detail and wider context to estimate uncertainty. [Current experiments](nafnet-detail.md) cover training, measured-camera error and 102 MP export speed.
 
-[Experiment status](experiments.md) · [Model choices](current-model.md) · [November quality and speed review](project-review-quality-speed-2026-11-29.md)
+[Sensor architecture implementation and queue](results/sensor-trials/report.md) · [Experiment status](experiments.md) · [Model choices](current-model.md) · [November quality and speed review](project-review-quality-speed-2026-11-29.md)
 
 ## Fine structure after the Stage 1B restart
 

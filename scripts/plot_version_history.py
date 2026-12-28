@@ -13,7 +13,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 MODEL_SELECTION = REPO / "configs/current-model.json"
-CORPUS_REGISTRY_VERSION = 66
+CORPUS_REGISTRY_VERSION = 67
 NATIVE_SENSOR_ENDPOINTS = {
     "native-nafx-warm-002000": ("Warm NAF-X at 2k", "comparisons/unified-frame/native-nafx-2000.md"),
     "native-nafx-two-002000": ("Two-block NAF-X at 2k", "comparisons/unified-frame/native-bakeoff-triage.md"),
@@ -29,6 +29,7 @@ NATIVE_SENSOR_ENDPOINTS = {
     "native-nafnet-bands-012000": ("NAFNet Bands +12k", "results/native-nafnet-bands-012000/report.md"),
     "native-nafnet-locality-012000": ("NAFNet Locality +12k", "results/native-nafnet-locality-012000/report.md"),
     "native-nafnet-envelope-012000": ("NAFNet Envelope +12k", "results/native-nafnet-envelope-012000/report.md"),
+    "native-nafnet-fade-012000": ("NAFNet Fade +12k", "results/native-nafnet-fade-012000/report.md"),
     "native-nafnet-warm-080000": ("Warm NAFNet at 80k", "results/native-nafnet-warm-080000/report.md"),
     "cfa-rank4-static": ("Rank-four backbone transfer", "comparisons/unified-frame/single-decoder-comparison.md"),
     "cfa-joint-6000": ("Crossed Bayer readouts 6k", "comparisons/unified-frame/single-decoder-comparison.md"),
@@ -106,7 +107,9 @@ NATIVE_SENSOR_ENDPOINTS = {
 }
 NATIVE_CORPUS_STEPS = (1000, 5000, 18_000, 50_000, 100_000)
 COVERAGE_NOTE = (
-    "**Coverage reviewed December 27, 2026.** [Compact](results/native-nafnet-compact-012000/report.md), "
+    "**Coverage reviewed December 27, 2026.** [Fade](results/native-nafnet-fade-012000/report.md) "
+    "at 12k loses 0.0335 dB on photos versus Envelope while gaining 0.037 and 0.030 dB on known and unseen cameras. "
+    "[Compact](results/native-nafnet-compact-012000/report.md), "
     "[Bands](results/native-nafnet-bands-012000/report.md), [Locality](results/native-nafnet-locality-012000/report.md) "
     "and [Envelope](results/native-nafnet-envelope-012000/report.md) at 12k beat Quality by 0.150–0.153 dB "
     "across seven photo conditions. All four trail Quality on ordinary noise and the two camera panels. "

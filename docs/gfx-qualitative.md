@@ -1,6 +1,8 @@
 # GFX100S qualitative comparisons
 
-**Reviewed December 27, 2026.** [Envelope 12k](results/native-nafnet-envelope-012000/report.md#ochanomizu-fences) keeps the sky smooth and larger girders visible. Small braces soften and the lower chain-link diamonds and foliage merge. [Matched platform controls](results/native-nafnet-envelope-012000/platform-comparison.png) · [Envelope platform](results/native-nafnet-envelope-012000/platform.png)
+**Reviewed December 27, 2026.** [Fade 12k](results/native-nafnet-fade-012000/report.md#ochanomizu-fences) retains sky smoothness and main girders. Diagonal braces soften and lower diamonds merge near a green pinpoint. [Native board](results/native-nafnet-fade-012000/platform-comparison.png)
+
+[Envelope 12k](results/native-nafnet-envelope-012000/report.md#ochanomizu-fences) keeps the sky smooth and larger girders visible. Small braces soften and the lower chain-link diamonds and foliage merge. [Matched platform controls](results/native-nafnet-envelope-012000/platform-comparison.png) · [Envelope platform](results/native-nafnet-envelope-012000/platform.png)
 
 [Locality 12k](results/native-nafnet-locality-012000/report.md#ochanomizu-fences) keeps broad diamonds and smooth sky. Leaves and the lower crossings still merge. [Matched platform controls](results/native-nafnet-locality-012000/platform-comparison.png) · [Locality platform](results/native-nafnet-locality-012000/platform.png)
 
