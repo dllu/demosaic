@@ -10,12 +10,14 @@ import torch
 from nafnet_detail_data import acquire, detail_risk, stage_plan
 from nafnet_directional_training import edge_chart, optical_profile_stages, optical_risk
 from paired_optical_training import optical_pair
+from sensor_supervision import attach_mosaic_head, with_mosaic_loss
 from train_nafnet_continuation import loss, predict
 from unified_frame_training import calibrate_adc
 
 from demosaic.backbones.native_nafnet import NAFBlock
 from demosaic.directional_nafnet import DirectionalNAFNet, shrink
 from demosaic.read_likelihood import ReadLikelihood
+from demosaic.sensor_architecture import configure_sensor
 
 
 def batch(kind, size, device, *, chart=False):
@@ -50,16 +52,20 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--cpu", action="store_true")
     p.add_argument("--recompute", action="store_true")
-    p.add_argument("--stage", choices=("film", "profiles"), default="film")
+    cfg = json.loads(Path("configs/nafnet-detail.json").read_text())
+    p.add_argument("--stage", choices=("film", "profiles", *cfg["sensor_trials"]), default="film")
     args = p.parse_args()
     device = "cpu" if args.cpu else "cuda"
     fp32 = args.cpu or torch.cuda.get_device_capability()[0] < 8
     torch.manual_seed(832516)
     torch.set_num_threads(2)
-    cfg = json.loads(Path("configs/nafnet-detail.json").read_text())
     plan = stage_plan(cfg, args.stage)
     model = DirectionalNAFNet(ReadLikelihood(0.00075, 3.0))
     shrink(model, plan["student_blocks"])
+    if "sensor_architecture" in plan:
+        configure_sensor(model, plan["sensor_architecture"])
+        if plan["mosaic_weight"]:
+            attach_mosaic_head(model)
     if "pool_windows" in plan:
         model.set_pool_windows(plan["pool_windows"])
     # Synthetic weights lack the parent's learned nonzero residual gains.
@@ -120,13 +126,33 @@ def main():
                 if not args.cpu:
                     torch.cuda.synchronize()
                 t = time.monotonic()
-                cost = loss(model, b, kind == "optical", extra=extra, preclamp=True)
+                cost = with_mosaic_loss(
+                    model,
+                    b,
+                    plan.get("mosaic_weight"),
+                    partial(loss, model, b, kind == "optical", extra=extra, preclamp=True),
+                )
                 cost.backward()
                 if not args.cpu:
                     torch.cuda.synchronize()
                 times.append(time.monotonic() - t)
             norm = torch.nn.utils.clip_grad_norm_(model.parameters(), 10, error_if_nonfinite=True)
             grad = model.backbone.encoders[0][0].film.weight.grad.abs().sum().item()
+            modules = {}
+            if hasattr(model, "training_mosaic"):
+                modules["mosaic"] = model.training_mosaic
+            if hasattr(model, "sensor_decoder"):
+                head = model.sensor_decoder
+                modules.update(edge=head.edge, fit=head.fit, context=head.context)
+            gradients = {
+                name: sum(
+                    p.grad.abs().sum().item() for p in module.parameters() if p.grad is not None
+                )
+                for name, module in modules.items()
+                if module is not None
+            }
+            if kind == "optical" and any(v <= 0 for v in gradients.values()):
+                raise ValueError(f"Missing sensor gradients {gradients}")
             if not (grad > 0 and torch.isfinite(cost)):
                 raise ValueError("Missing modulation gradient or nonfinite loss")
             print(
@@ -139,6 +165,7 @@ def main():
                         "loss": cost.item(),
                         "grad_norm": norm.item(),
                         "film_gradient": grad,
+                        "sensor_gradients": gradients,
                         "peak_gb": 0 if args.cpu else torch.cuda.max_memory_allocated() / 1e9,
                     },
                     allow_nan=False,

@@ -263,7 +263,12 @@ def optimize(model, recipe, meta, impl, until, make_batch, compute_loss, *, paus
                 "recipe": recipe_sha,
                 "parent_ema_sha256": parent_sha,
             }
-            weights = {k: v.detach().cpu().contiguous() for k, v in ema.state_dict().items()}
+            # The auxiliary predictor lives in resume.pt, never in the inference graph.
+            weights = {
+                k: v.detach().cpu().contiguous()
+                for k, v in ema.state_dict().items()
+                if not k.startswith("training_mosaic.")
+            }
             atomic(path, lambda p: save_file(weights, p, metadata=metadata))
             publish(
                 path.with_suffix(".json"),

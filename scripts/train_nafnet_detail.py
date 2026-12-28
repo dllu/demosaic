@@ -20,12 +20,14 @@ from nafnet_directional_training import (
     rank_blocks,
 )
 from safetensors.torch import load_file
+from sensor_supervision import attach_mosaic_head, with_mosaic_loss
 from sensor_tail_training import SensorTailCalibration, fit_read_likelihood
 from train_nafnet_continuation import loss, optimize, predict
 from train_native_backbone import freeze_sources
 
 from demosaic.directional_nafnet import DirectionalNAFNet, shrink
 from demosaic.native_detail import DetailNAFNet
+from demosaic.sensor_architecture import configure_sensor
 
 DETAIL = Path("configs/nafnet-detail.json")
 STUDENT_RECIPE = "88c308291a6a9bc5f625650298c91e6bfdc38ac7061e5ab5bfe774a58b436728"
@@ -66,13 +68,15 @@ def bind_student_sampling(out, recipe, impl):
     return original
 
 
-def feature_taps(model):
+def feature_taps(model, *, quarter=False):
     """Training patches make one pass through each pruned group."""
     features = {}
-    for name, group in (
-        ("encoder", model.backbone.encoders[-1]),
-        ("middle", model.backbone.middle_blks),
-    ):
+    groups = (
+        (model.backbone.encoders[2], model.backbone.decoders[-3])
+        if quarter
+        else (model.backbone.encoders[-1], model.backbone.middle_blks)
+    )
+    for name, group in zip(("encoder", "middle"), groups, strict=True):
 
         def capture(module, inputs, output, key=name):
             features[key] = output
@@ -86,6 +90,11 @@ def feature_risk(student, teacher):
     for key in ("encoder", "middle"):
         a = student.pop(key).float().clamp(-32, 32)
         b = teacher.pop(key).detach().float().clamp(-32, 32)
+        # The overlap grid pads to 32 on the bottom and right. The teacher pads
+        # to 16. Discard the student's extra cells for off-grid camera crops.
+        a = a[..., : b.shape[-2], : b.shape[-1]]
+        if a.shape != b.shape:
+            raise ValueError("Mismatched distillation features")
         power = b.square().mean((1, 2, 3))
         costs.append(torch.log1p((a - b).square().mean((1, 2, 3)) / (power + 1e-6)))
     return torch.stack(costs).mean()
@@ -197,15 +206,28 @@ def train(stage, until):
             objective = "75% mixed detail, 25% calibrated optics, same-input GAT distillation plus independent supervision"
             trainable = "student including optical heads"
             if selective:
+                spec = plan.get("sensor_architecture")
+                if spec:
+                    configure_sensor(model, spec)
+                    meta["native_sensor_architecture"] = json.dumps(spec, sort_keys=True)
+                    if plan["mosaic_weight"]:
+                        attach_mosaic_head(model)
+                        objective += ", training-only clean detector residual"
+                        trainable += " and detector auxiliary"
                 if plan.get("stage_film"):
                     model.enable_stage_film()
                     meta["native_stage_film"] = "sensor-v1"
                 if "pool_windows" in plan:
                     model.set_pool_windows(plan["pool_windows"])
                     meta["native_pool_windows"] = json.dumps(plan["pool_windows"])
-                student_features = feature_taps(model)
-                teacher_features = feature_taps(teacher)
-                objective += ", final encoder and bottleneck feature distillation"
+                quarter = bool(spec and spec["scales"] == 4)
+                student_features = feature_taps(model, quarter=quarter)
+                teacher_features = feature_taps(teacher, quarter=quarter)
+                objective += (
+                    ", quarter-resolution encoder and decoder feature distillation"
+                    if quarter
+                    else ", final encoder and bottleneck feature distillation"
+                )
                 if plan["joint_bound"]:
                     model.joint_bound = True
                     meta["native_optical_readout"] = "directional-bounded-v3"
@@ -300,13 +322,18 @@ def train(stage, until):
         impl,
         plan["steps"] if until is None else until,
         make_batch,
-        lambda m, b: loss(
+        lambda m, b: with_mosaic_loss(
             m,
             b,
-            b.get("optical_pair", False),
-            extra=extra,
-            preclamp="edge_weight" in plan,
-            paired_weight=plan.get("paired_weight", 0.20),
+            plan.get("mosaic_weight"),
+            lambda: loss(
+                m,
+                b,
+                b.get("optical_pair", False),
+                extra=extra,
+                preclamp="edge_weight" in plan,
+                paired_weight=plan.get("paired_weight", 0.20),
+            ),
         ),
         pause_file=ROOT / "dec26/selective.pause" if selective else None,
     )
@@ -323,6 +350,7 @@ if __name__ == "__main__":
             *read(DETAIL)["followups"],
             *read(DETAIL)["pilots"],
             *read(DETAIL)["reconstruction"],
+            *read(DETAIL)["sensor_trials"],
         ],
     )
     parser.add_argument("--until", type=int)

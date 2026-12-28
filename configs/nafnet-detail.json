@@ -98,5 +98,13 @@
     "snapshot_every": 6000,
     "restore_photo_share": true,
     "screen_blocks": true
-  }
+  },
+  "sensor_trials": ["overlap", "mosaic", "edges", "localfit", "precision", "four", "combined"],
+  "overlap": {"run_name": "nafnet-overlap", "decoder": "base", "scales": 5, "mosaic_weight": 0.0},
+  "mosaic": {"run_name": "nafnet-mosaic", "decoder": "base", "scales": 5, "mosaic_weight": 0.025},
+  "edges": {"run_name": "nafnet-edges", "decoder": "edges", "scales": 5, "mosaic_weight": 0.025},
+  "localfit": {"run_name": "nafnet-localfit", "decoder": "local", "scales": 5, "mosaic_weight": 0.025},
+  "precision": {"run_name": "nafnet-precision", "decoder": "context", "scales": 5, "mosaic_weight": 0.025},
+  "four": {"run_name": "nafnet-four", "decoder": "base", "scales": 4, "mosaic_weight": 0.025},
+  "combined": {"run_name": "nafnet-combined", "decoder": "context", "scales": 4, "mosaic_weight": 0.025}
 }

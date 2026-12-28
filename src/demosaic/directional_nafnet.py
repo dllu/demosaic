@@ -147,6 +147,38 @@ class DirectionalNAFNet(DetailNAFNet):
             high = F.max_pool2d(reference, 5, 1, 2)
             allowance = 0.005 * (high - low)
             z = z + change.clamp(low - z - allowance, high - z + allowance)
+        if hasattr(self, "sensor_decoder"):
+            with torch.autocast(z.device.type, enabled=False):
+
+                def scalar_input(value):
+                    return torch.as_tensor(value, device=z.device, dtype=torch.float32).reshape(
+                        -1, 1, 1, 1
+                    )
+
+                shot_v, read_v = scalar_input(self.shot), scalar_input(self.read)
+                cutoff = self.saturation_cutoff if saturation_cutoff is None else saturation_cutoff
+                cutoff = torch.as_tensor(cutoff, device=z.device)
+                if cutoff.ndim == 1:
+                    cutoff = scalar_input(cutoff)
+                offsets = z.new_zeros(1, 4, 1, 1) if lens_offsets is None else lens_offsets.float()
+                if prior_present is not None:
+                    offsets = offsets * scalar_input(prior_present)
+                psf = (
+                    z.new_zeros(1, 3, 1, 1)
+                    if sigma is None
+                    else scalar_input(sigma).reshape(-1, 3, 1, 1)
+                )
+                z = self.sensor_decoder(
+                    z,
+                    base,
+                    self.likelihood.marginalize(packed, read_v),
+                    colors.reshape(-1, 4).expand(len(z), 4),
+                    packed < cutoff,
+                    shot_v,
+                    read_v,
+                    offsets,
+                    psf.clamp(0, 3),
+                )
         if return_stages:
             if not return_gat:
                 raise ValueError("Optical intermediates require signed GAT coordinates")

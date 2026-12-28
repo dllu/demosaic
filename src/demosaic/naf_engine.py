@@ -22,6 +22,8 @@ def native_trunk_sources(model=None):
     )
     if model is not None and getattr(model, "custom_native_trunk", False):
         names += ("backbones/native_warm.py",)
+    if model is not None and hasattr(model, "sensor_spec"):
+        names += ("sensor_architecture.py",)
     return {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in names}
 
 

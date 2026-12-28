@@ -286,6 +286,13 @@ def load_unified(path, expected_sha256, device=None, *, quality2=False):
         if not isinstance(model, DirectionalNAFNet):
             raise ValueError("Invalid compact NAFNet parent")
         shrink(model, json.loads(metadata["native_student"]))
+    if "native_sensor_architecture" in metadata:
+        from .sensor_architecture import configure_sensor
+
+        if ("native_student" not in metadata or "native_pool_windows" in metadata
+                or "native_stage_film" not in metadata):
+            raise ValueError("Expected a sensor student with FiLM and implicit pooling")
+        configure_sensor(model, json.loads(metadata["native_sensor_architecture"]))
     if "native_stage_film" in metadata:
         if "native_student" not in metadata or metadata["native_stage_film"] != "sensor-v1":
             raise ValueError("Unknown stage conditioning policy")

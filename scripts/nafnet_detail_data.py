@@ -137,6 +137,16 @@ def strand_pair(rgb, g, *, fine=False):
 
 
 def stage_plan(config, stage):
+    if stage in config.get("sensor_trials", ()):
+        plan = stage_plan(config, "profiles")
+        del plan["pool_windows"]
+        plan.update(config[stage])
+        plan["sensor_architecture"] = {
+            "version": "overlap96-v1",
+            "scales": plan.pop("scales"),
+            "decoder": plan.pop("decoder"),
+        }
+        return plan
     if stage in config.get("reconstruction", ()):
         plan = stage_plan(config, "film")
         for key in config["reconstruction"]:

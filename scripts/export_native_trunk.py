@@ -23,6 +23,9 @@ def graph_path(family, height, width, checkpoint_sha=None, *, batched=False):
         directory /= checkpoint_sha
         sources = {
             **native_trunk_sources(),
+            "sensor_architecture": digest(
+                Path(__file__).resolve().parents[1] / "src/demosaic/sensor_architecture.py"
+            ),
             "native_warm": digest(
                 Path(__file__).resolve().parents[1] / "src/demosaic/backbones/native_warm.py"
             ),

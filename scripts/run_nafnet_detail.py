@@ -23,6 +23,7 @@ CONFIG = Path("configs/nafnet-detail.json")
 FOLLOWUPS = False
 PILOTS = False
 RECONSTRUCTION = False
+SENSOR = False
 
 
 def status(state, **details):
@@ -34,6 +35,8 @@ def status(state, **details):
     prefix = "pilot-" if PILOTS else "selective-" if FOLLOWUPS else ""
     if RECONSTRUCTION:
         prefix = "reconstruction-"
+    if SENSOR:
+        prefix = "sensor-"
     publish(WORK / (prefix + "status.json"), data)
     print(json.dumps(data), flush=True)
 
@@ -234,6 +237,8 @@ def run_stage(cfg, stage, parent, pending):
             filename = "pilot-timings-pending.json"
         if RECONSTRUCTION:
             filename = "reconstruction-timings-pending.json"
+        if SENSOR:
+            filename = "sensor-timings-pending.json"
         publish(WORK / filename, {"checkpoints": pending})
     return ck
 
