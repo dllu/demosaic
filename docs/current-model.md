@@ -76,6 +76,8 @@ At 384 px with 32 px overlap, [Compact](results/native-nafnet-compact-012000/rep
 
 [FiLM with full optical CUDA Graph replay](results/nafnet-innovation/report.md#full-frame-timings) averaged **28.77 s on the cab repeat and 28.81 s on the platform** at 384/32. The same TensorRT engine without graph replay averaged 31.79 and 31.29 s. Both files matched byte for byte. The initial cab measurements varied with GPU load. This experimental layout still needs its own quality evaluation and the result does not establish Quality 2 speed.
 
+The [Directional depth test](results/nafnet-depth/report.md#full-frame-depth-timings) averaged 28.93 and 28.80 s on a 28-block subset before retraining. The full teacher took 30.27 and 29.92 s. Neither timing includes the new learned models’ pooling and conditioning. The trained variants still need their own checks.
+
 ## Checkpoints
 
 | Inference file | SHA256 |

@@ -1,6 +1,6 @@
 # How much does restoring encoder depth help?
 
-December 29, 2026. **Try 28 blocks first.** Restoring two of the four missing blocks in the last encoder recovers more of the initial ordinary-photo loss than the other two-block variants. The trained gain and deployment cost remain open.
+December 29, 2026. **Two 28-block trials are queued.** Restoring two of the four missing blocks in the last encoder recovers more of the initial ordinary-photo loss than the other two-block variants. The untrained subset averaged under 29 seconds on both 102 MP files. The trained models still need quality and speed measurements.
 
 ## Which gap?
 
@@ -25,10 +25,28 @@ The [CPU FP32 probe](probe.py.gz) bypasses whole residual blocks in Directional 
 
 The two encoder blocks help all 16 source means. They gain 0.176 dB at ISO 12800 and 0.185 dB in shadows. The full teacher still leads this variant by 0.226 dB. The [same observations from completed CUDA IEEE FP32 panels](matched.json), matched by source, condition, CFA and input hash, give 37.561 dB for trained Compact. Training the smaller model has already recovered 0.311 dB on this subset. The teacher CPU and GPU scores differ by at most 0.000008 dB per observation. Adding the initial 0.211 dB directly to a trained score would double count some recovery.
 
-## Timing and next comparison
+## Full-frame depth timings
 
-[FiLM optical graph replay](../nafnet-innovation/report.md#full-frame-timings) used 28.77 and 28.81 s on two 102 MP frames. That leaves about 1.2 s for additional work, or about 1.4 ms per tile across 850 tiles. Including CLI startup leaves about 0.6 s. FiLM uses different conditioning and an optical bound.
+The [GB10 test](../../../scripts/probe_nafnet_depth.py) used two subsets of the Directional 24k EMA without retraining and the intact 36-block teacher. Each ran on 850 TensorRT tiles of 384 px at 32 px overlap with optical CUDA Graph replay. The two RGB16 TIFFs per model and scene matched byte for byte. Each pair ran between two Quality controls. Times are means in seconds. CLI wall time includes process startup.
 
-The [depth timing script](../../../scripts/probe_nafnet_depth.py) waits for the GB10 training lock. It compares two untouched subsets of the Directional EMA and the full teacher with the same optical path, 384 px TensorRT tiles, 32 px overlap and full optical graph capture. Each depth gets two RGB16 exports per scene with paired Quality controls. Results are pending in `.cache/unified-v11/dec26/depth-replay/`. Reuse the same files with `PYTHONPATH=src:scripts .venv/bin/python scripts/probe_nafnet_depth.py --time` after sourcing `scripts/env.sh`.
+| Engine | Cab export | Platform export | Cab CLI | Platform CLI |
+| --- | ---: | ---: | ---: | ---: |
+| [26 blocks](engine-26.json) | [30.91](cab-26.json) | [28.94](platform-26.json) | 31.46 | 29.50 |
+| [28 blocks](engine-28.json) | [28.93](cab-28.json) | [28.80](platform-28.json) | 29.47 | 29.35 |
+| [36 blocks](engine-36.json) | [30.27](cab-36.json) | [29.92](platform-36.json) | 30.82 | 30.45 |
 
-If the measured time permits, compare a 28-block student with the matched 26-block learned recipe, keeping the exact draws, teacher, learning rate, EMA and losses. Verify full427, shadows, measured cameras, both fences, star profiles, leakage and two-scene timings. No additional training has been scheduled for this screen.
+The first 26-block cab export took 32.95 s and the second 28.88 s. Quality also moved from 34.96 to 31.77 s. Both measurements count. The load variation makes any small difference between 26 and 28 blocks inconclusive. All four 28-block exports fit the 30 s budget, including CLI startup. The full teacher missed on both cab exports and on CLI wall time for both files.
+
+These depth tests lack the new pooling and conditioning. [FiLM replay](../nafnet-innovation/report.md#full-frame-timings) is a separate trained comparison. The [queue](../../nafnet-detail.md#operation) now times the actual learned models on both scenes and checks identical output with and without graph replay using the same checkpoint, RAW and engine. That check only establishes replay equivalence. Quality at the accelerated tile layout still needs separate evaluation.
+
+## Matched training trials
+
+Each [trial](../../../configs/nafnet-detail.json) starts independently from Directional 24k with the [Generalbase](../nafnet-innovation/report.md) draws, restored photo sampling, broader geometry and losses. Each gets 12k updates of 24 examples. [CPU reload](checks.jsonl) reproduced all outputs exactly. The linked gradient checks use small synthetic crops.
+
+| Trial | Comparison | Question |
+| --- | --- | --- |
+| [General28](general28.jsonl) | Generalbase plus encoder blocks 3 and 6 | Does the initial gain survive training and the 30 s budget? |
+| [Gentle28](gentle28.jsonl) | General28 with peak learning rate 0.00003 instead of 0.00006 | Does a smaller update preserve more of the teacher’s photo quality without slowing recovery too much? |
+| [General4](general4.jsonl) | Generalbase with [four scales](../sensor-trials/report.md#comparisons) and quarter-resolution feature targets | Can a 10.97M parameter trunk keep useful fine detail and save export time? |
+
+Both 28-block models have 68.44M inference parameters and identical initial predictions. Compare at 3k before finishing either. Final decisions require the full photo and measured-camera panels, shadows, high ISO, false crossings, both fences, calibrated stars, leakage and export timings. No endpoint has finished in this group.

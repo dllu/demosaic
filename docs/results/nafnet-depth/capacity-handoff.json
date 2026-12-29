@@ -1,0 +1,161 @@
+{
+  "previous": {
+    "state": "waiting for FiLM and its evaluations",
+    "utc": "2026-12-29T08:08:32.123704+00:00",
+    "stages": [
+      "multiscale",
+      "generalbase",
+      "innovation",
+      "mosaic",
+      "four",
+      "profiles",
+      "overlap",
+      "edges",
+      "sustain",
+      "localfit",
+      "precision",
+      "combined"
+    ]
+  },
+  "next": {
+    "state": "waiting for FiLM and its evaluations",
+    "utc": "2026-12-29T22:20:41.891315+00:00",
+    "stages": [
+      "multiscale",
+      "generalbase",
+      "innovation",
+      "general28",
+      "gentle28",
+      "general4"
+    ],
+    "deferred": [
+      "profiles",
+      "sustain",
+      "overlap",
+      "mosaic",
+      "edges",
+      "localfit",
+      "precision",
+      "four",
+      "combined"
+    ]
+  },
+  "handoff": {
+    "step": 8202,
+    "active_seconds": 22654.476303984877,
+    "utc": "2026-12-29T22:20:32.845587+00:00",
+    "recipe_sha256": "5a478524d5f3fb1fd60ac0c67773ecbb6259e05137aec455473001296574086c",
+    "resume_sha256": "392a9750bb31fcd300d95b5882dce617a4dc821323614b7617d6e5dcae702057",
+    "optimizer_states": 523,
+    "raw_tensors": 523,
+    "ema_tensors": 523,
+    "revision": "1fa2a18911920f03a56ee589400d0987916d64c7"
+  },
+  "resumed": {
+    "state": "training",
+    "utc": "2026-12-29T22:22:02.258716+00:00",
+    "stage": "generalbase",
+    "through": 12000,
+    "revision": "1fa2a18911920f03a56ee589400d0987916d64c7"
+  },
+  "segments": [
+    {
+      "from": 6000,
+      "until": 12000,
+      "implementation": {
+        "manifest": "6e483b0a62fe2bf974e7be5e4a08e0b14f51e4319fd67e66a3a3347fe393eee7",
+        "archive": ".cache/unified-v11/frozen-sources/6e483b0a62fe2bf974e7be5e4a08e0b14f51e4319fd67e66a3a3347fe393eee7.tar.xz",
+        "archive_sha256": "e9cfcf3b2ac511c8245df2b851ec73e783c587941cca3e0b187c3f17499878b8"
+      },
+      "training_kernels": {
+        "compiled": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafnet-training-kernels.json",
+            "sha256": "5e6f70196d96bb263482a2f343db73c3198c31dfa902c15bf1b2253480dbe844"
+          }
+        ]
+      },
+      "gpu": "NVIDIA GB10",
+      "torch": "2.14.1+cu130"
+    },
+    {
+      "from": 8202,
+      "until": 12000,
+      "implementation": {
+        "manifest": "6e483b0a62fe2bf974e7be5e4a08e0b14f51e4319fd67e66a3a3347fe393eee7",
+        "archive": ".cache/unified-v11/frozen-sources/6e483b0a62fe2bf974e7be5e4a08e0b14f51e4319fd67e66a3a3347fe393eee7.tar.xz",
+        "archive_sha256": "e9cfcf3b2ac511c8245df2b851ec73e783c587941cca3e0b187c3f17499878b8"
+      },
+      "training_kernels": {
+        "compiled": false,
+        "evidence": [
+          {
+            "benchmark": "docs/results/v11-backbone-gate0/nafnet-training-kernels.json",
+            "sha256": "5e6f70196d96bb263482a2f343db73c3198c31dfa902c15bf1b2253480dbe844"
+          }
+        ]
+      },
+      "gpu": "NVIDIA GB10",
+      "torch": "2.14.1+cu130"
+    }
+  ],
+  "updates": [
+    {
+      "step": 8202,
+      "examples": 196848,
+      "domain": "photo",
+      "patch": [
+        256,
+        256
+      ],
+      "lr": 5.664529995339617e-05,
+      "grad_norm": 1.4941749572753906,
+      "loss": 0.4862688183784485,
+      "active_seconds": 22654.466427643783,
+      "max_gb": 8.795747328
+    },
+    {
+      "step": 8203,
+      "examples": 196872,
+      "domain": "photo",
+      "patch": [
+        256,
+        256
+      ],
+      "lr": 5.663592834630314e-05,
+      "grad_norm": 1.6524354219436646,
+      "loss": 0.4438778758049011,
+      "active_seconds": 22673.73103875993,
+      "max_gb": 8.286482944
+    },
+    {
+      "step": 8204,
+      "examples": 196896,
+      "domain": "field",
+      "patch": [
+        256,
+        256
+      ],
+      "lr": 5.6626544488263975e-05,
+      "grad_norm": 1.2150440216064453,
+      "loss": 1.1438658237457275,
+      "active_seconds": 22679.67868178431,
+      "max_gb": 8.706073088
+    },
+    {
+      "step": 8205,
+      "examples": 196920,
+      "domain": "photo",
+      "patch": [
+        256,
+        256
+      ],
+      "lr": 5.6617148383852274e-05,
+      "grad_norm": 1.432598352432251,
+      "loss": 0.42006629705429077,
+      "active_seconds": 22682.364181581885,
+      "max_gb": 8.706073088
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Learned Bayer residual and full optical replay
 
-December 29, 2026. The [priority queue](priority-handoff.json) brings Generalbase and Innovation forward from their [original position](queue.json) behind Combined. Both reached 3k after [Multiscale](../native-nafnet-multiscale-012000/report.md). Generalbase is continuing to 12k. [Quality 2](../../current-model.md) remains the recommendation. Speed measurements below use the existing [FiLM 12k EMA](../native-nafnet-film-012000/report.md), SHA256 `c1e407fec66b46a5ae988674b99a1af4c33f1b04b76883217145dd5616d29b7b`.
+December 29, 2026. The [first queue change](priority-handoff.json) brought Generalbase and Innovation forward from their [original position](queue.json) behind Combined. Both reached 3k after [Multiscale](../native-nafnet-multiscale-012000/report.md). Generalbase passed 6k and is continuing to 12k. The [updated queue](../../nafnet-detail.md#operation) keeps both ahead of the depth trials. [Quality 2](../../current-model.md) remains the recommendation. Speed measurements below use the existing [FiLM 12k EMA](../native-nafnet-film-012000/report.md), SHA256 `c1e407fec66b46a5ae988674b99a1af4c33f1b04b76883217145dd5616d29b7b`.
 
 ## Matched training design
 
@@ -18,6 +18,19 @@ The consistency check is relative to the modeled sensor response and read-correc
 ## Paired 3k preview
 
 [Generalbase](nafnet-generalbase-003000.json.gz) and [Innovation](nafnet-innovation-003000.json.gz) score 37.50676 and 37.50673 dB on ordinary noise on the same 16 development photos. On the small known and unseen camera previews Innovation leads by 0.0171 and 0.0136 dB. The paired inputs have matching hashes. The 12k endpoints, fixed panels, trained export timings and native inspections remain pending.
+
+## Generalbase at 6k
+
+The EMA gained 0.0124 dB from 3k across 80 ordinary observations, improving 13 of 16 photo means. On the same inputs at 6k it beats FiLM on 14 of 16 and Multiscale on all 16. Compact still leads on all 16. Shadows and ISO 12800 account for little of the improvement over FiLM. Known camera PSNR fell 0.060 dB from 3k while unseen gained 0.014 dB. All rows below use matching input hashes and zero lens prior. These are development scores in dB.
+
+| 6k preview | Ordinary | Shadows | ISO 12800 | Known | Unseen |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Generalbase](nafnet-generalbase-006000.json.gz) | 37.519 | 40.155 | 33.752 | 55.254 | 52.582 |
+| [Compact](nafnet-compact-006000.json.gz) | 37.547 | 40.178 | 33.779 | 55.286 | 52.564 |
+| [FiLM](nafnet-film-006000.json.gz) | 37.496 | 40.153 | 33.748 | 55.262 | 52.573 |
+| [Multiscale](nafnet-multiscale-006000.json.gz) | 37.489 | 40.143 | 33.730 | 55.266 | 52.619 |
+
+These 6k scores do not reliably predict the endpoint. On the [same 80 inputs at 12k](../nafnet-depth/matched.json), Compact gained 0.015 dB from 6k, FiLM lost 0.026 dB and Multiscale lost 0.015 dB. Those schedules differ in several ways. The [new 28-block pair](../nafnet-depth/report.md#matched-training-trials) varies just the peak learning rate.
 
 ## Speed and numerical checks
 

@@ -4,14 +4,14 @@ Reviewed December 29, 2026. [Choose a model](current-model.md) · [Compare all s
 
 ## Active and unresolved work
 
-All four [selective students](nafnet-detail.md#selective-students) have completed training, numerical evaluation and native review. Fade, Balance, FiLM and Multiscale have completed all three panels and native review. Generalbase and Innovation reached 3k. Generalbase is continuing. The original Stage 2 weights with Quality 2 corrections remain the preferred local installation.
+All four [selective students](nafnet-detail.md#selective-students) have completed training, numerical evaluation and native review. Fade, Balance, FiLM and Multiscale have completed all three panels and native review. Generalbase passed 6k. Innovation is at its planned 3k pause. The original Stage 2 weights with Quality 2 corrections remain the preferred local installation.
 
 | Study | Evidence so far | Pending |
 | --- | --- | --- |
 | [Quality 2 inference](results/quality2-preview/report.md) | Stage 2 weights with the training-only sensor fit and spatially checked CA. Replayed the 37 registered cases. The model directory controls the local default. | Check general photo and measured-camera PSNR, throughput and the separate Leica, Sony and GFX50R panel before replacing the benchmark reference. |
-| [Encoder depth](results/nafnet-depth/report.md) | Restoring two last-encoder blocks gained 0.211 dB at initialization on 16 photos. Training already recovers much of the initial gap on the 26-block control. | A 26/28/36-block timing comparison is waiting for the GPU. Matched retraining remains open. |
-| [Generalbase and Innovation](results/nafnet-innovation/report.md) | Both reach 37.507 dB ordinary at 3k. The small known and unseen previews favor Innovation by 0.017 and 0.014 dB. | Finish both 12k runs, full panels and native reviews. Profiles and Sustain remain in the [queue](nafnet-detail.md#operation). |
-| [Sensor architecture trials](nafnet-detail.md#sensor-architecture-trials) | Both trunk sizes passed CPU reload and static ONNX checks. The initial local fit cost 0.0734 dB on ordinary development photos. | Compare Mosaic and Four after the learned pair. All seven sensor runs still need training, evaluation, native review and 102 MP exports. |
+| [Encoder depth](results/nafnet-depth/report.md) | Restoring two encoder blocks gained 0.211 dB at initialization on 16 photos. The 28-block subset averaged 28.93 and 28.80 s on two 102 MP exports. The 36-block teacher took 30.27 and 29.92 s. | [Queued](nafnet-detail.md#operation) after the learned pair. Compare General28 against Generalbase, then Gentle28 at half the peak learning rate. Measure the trained models separately. |
+| [Generalbase and Innovation](results/nafnet-innovation/report.md) | Both reached 37.507 dB ordinary at 3k. Generalbase reached 37.519 dB at 6k, 0.023 above FiLM and 0.027 below Compact on 16 development photos. | Finish both 12k runs, full panels, export timing and native reviews. |
+| [Sensor architecture trials](nafnet-detail.md#sensor-architecture-trials) | The initial local fit cost 0.0734 dB. Both trunk sizes passed CPU reload and static ONNX checks. | General4 will test the smaller trunk with restored photo sampling. The original seven sensor runs, Profiles and Sustain are deferred. |
 
 ## Completed comparisons that guide the next work
 

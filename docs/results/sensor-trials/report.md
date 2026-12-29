@@ -1,10 +1,10 @@
 # Sensor architecture experiments
 
-December 29, 2026. **Queued, with training and quality results pending.** The [earlier frozen-weight study](../nafnet-context/report.md) motivated these changes. Neither public mode changes.
+December 29, 2026. **All seven original trials are deferred.** The [earlier frozen-weight study](../nafnet-context/report.md) motivated these changes. Neither public mode changes.
 
 ## Comparisons
 
-The [priority supervisor](../../../scripts/run_nafnet_reconstruction.py) starts the Mosaic and Four comparison after the learned pair. It checks the frozen recipes, teacher, earlier pilots and synthetic GB10 gradients. Overlap follows Profiles later, so attribution of the auxiliary loss must wait. [Operations and recovery](../../nafnet-detail.md#operation)
+The [priority supervisor](../../../scripts/run_nafnet_reconstruction.py) retains the frozen recipes and runs [General4 versus Generalbase](../nafnet-depth/report.md#matched-training-trials) in place of Four versus Mosaic. This keeps the broader geometry and restored photo allocation in both models. Attributing gains to individual loss and pooling changes would still require matched controls. [Operations and recovery](../../nafnet-detail.md#operation)
 
 Each [recipe](../../../configs/nafnet-detail.json) independently starts from [Directional 24k](../native-nafnet-directional-024000/report.md) EMA `1865f12d5c51ecc9f28da2a3e2e8f1376f6d84a786749515e9003eb1ec723364` with the Profiles data schedule, FiLM, optical charts, supervision weights and teacher fade. Each receives 10k updates at 256 px and 2k at 320 px, batch 24 in groups of four. The 117,213-photo release, 277 training-only RAW caches and original measured banks stay local. Protected photographs and siblings stay outside the training sets.
 
@@ -59,7 +59,7 @@ export PYTHONPATH=src:scripts CUDA_VISIBLE_DEVICES="" OPENBLAS_NUM_THREADS=1 OMP
 
 A [CPU FP32 probe](initial-fit-source.py.gz) adds the initial edge and local fit modules to [Envelope 12k](../native-nafnet-envelope-012000/report.md) without training. The control shares the edge weights and omits the local fit. The [observations](initial-fit-photo.json) cover 16 development photos at zero lens prior. Averaging each photo over the five ordinary conditions, the added fit lowers sRGB PSNR on all 16. The [mean change](initial-fit-deltas.json) is −0.0734 dB and the median is −0.0361 dB. The mean starts at 37.5536 dB with the edge control and falls to 37.4802 dB. The untouched Envelope mean is 37.5582 dB.
 
-This checks sensitivity to the initial correction. Training the trunk and mixing weights could change the outcome. The matched LocalFit, Precision and Combined trials stay in the queue behind the learned and trunk comparisons.
+Training the trunk and mixing weights could change the outcome. This initialization result lowers the priority of testing LocalFit, Precision and Combined.
 
 ## Pending decisions
 
