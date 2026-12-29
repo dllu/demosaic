@@ -8,6 +8,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import run_nafnet_detail as queue
+import run_native_bakeoff as bakeoff
 from nafnet_continuation_data import read, schedule
 from nafnet_detail_data import stage_plan
 
@@ -92,6 +93,47 @@ def test_resume_same_boundary_after_pause_and_skip_published_review(tmp_path, mo
     assert boundaries == [100, 100, 3000, 6000, 12000]
     assert len(previews) == 3 and timings == [True]
     assert not pause.exists()
+
+
+def test_paired_preview_reuses_verified_boundaries_before_full_review(tmp_path, monkeypatch):
+    cfg = read(queue.CONFIG)
+    plan = stage_plan(cfg, "innovation")
+    parent = queue.CONFIG
+    recipe = {**plan, "parent_ema_sha256": queue.digest(parent)}
+    monkeypatch.setattr(bakeoff, "ROOT", tmp_path)
+    monkeypatch.setattr(queue, "WORK", tmp_path)
+    events = []
+
+    def train(stage, plan, step):
+        ck = queue.verified_endpoint(plan["run_name"], step)
+        if ck:
+            return ck
+        events.append(step)
+        stem = plan["run_name"]
+        ck = tmp_path / stem / f"{stem}-{step:06d}.safetensors"
+        ck.parent.mkdir(exist_ok=True)
+        ck.write_bytes(str(step).encode())
+        queue.publish(ck.with_suffix(".json"), {"step": step, "sha256": queue.digest(ck)})
+        return ck
+
+    def preview(cmd, log):
+        events.append("preview")
+        cmd[2].parent.mkdir(exist_ok=True)
+        queue.publish(
+            cmd[2], {"checkpoint": {"loaded_sha256": queue.digest(cmd[1])}, "summary": {}}
+        )
+
+    monkeypatch.setattr(queue, "train", train)
+    monkeypatch.setattr(queue, "run", preview)
+    monkeypatch.setattr(queue, "parent_endpoint", lambda *args: (None, "", recipe, {}))
+    monkeypatch.setattr(queue, "review", lambda *args: events.append("review"))
+    monkeypatch.setattr(queue, "timing", lambda *args, **kwargs: events.append("timing"))
+    args = (cfg, "innovation", parent, [])
+    queue.run_stage(*args, through_first_snapshot=True)
+    assert events == [100, "preview", 3000, "preview"]
+    events.clear()
+    queue.run_stage(*args)
+    assert events == [6000, "preview", 12000, "review", "timing"]
 
 
 def test_narrow_benchmark_is_an_additional_policy(tmp_path, monkeypatch):

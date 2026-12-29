@@ -1,4 +1,4 @@
-"""Serialize each group behind its predecessor and verify the completed reviews."""
+"""Run the post-FiLM trials in priority order or in their original groups."""
 
 import argparse
 import fcntl
@@ -14,9 +14,26 @@ from nafnet_detail_data import stage_plan
 from run_nafnet_pilots import DONE
 from run_native_bakeoff import run
 
+# The recipe lists encode inheritance. Change execution order separately.
+# In a pair, preview both first scheduled EMAs before finishing either run.
+PRIORITY_ROUNDS = (
+    ("multiscale",),
+    ("generalbase", "innovation"),
+    ("mosaic", "four"),
+    ("profiles",),
+    ("overlap",),
+    ("edges",),
+    ("sustain",),
+    ("localfit",),
+    ("precision",),
+    ("combined",),
+)
+
 
 def group():
     # Current group, predecessor, predecessor's final stage, gradient probes.
+    if queue.PRIORITY:
+        return "priority", "pilot", "FiLM", ()
     if queue.LEARNED:
         return "learned", "sensor", "Combined", ("generalbase", "innovation")
     if queue.SENSOR:
@@ -25,6 +42,12 @@ def group():
 
 
 def stages(cfg, name):
+    if name == "priority":
+        planned = [stage for batch in PRIORITY_ROUNDS for stage in batch]
+        expected = cfg["reconstruction"] + cfg["sensor_trials"] + cfg["learned_trials"]
+        if sorted(planned) != sorted(expected) or len(set(planned)) != len(planned):
+            raise ValueError("Priority schedule must cover every post-FiLM trial once")
+        return planned
     return cfg[
         {"pilot": "pilots", "sensor": "sensor_trials", "learned": "learned_trials"}.get(name, name)
     ]
@@ -92,18 +115,23 @@ def replay_exports(cfg):
             raise ValueError(f"{scene} optical replay changed the RGB16 file")
 
 
+def check_gradients(prefix, check, teacher):
+    queue.wait_if_paused()
+    queue.status(f"checking {prefix} gradients", stage=check, teacher=digest(teacher))
+    run(
+        ["scripts/benchmark_nafnet_pilot.py", "--stage", check],
+        queue.WORK / f"{prefix}-checks.log",
+    )
+
+
 def execute(cfg):
     teacher = verified_teacher(cfg)
     queue.wait_if_paused()
     prefix, _, _, probes = group()
-    queue.status(f"checking {prefix} gradients", teacher=digest(teacher))
     for check in probes:
-        run(
-            ["scripts/benchmark_nafnet_pilot.py", "--stage", check],
-            queue.WORK / f"{prefix}-checks.log",
-        )
+        check_gradients(prefix, check, teacher)
     pending = []
-    if queue.LEARNED:
+    if queue.LEARNED or queue.PRIORITY:
         queue.status("checking full-frame optical replay")
         try:
             replay_exports(cfg)
@@ -111,13 +139,26 @@ def execute(cfg):
             # The experiment is optional and does not affect the training path.
             pending.append(f"FiLM optical replay: {error}")
             traceback.print_exc()
-    for stage in stages(cfg, prefix):
-        queue.run_stage(cfg, stage, teacher, pending)
+    if queue.PRIORITY:
+        for batch in PRIORITY_ROUNDS:
+            for stage in batch:
+                # Only probe the imminent architectures. Sustain shares Profiles,
+                # and the existing Multiscale job has already passed preflight.
+                if stage not in ("multiscale", "sustain"):
+                    check_gradients(prefix, stage, teacher)
+            if len(batch) > 1:
+                for stage in batch:
+                    queue.run_stage(cfg, stage, teacher, pending, through_first_snapshot=True)
+            for stage in batch:
+                queue.run_stage(cfg, stage, teacher, pending)
+    else:
+        for stage in stages(cfg, prefix):
+            queue.run_stage(cfg, stage, teacher, pending)
     queue.status(DONE, timings_pending=pending, native_inspection="pending")
 
 
 def supervise():
-    queue.RECONSTRUCTION = not (queue.SENSOR or queue.LEARNED)
+    queue.RECONSTRUCTION = not (queue.SENSOR or queue.LEARNED or queue.PRIORITY)
     queue.FOLLOWUPS = True
     cfg = read(queue.CONFIG)
     work = queue.WORK
@@ -155,6 +196,8 @@ if __name__ == "__main__":
     flags = parser.add_mutually_exclusive_group()
     flags.add_argument("--sensor", action="store_true")
     flags.add_argument("--learned", action="store_true")
+    flags.add_argument("--priority", action="store_true")
     args = parser.parse_args()
     queue.SENSOR, queue.LEARNED = args.sensor, args.learned
+    queue.PRIORITY = args.priority
     supervise()

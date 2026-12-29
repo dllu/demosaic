@@ -190,3 +190,41 @@ def test_pilot_handoff_rechecks_each_checkpoint_and_report(tmp_path, monkeypatch
     (tmp_path / "balance.md").unlink()
     with pytest.raises(ValueError, match="balance"):
         follow.verified_teacher(cfg)
+
+
+def test_priority_orders_work_without_changing_the_recipe_hierarchy(tmp_path, monkeypatch):
+    cfg = read(queue.CONFIG)
+    monkeypatch.setattr(queue, "PRIORITY", True)
+    monkeypatch.setattr(queue, "FOLLOWUPS", True)
+    monkeypatch.setattr(queue, "WORK", tmp_path)
+    teacher = queue.CONFIG
+    monkeypatch.setattr(follow, "verified_teacher", lambda cfg: teacher)
+    events = []
+    monkeypatch.setattr(follow, "replay_exports", lambda cfg: events.append("graph"))
+    monkeypatch.setattr(follow, "run", lambda cmd, log: events.append("probe-" + cmd[-1]))
+
+    def record(cfg, stage, parent, pending, *, through_first_snapshot=False):
+        assert parent == teacher
+        events.append(("preview-" if through_first_snapshot else "") + stage)
+
+    monkeypatch.setattr(queue, "run_stage", record)
+    assert follow.group()[1] == "pilot"
+    planned = follow.stages(cfg, "priority")
+    with pytest.raises(ValueError, match="every post-FiLM"):
+        follow.stages({**cfg, "sensor_trials": cfg["sensor_trials"][:-1]}, "priority")
+    follow.execute(cfg)
+    assert events[:8] == [
+        "graph",
+        "multiscale",
+        "probe-generalbase",
+        "probe-innovation",
+        "preview-generalbase",
+        "preview-innovation",
+        "generalbase",
+        "innovation",
+    ]
+    assert [event for event in events if event in planned] == planned
+    assert events.index("preview-four") < events.index("mosaic") < events.index("four")
+    assert planned.index("four") < planned.index("sustain") < planned.index("localfit")
+    assert read(tmp_path / "priority-status.json")["state"] == follow.DONE
+    assert not (tmp_path / "reconstruction-status.json").exists()

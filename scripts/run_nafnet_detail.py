@@ -25,6 +25,7 @@ PILOTS = False
 RECONSTRUCTION = False
 SENSOR = False
 LEARNED = False
+PRIORITY = False
 
 
 def status(state, **details):
@@ -40,6 +41,8 @@ def status(state, **details):
         prefix = "sensor-"
     if LEARNED:
         prefix = "learned-"
+    if PRIORITY:
+        prefix = "priority-"
     publish(WORK / (prefix + "status.json"), data)
     print(json.dumps(data), flush=True)
 
@@ -200,7 +203,7 @@ def timing(ck, *, narrow=False):
         raise ValueError("Context audit does not cover the timed policies")
 
 
-def run_stage(cfg, stage, parent, pending):
+def run_stage(cfg, stage, parent, pending, *, through_first_snapshot=False):
     plan = stage_plan(cfg, stage)
     selective = "teacher_sha256" in plan
     for boundary in (100, plan["snapshot_every"], plan["steps"] // 2, plan["steps"]):
@@ -215,6 +218,9 @@ def run_stage(cfg, stage, parent, pending):
         wait_if_paused()
         if boundary != plan["steps"]:
             preview(ck)
+            if through_first_snapshot and boundary == plan["snapshot_every"]:
+                # The next visit verifies both saved EMAs and resumes the same optimizer.
+                return ck
     _, sha, recipe, _ = parent_endpoint(ck.parent, plan["steps"])
     if recipe["parent_ema_sha256"] != digest(parent) or any(
         recipe.get(k) != v for k, v in plan.items()
@@ -242,6 +248,8 @@ def run_stage(cfg, stage, parent, pending):
             filename = "reconstruction-timings-pending.json"
         if SENSOR:
             filename = "sensor-timings-pending.json"
+        if PRIORITY:
+            filename = "priority-timings-pending.json"
         publish(WORK / filename, {"checkpoints": pending})
     return ck
 
