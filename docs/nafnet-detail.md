@@ -6,9 +6,11 @@ The [Stage 2 EMA](results/native-nafnet-corpus-v2-optics-024000/report.md) is th
 
 <a id="december-27-selective-results"></a>
 
-## December 28 selective results
+<a id="december-28-selective-results"></a>
 
-[Balance 12k](results/native-nafnet-balance-012000/report.md) and [FiLM 12k](results/native-nafnet-film-012000/report.md) finished training, evaluation and native review. Ordinary photo PSNR trails Quality by 0.130 dB. FiLM recovers 0.025 and 0.037 dB on the two camera panels against Balance. The 3k Multiscale preview on 16 development photos gives 37.485 dB under ordinary noise versus 37.486 for FiLM at the same step. Full panels remain pending for Multiscale.
+## December 29 selective results
+
+[Balance 12k](results/native-nafnet-balance-012000/report.md) and [FiLM 12k](results/native-nafnet-film-012000/report.md) finished training, evaluation and native review. Ordinary photo PSNR trails Quality by 0.130 dB. FiLM recovers 0.025 and 0.037 dB on the two camera panels against Balance. At 6k, [Multiscale](results/nafnet-innovation/nafnet-multiscale-006000.json.gz) averages 37.489 dB on the 16 development photos under ordinary noise versus 37.496 for [FiLM](results/nafnet-innovation/nafnet-film-006000.json.gz) at the same step. The small unseen-camera preview favors Multiscale by 0.046 dB. Full panels remain pending for Multiscale.
 
 [Fade 12k](results/native-nafnet-fade-012000/report.md) completed all three panels and the fixed native review. Against Envelope, photo PSNR falls 0.0335 dB while known and unseen camera scores gain 0.0374 and 0.0297 dB. The calibrated stars narrow to 2.45 px, with a worst peak of 7.26%. [Cab](results/native-nafnet-fade-012000/cab-comparison.png) · [Platform](results/native-nafnet-fade-012000/platform-comparison.png) · [Exact targets](results/native-nafnet-fade-012000/exact-comparison.png)
 
@@ -98,7 +100,7 @@ For each endpoint, time both cached 102 MP GFX100S RAWs through RGB16 export. Th
 
 ## Reconstruction queue
 
-The [follow-up service](../scripts/run_nafnet_reconstruction.py) waits for the pilot queue to release its lock and report completion. It checks the Fade, Balance and FiLM endpoints and their numerical reviews before running a GB10 gradient and throughput check. All three [new runs](../configs/nafnet-detail.json) start independently from the same Directional 24k EMA as the pilots. They inherit FiLM, the structured noise curriculum and the teacher fade through 8k. None changes the public inference modes.
+The [priority queue](../scripts/run_nafnet_reconstruction.py) checks the Fade, Balance and FiLM endpoints and numerical reviews under the GPU lock. It preserves the original [recipes](../configs/nafnet-detail.json) and frozen trainers. Every post-FiLM job starts independently from the same Directional 24k EMA as the pilots. They inherit FiLM, the structured noise curriculum and the teacher fade through 8k. None changes the public inference modes.
 
 | Experiment | Budget | Comparison |
 | --- | ---: | --- |
@@ -114,35 +116,36 @@ Sustain uses 15,836 ordinary photo updates, 5,840 repeats and 4,724 strand updat
 
 ## Sensor architecture trials
 
-The [seven experiments](results/sensor-trials/report.md) are queued after Sustain and its numerical evaluation. They isolate 96 px overlapping channel means, clean Bayer supervision, an edge profile, local periodic detail, coarse noise modulation and a four-scale trunk. Every trial trains independently from Directional 24k. Each has 12,000 updates of 24 examples, for 84,000 updates and 2,016,000 examples total. The [preliminary tests](results/sensor-trials/colab-t4.jsonl) measure synthetic forward and backward execution. Training outcomes and GB10 export speed remain open.
+The [seven experiments](results/sensor-trials/report.md) isolate 96 px overlapping channel means, clean Bayer supervision, an edge profile, local periodic detail, coarse noise modulation and a four-scale trunk. Every trial trains independently from Directional 24k. Each has 12,000 updates of 24 examples, for 84,000 updates and 2,016,000 examples total. The [preliminary tests](results/sensor-trials/colab-t4.jsonl) measure synthetic forward and backward execution. Training outcomes and GB10 export speed remain open.
 
 ## Learned reconstruction
 
-[Generalbase and Innovation](results/nafnet-innovation/report.md) wait behind Combined. Both restore ordinary photo sampling and broaden strand geometry. Only Innovation uses the 2,016-parameter learned sensor correction. The same queue checks full optical graph replay against ordinary FiLM exports on both 102 MP files.
+[Generalbase and Innovation](results/nafnet-innovation/report.md) follow Multiscale. Both restore ordinary photo sampling and broaden strand geometry. Only Innovation uses the 2,016-parameter learned sensor correction. [Full optical graph replay](results/nafnet-innovation/report.md#full-frame-timings) on FiLM brought both 102 MP exports below 30 s with matching TIFF hashes on the cab repeat and platform. The new models still need separate timings.
 
 ## Operation
 
-The `demosaic-selective` service completed the 84k student and the four selective experiments. The three pilots completed. The `demosaic-nafnet-reconstruction` service now holds the GPU lock and has no calendar cutoff. The old `demosaic-dec26` status records a failed optical batch at step 72,004. The [recovery](../diary/2026-12-24-19-12-36-student-optics-recovery.md) preserves the 72k optimizer and redraws undersized 2× optical sources using the eligible training weights.
+Use the single `demosaic-nafnet-priority` service for all remaining post-FiLM trials. It replaces the three separate reconstruction, sensor and learned services. Their logs and the [handoff record](results/nafnet-innovation/priority-handoff.json) preserve the original order. The new schedule has no calendar cutoff.
 
-The follow-up services run with lower CPU and I/O priority. The active one can still occupy the GPU. Use `pause` to save the active optimizer after the current update and release the GPU. During evaluation, the current panel or benchmark can finish first.
+1. Time FiLM with and without full optical graph replay, then finish Multiscale through evaluation.
+2. Preview Generalbase and Innovation at 3k each. Finish Generalbase, then Innovation at 12k each.
+3. Use the same paired sequence for Mosaic and Four. Four changes both trunk size and feature distillation.
+4. Complete Profiles, Overlap, Edges, Sustain, LocalFit, Precision and Combined in order.
+
+The two paired comparisons bring forward the learned correction and the smaller trunk. Attribution of the Mosaic training recipe to individual changes must wait for Profiles and Overlap. Sustain takes 48k updates and changes several things together. The [initial fixed-filter check](results/sensor-trials/report.md#local-fit-at-initialization) motivates testing the local periodic fits last.
+
+The transient service survives logout and lowers CPU and I/O priority. To rearm after reboot, run `scripts/arm_nafnet_detail.sh --priority` once. It reuses verified checkpoints, previews, reports and timings. The old per-group status files stay at their last states. Use the following commands to monitor, pause or resume. Pausing saves the optimizer after the current update and releases the GPU. The current evaluation or export may finish first.
 
 ```bash
-systemctl --user status demosaic-nafnet-pilots demosaic-nafnet-reconstruction demosaic-nafnet-sensor demosaic-nafnet-learned
-cat .cache/unified-v11/dec26/pilot-status.json
-cat .cache/unified-v11/dec26/reconstruction-status.json
-cat .cache/unified-v11/dec26/sensor-status.json
-cat .cache/unified-v11/dec26/learned-status.json
-tail -1 .cache/unified-v11/dec26/reconstruction-queue.log
-cat .cache/unified-v11/dec26/learned-status.json
-tail -1 .cache/unified-v11/dec26/reconstruction-queue.log
-tail -1 .cache/unified-v11/dec26/sensor-queue.log
+systemctl --user status demosaic-nafnet-priority
+cat .cache/unified-v11/dec26/priority-status.json
+tail -1 .cache/unified-v11/dec26/priority-queue.log
 scripts/arm_nafnet_detail.sh pause
 scripts/arm_nafnet_detail.sh resume
 ```
 
-The transient services survive logout. To rearm the post-Envelope queue after reboot, run `scripts/arm_nafnet_detail.sh --pilots`. It waits while the selective queue is unfinished. After reboot, run `scripts/arm_nafnet_detail.sh --followups` to recover the student and selective queue on this host. The trainer snapshots are pinned at `c32edf36` for Detail, `63a32636` for Directional and the original student through 72k, and `a2727186` for student recovery and the four follow-ups. The original `3ab3d00d` follow-up snapshots remain archived. Each lives under `.cache/unified-v11/dec26/`. The shared cache points to the external run directories. Optimizer saves occur every 500 updates and include raw and EMA state. If rebuilding on another host, use the same stage revisions and data hashes. The engine exporter also requires ONNX. On this machine the export-only packages are isolated under the job cache.
+Frozen trainers live under `.cache/unified-v11/dec26/`. Multiscale, Profiles and Sustain use `aca03295`, sensor trials use `f0ca5c9a` and learned trials use `1fa2a189`. The shared cache links to the external run directories. Optimizer saves every 500 updates include raw and EMA state. Rebuilding on another host requires the same revisions and data hashes. The export-only ONNX dependencies are isolated in the job cache.
 
-After reboot, rearm the unfinished reconstruction queue with `scripts/arm_nafnet_detail.sh --reconstruction`. If the earlier pilots are unfinished, also rearm them with `--pilots`. Each service reuses its frozen trainers and verified results. Use `scripts/arm_nafnet_detail.sh --sensor` to rearm the sensor trials. Use `scripts/arm_nafnet_detail.sh --learned` for the matched learned trials. A completed predecessor does not need rearming.
+Earlier trainers remain archived here too. Detail used `c32edf36`, Directional and the original student through 72k used `63a32636`, and [student recovery](../diary/2026-12-24-19-12-36-student-optics-recovery.md) and the four follow-ups used `a2727186`. The superseded `3ab3d00d` snapshots remain available. The old `demosaic-dec26` failure at 72,004 predates recovery. The selective runs and three pilots have since finished.
 
 The queue checks a 16-photo development panel at 100 updates, the first scheduled EMA and halfway. Full evaluations include 427 photos, measured cameras, repeat noise, PixelShift, optical response, interrupted wires, flat fields and the fixed scenes. The supervisor records training and numerical results. See the endpoint reports above for the subsequent visual reviews.
 

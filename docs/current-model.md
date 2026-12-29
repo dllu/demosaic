@@ -1,6 +1,6 @@
 # Choosing a restoration mode
 
-Reviewed December 28, 2026. [Run the CLI](usage.md) · [Compare all six checkpoints at native resolution](comparisons/unified-stage2/README.md)
+Reviewed December 29, 2026. [Run the CLI](usage.md) · [Compare all six checkpoints at native resolution](comparisons/unified-stage2/README.md)
 
 **Quality 2** is the preferred local installation. It runs the completed Stage 2 NAFNet with a correction for extreme negative sensor readings and a lens fit checked on unseen parts of the frame. [Install or select it](usage.md#standalone-joint-restoration) · [Native review and inference controls](results/quality2-preview/report.md)
 
@@ -53,7 +53,7 @@ The [Compact and Bands models](nafnet-detail.md#december-27-selective-results) i
 
 [Locality’s extra penalty](results/native-nafnet-locality-012000/report.md#wire-leakage) reduces the distant response to a crossing from 2.23 to 2.19 DN16 RMS versus Bands. Quality reaches 1.34. The response to intact wires weakens slightly. Locality’s [native mesh](results/native-nafnet-locality-012000/cab-comparison.png) looks close to Bands and both still trail Quality in shadows.
 
-[Balance 12k](results/native-nafnet-balance-012000/report.md) and [FiLM 12k](results/native-nafnet-film-012000/report.md) retain 2.45 px star transitions. Both lose about 0.11 dB on full427 versus Fade and increase distant crossing leakage. FiLM improves seven of eight cab contrasts over Balance but still misses left crossings. Its 102 MP exports average 30.87–31.17 s.
+[Balance 12k](results/native-nafnet-balance-012000/report.md) and [FiLM 12k](results/native-nafnet-film-012000/report.md) retain 2.45 px star transitions. Both lose about 0.11 dB on full427 versus Fade and increase distant crossing leakage. FiLM improves seven of eight cab contrasts over Balance but still misses left crossings. See the [FiLM graph measurements](#speed) for a faster export policy.
 
 [Fade 12k](results/native-nafnet-fade-012000/report.md) improves both small camera panels relative to Envelope but trails Quality by 0.062 dB on ordinary photos. It narrows the calibrated stars to 2.45 px at the cost of 7.26% worst overshoot. Six cab measurements weaken. Its fastest exports averaged 30.55 and 30.24 s.
 
@@ -70,6 +70,8 @@ The [18-block student](results/native-nafnet-detail-student-084000/report.md#102
 At 384 px with 32 px overlap, [Compact](results/native-nafnet-compact-012000/report.md#102-mp-export) averaged 32.7 s and [Bands](results/native-nafnet-bands-012000/report.md#102-mp-export) 31.7–31.9 s. The same architecture took 38–39 s with 64 px overlap. [Locality](results/native-nafnet-locality-012000/report.md#102-mp-export) took 41.8–50.7 s at 384/32 under variable GPU load, with paired Quality at 48–49 s.
 
 [Envelope](results/native-nafnet-envelope-012000/report.md#102-mp-export) averaged 30.29 s on the cab and 30.34 s on the platform at 384/32. Paired Quality took 31.13 and 31.15 s. At 512/64, batch one took about 34.4 s and batch four about 37.6 s. Full-panel scores and fixed crops use different settings from the timed exports.
+
+[FiLM with full optical CUDA Graph replay](results/nafnet-innovation/report.md#full-frame-timings) averaged **28.77 s on the cab repeat and 28.81 s on the platform** at 384/32. The same TensorRT engine without graph replay averaged 31.79 and 31.29 s. Both files matched byte for byte. The initial cab measurements varied with GPU load. This experimental layout still needs its own quality evaluation and the result does not establish Quality 2 speed.
 
 ## Checkpoints
 

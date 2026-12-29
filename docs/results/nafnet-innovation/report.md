@@ -1,6 +1,6 @@
 # Learned Bayer residual and full optical replay
 
-December 28, 2026. The [supervisor](queue.json) is waiting for Combined and its numerical review. Neither new model has trained. [Quality 2](../../current-model.md) remains the recommendation. All inference results here use the existing [FiLM 12k EMA](../native-nafnet-film-012000/report.md), SHA256 `c1e407fec66b46a5ae988674b99a1af4c33f1b04b76883217145dd5616d29b7b`.
+December 29, 2026. The [priority queue](priority-handoff.json) brings Generalbase and Innovation forward from their [original position](queue.json) behind Combined. Both follow Multiscale. Neither new model has trained. [Quality 2](../../current-model.md) remains the recommendation. All inference results here use the existing [FiLM 12k EMA](../native-nafnet-film-012000/report.md), SHA256 `c1e407fec66b46a5ae988674b99a1af4c33f1b04b76883217145dd5616d29b7b`.
 
 ## Matched training design
 
@@ -13,12 +13,33 @@ Both [recipes](../../../configs/nafnet-detail.json) start independently from Dir
 
 The consistency check is relative to the modeled sensor response and read-corrected observations. Wrong optical metadata or noise can still create false detail. The bound on this local correction does not constrain the entire trunk. Check ordinary photos, shadows, repeats, false crossings, star alignment, ringing and all 37 registered cases before considering release.
 
-[CPU checks](cpu-checks.jsonl) found identical starting optical outputs, exact checkpoint reload and nonzero gradients in the learned head. [Tests](../../../tests/test_nafnet_innovation.py) also exercise a nonzero readout, all four CFA patterns, clipped samples and displacement. The [queued service](../../../scripts/run_nafnet_reconstruction.py) checks GB10 gradients and throughput before training. The trainers are frozen at `1fa2a18911920f03a56ee589400d0987916d64c7`. Use [the queue instructions](../../nafnet-detail.md#operation) for recovery.
+[CPU checks](cpu-checks.jsonl) found identical starting optical outputs, exact checkpoint reload and nonzero gradients in the learned head. [Tests](../../../tests/test_nafnet_innovation.py) also exercise a nonzero readout, all four CFA patterns, clipped samples and displacement. The [supervisor](../../../scripts/run_nafnet_reconstruction.py) checks GB10 gradients and throughput before training. Both runs reach their first scheduled EMA at 3k before either advances to 6k and 12k. At 3k, non-optical training still uses teacher guidance. The preview omits lens conditioning. It can flag regressions but cannot settle the sharpness or CA comparison. The trainers are frozen at `1fa2a18911920f03a56ee589400d0987916d64c7`. Use [the queue instructions](../../nafnet-detail.md#operation) for recovery.
 
 ## Speed and numerical checks
 
-- **Full CUDA Graph.** The directional network shares the read correction across heads and caches constant Malvar and green interpolation kernels. The opt-in graph passes lens offsets as a changing tensor input. [Three synthetic 384 px tiles](replay.json) matched exactly on the GB10, including opposite displacement fields. [Eager](cab-eager.json) and [graph](cab-graph.json) RGB16 TIFFs for the two-tile DSCF3842 ROI `[768,6368,448,320]` were byte-identical, SHA256 `54d55ca0c48f58b16ea2ecacaa4b4efa20e34667c8a204b194408221fc753a63`. Both used the same 384/32 TensorRT engine, ISO 6400 conditioning and embedded lens prior. Full 102 MP exports on both scenes are queued under the GPU lock. The ROI timings include capture overhead and concurrent GPU use.
+- **Full CUDA Graph.** The directional network shares the read correction across heads and caches constant Malvar and green interpolation kernels. The opt-in graph passes lens offsets as a changing tensor input. [Three synthetic 384 px tiles](replay.json) matched exactly on the GB10, including opposite displacement fields. [Eager](cab-eager.json) and [graph](cab-graph.json) RGB16 TIFFs for the two-tile DSCF3842 ROI `[768,6368,448,320]` were byte-identical, SHA256 `54d55ca0c48f58b16ea2ecacaa4b4efa20e34667c8a204b194408221fc753a63`. Both used the same 384/32 TensorRT engine, ISO 6400 conditioning and embedded lens prior. The ROI timings include capture overhead and concurrent GPU use. See [full-frame timings](#full-frame-timings) below.
 - **Compilation.** [Inductor on the pre/post path](compiled-final.json) reached 0.000291 RMS difference on the bright random tile, above the probe’s 0.0001 tolerance. Graph replay added zero further error. Compilation stays out of the timed exports.
 - **FP8 sensitivity.** [Simulating E4M3](fp8.json) on weights and activations in 48 deep 1×1 convolutions reduced mean ordinary sRGB PSNR by 0.0042 dB on 16 development photos, with 13 lower. Shadows lost 0.0057 dB. Fixed maxima came from 16 separate synthetic examples. This CPU test leaves native FP8 speed, real-data calibration and wider quality coverage open. [Exact probe source](precision-source.py.gz) · [Current script](../../../scripts/probe_nafnet_e4m3.py)
 
-The [tile probe](../../../scripts/probe_nafnet_tile.py) accepts `--graph` and the checkpoint's matching `--engine-dir`. The [full export timer](../../../scripts/time_native_raw_export.py) accepts `--local-pass --narrow-overlap --native-optical-graph`. The queued comparison checks both TIFF identities and engine usage. Receipts go to `.cache/unified-v11/dec26/optical-replay/`.
+The [tile probe](../../../scripts/probe_nafnet_tile.py) accepts `--graph` and the checkpoint's matching `--engine-dir`. The [full export timer](../../../scripts/time_native_raw_export.py) accepts `--local-pass --narrow-overlap --native-optical-graph`. The comparison checks both TIFF identities and engine usage. Local receipts are under `.cache/unified-v11/dec26/optical-replay/`.
+
+## Full-frame timings
+
+GB10, 29 December 2026. Each block runs Quality, FiLM twice, then Quality on one 11,662 × 8,746 RAW. Both FiLM paths use the same FP16 TensorRT trunk, 850 tiles at 384 px with 32 px overlap, one tile per batch, ISO 6400 and the embedded lens prior. Graph replay captures the complete tile computation. The baseline dispatches the same operations normally. The project training process was paused.
+
+The first cab comparison coincided with other GPU use. Its Quality controls changed from 45.60 to 35.08 s without replay and from 33.46 to 30.54 s around the graph run. The full cab comparison was repeated under the same lock. Both attempts are preserved. Compare the repeat and the platform separately. The Quality controls indicate load drift and cannot correct its effect exactly.
+
+Times in seconds include reading the RAW and writing the 16-bit RGB TIFF. The last column also includes launching and exiting the CLI process.
+
+| Scene and policy | Quality before / after | FiLM exports | FiLM mean | CLI mean |
+| --- | ---: | ---: | ---: | ---: |
+| [Cab, initial baseline](full-cab-eager.json) | 45.60 / 35.08 | 45.57 / 42.04 | 43.80 | 44.34 |
+| [Cab, initial graph](full-cab-graph.json) | 33.46 / 30.54 | 32.34 / 28.56 | 30.45 | 30.98 |
+| [Cab, repeat baseline](full-cab-eager-repeat.json) | 30.93 / 30.60 | 32.14 / 31.44 | 31.79 | 32.36 |
+| [Cab, repeat graph](full-cab-graph-repeat.json) | 30.74 / 31.06 | 28.83 / 28.71 | 28.77 | 29.33 |
+| [Platform, baseline](full-platform-eager.json) | 30.79 / 30.50 | 31.33 / 31.26 | 31.29 | 31.86 |
+| [Platform, graph](full-platform-graph.json) | 30.79 / 30.33 | 28.89 / 28.73 | 28.81 | 29.37 |
+
+On the cab repeat, replay saved **3.02 s (9.5%)** while the paired Quality mean increased by 0.14 s. On the platform it saved **2.48 s (7.9%)** while the Quality mean decreased by 0.08 s. All four graph CLI runs in these two comparisons finished in 29.25–29.49 s. These are two runs per policy on each of two inputs, in fixed order on a shared desktop. The initial slowdown shows how easily contention can consume that margin.
+
+The engine, source and checkpoint hashes match the [earlier cab](../native-nafnet-film-012000/local32-cab.json) and [platform](../native-nafnet-film-012000/local32-platform.json) measurements. Every FiLM output, including the initial batch, reproduced its scene’s earlier RGB16 TIFF byte for byte. All 850 tiles used the engine in each export. The graph receipts record one capture and the baselines zero. These checks establish parity at the timed layout on DSCF3842 and DSCF3879. The [native reviews and triplets](../native-nafnet-film-012000/report.md#native-comparisons) use a different 512/128 layout. FiLM still loses ordinary-photo PSNR and misses fine crossings. Neither public mode changes.

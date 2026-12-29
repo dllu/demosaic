@@ -1,6 +1,6 @@
 # Experiment status and workflow
 
-Reviewed December 28, 2026. [Choose a model](current-model.md) · [Compare all six checkpoints on the same observations](comparisons/unified-stage2/README.md) · [Research checkout](../research/README.md)
+Reviewed December 29, 2026. [Choose a model](current-model.md) · [Compare all six checkpoints on the same observations](comparisons/unified-stage2/README.md) · [Research checkout](../research/README.md)
 
 ## Active and unresolved work
 
@@ -9,14 +9,15 @@ All four [selective students](nafnet-detail.md#selective-students) have complete
 | Study | Evidence so far | Pending |
 | --- | --- | --- |
 | [Quality 2 inference](results/quality2-preview/report.md) | Stage 2 weights with the training-only sensor fit and spatially checked CA. Replayed the 37 registered cases. The model directory controls the local default. | Check general photo and measured-camera PSNR, throughput and the separate Leica, Sony and GFX50R panel before replacing the benchmark reference. |
-| [After FiLM](nafnet-detail.md#reconstruction-queue) | The 64 px pooling probe reduced distant response on 96 synthetic crossings at a small cost on ordinary development photos. | Finish Multiscale and train Profiles for 12k each, then Sustain for 48k. Evaluate each independently. |
-| [Sensor architecture trials](nafnet-detail.md#sensor-architecture-trials) | Seven matched 12k runs are queued behind Sustain. Both trunk sizes passed CPU reload and static ONNX checks. | GB10 training, full evaluation, native review and 102 MP export measurements for each. |
-| [Generalbase and Innovation](results/nafnet-innovation/report.md) | Queued behind Combined. Matched initialization, nonzero residual gradients and exact reload. Full optical graph replay matched the FiLM cab ROI byte for byte. | Compare two full exports per scene, then both 12k training runs, the primary panels and native reviews. |
+| [After FiLM](nafnet-detail.md#reconstruction-queue) | The 6k Multiscale preview trails FiLM by 0.007 dB on ordinary development photos and gains 0.046 dB on the small unseen-camera preview. | Finish Multiscale. Profiles and the longer Sustain experiment remain in the [priority queue](nafnet-detail.md#operation). |
+| [Generalbase and Innovation](results/nafnet-innovation/report.md) | The learned correction starts with identical optical output and nonzero gradients. | Compare 3k previews after Multiscale, then finish both 12k runs, full panels and native reviews. |
+| [Sensor architecture trials](nafnet-detail.md#sensor-architecture-trials) | Both trunk sizes passed CPU reload and static ONNX checks. The initial local fit cost 0.0734 dB on ordinary development photos. | Compare Mosaic and Four after the learned pair. All seven sensor runs still need training, evaluation, native review and 102 MP exports. |
 
 ## Completed comparisons that guide the next work
 
 | Completed study | Result and limitations |
 | --- | --- |
+| [FiLM optical graph replay](results/nafnet-innovation/report.md#full-frame-timings) | The 102 MP cab repeat and platform averaged 28.77 and 28.81 s, with identical RGB16 files against the same 384/32 engine without replay. Initial cab timings showed substantial load drift. Quality at this layout and speed on new architectures remain open. |
 | [Balance 12k](results/native-nafnet-balance-012000/report.md) and [FiLM 12k](results/native-nafnet-film-012000/report.md) | All panels and 37 native cases reviewed per model. FiLM improves seven of eight cab contrasts versus Balance. Both pilots give up 0.13 dB on ordinary photos versus Quality and increase distant response versus Fade. |
 | [Fade 12k](results/native-nafnet-fade-012000/report.md) | Full panels and 37 native cases reviewed. Both camera panels improve versus Envelope. Photo PSNR falls 0.0335 dB and worst star overshoot rises to 7.26%. |
 | [Envelope 12k](results/native-nafnet-envelope-012000/report.md) | The combined bound cuts center-row star overshoot from 2.61% to 1.76% but raises the five-row maximum from 5.76% to 6.81%. Photo PSNR stays near Locality. The fastest [102 MP means](results/native-nafnet-envelope-012000/report.md#102-mp-export) are 30.29 and 30.34 s. The separate [three-camera gallery](cross-camera-qualitative.md) still ends at Stage 2. |
