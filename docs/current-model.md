@@ -1,6 +1,6 @@
 # Choosing a restoration mode
 
-Reviewed December 27, 2026. [Run the CLI](usage.md) · [Compare all six checkpoints at native resolution](comparisons/unified-stage2/README.md)
+Reviewed December 28, 2026. [Run the CLI](usage.md) · [Compare all six checkpoints at native resolution](comparisons/unified-stage2/README.md)
 
 **Quality 2** is the preferred local installation. It runs the completed Stage 2 NAFNet with a correction for extreme negative sensor readings and a lens fit checked on unseen parts of the frame. [Install or select it](usage.md#standalone-joint-restoration) · [Native review and inference controls](results/quality2-preview/report.md)
 
@@ -27,6 +27,8 @@ Keep [the original Stage 2 policy](results/native-nafnet-corpus-v2-optics-024000
 
 | Checkpoint | All seven photo conditions (dB) | Known cameras (dB) | Unseen cameras (dB) |
 | --- | ---: | ---: | ---: |
+| [FiLM 12k](results/native-nafnet-film-012000/report.md), zero lens prior | 37.254 | 54.097 | 53.759 |
+| [Balance 12k](results/native-nafnet-balance-012000/report.md), zero lens prior | 37.256 | 54.072 | 53.721 |
 | [Fade 12k](results/native-nafnet-fade-012000/report.md), zero lens prior | 37.364 | 54.163 | 53.830 |
 | [Envelope 12k](results/native-nafnet-envelope-012000/report.md), zero lens prior | 37.398 | 54.126 | 53.800 |
 | [Locality 12k](results/native-nafnet-locality-012000/report.md), zero lens prior | 37.399 | 54.128 | 53.811 |
@@ -50,6 +52,8 @@ The [Detail and Directional models](results/native-nafnet-directional-024000/cab
 The [Compact and Bands models](nafnet-detail.md#december-27-selective-results) improve both camera panels over Directional. On ordinary photos they trail Quality by about 0.036 dB. The [right cab mesh](results/native-nafnet-compact-012000/cab-comparison.png) recovers much of the contrast lost in the 18-block student. Calibrated stars narrow to 2.59 px but worst bright overshoot reaches 5.85%. Both models pass the dark-speck check.
 
 [Locality’s extra penalty](results/native-nafnet-locality-012000/report.md#wire-leakage) reduces the distant response to a crossing from 2.23 to 2.19 DN16 RMS versus Bands. Quality reaches 1.34. The response to intact wires weakens slightly. Locality’s [native mesh](results/native-nafnet-locality-012000/cab-comparison.png) looks close to Bands and both still trail Quality in shadows.
+
+[Balance 12k](results/native-nafnet-balance-012000/report.md) and [FiLM 12k](results/native-nafnet-film-012000/report.md) retain 2.45 px star transitions. Both lose about 0.11 dB on full427 versus Fade and increase distant crossing leakage. FiLM improves seven of eight cab contrasts over Balance but still misses left crossings. Its 102 MP exports average 30.87–31.17 s.
 
 [Fade 12k](results/native-nafnet-fade-012000/report.md) improves both small camera panels relative to Envelope but trails Quality by 0.062 dB on ordinary photos. It narrows the calibrated stars to 2.45 px at the cost of 7.26% worst overshoot. Six cab measurements weaken. Its fastest exports averaged 30.55 and 30.24 s.
 

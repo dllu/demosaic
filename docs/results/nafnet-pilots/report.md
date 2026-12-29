@@ -1,6 +1,6 @@
 # Post-Envelope experiments
 
-December 27, 2026. [Envelope 12k](../native-nafnet-envelope-012000/report.md) completed training and evaluation. [Fade 12k](../native-nafnet-fade-012000/report.md) has completed all panels and native review. Balance is training and FiLM is queued. [Quality 2](../quality2-preview/report.md) remains the recommendation.
+December 28, 2026. [Envelope 12k](../native-nafnet-envelope-012000/report.md) completed training and evaluation. [Fade 12k](../native-nafnet-fade-012000/report.md) has completed all panels and native review. [Balance 12k](../native-nafnet-balance-012000/report.md) and [FiLM 12k](../native-nafnet-film-012000/report.md) completed training, all three panels and native review. Both lose 0.13 dB against Quality under ordinary noise. [Quality 2](../quality2-preview/report.md) remains the recommendation.
 
 ## Development checks
 

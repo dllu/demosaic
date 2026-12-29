@@ -4,7 +4,11 @@ The [Stage 2 EMA](results/native-nafnet-corpus-v2-optics-024000/report.md) is th
 
 <a id="december-26-selective-results"></a>
 
-## December 27 selective results
+<a id="december-27-selective-results"></a>
+
+## December 28 selective results
+
+[Balance 12k](results/native-nafnet-balance-012000/report.md) and [FiLM 12k](results/native-nafnet-film-012000/report.md) finished training, evaluation and native review. Ordinary photo PSNR trails Quality by 0.130 dB. FiLM recovers 0.025 and 0.037 dB on the two camera panels against Balance. The 3k Multiscale preview on 16 development photos gives 37.485 dB under ordinary noise versus 37.486 for FiLM at the same step. Full panels remain pending for Multiscale.
 
 [Fade 12k](results/native-nafnet-fade-012000/report.md) completed all three panels and the fixed native review. Against Envelope, photo PSNR falls 0.0335 dB while known and unseen camera scores gain 0.0374 and 0.0297 dB. The calibrated stars narrow to 2.45 px, with a worst peak of 7.26%. [Cab](results/native-nafnet-fade-012000/cab-comparison.png) · [Platform](results/native-nafnet-fade-012000/platform-comparison.png) · [Exact targets](results/native-nafnet-fade-012000/exact-comparison.png)
 
@@ -114,7 +118,7 @@ The [seven experiments](results/sensor-trials/report.md) are queued after Sustai
 
 ## Operation
 
-The `demosaic-selective` service completed the 84k student and the four selective experiments. The `demosaic-nafnet-pilots` service now holds the GPU lock and has no calendar cutoff. The old `demosaic-dec26` status records a failed optical batch at step 72,004. The [recovery](../diary/2026-12-24-19-12-36-student-optics-recovery.md) preserves the 72k optimizer and redraws undersized 2× optical sources using the eligible training weights.
+The `demosaic-selective` service completed the 84k student and the four selective experiments. The three pilots completed. The `demosaic-nafnet-reconstruction` service now holds the GPU lock and has no calendar cutoff. The old `demosaic-dec26` status records a failed optical batch at step 72,004. The [recovery](../diary/2026-12-24-19-12-36-student-optics-recovery.md) preserves the 72k optimizer and redraws undersized 2× optical sources using the eligible training weights.
 
 The follow-up services run with lower CPU and I/O priority. The active one can still occupy the GPU. Use `pause` to save the active optimizer after the current update and release the GPU. During evaluation, the current panel or benchmark can finish first.
 
@@ -123,7 +127,7 @@ systemctl --user status demosaic-nafnet-pilots demosaic-nafnet-reconstruction de
 cat .cache/unified-v11/dec26/pilot-status.json
 cat .cache/unified-v11/dec26/reconstruction-status.json
 cat .cache/unified-v11/dec26/sensor-status.json
-tail -1 .cache/unified-v11/dec26/pilot-queue.log
+tail -1 .cache/unified-v11/dec26/reconstruction-queue.log
 tail -1 .cache/unified-v11/dec26/reconstruction-queue.log
 tail -1 .cache/unified-v11/dec26/sensor-queue.log
 scripts/arm_nafnet_detail.sh pause

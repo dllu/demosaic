@@ -1,22 +1,22 @@
 # Experiment status and workflow
 
-Reviewed December 27, 2026. [Choose a model](current-model.md) · [Compare all six checkpoints on the same observations](comparisons/unified-stage2/README.md) · [Research checkout](../research/README.md)
+Reviewed December 28, 2026. [Choose a model](current-model.md) · [Compare all six checkpoints on the same observations](comparisons/unified-stage2/README.md) · [Research checkout](../research/README.md)
 
 ## Active and unresolved work
 
-All four [selective students](nafnet-detail.md#selective-students) have completed training, numerical evaluation and native review. Fade has completed all three panels and native review. Balance is training. The original Stage 2 weights with Quality 2 corrections remain the preferred local installation.
+All four [selective students](nafnet-detail.md#selective-students) have completed training, numerical evaluation and native review. Fade, Balance and FiLM have completed all three panels and native review. Multiscale is training. The original Stage 2 weights with Quality 2 corrections remain the preferred local installation.
 
 | Study | Evidence so far | Pending |
 | --- | --- | --- |
 | [Quality 2 inference](results/quality2-preview/report.md) | Stage 2 weights with the training-only sensor fit and spatially checked CA. Replayed the 37 registered cases. The model directory controls the local default. | Check general photo and measured-camera PSNR, throughput and the separate Leica, Sony and GFX50R panel before replacing the benchmark reference. |
-| [Post-Envelope pilots](results/nafnet-pilots/report.md) | Read correction suppresses the dark cab specks. The optical heads amplify existing overshoot. Batch four slowed 512 px exports. | Compare Balance and FiLM with the completed Fade run. |
-| [After FiLM](nafnet-detail.md#reconstruction-queue) | The 64 px pooling probe reduced distant response on 96 synthetic crossings at a small cost on ordinary development photos. | Train Multiscale and Profiles for 12k each, then Sustain for 48k. Evaluate each independently. |
+| [After FiLM](nafnet-detail.md#reconstruction-queue) | The 64 px pooling probe reduced distant response on 96 synthetic crossings at a small cost on ordinary development photos. | Finish Multiscale and train Profiles for 12k each, then Sustain for 48k. Evaluate each independently. |
 | [Sensor architecture trials](nafnet-detail.md#sensor-architecture-trials) | Seven matched 12k runs are queued behind Sustain. Both trunk sizes passed CPU reload and static ONNX checks. | GB10 training, full evaluation, native review and 102 MP export measurements for each. |
 
 ## Completed comparisons that guide the next work
 
 | Completed study | Result and limitations |
 | --- | --- |
+| [Balance 12k](results/native-nafnet-balance-012000/report.md) and [FiLM 12k](results/native-nafnet-film-012000/report.md) | All panels and 37 native cases reviewed per model. FiLM improves seven of eight cab contrasts versus Balance. Both pilots give up 0.13 dB on ordinary photos versus Quality and increase distant response versus Fade. |
 | [Fade 12k](results/native-nafnet-fade-012000/report.md) | Full panels and 37 native cases reviewed. Both camera panels improve versus Envelope. Photo PSNR falls 0.0335 dB and worst star overshoot rises to 7.26%. |
 | [Envelope 12k](results/native-nafnet-envelope-012000/report.md) | The combined bound cuts center-row star overshoot from 2.61% to 1.76% but raises the five-row maximum from 5.76% to 6.81%. Photo PSNR stays near Locality. The fastest [102 MP means](results/native-nafnet-envelope-012000/report.md#102-mp-export) are 30.29 and 30.34 s. The separate [three-camera gallery](cross-camera-qualitative.md) still ends at Stage 2. |
 | [Locality 12k](results/native-nafnet-locality-012000/report.md) | Distant response on wire crossings falls 1.8% versus Bands. Intact signal falls 0.7% and distant boundary response stays flat. Ordinary photos and cab mesh remain close to Bands. |

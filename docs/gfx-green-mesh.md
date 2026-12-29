@@ -1,6 +1,8 @@
 # Fine green fence beside the red train
 
-**Reviewed December 27, 2026.** [Fade 12k](results/native-nafnet-fade-012000/report.md#ochanomizu-fences) loses six of eight contrast measurements against Envelope. Left crossings remain incomplete and the blue point persists in both profiles. [Native board](results/native-nafnet-fade-012000/cab-comparison.png) · [JPEG references](results/native-nafnet-fade-012000/cab.png)
+**Reviewed December 28, 2026.** [Balance 12k](results/native-nafnet-balance-012000/report.md#ochanomizu-fences) and [FiLM 12k](results/native-nafnet-film-012000/report.md#ochanomizu-fences) preserve more of the right mesh than Fast. FiLM increases seven of eight contrast measurements over Balance, but left crossings remain broken and there is still a blue point. [Cab controls](results/native-nafnet-film-012000/cab-comparison.png) · [JPEGs](results/native-nafnet-film-012000/cab.png)
+
+[Fade 12k](results/native-nafnet-fade-012000/report.md#ochanomizu-fences) loses six of eight contrast measurements against Envelope. Left crossings remain incomplete and the blue point persists in both profiles. [Native board](results/native-nafnet-fade-012000/cab-comparison.png) · [JPEG references](results/native-nafnet-fade-012000/cab.png)
 
 [Envelope 12k](results/native-nafnet-envelope-012000/report.md#ochanomizu-fences) keeps the right mesh close to Locality. Some left crossings disappear. A bright blue point and colored patches remain with zero detected dark specks. [Both regions and profiles](results/native-nafnet-envelope-012000/cab-comparison.png) · [Envelope and both camera JPEGs](results/native-nafnet-envelope-012000/cab.png)
 
