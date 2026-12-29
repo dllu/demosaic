@@ -224,6 +224,27 @@ def test_locality_loss_separates_near_and_distant_responses():
     assert detail_risk(z, b, ring_loss=True) == 0
 
 
+def test_depth_screen_restores_only_the_two_selected_encoder_blocks():
+    import json
+
+    import pytest
+    from train_nafnet_detail import DETAIL
+
+    from demosaic.directional_nafnet import DirectionalNAFNet, block_groups, shrink
+    from demosaic.read_likelihood import ReadLikelihood
+
+    model = DirectionalNAFNet(ReadLikelihood(0.00075, 3.0))
+    selection = json.loads(DETAIL.read_text())["selective"]["student_blocks"]
+    original = [list(g) for g in block_groups(model)]
+    selection[3] = [0, 1, 2, 3, 6, 7]
+    with pytest.raises(ValueError, match="depths"):
+        shrink(model, [*selection[:3], selection[3][:-1], *selection[4:]])
+    shrink(model, selection)
+    assert sum(map(len, block_groups(model))) == 28
+    for group, before, keep in zip(block_groups(model), original, selection, strict=True):
+        assert list(group) == [before[i] for i in keep]
+
+
 def test_selective_feature_loss_and_joint_bound():
     import json
 
