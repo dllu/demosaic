@@ -116,6 +116,10 @@ Sustain uses 15,836 ordinary photo updates, 5,840 repeats and 4,724 strand updat
 
 The [seven experiments](results/sensor-trials/report.md) are queued after Sustain and its numerical evaluation. They isolate 96 px overlapping channel means, clean Bayer supervision, an edge profile, local periodic detail, coarse noise modulation and a four-scale trunk. Every trial trains independently from Directional 24k. Each has 12,000 updates of 24 examples, for 84,000 updates and 2,016,000 examples total. The [preliminary tests](results/sensor-trials/colab-t4.jsonl) measure synthetic forward and backward execution. Training outcomes and GB10 export speed remain open.
 
+## Learned reconstruction
+
+[Generalbase and Innovation](results/nafnet-innovation/report.md) wait behind Combined. Both restore ordinary photo sampling and broaden strand geometry. Only Innovation uses the 2,016-parameter learned sensor correction. The same queue checks full optical graph replay against ordinary FiLM exports on both 102 MP files.
+
 ## Operation
 
 The `demosaic-selective` service completed the 84k student and the four selective experiments. The three pilots completed. The `demosaic-nafnet-reconstruction` service now holds the GPU lock and has no calendar cutoff. The old `demosaic-dec26` status records a failed optical batch at step 72,004. The [recovery](../diary/2026-12-24-19-12-36-student-optics-recovery.md) preserves the 72k optimizer and redraws undersized 2× optical sources using the eligible training weights.
@@ -123,11 +127,13 @@ The `demosaic-selective` service completed the 84k student and the four selectiv
 The follow-up services run with lower CPU and I/O priority. The active one can still occupy the GPU. Use `pause` to save the active optimizer after the current update and release the GPU. During evaluation, the current panel or benchmark can finish first.
 
 ```bash
-systemctl --user status demosaic-nafnet-pilots demosaic-nafnet-reconstruction demosaic-nafnet-sensor
+systemctl --user status demosaic-nafnet-pilots demosaic-nafnet-reconstruction demosaic-nafnet-sensor demosaic-nafnet-learned
 cat .cache/unified-v11/dec26/pilot-status.json
 cat .cache/unified-v11/dec26/reconstruction-status.json
 cat .cache/unified-v11/dec26/sensor-status.json
+cat .cache/unified-v11/dec26/learned-status.json
 tail -1 .cache/unified-v11/dec26/reconstruction-queue.log
+cat .cache/unified-v11/dec26/learned-status.json
 tail -1 .cache/unified-v11/dec26/reconstruction-queue.log
 tail -1 .cache/unified-v11/dec26/sensor-queue.log
 scripts/arm_nafnet_detail.sh pause
@@ -136,7 +142,7 @@ scripts/arm_nafnet_detail.sh resume
 
 The transient services survive logout. To rearm the post-Envelope queue after reboot, run `scripts/arm_nafnet_detail.sh --pilots`. It waits while the selective queue is unfinished. After reboot, run `scripts/arm_nafnet_detail.sh --followups` to recover the student and selective queue on this host. The trainer snapshots are pinned at `c32edf36` for Detail, `63a32636` for Directional and the original student through 72k, and `a2727186` for student recovery and the four follow-ups. The original `3ab3d00d` follow-up snapshots remain archived. Each lives under `.cache/unified-v11/dec26/`. The shared cache points to the external run directories. Optimizer saves occur every 500 updates and include raw and EMA state. If rebuilding on another host, use the same stage revisions and data hashes. The engine exporter also requires ONNX. On this machine the export-only packages are isolated under the job cache.
 
-After reboot, rearm the unfinished reconstruction queue with `scripts/arm_nafnet_detail.sh --reconstruction`. If the earlier pilots are unfinished, also rearm them with `--pilots`. Each service reuses its frozen trainers and verified results. Use `scripts/arm_nafnet_detail.sh --sensor` to rearm the sensor trials. A completed predecessor does not need rearming.
+After reboot, rearm the unfinished reconstruction queue with `scripts/arm_nafnet_detail.sh --reconstruction`. If the earlier pilots are unfinished, also rearm them with `--pilots`. Each service reuses its frozen trainers and verified results. Use `scripts/arm_nafnet_detail.sh --sensor` to rearm the sensor trials. Use `scripts/arm_nafnet_detail.sh --learned` for the matched learned trials. A completed predecessor does not need rearming.
 
 The queue checks a 16-photo development panel at 100 updates, the first scheduled EMA and halfway. Full evaluations include 427 photos, measured cameras, repeat noise, PixelShift, optical response, interrupted wires, flat fields and the fixed scenes. The supervisor records training and numerical results. See the endpoint reports above for the subsequent visual reviews.
 

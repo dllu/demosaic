@@ -11,6 +11,7 @@ All four [selective students](nafnet-detail.md#selective-students) have complete
 | [Quality 2 inference](results/quality2-preview/report.md) | Stage 2 weights with the training-only sensor fit and spatially checked CA. Replayed the 37 registered cases. The model directory controls the local default. | Check general photo and measured-camera PSNR, throughput and the separate Leica, Sony and GFX50R panel before replacing the benchmark reference. |
 | [After FiLM](nafnet-detail.md#reconstruction-queue) | The 64 px pooling probe reduced distant response on 96 synthetic crossings at a small cost on ordinary development photos. | Finish Multiscale and train Profiles for 12k each, then Sustain for 48k. Evaluate each independently. |
 | [Sensor architecture trials](nafnet-detail.md#sensor-architecture-trials) | Seven matched 12k runs are queued behind Sustain. Both trunk sizes passed CPU reload and static ONNX checks. | GB10 training, full evaluation, native review and 102 MP export measurements for each. |
+| [Generalbase and Innovation](results/nafnet-innovation/report.md) | Queued behind Combined. Matched initialization, nonzero residual gradients and exact reload. Full optical graph replay matched the FiLM cab ROI byte for byte. | Compare two full exports per scene, then both 12k training runs, the primary panels and native reviews. |
 
 ## Completed comparisons that guide the next work
 
