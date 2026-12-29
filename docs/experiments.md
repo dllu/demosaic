@@ -4,19 +4,20 @@ Reviewed December 29, 2026. [Choose a model](current-model.md) · [Compare all s
 
 ## Active and unresolved work
 
-All four [selective students](nafnet-detail.md#selective-students) have completed training, numerical evaluation and native review. Fade, Balance and FiLM have completed all three panels and native review. Multiscale is training. The original Stage 2 weights with Quality 2 corrections remain the preferred local installation.
+All four [selective students](nafnet-detail.md#selective-students) have completed training, numerical evaluation and native review. Fade, Balance, FiLM and Multiscale have completed all three panels and native review. Generalbase and Innovation reached 3k. Generalbase is continuing. The original Stage 2 weights with Quality 2 corrections remain the preferred local installation.
 
 | Study | Evidence so far | Pending |
 | --- | --- | --- |
 | [Quality 2 inference](results/quality2-preview/report.md) | Stage 2 weights with the training-only sensor fit and spatially checked CA. Replayed the 37 registered cases. The model directory controls the local default. | Check general photo and measured-camera PSNR, throughput and the separate Leica, Sony and GFX50R panel before replacing the benchmark reference. |
-| [After FiLM](nafnet-detail.md#reconstruction-queue) | The 6k Multiscale preview trails FiLM by 0.007 dB on ordinary development photos and gains 0.046 dB on the small unseen-camera preview. | Finish Multiscale. Profiles and the longer Sustain experiment remain in the [priority queue](nafnet-detail.md#operation). |
-| [Generalbase and Innovation](results/nafnet-innovation/report.md) | The learned correction starts with identical optical output and nonzero gradients. | Compare 3k previews after Multiscale, then finish both 12k runs, full panels and native reviews. |
+| [Encoder depth](results/nafnet-depth/report.md) | Restoring two last-encoder blocks gained 0.211 dB at initialization on 16 photos. Training already recovers much of the initial gap on the 26-block control. | A 26/28/36-block timing comparison is waiting for the GPU. Matched retraining remains open. |
+| [Generalbase and Innovation](results/nafnet-innovation/report.md) | Both reach 37.507 dB ordinary at 3k. The small known and unseen previews favor Innovation by 0.017 and 0.014 dB. | Finish both 12k runs, full panels and native reviews. Profiles and Sustain remain in the [queue](nafnet-detail.md#operation). |
 | [Sensor architecture trials](nafnet-detail.md#sensor-architecture-trials) | Both trunk sizes passed CPU reload and static ONNX checks. The initial local fit cost 0.0734 dB on ordinary development photos. | Compare Mosaic and Four after the learned pair. All seven sensor runs still need training, evaluation, native review and 102 MP exports. |
 
 ## Completed comparisons that guide the next work
 
 | Completed study | Result and limitations |
 | --- | --- |
+| [Multiscale 12k](results/native-nafnet-multiscale-012000/report.md) | Full427 gains 0.0076 dB over FiLM. Both measured panels regress. Distant leakage falls 29%, but both left mesh directions weaken. All 37 native cases reviewed. |
 | [FiLM optical graph replay](results/nafnet-innovation/report.md#full-frame-timings) | The 102 MP cab repeat and platform averaged 28.77 and 28.81 s, with identical RGB16 files against the same 384/32 engine without replay. Initial cab timings showed substantial load drift. Quality at this layout and speed on new architectures remain open. |
 | [Balance 12k](results/native-nafnet-balance-012000/report.md) and [FiLM 12k](results/native-nafnet-film-012000/report.md) | All panels and 37 native cases reviewed per model. FiLM improves seven of eight cab contrasts versus Balance. Both pilots give up 0.13 dB on ordinary photos versus Quality and increase distant response versus Fade. |
 | [Fade 12k](results/native-nafnet-fade-012000/report.md) | Full panels and 37 native cases reviewed. Both camera panels improve versus Envelope. Photo PSNR falls 0.0335 dB and worst star overshoot rises to 7.26%. |

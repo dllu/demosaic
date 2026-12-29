@@ -1,6 +1,6 @@
 # Learned Bayer residual and full optical replay
 
-December 29, 2026. The [priority queue](priority-handoff.json) brings Generalbase and Innovation forward from their [original position](queue.json) behind Combined. Both follow Multiscale. Neither new model has trained. [Quality 2](../../current-model.md) remains the recommendation. All inference results here use the existing [FiLM 12k EMA](../native-nafnet-film-012000/report.md), SHA256 `c1e407fec66b46a5ae988674b99a1af4c33f1b04b76883217145dd5616d29b7b`.
+December 29, 2026. The [priority queue](priority-handoff.json) brings Generalbase and Innovation forward from their [original position](queue.json) behind Combined. Both reached 3k after [Multiscale](../native-nafnet-multiscale-012000/report.md). Generalbase is continuing to 12k. [Quality 2](../../current-model.md) remains the recommendation. Speed measurements below use the existing [FiLM 12k EMA](../native-nafnet-film-012000/report.md), SHA256 `c1e407fec66b46a5ae988674b99a1af4c33f1b04b76883217145dd5616d29b7b`.
 
 ## Matched training design
 
@@ -14,6 +14,10 @@ Both [recipes](../../../configs/nafnet-detail.json) start independently from Dir
 The consistency check is relative to the modeled sensor response and read-corrected observations. Wrong optical metadata or noise can still create false detail. The bound on this local correction does not constrain the entire trunk. Check ordinary photos, shadows, repeats, false crossings, star alignment, ringing and all 37 registered cases before considering release.
 
 [CPU checks](cpu-checks.jsonl) found identical starting optical outputs, exact checkpoint reload and nonzero gradients in the learned head. [Tests](../../../tests/test_nafnet_innovation.py) also exercise a nonzero readout, all four CFA patterns, clipped samples and displacement. The [supervisor](../../../scripts/run_nafnet_reconstruction.py) checks GB10 gradients and throughput before training. Both runs reach their first scheduled EMA at 3k before either advances to 6k and 12k. At 3k, non-optical training still uses teacher guidance. The preview omits lens conditioning. It can flag regressions but cannot settle the sharpness or CA comparison. The trainers are frozen at `1fa2a18911920f03a56ee589400d0987916d64c7`. Use [the queue instructions](../../nafnet-detail.md#operation) for recovery.
+
+## Paired 3k preview
+
+[Generalbase](nafnet-generalbase-003000.json.gz) and [Innovation](nafnet-innovation-003000.json.gz) score 37.50676 and 37.50673 dB on ordinary noise on the same 16 development photos. On the small known and unseen camera previews Innovation leads by 0.0171 and 0.0136 dB. The paired inputs have matching hashes. The 12k endpoints, fixed panels, trained export timings and native inspections remain pending.
 
 ## Speed and numerical checks
 

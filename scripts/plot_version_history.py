@@ -13,7 +13,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 MODEL_SELECTION = REPO / "configs/current-model.json"
-CORPUS_REGISTRY_VERSION = 68
+CORPUS_REGISTRY_VERSION = 69
 NATIVE_SENSOR_ENDPOINTS = {
     "native-nafx-warm-002000": ("Warm NAF-X at 2k", "comparisons/unified-frame/native-nafx-2000.md"),
     "native-nafx-two-002000": ("Two-block NAF-X at 2k", "comparisons/unified-frame/native-bakeoff-triage.md"),
@@ -32,6 +32,7 @@ NATIVE_SENSOR_ENDPOINTS = {
     "native-nafnet-fade-012000": ("NAFNet Fade +12k", "results/native-nafnet-fade-012000/report.md"),
     "native-nafnet-balance-012000": ("NAFNet Balance +12k", "results/native-nafnet-balance-012000/report.md"),
     "native-nafnet-film-012000": ("NAFNet FiLM +12k", "results/native-nafnet-film-012000/report.md"),
+    "native-nafnet-multiscale-012000": ("NAFNet Multiscale +12k", "results/native-nafnet-multiscale-012000/report.md"),
     "native-nafnet-warm-080000": ("Warm NAFNet at 80k", "results/native-nafnet-warm-080000/report.md"),
     "cfa-rank4-static": ("Rank-four backbone transfer", "comparisons/unified-frame/single-decoder-comparison.md"),
     "cfa-joint-6000": ("Crossed Bayer readouts 6k", "comparisons/unified-frame/single-decoder-comparison.md"),
@@ -109,7 +110,9 @@ NATIVE_SENSOR_ENDPOINTS = {
 }
 NATIVE_CORPUS_STEPS = (1000, 5000, 18_000, 50_000, 100_000)
 COVERAGE_NOTE = (
-    "**Coverage reviewed December 28, 2026.** [Balance](results/native-nafnet-balance-012000/report.md) "
+    "**Coverage reviewed December 29, 2026.** [Multiscale](results/native-nafnet-multiscale-012000/report.md) "
+    "gains 0.0076 dB on full427 against FiLM and loses 0.096 and 0.125 dB on known and unseen cameras. "
+    "[Balance](results/native-nafnet-balance-012000/report.md) "
     "and [FiLM](results/native-nafnet-film-012000/report.md) trail Quality by 0.130 dB on ordinary photos. "
     "Both trail Fade on all three panels. [Fade](results/native-nafnet-fade-012000/report.md) "
     "at 12k loses 0.0335 dB on photos versus Envelope while gaining 0.037 and 0.030 dB on known and unseen cameras. "

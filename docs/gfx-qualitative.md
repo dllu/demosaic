@@ -1,6 +1,8 @@
 # GFX100S qualitative comparisons
 
-**Reviewed December 28, 2026.** [Balance 12k](results/native-nafnet-balance-012000/report.md#ochanomizu-fences) and [FiLM 12k](results/native-nafnet-film-012000/report.md#ochanomizu-fences) keep the overcast sky smooth. Thin truss braces and lower fence diamonds soften, and the green point persists. [Platform controls](results/native-nafnet-film-012000/platform-comparison.png)
+**Reviewed December 29, 2026.** [Multiscale 12k](results/native-nafnet-multiscale-012000/report.md#ochanomizu-fences) keeps the sky smooth and main girders visible, but fine braces and foliage soften. Chain links merge at the lower rail. [Native comparison](results/native-nafnet-multiscale-012000/platform-comparison.png)
+
+[Balance 12k](results/native-nafnet-balance-012000/report.md#ochanomizu-fences) and [FiLM 12k](results/native-nafnet-film-012000/report.md#ochanomizu-fences) keep the overcast sky smooth. Thin truss braces and lower fence diamonds soften, and the green point persists. [Platform controls](results/native-nafnet-film-012000/platform-comparison.png)
 
 [Fade 12k](results/native-nafnet-fade-012000/report.md#ochanomizu-fences) retains sky smoothness and main girders. Diagonal braces soften and lower diamonds merge near a green pinpoint. [Native board](results/native-nafnet-fade-012000/platform-comparison.png)
 

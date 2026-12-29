@@ -1,0 +1,100 @@
+{
+  "single_pass": true,
+  "overlap": 32,
+  "narrow_overlap": true,
+  "family": "nafnet",
+  "size": 384,
+  "inputs": [
+    "features",
+    "condition"
+  ],
+  "batch_size": 1,
+  "builder_level": 2,
+  "trunk_replay": false,
+  "donor": "cd685efaae01f7c4e9951f2deab05780079c8eb1e49ed664b72f6db04dabb445",
+  "checkpoint_sha256": "793fb2bdac3c4f32886f62f9958a62cc6ee18c7f3ee402ec8d32f28a3325d2a4",
+  "torch": "2.14.1+cu130",
+  "trt": "11.4.0.106",
+  "device": "NVIDIA GB10",
+  "trunk_sources": {
+    "unified_backbone.py": "57d52e69ca61df98ec85e6ea05402254486b914bf84ff87accf80092ce5c448d",
+    "backbones/restormer.py": "96f6197af24237c7ab6a4d340e8ef9fe03b96424ba930042420e55efaf34a8a1",
+    "backbones/native_nafnet.py": "0aee27206965c9f216d017a4b604c8cade55d0c0fbf1501069cdf97525b00b2e",
+    "backbones/native_nafx.py": "1d4557ff369db4577d4b30b178729291097d94b37c85063abd7bdf7908678858"
+  },
+  "patch_engines": {
+    "384x384": {
+      "graph_sha256": "a7d02ed2615a2266299a5900172921613725a3dacd4d3456e1c3f9e7544c9e1c",
+      "engine_sha256": "0cbc911698f0b14103dd34722554aa61cefa87196b3b8fbb7259574bed2d24cd"
+    }
+  },
+  "graph_sha256": "a7d02ed2615a2266299a5900172921613725a3dacd4d3456e1c3f9e7544c9e1c",
+  "engine_sha256": "0cbc911698f0b14103dd34722554aa61cefa87196b3b8fbb7259574bed2d24cd",
+  "benchmark_sha256": "ce26283e01b7a9e56d0fd0dafdb4be4314a77af3cb19d86ac669fd7e67031472",
+  "policy": "FP32 sensor stem, registered ADC, FP16 hidden trunk, FP32 RGB skip and inverse",
+  "rows": [
+    {
+      "input_std": 0.01,
+      "eager": {
+        "rms": 1.9208806406822987e-05,
+        "max": 0.00013302266597747803,
+        "warmed_ms": [
+          61.824432108551264,
+          60.341932345181704,
+          59.093705378472805
+        ]
+      },
+      "engine": {
+        "rms": 2.1651521819876507e-05,
+        "max": 0.00011990964412689209,
+        "warmed_ms": [
+          27.931455988436937,
+          26.439130771905184,
+          28.180416207760572
+        ]
+      }
+    },
+    {
+      "input_std": 0.25,
+      "eager": {
+        "rms": 0.00014007887511979789,
+        "max": 0.0013713240623474121,
+        "warmed_ms": [
+          61.8656319566071,
+          62.84531485289335,
+          61.37950299307704
+        ]
+      },
+      "engine": {
+        "rms": 0.00017007919086609036,
+        "max": 0.001715242862701416,
+        "warmed_ms": [
+          26.3510188087821,
+          26.84785332530737,
+          27.682030107825994
+        ]
+      }
+    },
+    {
+      "input_std": 0.6,
+      "eager": {
+        "rms": 0.0003160689666401595,
+        "max": 0.002637624740600586,
+        "warmed_ms": [
+          59.38108125701547,
+          60.52868394181132,
+          61.83134391903877
+        ]
+      },
+      "engine": {
+        "rms": 0.00044659286504611373,
+        "max": 0.004433751106262207,
+        "warmed_ms": [
+          27.184700593352318,
+          27.690222952514887,
+          26.325115002691746
+        ]
+      }
+    }
+  ]
+}

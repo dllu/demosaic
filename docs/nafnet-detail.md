@@ -10,7 +10,9 @@ The [Stage 2 EMA](results/native-nafnet-corpus-v2-optics-024000/report.md) is th
 
 ## December 29 selective results
 
-[Balance 12k](results/native-nafnet-balance-012000/report.md) and [FiLM 12k](results/native-nafnet-film-012000/report.md) finished training, evaluation and native review. Ordinary photo PSNR trails Quality by 0.130 dB. FiLM recovers 0.025 and 0.037 dB on the two camera panels against Balance. At 6k, [Multiscale](results/nafnet-innovation/nafnet-multiscale-006000.json.gz) averages 37.489 dB on the 16 development photos under ordinary noise versus 37.496 for [FiLM](results/nafnet-innovation/nafnet-film-006000.json.gz) at the same step. The small unseen-camera preview favors Multiscale by 0.046 dB. Full panels remain pending for Multiscale.
+[Balance 12k](results/native-nafnet-balance-012000/report.md) and [FiLM 12k](results/native-nafnet-film-012000/report.md) finished training, evaluation and native review. Ordinary photo PSNR trails Quality by 0.130 dB. FiLM recovers 0.025 and 0.037 dB on the two camera panels against Balance.
+
+[Multiscale 12k](results/native-nafnet-multiscale-012000/report.md) completed all panels and native review. A small unseen-camera lead at 6k ([Multiscale](results/nafnet-innovation/nafnet-multiscale-006000.json.gz) versus [FiLM](results/nafnet-innovation/nafnet-film-006000.json.gz)) reversed on the full panel. The final model reduces distant response but loses left cab detail. [Encoder depth](results/nafnet-depth/report.md) tests which removed blocks matter most at initialization.
 
 [Fade 12k](results/native-nafnet-fade-012000/report.md) completed all three panels and the fixed native review. Against Envelope, photo PSNR falls 0.0335 dB while known and unseen camera scores gain 0.0374 and 0.0297 dB. The calibrated stars narrow to 2.45 px, with a worst peak of 7.26%. [Cab](results/native-nafnet-fade-012000/cab-comparison.png) · [Platform](results/native-nafnet-fade-012000/platform-comparison.png) · [Exact targets](results/native-nafnet-fade-012000/exact-comparison.png)
 
@@ -120,14 +122,14 @@ The [seven experiments](results/sensor-trials/report.md) isolate 96 px overlappi
 
 ## Learned reconstruction
 
-[Generalbase and Innovation](results/nafnet-innovation/report.md) follow Multiscale. Both restore ordinary photo sampling and broaden strand geometry. Only Innovation uses the 2,016-parameter learned sensor correction. [Full optical graph replay](results/nafnet-innovation/report.md#full-frame-timings) on FiLM brought both 102 MP exports below 30 s with matching TIFF hashes on the cab repeat and platform. The new models still need separate timings.
+[Generalbase and Innovation](results/nafnet-innovation/report.md) have reached their matched 3k previews. Both restore ordinary photo sampling and broaden strand geometry. Only Innovation uses the 2,016-parameter learned sensor correction. [Full optical graph replay](results/nafnet-innovation/report.md#full-frame-timings) on FiLM brought both 102 MP exports below 30 s with matching TIFF hashes on the cab repeat and platform. The new models still need separate timings.
 
 ## Operation
 
 Use the single `demosaic-nafnet-priority` service for all remaining post-FiLM trials. It replaces the three separate reconstruction, sensor and learned services. Their logs and the [handoff record](results/nafnet-innovation/priority-handoff.json) preserve the original order. The new schedule has no calendar cutoff.
 
-1. Time FiLM with and without full optical graph replay, then finish Multiscale through evaluation.
-2. Preview Generalbase and Innovation at 3k each. Finish Generalbase, then Innovation at 12k each.
+1. FiLM optical replay and Multiscale evaluation are complete.
+2. Both learned previews are complete. Finish Generalbase, then Innovation at 12k each.
 3. Use the same paired sequence for Mosaic and Four. Four changes both trunk size and feature distillation.
 4. Complete Profiles, Overlap, Edges, Sustain, LocalFit, Precision and Combined in order.
 
