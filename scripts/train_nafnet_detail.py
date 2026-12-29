@@ -210,6 +210,8 @@ def train(stage, until):
                 if spec:
                     configure_sensor(model, spec)
                     meta["native_sensor_architecture"] = json.dumps(spec, sort_keys=True)
+                    if spec["decoder"] == "innovation":
+                        objective += ", bounded learned Bayer innovation"
                     if plan["mosaic_weight"]:
                         attach_mosaic_head(model)
                         objective += ", training-only clean detector residual"
@@ -235,7 +237,9 @@ def train(stage, until):
                     objective += ", both teacher terms fade on non-optical batches only"
                 if plan.get("shadow_curriculum"):
                     objective += (
-                        ", multiscale repeats, fine dark lattices, pre/post-bound edge risk"
+                        ", multiscale repeats, general strand geometry, pre/post-bound edge risk"
+                        if plan.get("general_geometry")
+                        else ", multiscale repeats, fine dark lattices, pre/post-bound edge risk"
                     )
                 if "profile_weight" in plan:
                     objective += ", optical charts and linear base/final profile excursions"
@@ -278,6 +282,7 @@ def train(stage, until):
                 structured_noise=plan.get("structured_noise", False),
                 curriculum=plan.get("shadow_curriculum", False),
                 restore_photo_share=plan.get("restore_photo_share", False),
+                general_geometry=plan.get("general_geometry", False),
             )
         b["teacher_weight"] = teacher_weight(plan, step, b.get("optical_pair", False))
         return b
@@ -351,6 +356,7 @@ if __name__ == "__main__":
             *read(DETAIL)["pilots"],
             *read(DETAIL)["reconstruction"],
             *read(DETAIL)["sensor_trials"],
+            *read(DETAIL)["learned_trials"],
         ],
     )
     parser.add_argument("--until", type=int)

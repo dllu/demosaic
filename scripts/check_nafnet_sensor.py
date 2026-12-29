@@ -35,7 +35,7 @@ def verify(out):
         original = f.metadata()
     b = batch("optical", 48, "cpu", chart=True)
     with torch.no_grad():
-        for stage in cfg["sensor_trials"]:
+        for stage in cfg["sensor_trials"] + cfg["learned_trials"]:
             torch.manual_seed(2321)
             spec = stage_plan(cfg, stage)
             m = copy.deepcopy(teacher)
@@ -59,6 +59,10 @@ def verify(out):
             tr = copy.deepcopy(teacher)
             features = [feature_taps(a, quarter=arch["scales"] == 4) for a in (m, tr)]
             y = predict(m, b, True)
+            if stage == "generalbase":
+                control = y.clone()
+            if stage == "innovation":
+                torch.testing.assert_close(y, control, rtol=0, atol=0)
             predict(tr, b, True)
             risk = float(feature_risk(*features))
             assert torch.isfinite(y).all() and torch.isfinite(torch.tensor(risk)) and risk >= 0
@@ -76,6 +80,13 @@ def verify(out):
             assert not hasattr(restored, "training_mosaic")
             y2 = predict(restored, b, True)
             assert torch.equal(y, y2), (stage, (y - y2).abs().max())
+            if stage == "innovation":
+                # Also exercise the batch-one deployment convention of four
+                # per-phase cutoffs, where a mistaken batch broadcast is visible.
+                restored.set_noise(0.00128, 6.5536e-6)
+                restored.saturation_cutoff = [0.998, 0.997, 0.999, 0.996]
+                single = restored(b["raw"][:1], None, b["colors"][:1], lens_offsets=b["field"][:1])
+                assert single.shape == y[:1].shape and torch.isfinite(single).all()
             print(
                 json.dumps(
                     {

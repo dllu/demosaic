@@ -29,3 +29,81 @@ class TileGraph:
             self.graph.replay()
         self.caller.wait_stream(self.stream)
         return self.output
+
+
+class FrameScalars(torch.overrides.TorchFunctionMode):
+    """Reuse only immutable scalar constants during eager capture and its warmup."""
+
+    def __init__(self):
+        super().__init__()
+        self.constants = {}
+
+    def __torch_function__(self, func, types, args=(), kwargs=None):
+        kwargs = kwargs or {}
+        if func is torch.as_tensor and len(args) == 1 and type(args[0]) in (int, float):
+            key = (type(args[0]), args[0], tuple(sorted(kwargs.items())))
+            if key not in self.constants:
+                self.constants[key] = func(*args, **kwargs)
+            return self.constants[key]
+        return func(*args, **kwargs)
+
+
+class NativeOpticalReplay:
+    """Replay one frame's native NAFNet path, including the moving lens field."""
+
+    def __init__(self, model):
+        from .directional_nafnet import DirectionalNAFNet
+        from .naf_engine import NativePatchEngines
+
+        engine = getattr(model, "neural_engine", None)
+        if (
+            not isinstance(model, DirectionalNAFNet)
+            or not isinstance(engine, NativePatchEngines)
+            or engine.replay
+            or engine.batch_size != 1
+            or set(engine.plans) != {(384, 384)}
+            or model.shot == model.read == 0
+        ):
+            raise ValueError("Expected noisy Directional NAFNet with one 384 px TensorRT patch")
+        self.model = model
+        self.plan = engine.plans[384, 384]
+        self.scalars = FrameScalars()
+        self.graph = None
+
+    def __call__(self, samples, variance, colors, wb, matrix, *, lens_offsets):
+        if samples.shape != (1, 4, 192, 192) or lens_offsets.shape != (1, 4, 384, 384):
+            raise ValueError("Expected a 384 px optical tile")
+        args = (samples, variance, colors, wb, matrix, lens_offsets)
+        if self.graph is None:
+            model = self.model
+            # Both are immutable within this frame and prepared outside capture.
+            self.cutoff = torch.as_tensor(model.saturation_cutoff, device=samples.device)
+            self.sigma = (
+                None
+                if model.optical_sigma is None
+                else torch.as_tensor(model.optical_sigma, device=samples.device)
+            )
+
+            def predict(raw, var, cfa, balance, transform, offsets):
+                return model(
+                    raw,
+                    var,
+                    cfa,
+                    balance,
+                    transform,
+                    lens_offsets=offsets,
+                    saturation_cutoff=self.cutoff,
+                    blur_sigma=self.sigma,
+                )
+
+            before = self.plan.tiles
+            with self.scalars:
+                self.graph = TileGraph(predict, args)
+            # One warmup and one capture. Only replays contribute to frame usage.
+            calls = self.plan.tiles - before
+            self.plan.counts.tiles = before
+            if calls != 2:
+                raise RuntimeError("Native graph did not capture exactly one patch per tile")
+        result = self.graph(*args)
+        self.plan.counts.tiles = self.plan.tiles + 1
+        return result

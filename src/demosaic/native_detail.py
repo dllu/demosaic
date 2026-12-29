@@ -11,7 +11,16 @@ class DetailNAFNet(OpticalNAFNet):
         self.likelihood = likelihood
 
     def forward(
-        self, packed, variance, colors, wb=None, matrix=None, *, saturation_cutoff=None, **kwargs
+        self,
+        packed,
+        variance,
+        colors,
+        wb=None,
+        matrix=None,
+        *,
+        saturation_cutoff=None,
+        return_clean=False,
+        **kwargs,
     ):
         with torch.autocast(packed.device.type, enabled=False):
             clean = self.likelihood.marginalize(packed, self.read)
@@ -21,6 +30,7 @@ class DetailNAFNet(OpticalNAFNet):
                 cutoff = cutoff.reshape(1, -1, 1, 1)
             # Detect clipping using the original ADC codes, even near bright edges.
             cutoff = cutoff + (clean - packed)
-        return super().forward(
+        result = super().forward(
             clean, variance, colors, wb, matrix, saturation_cutoff=cutoff, **kwargs
         )
+        return (result, clean) if return_clean else result

@@ -1,5 +1,7 @@
 """Camera-linear observation and learned optical inverse on the original Bayer sites."""
 
+from functools import lru_cache
+
 import torch
 from torch import nn
 from torch.nn import functional as F
@@ -88,6 +90,24 @@ def green_guide(raw, colors):
     return F.conv2d(sites, kernel, padding=1) / F.conv2d(counts, kernel, padding=1).clamp_min(1)
 
 
+@lru_cache(maxsize=8)
+def _guide_kernels(device, dtype):
+    # Keep constant stencils on the device between tiles and during graph capture.
+    with torch.inference_mode(False):
+        z = torch.empty(0, device=device, dtype=dtype)
+        kernel = z.new_tensor([[1, 2, 1], [2, 4, 2], [1, 2, 1]])[None, None]
+        stencil = z.new_tensor(
+            [
+                [0, -1, 0, -1, 0],
+                [-1, 0, 10, 0, -1],
+                [0, 10, 0, 10, 0],
+                [-1, 0, 10, 0, -1],
+                [0, -1, 0, -1, 0],
+            ]
+        )[None, None]
+        return kernel, stencil
+
+
 def guided_phase_rectification(z, colors, offsets, noise, grid, *, clipped=None):
     """Interpolate displaced R/B differences using structure verified by both green phases."""
     from .bayer_geometry import rectified_phases
@@ -100,7 +120,7 @@ def guided_phase_rectification(z, colors, offsets, noise, grid, *, clipped=None)
 
     green = colors == 1
     order = green.long().cumsum(1)
-    kernel = z.new_tensor([[1, 2, 1], [2, 4, 2], [1, 2, 1]])[None, None]
+    kernel, stencil = _guide_kernels(z.device, z.dtype)
     residuals = [z - mean(z, 7)]
     for index in (1, 2):
         phase = (green & (order == index))[:, :, None, None].expand_as(z)
@@ -133,15 +153,6 @@ def guided_phase_rectification(z, colors, offsets, noise, grid, *, clipped=None)
     # range at an edge before projecting onto displaced detector positions.
     mask = F.pixel_shuffle(green[:, :, None, None].expand_as(z).float(), 2)
     sites = F.pixel_shuffle(z, 2) * mask
-    stencil = z.new_tensor(
-        [
-            [0, -1, 0, -1, 0],
-            [-1, 0, 10, 0, -1],
-            [0, 10, 0, 10, 0],
-            [-1, 0, 10, 0, -1],
-            [0, -1, 0, -1, 0],
-        ]
-    )[None, None]
     interpolated = F.conv2d(sites, stencil, padding=2) / F.conv2d(
         mask, stencil, padding=2
     ).clamp_min(1)

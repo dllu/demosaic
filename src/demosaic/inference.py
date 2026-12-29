@@ -304,6 +304,7 @@ def restore_tiled(
     guard_highlights=False,
     fused_vst=False,
     cuda_graph=False,
+    native_optical_graph=False,
     packed_guide_size=None,
     skip_clipped_context=False,
     adc_detail=False,
@@ -622,6 +623,16 @@ def restore_tiled(
         and model.pretrained_rgb.network.trt_engine.tile == tile
     )
     frame_predictor = model
+    if native_optical_graph:
+        from .tile_graph import NativeOpticalReplay
+
+        if (
+            lens_profile is None or frame_geometry or cuda_graph or guard_highlights
+            or skip_clipped_context or self_ensemble != "none" or not amp
+            or device.type != "cuda" or precision != "float16" or tile != 384 or batch_size != 1
+        ):
+            raise ValueError("Native optical capture requires single-view 384 px CUDA FP16 lens tiles")
+        frame_predictor = NativeOpticalReplay(model)
     if packed_guide_size is not None and (
         getattr(config, "restoration_backbone", None) != "packed-unfolded"
         or not config.dino
@@ -886,7 +897,7 @@ def restore_tiled(
         if device.type == "cuda"
         else "float32",
         "memory_format": "channels_last" if device.type == "cuda" else "contiguous",
-        "cuda_tile_graphs": len(graphs),
+        "cuda_tile_graphs": len(graphs) + int(native_optical_graph and frame_predictor.graph is not None),
         "peak_cuda_gb": torch.cuda.max_memory_allocated(device) / 1e9
         if device.type == "cuda"
         else 0,

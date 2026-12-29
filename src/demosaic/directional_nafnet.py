@@ -69,7 +69,7 @@ class DirectionalNAFNet(DetailNAFNet):
         return_gat=False,
         return_stages=False,
     ):
-        z, base = super().forward(
+        (z, base), clean = super().forward(
             packed,
             variance,
             colors,
@@ -81,7 +81,9 @@ class DirectionalNAFNet(DetailNAFNet):
             saturation_cutoff=saturation_cutoff,
             return_gat=True,
             return_base=True,
+            return_clean=True,
         )
+        grid = flow = None
         sigma = self.optical_sigma if blur_sigma is None else blur_sigma
         if return_stages:
             optical = proposal = z
@@ -114,7 +116,7 @@ class DirectionalNAFNet(DetailNAFNet):
                         cutoff = cutoff.reshape(1, -1, 1, 1)
                     colors = colors.reshape(-1, 4).expand(b, -1)
                     grid = DetectorGrid(packed, colors, flow)
-                    sites = signed_gat(self.likelihood.marginalize(packed, read), shot, read)
+                    sites = signed_gat(clean, shot, read)
                     guided = guided_phase_rectification(
                         sites, colors, flow, noise, grid, clipped=packed >= cutoff
                     )
@@ -147,7 +149,7 @@ class DirectionalNAFNet(DetailNAFNet):
             high = F.max_pool2d(reference, 5, 1, 2)
             allowance = 0.005 * (high - low)
             z = z + change.clamp(low - z - allowance, high - z + allowance)
-        if hasattr(self, "sensor_decoder"):
+        if hasattr(self, "innovation") or hasattr(self, "sensor_decoder"):
             with torch.autocast(z.device.type, enabled=False):
 
                 def scalar_input(value):
@@ -159,26 +161,38 @@ class DirectionalNAFNet(DetailNAFNet):
                 cutoff = self.saturation_cutoff if saturation_cutoff is None else saturation_cutoff
                 cutoff = torch.as_tensor(cutoff, device=z.device)
                 if cutoff.ndim == 1:
-                    cutoff = scalar_input(cutoff)
-                offsets = z.new_zeros(1, 4, 1, 1) if lens_offsets is None else lens_offsets.float()
-                if prior_present is not None:
-                    offsets = offsets * scalar_input(prior_present)
+                    cutoff = cutoff.reshape(1, -1, 1, 1)
                 psf = (
                     z.new_zeros(1, 3, 1, 1)
                     if sigma is None
-                    else scalar_input(sigma).reshape(-1, 3, 1, 1)
+                    else scalar_input(sigma).reshape(-1, 3, 1, 1).clamp(0, 3)
                 )
-                z = self.sensor_decoder(
-                    z,
-                    base,
-                    self.likelihood.marginalize(packed, read_v),
-                    colors.reshape(-1, 4).expand(len(z), 4),
-                    packed < cutoff,
-                    shot_v,
-                    read_v,
-                    offsets,
-                    psf.clamp(0, 3),
-                )
+                phases = colors.reshape(-1, 4).expand(len(z), 4)
+                if hasattr(self, "innovation"):
+                    z = self.innovation(
+                        z,
+                        clean,
+                        phases,
+                        packed < cutoff,
+                        shot_v,
+                        read_v,
+                        flow if grid is not None else None,
+                        psf,
+                        grid,
+                    )
+                else:
+                    offsets = z.new_zeros(1, 4, 1, 1) if grid is None else flow
+                    z = self.sensor_decoder(
+                        z,
+                        base,
+                        clean,
+                        phases,
+                        packed < cutoff,
+                        shot_v,
+                        read_v,
+                        offsets,
+                        psf,
+                    )
         if return_stages:
             if not return_gat:
                 raise ValueError("Optical intermediates require signed GAT coordinates")

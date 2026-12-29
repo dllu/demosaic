@@ -20,7 +20,7 @@ from demosaic.read_likelihood import ReadLikelihood
 from demosaic.sensor_architecture import configure_sensor
 
 
-def batch(kind, size, device, *, chart=False):
+def batch(kind, size, device, *, chart=False, general_geometry=False):
     g = torch.Generator(device=device).manual_seed(9711)
     if kind == "optical":
         photo = torch.randint(0, 65536, (2, 2 * size, 2 * size, 3), generator=g, device=device)
@@ -44,6 +44,7 @@ def batch(kind, size, device, *, chart=False):
         repeat=n == 1,
         offsets=g,
         fine=n == 2,
+        general_geometry=general_geometry,
         pedestal=True,
     )
 
@@ -53,7 +54,11 @@ def main():
     p.add_argument("--cpu", action="store_true")
     p.add_argument("--recompute", action="store_true")
     cfg = json.loads(Path("configs/nafnet-detail.json").read_text())
-    p.add_argument("--stage", choices=("film", "profiles", *cfg["sensor_trials"]), default="film")
+    p.add_argument(
+        "--stage",
+        choices=("film", "profiles", *cfg["sensor_trials"], *cfg["learned_trials"]),
+        default="film",
+    )
     args = p.parse_args()
     device = "cpu" if args.cpu else "cuda"
     fp32 = args.cpu or torch.cuda.get_device_capability()[0] < 8
@@ -118,7 +123,13 @@ def main():
 
     for size in [48] if args.cpu else [256, 320]:
         for kind in ("repeat", "fine", "optical"):
-            b = batch(kind, size, device, chart="profile_weight" in plan)
+            b = batch(
+                kind,
+                size,
+                device,
+                chart="profile_weight" in plan,
+                general_geometry=plan.get("general_geometry", False),
+            )
             b["benchmark_fp32"] = fp32
             times = []
             for i in range(1 if args.cpu else 5):
@@ -139,6 +150,8 @@ def main():
             norm = torch.nn.utils.clip_grad_norm_(model.parameters(), 10, error_if_nonfinite=True)
             grad = model.backbone.encoders[0][0].film.weight.grad.abs().sum().item()
             modules = {}
+            if hasattr(model, "innovation"):
+                modules["innovation"] = model.innovation
             if hasattr(model, "training_mosaic"):
                 modules["mosaic"] = model.training_mosaic
             if hasattr(model, "sensor_decoder"):

@@ -60,7 +60,7 @@ class CameraBank:
         }
 
 
-def strand_pair(rgb, g, *, fine=False):
+def strand_pair(rgb, g, *, fine=False, general_geometry=False):
     """Render a finite change to one family of crossing strands at 2x, then integrate."""
     n, _, h, w = rgb.shape
 
@@ -70,7 +70,11 @@ def strand_pair(rgb, g, *, fine=False):
     y, x = torch.meshgrid(
         *[(torch.arange(2 * s, device=rgb.device) + 0.5 - s) * 0.5 for s in (h, w)], indexing="ij"
     )
-    angle = (35 + 20 * draw()) * (torch.pi / 180) if fine else draw() * torch.pi
+    angle = (
+        (35 + 20 * draw()) * (torch.pi / 180)
+        if fine and not general_geometry
+        else draw() * torch.pi
+    )
 
     def coords(a):
         return x * a.cos() + y * a.sin(), y * a.cos() - x * a.sin()
@@ -80,13 +84,28 @@ def strand_pair(rgb, g, *, fine=False):
         return (0.5 + 2 * (width * 0.5 - d)).clamp(0, 1)
 
     u, v = coords(angle)
+    if general_geometry:
+        # Rotate the whole pair freely. Include shallow crossings, independent
+        # curvature and varying local pitch, retaining some straight families.
+        other, cross = coords(angle + (12 + 156 * draw()) * torch.pi / 180)
+
+        def deform(tangent, normal):
+            t = tangent / max(h, w)
+            curve = (draw() - 0.5) * 0.9 * (draw() < 0.5)
+            perspective = (draw() - 0.5) * 0.6
+            return normal * (1 + perspective * t) + curve * t * tangent
+
+        v = deform(u, v)
+        cross = deform(other, cross)
+    else:
+        _, cross = coords(
+            -(35 + 20 * draw()) * (torch.pi / 180) if fine else angle + 0.55 + draw() * 2
+        )
     if fine:
-        _, cross = coords(-(35 + 20 * draw()) * (torch.pi / 180))
         width = 0.35 + 0.85 * draw()
         # Include longer pitch too. The measured cab peaks span several frequencies.
         period = 2.5 + 3.5 * draw() + 3.5 * (draw() < 0.25)
     else:
-        _, cross = coords(angle + 0.55 + draw() * 2)
         width = 0.45 + 2.1 * draw()
         period = 4.5 + 18 * draw()
     phase = v + draw() * period
@@ -137,6 +156,13 @@ def strand_pair(rgb, g, *, fine=False):
 
 
 def stage_plan(config, stage):
+    if stage in config.get("learned_trials", ()):
+        plan = stage_plan(config, "mosaic")
+        plan.update(config["generalbase"])
+        if stage == "innovation":
+            plan["run_name"] = config[stage]["run_name"]
+            plan["sensor_architecture"]["decoder"] = config[stage]["decoder"]
+        return plan
     if stage in config.get("sensor_trials", ()):
         plan = stage_plan(config, "profiles")
         del plan["pool_windows"]
@@ -185,7 +211,19 @@ def read_offsets(raw, variance, generator, *, pedestal=False):
 
 
 def acquire(
-    rgb, colors, wb, matrix, profile, g, tails, *, repeat, offsets=None, fine=False, pedestal=False
+    rgb,
+    colors,
+    wb,
+    matrix,
+    profile,
+    g,
+    tails,
+    *,
+    repeat,
+    offsets=None,
+    fine=False,
+    pedestal=False,
+    general_geometry=False,
 ):
     shot, read = profile
     k = 4 if repeat else 2
@@ -193,7 +231,9 @@ def acquire(
     def shared(x):
         return torch.cat([x] * k)
 
-    target = shared(rgb) if repeat else strand_pair(rgb, g, fine=fine)
+    target = (
+        shared(rgb) if repeat else strand_pair(rgb, g, fine=fine, general_geometry=general_geometry)
+    )
     colors = shared(colors)
     mean = mosaic(target, colors).clamp_min(0)
     a, v = (rgb.new_full((len(target),), s) for s in (shot, read))
@@ -261,6 +301,7 @@ class DetailBatches(ContinuationBatches):
         structured_noise=False,
         curriculum=False,
         restore_photo_share=False,
+        general_geometry=False,
     ):
         absolute = step + 320000
         seed = self.sampler.seed + 8192 * absolute
@@ -307,6 +348,7 @@ class DetailBatches(ContinuationBatches):
             offsets=offsets,
             fine=fine,
             pedestal=curriculum,
+            general_geometry=general_geometry,
         )
 
 

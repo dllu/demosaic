@@ -31,7 +31,10 @@ def main():
     parser.add_argument("--batch-size", type=int, choices=(1, 4, 8), default=1)
     parser.add_argument("--builder-level", type=int, choices=(2, 4, 5), default=2)
     parser.add_argument("--trunk-replay", action="store_true")
+    parser.add_argument("--native-optical-graph", action="store_true")
     a = parser.parse_args()
+    if a.native_optical_graph and (not a.local_pass or a.trunk_replay or a.batch_size != 1):
+        parser.error("Full optical capture requires --local-pass and a batch-one engine")
     if a.trial_size and (a.single_pass or a.local_pass or a.narrow_overlap):
         parser.error("Use the trial geometry alone")
     if not a.trial_size and (a.batch_size != 1 or a.builder_level != 2 or a.trunk_replay):
@@ -109,6 +112,8 @@ def main():
                 ]
                 if mode == "unified":
                     argv.extend(["--checkpoint", str(a.checkpoint)])
+                    if a.native_optical_graph:
+                        argv.append("--native-optical-graph")
                     if not a.eager:
                         argv.extend(["--unified-engine-dir", str(directory)])
                 start = monotonic()
@@ -119,6 +124,8 @@ def main():
                 if meta["checkpoint_sha256"] != expected:
                     raise ValueError("The CLI restored the wrong model")
                 if mode == "unified" and not a.eager:
+                    if a.native_optical_graph and meta["cuda_tile_graphs"] != 1:
+                        raise ValueError("Missing native optical graph")
                     use = meta["unified_neural_engine"]
                     if use["sha256"] != digest(evidence) or use["tiles"] != meta["tiles"] * (
                         1 if a.single_pass else 16

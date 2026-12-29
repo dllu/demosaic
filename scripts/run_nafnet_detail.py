@@ -24,6 +24,7 @@ FOLLOWUPS = False
 PILOTS = False
 RECONSTRUCTION = False
 SENSOR = False
+LEARNED = False
 
 
 def status(state, **details):
@@ -37,6 +38,8 @@ def status(state, **details):
         prefix = "reconstruction-"
     if SENSOR:
         prefix = "sensor-"
+    if LEARNED:
+        prefix = "learned-"
     publish(WORK / (prefix + "status.json"), data)
     print(json.dumps(data), flush=True)
 

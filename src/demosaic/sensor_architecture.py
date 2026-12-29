@@ -70,7 +70,7 @@ def configure_sensor(model, spec):
         or set(spec) != {"version", "scales", "decoder"}
         or spec["version"] != "overlap96-v1"
         or spec["scales"] not in (4, 5)
-        or spec["decoder"] not in ("base", "edges", "local", "context")
+        or spec["decoder"] not in ("base", "edges", "local", "context", "innovation")
         or hasattr(model, "sensor_film")
         or hasattr(model, "sensor_spec")
     ):
@@ -84,5 +84,11 @@ def configure_sensor(model, spec):
         level = min(index, len(groups) - 1 - index)
         for block in stage:
             block.sca[0] = OverlappingMean(level)
-    if spec["decoder"] != "base":
+    if spec["decoder"] == "innovation":
+        from .innovation import InnovationDecoder
+
+        # The matched control must initialize its shared heads identically.
+        with torch.random.fork_rng(devices=[]):
+            model.innovation = InnovationDecoder()
+    elif spec["decoder"] != "base":
         model.sensor_decoder = SensorDecoder(spec["decoder"])

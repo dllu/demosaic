@@ -1,5 +1,7 @@
 """Spatial-phase Bayer packing. Phases always mean TL, TR, BL, BR, not RGGB."""
 
+from functools import lru_cache
+
 import torch
 from torch import Tensor
 from torch.nn import functional as F
@@ -107,27 +109,12 @@ def _bilinear(packed, colors):
     return torch.where(mask.bool(), sparse, result)
 
 
-def malvar(packed: Tensor, colors: Tensor, wb=None) -> Tensor:
-    """FP32 Malvar-He-Cutler 5×5 linear demosaicing (ICASSP 2004, Fig. 2).
-
-    Independently implemented from the published filters, with phase-preserving
-    reflected borders. A classical comparator, not a trained denoiser.
-    """
-    with (
-        torch.autocast(device_type=packed.device.type, enabled=False),
-        ieee_fp32(),
-    ):
-        packed = packed.float()
-        batch, _, height, width = packed.shape
-        if min(height, width) < 2:
-            raise ValueError("Malvar interpolation requires at least a 4×4 mosaic")
-        if colors.ndim == 1:
-            colors = colors[None].expand(batch, -1)
-        if wb is not None:
-            wb = torch.as_tensor(wb, device=packed.device, dtype=torch.float32).reshape(-1, 3)
-            wb = wb.expand(batch, -1).clamp_min(1e-6)
-            packed = packed * wb.gather(1, colors)[..., None, None]
-        raw = unpack(packed)
+@lru_cache(maxsize=8)
+def _malvar_kernels(device):
+    # Warm once before graph capture. A later training forward must still be
+    # able to save the same immutable weights for backward.
+    with torch.inference_mode(False):
+        packed = torch.empty(0, device=device, dtype=torch.float32)
         green = (
             packed.new_tensor(
                 [
@@ -164,7 +151,31 @@ def malvar(packed: Tensor, colors: Tensor, wb=None) -> Tensor:
             )
             / 8
         )
-        kernels = torch.stack((green, horizontal, horizontal.T, diagonal))[:, None]
+        return torch.stack((green, horizontal, horizontal.T, diagonal))[:, None]
+
+
+def malvar(packed: Tensor, colors: Tensor, wb=None) -> Tensor:
+    """FP32 Malvar-He-Cutler 5×5 linear demosaicing (ICASSP 2004, Fig. 2).
+
+    Independently implemented from the published filters, with phase-preserving
+    reflected borders. A classical comparator, not a trained denoiser.
+    """
+    with (
+        torch.autocast(device_type=packed.device.type, enabled=False),
+        ieee_fp32(),
+    ):
+        packed = packed.float()
+        batch, _, height, width = packed.shape
+        if min(height, width) < 2:
+            raise ValueError("Malvar interpolation requires at least a 4×4 mosaic")
+        if colors.ndim == 1:
+            colors = colors[None].expand(batch, -1)
+        if wb is not None:
+            wb = torch.as_tensor(wb, device=packed.device, dtype=torch.float32).reshape(-1, 3)
+            wb = wb.expand(batch, -1).clamp_min(1e-6)
+            packed = packed * wb.gather(1, colors)[..., None, None]
+        raw = unpack(packed)
+        kernels = _malvar_kernels(packed.device)
         g, horizontal, vertical, diagonal = F.conv2d(
             F.pad(raw, (2, 2, 2, 2), mode="reflect"), kernels
         ).split(1, dim=1)

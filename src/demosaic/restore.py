@@ -52,6 +52,8 @@ def parser():
         help="Use a compatible trained Spectral CA checkpoint and record its SHA256",
     )
     infer.add_argument("--unified-engine-dir", type=Path, help="Use a local checkpoint-bound unified TensorRT export")
+    infer.add_argument("--native-optical-graph", action="store_true",
+                       help="Experimental full optical replay with a 384 px native TensorRT engine")
     infer.add_argument(
         "--spectral-engine-dir",
         type=Path,
@@ -321,6 +323,8 @@ def restore(args):
     naf_dir = getattr(args, "unified_engine_dir", None)
     if naf_dir and not unified:
         raise ValueError("--unified-engine-dir requires --mode unified or quality2")
+    if getattr(args, "native_optical_graph", False) and not naf_dir:
+        raise ValueError("--native-optical-graph requires --unified-engine-dir")
     if getattr(args, "calibrated_optics", False) and not spectral:
         raise ValueError("--calibrated-optics requires --mode spectral-ca")
     if (override or engine_dir) and not spectral:
@@ -338,6 +342,8 @@ def restore(args):
             from .naf_engine import load_naf_engine
 
             naf_digest = load_naf_engine(naf_dir, model, state, options)
+            if getattr(args, "native_optical_graph", False):
+                options["native_optical_graph"] = True
         if engine_dir:
             prepare_spectral_engine(model, state, options, engine_dir)
         raw, meta, pattern, wb, matrix, flip, shot, read, method = observation.result()
