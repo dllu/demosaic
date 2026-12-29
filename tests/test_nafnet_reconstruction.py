@@ -192,6 +192,28 @@ def test_pilot_handoff_rechecks_each_checkpoint_and_report(tmp_path, monkeypatch
         follow.verified_teacher(cfg)
 
 
+def test_capacity_trials_keep_matched_training_and_independent_plans():
+    cfg = read(queue.CONFIG)
+    control = stage_plan(cfg, "generalbase")
+    deeper = stage_plan(cfg, "general28")
+    blocks = control["student_blocks"].copy()
+    assert blocks[3] == [0, 1, 2, 7]
+    blocks[3] = [0, 1, 2, 3, 6, 7]
+    assert deeper == {**control, "student_blocks": blocks, "run_name": "nafnet-general28"}
+    assert stage_plan(cfg, "gentle28") == {
+        **deeper,
+        "lr_peak": deeper["lr_peak"] / 2,
+        "run_name": "nafnet-gentle28",
+    }
+    assert stage_plan(cfg, "general4") == {
+        **control,
+        "sensor_architecture": {**control["sensor_architecture"], "scales": 4},
+        "run_name": "nafnet-general4",
+    }
+    assert cfg == read(queue.CONFIG)
+    assert stage_plan(cfg, "generalbase") == control
+
+
 def test_priority_orders_work_without_changing_the_recipe_hierarchy(tmp_path, monkeypatch):
     cfg = read(queue.CONFIG)
     monkeypatch.setattr(queue, "PRIORITY", True)
@@ -224,7 +246,20 @@ def test_priority_orders_work_without_changing_the_recipe_hierarchy(tmp_path, mo
         "innovation",
     ]
     assert [event for event in events if event in planned] == planned
-    assert events.index("preview-four") < events.index("mosaic") < events.index("four")
-    assert planned.index("four") < planned.index("sustain") < planned.index("localfit")
+    assert planned == [
+        "multiscale",
+        "generalbase",
+        "innovation",
+        "general28",
+        "gentle28",
+        "general4",
+    ]
+    assert set(follow.DEFERRED).isdisjoint(planned)
+    assert (
+        events.index("preview-general28")
+        < events.index("preview-gentle28")
+        < events.index("general28")
+    )
+    assert sum(stage_plan(cfg, stage)["steps"] for stage in follow.DEFERRED) == 144000
     assert read(tmp_path / "priority-status.json")["state"] == follow.DONE
     assert not (tmp_path / "reconstruction-status.json").exists()

@@ -35,7 +35,7 @@ def verify(out):
         original = f.metadata()
     b = batch("optical", 48, "cpu", chart=True)
     with torch.no_grad():
-        for stage in cfg["sensor_trials"] + cfg["learned_trials"]:
+        for stage in cfg["sensor_trials"] + cfg["learned_trials"] + cfg["capacity_trials"]:
             torch.manual_seed(2321)
             spec = stage_plan(cfg, stage)
             m = copy.deepcopy(teacher)
@@ -63,6 +63,10 @@ def verify(out):
                 control = y.clone()
             if stage == "innovation":
                 torch.testing.assert_close(y, control, rtol=0, atol=0)
+            if stage == "general28":
+                depth_control = y.clone()
+            if stage == "gentle28":
+                torch.testing.assert_close(y, depth_control, rtol=0, atol=0)
             predict(tr, b, True)
             risk = float(feature_risk(*features))
             assert torch.isfinite(y).all() and torch.isfinite(torch.tensor(risk)) and risk >= 0

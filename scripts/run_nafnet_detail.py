@@ -203,6 +203,55 @@ def timing(ck, *, narrow=False):
         raise ValueError("Context audit does not cover the timed policies")
 
 
+def time_optical_graph(checkpoint, sha, *, replay_dir=None):
+    """Reuse the timed local32 baseline, or keep a separate paired recheck as for FiLM."""
+    out = Path("docs/results") / label(checkpoint)
+    engine_sha = digest(out / "local32-engine.json")
+    log = replay_dir / "export.log" if replay_dir is not None else checkpoint.parent / "timing.log"
+    for scene in ("cab", "platform"):
+        hashes = set()
+        sources = set()
+        for policy in ("eager", "graph"):
+            wait_if_paused()
+            if replay_dir is not None:
+                path = replay_dir / f"{scene}-{policy}.json"
+            else:
+                key = "local32-graph" if policy == "graph" else "local32"
+                path = out / f"{key}-{scene}.json"
+            flags = ["--native-optical-graph"] if policy == "graph" else []
+            if not path.exists():
+                run(
+                    [
+                        "scripts/time_native_raw_export.py",
+                        checkpoint,
+                        path,
+                        "--scene",
+                        scene,
+                        "--local-pass",
+                        "--narrow-overlap",
+                        *flags,
+                    ],
+                    log,
+                )
+            evidence = read(path)
+            rows = [r for r in evidence["exports"] if r["mode"] == "unified"]
+            if (
+                evidence["checkpoint"] != sha
+                or evidence["benchmark_sha256"] != engine_sha
+                or evidence["scene"] != scene
+                or evidence["status"] != "completed paired full-frame exports"
+                or len(rows) != 2
+                or any(r["receipt"]["cuda_tile_graphs"] != int(policy == "graph") for r in rows)
+            ):
+                raise ValueError("Unexpected optical replay result")
+            sources.add(evidence["source_sha256"])
+            hashes.update(r["tiff_sha256"] for r in rows)
+        if len(sources) != 1:
+            raise ValueError(f"{scene} optical replay used different RAWs")
+        if len(hashes) != 1:
+            raise ValueError(f"{scene} optical replay changed the RGB16 file")
+
+
 def run_stage(cfg, stage, parent, pending, *, through_first_snapshot=False):
     plan = stage_plan(cfg, stage)
     selective = "teacher_sha256" in plan
@@ -238,7 +287,9 @@ def run_stage(cfg, stage, parent, pending, *, through_first_snapshot=False):
     try:
         status("timing", checkpoint=ck.name)
         timing(ck, narrow=selective)
-    except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError):
+        if PRIORITY and "sensor_architecture" in plan:
+            time_optical_graph(ck, sha)
+    except (OSError, ValueError, KeyError, RuntimeError, subprocess.CalledProcessError):
         traceback.print_exc()
         pending.append(ck.name)
         filename = "selective-timings-pending.json" if FOLLOWUPS else "timings-pending.json"

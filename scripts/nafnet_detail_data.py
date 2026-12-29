@@ -156,6 +156,16 @@ def strand_pair(rgb, g, *, fine=False, general_geometry=False):
 
 
 def stage_plan(config, stage):
+    if stage in config.get("capacity_trials", ()):
+        changes = config[stage].copy()
+        plan = stage_plan(config, changes.pop("base"))
+        if "last_encoder" in changes:
+            # The inherited list also belongs to the frozen 26-block control.
+            plan["student_blocks"] = plan["student_blocks"].copy()
+            plan["student_blocks"][3] = changes.pop("last_encoder")
+        if "scales" in changes:
+            plan["sensor_architecture"]["scales"] = changes.pop("scales")
+        return {**plan, **changes}
     if stage in config.get("learned_trials", ()):
         plan = stage_plan(config, "mosaic")
         plan.update(config["generalbase"])

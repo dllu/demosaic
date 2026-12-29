@@ -140,6 +140,11 @@ def test_replay_benchmark_rejects_different_files(monkeypatch, tmp_path):
     monkeypatch.setattr(handoff, "parent_endpoint", lambda *args: (checkpoint, "abc", None, None))
     queue.publish(tmp_path / (queue.label(checkpoint) + "-review.json"), {"checkpoint": "abc"})
 
+    monkeypatch.chdir(tmp_path)
+    engine = Path("docs/results") / queue.label(checkpoint) / "local32-engine.json"
+    engine.parent.mkdir(parents=True)
+    engine.write_bytes(b"film")
+
     def fake(cmd, log):
         graph = "--native-optical-graph" in cmd
         scene = cmd[cmd.index("--scene") + 1]
@@ -152,12 +157,14 @@ def test_replay_benchmark_rejects_different_files(monkeypatch, tmp_path):
             cmd[2],
             {
                 "checkpoint": "abc",
+                "benchmark_sha256": queue.digest(engine),
+                "source_sha256": scene,
                 "scene": scene,
                 "exports": [row, row],
                 "status": "completed paired full-frame exports",
             },
         )
 
-    monkeypatch.setattr(handoff, "run", fake)
+    monkeypatch.setattr(queue, "run", fake)
     with pytest.raises(ValueError, match="changed the RGB16"):
         handoff.replay_exports(cfg)

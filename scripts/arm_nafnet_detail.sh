@@ -32,7 +32,7 @@ case "${1:-}" in
             unit=demosaic-nafnet-priority
             log=priority-queue.log
             args=(--priority)
-            names=$(.venv/bin/python -c 'import json; c=json.load(open("configs/nafnet-detail.json")); print(" ".join(c["reconstruction"] + c["sensor_trials"] + c["learned_trials"]))')
+            names=$(.venv/bin/python -c 'from run_nafnet_reconstruction import stages, queue, read; print(" ".join(stages(read(queue.CONFIG), "priority")))')
             read -ra stages <<< "$names"
         elif [[ "$1" == --learned ]]; then
             program=scripts/run_nafnet_reconstruction.py

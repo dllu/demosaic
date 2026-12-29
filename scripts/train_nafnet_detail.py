@@ -357,6 +357,7 @@ if __name__ == "__main__":
             *read(DETAIL)["reconstruction"],
             *read(DETAIL)["sensor_trials"],
             *read(DETAIL)["learned_trials"],
+            *read(DETAIL)["capacity_trials"],
         ],
     )
     parser.add_argument("--until", type=int)

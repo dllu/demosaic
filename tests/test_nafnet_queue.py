@@ -185,6 +185,45 @@ def test_narrow_benchmark_is_an_additional_policy(tmp_path, monkeypatch):
     ]
 
 
+def test_graph_reuses_matched_local32_exports_and_checks_each_scene(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    ck = tmp_path / "student.safetensors"
+    out = Path("docs/results/native-student")
+    out.mkdir(parents=True)
+    engine = out / "local32-engine.json"
+    engine.write_bytes(b"engine")
+    calls = []
+
+    def receipt(scene, graph):
+        row = {"mode": "unified", "receipt": {"cuda_tile_graphs": int(graph)}, "tiff_sha256": scene}
+        return {
+            "scene": scene,
+            "source_sha256": scene,
+            "checkpoint": "ema",
+            "benchmark_sha256": queue.digest(engine),
+            "exports": [row, row],
+            "status": "completed paired full-frame exports",
+        }
+
+    def fake(cmd, log):
+        scene = cmd[cmd.index("--scene") + 1]
+        assert {"--local-pass", "--narrow-overlap", "--native-optical-graph"} <= set(cmd)
+        calls.append(scene)
+        queue.publish(cmd[2], receipt(scene, True))
+
+    monkeypatch.setattr(queue, "run", fake)
+    for scene in ("cab", "platform"):
+        queue.publish(out / f"local32-{scene}.json", receipt(scene, False))
+    queue.time_optical_graph(ck, "ema")
+    queue.time_optical_graph(ck, "ema")
+    assert calls == ["cab", "platform"]
+    graph = out / "local32-graph-platform.json"
+    for field in ("source_sha256", "benchmark_sha256", "checkpoint"):
+        queue.publish(graph, {**receipt("platform", True), field: "different"})
+        with pytest.raises(ValueError, match="optical replay"):
+            queue.time_optical_graph(ck, "ema")
+
+
 def test_student_recovery_binds_original_optimizer_and_new_source(tmp_path, monkeypatch):
     import json
 

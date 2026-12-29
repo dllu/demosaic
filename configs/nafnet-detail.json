@@ -113,5 +113,13 @@
     "restore_photo_share": true,
     "general_geometry": true
   },
-  "innovation": {"run_name": "nafnet-innovation", "decoder": "innovation"}
+  "innovation": {"run_name": "nafnet-innovation", "decoder": "innovation"},
+  "capacity_trials": ["general28", "gentle28", "general4"],
+  "general28": {
+    "run_name": "nafnet-general28",
+    "base": "generalbase",
+    "last_encoder": [0, 1, 2, 3, 6, 7]
+  },
+  "gentle28": {"run_name": "nafnet-gentle28", "base": "general28", "lr_peak": 0.00003},
+  "general4": {"run_name": "nafnet-general4", "base": "generalbase", "scales": 4}
 }

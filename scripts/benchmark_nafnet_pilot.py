@@ -56,7 +56,13 @@ def main():
     cfg = json.loads(Path("configs/nafnet-detail.json").read_text())
     p.add_argument(
         "--stage",
-        choices=("film", "profiles", *cfg["sensor_trials"], *cfg["learned_trials"]),
+        choices=(
+            "film",
+            "profiles",
+            *cfg["sensor_trials"],
+            *cfg["learned_trials"],
+            *cfg["capacity_trials"],
+        ),
         default="film",
     )
     args = p.parse_args()

@@ -19,14 +19,20 @@ from run_native_bakeoff import run
 PRIORITY_ROUNDS = (
     ("multiscale",),
     ("generalbase", "innovation"),
-    ("mosaic", "four"),
-    ("profiles",),
-    ("overlap",),
-    ("edges",),
-    ("sustain",),
-    ("localfit",),
-    ("precision",),
-    ("combined",),
+    ("general28", "gentle28"),
+    ("general4",),
+)
+# Keep the original groups runnable and their frozen trainers intact.
+DEFERRED = (
+    "profiles",
+    "sustain",
+    "overlap",
+    "mosaic",
+    "edges",
+    "localfit",
+    "precision",
+    "four",
+    "combined",
 )
 
 
@@ -44,9 +50,15 @@ def group():
 def stages(cfg, name):
     if name == "priority":
         planned = [stage for batch in PRIORITY_ROUNDS for stage in batch]
-        expected = cfg["reconstruction"] + cfg["sensor_trials"] + cfg["learned_trials"]
-        if sorted(planned) != sorted(expected) or len(set(planned)) != len(planned):
-            raise ValueError("Priority schedule must cover every post-FiLM trial once")
+        expected = (
+            cfg["reconstruction"]
+            + cfg["sensor_trials"]
+            + cfg["learned_trials"]
+            + cfg["capacity_trials"]
+        )
+        classified = planned + list(DEFERRED)
+        if sorted(classified) != sorted(expected) or len(set(classified)) != len(classified):
+            raise ValueError("Schedule or explicitly defer every post-FiLM trial once")
         return planned
     return cfg[
         {"pilot": "pilots", "sensor": "sensor_trials", "learned": "learned_trials"}.get(name, name)
@@ -80,39 +92,7 @@ def replay_exports(cfg):
         raise ValueError("Unexpected FiLM engine control")
     out = queue.WORK / "optical-replay"
     out.mkdir(exist_ok=True)
-    for scene in ("cab", "platform"):
-        hashes = set()
-        for policy in ("eager", "graph"):
-            queue.wait_if_paused()
-            path = out / f"{scene}-{policy}.json"
-            flags = ["--native-optical-graph"] if policy == "graph" else []
-            if not path.exists():
-                run(
-                    [
-                        "scripts/time_native_raw_export.py",
-                        checkpoint,
-                        path,
-                        "--scene",
-                        scene,
-                        "--local-pass",
-                        "--narrow-overlap",
-                        *flags,
-                    ],
-                    out / "export.log",
-                )
-            evidence = read(path)
-            rows = [r for r in evidence["exports"] if r["mode"] == "unified"]
-            if (
-                evidence["checkpoint"] != sha
-                or evidence["scene"] != scene
-                or evidence["status"] != "completed paired full-frame exports"
-                or len(rows) != 2
-                or any(r["receipt"]["cuda_tile_graphs"] != int(policy == "graph") for r in rows)
-            ):
-                raise ValueError("Unexpected optical replay result")
-            hashes.update(r["tiff_sha256"] for r in rows)
-        if len(hashes) != 1:
-            raise ValueError(f"{scene} optical replay changed the RGB16 file")
+    queue.time_optical_graph(checkpoint, sha, replay_dir=out)
 
 
 def check_gradients(prefix, check, teacher):
@@ -142,9 +122,8 @@ def execute(cfg):
     if queue.PRIORITY:
         for batch in PRIORITY_ROUNDS:
             for stage in batch:
-                # Only probe the imminent architectures. Sustain shares Profiles,
-                # and the existing Multiscale job has already passed preflight.
-                if stage not in ("multiscale", "sustain"):
+                # Only probe the imminent architectures. Multiscale has finished.
+                if stage != "multiscale":
                     check_gradients(prefix, stage, teacher)
             if len(batch) > 1:
                 for stage in batch:
@@ -170,7 +149,11 @@ def supervise():
             raise ValueError(f"Frozen plan differs for {stage}")
     with (work / f"{name}.lock").open("a") as own, (work / "queue.lock").open("a") as lock:
         fcntl.flock(own, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        queue.status(f"waiting for {last} and its evaluations", stages=planned)
+        queue.status(
+            f"waiting for {last} and its evaluations",
+            stages=planned,
+            deferred=DEFERRED if queue.PRIORITY else (),
+        )
         status = work / f"{predecessor}-status.json"
         while True:
             fcntl.flock(lock, fcntl.LOCK_EX)
