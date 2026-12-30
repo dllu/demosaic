@@ -1,6 +1,6 @@
 # Choosing a restoration mode
 
-Reviewed December 29, 2026. [Run the CLI](usage.md) · [Compare all six checkpoints at native resolution](comparisons/unified-stage2/README.md)
+Reviewed December 30, 2026. [Run the CLI](usage.md) · [Compare all six checkpoints at native resolution](comparisons/unified-stage2/README.md)
 
 **Quality 2** is the preferred local installation. It runs the completed Stage 2 NAFNet with a correction for extreme negative sensor readings and a lens fit checked on unseen parts of the frame. [Install or select it](usage.md#standalone-joint-restoration) · [Native review and inference controls](results/quality2-preview/report.md)
 
@@ -27,6 +27,8 @@ Keep [the original Stage 2 policy](results/native-nafnet-corpus-v2-optics-024000
 
 | Checkpoint | All seven photo conditions (dB) | Known cameras (dB) | Unseen cameras (dB) |
 | --- | ---: | ---: | ---: |
+| [Generalbase 12k](results/native-nafnet-generalbase-012000/report.md), zero lens prior | 37.327 | 54.048 | 53.740 |
+| [Innovation 12k](results/native-nafnet-innovation-012000/report.md), zero lens prior | 37.328 | 54.079 | 53.758 |
 | [Multiscale 12k](results/native-nafnet-multiscale-012000/report.md), zero lens prior | 37.261 | 54.001 | 53.634 |
 | [FiLM 12k](results/native-nafnet-film-012000/report.md), zero lens prior | 37.254 | 54.097 | 53.759 |
 | [Balance 12k](results/native-nafnet-balance-012000/report.md), zero lens prior | 37.256 | 54.072 | 53.721 |
@@ -54,6 +56,8 @@ The [Compact and Bands models](nafnet-detail.md#december-27-selective-results) i
 
 [Locality’s extra penalty](results/native-nafnet-locality-012000/report.md#wire-leakage) reduces the distant response to a crossing from 2.23 to 2.19 DN16 RMS versus Bands. Quality reaches 1.34. The response to intact wires weakens slightly. Locality’s [native mesh](results/native-nafnet-locality-012000/cab-comparison.png) looks close to Bands and both still trail Quality in shadows.
 
+[Generalbase and Innovation](results/nafnet-innovation/report.md#completed-pair) cut distant crossing response to 0.810 and 0.799 DN16 RMS. Both retain sharp calibrated stars but miss left cab crossings and trail original Stage 2 by about 0.165 dB on ordinary noise.
+
 [Multiscale 12k](results/native-nafnet-multiscale-012000/report.md) cuts distant crossing response from 2.354 to 1.681 DN16 RMS versus FiLM. The left mesh weakens, six of eight contrast readings fall and both measured camera panels decline. Keep the public modes unchanged.
 
 [Balance 12k](results/native-nafnet-balance-012000/report.md) and [FiLM 12k](results/native-nafnet-film-012000/report.md) retain 2.45 px star transitions. Both lose about 0.11 dB on full427 versus Fade and increase distant crossing leakage. FiLM improves seven of eight cab contrasts over Balance but still misses left crossings. See the [FiLM graph measurements](#speed) for a faster export policy.
@@ -76,7 +80,9 @@ At 384 px with 32 px overlap, [Compact](results/native-nafnet-compact-012000/rep
 
 [FiLM with full optical CUDA Graph replay](results/nafnet-innovation/report.md#full-frame-timings) averaged **28.77 s on the cab repeat and 28.81 s on the platform** at 384/32. The same TensorRT engine without graph replay averaged 31.79 and 31.29 s. Both files matched byte for byte. The initial cab measurements varied with GPU load. This experimental layout still needs its own quality evaluation and the result does not establish Quality 2 speed.
 
-The [Directional depth test](results/nafnet-depth/report.md#full-frame-depth-timings) averaged 28.93 and 28.80 s on a 28-block subset before retraining. The full teacher took 30.27 and 29.92 s. Neither timing includes the new learned models’ pooling and conditioning. The trained variants still need their own checks.
+The [Directional depth test](results/nafnet-depth/report.md#full-frame-depth-timings) averaged 28.93 and 28.80 s on a 28-block subset before retraining. The full teacher took 30.27 and 29.92 s. Neither timing includes the new learned models’ pooling and conditioning. The trained 28-block variants still need their own checks.
+
+At 384/32 with optical graph replay, [Generalbase](results/native-nafnet-generalbase-012000/report.md#102-mp-export) took 29.39 and 29.36 s including the CLI. [Innovation](results/native-nafnet-innovation-012000/report.md#102-mp-export) took 31.15 and 30.76 s. Both reproduced their corresponding TIFFs without graph replay. The native quality review used larger tiles.
 
 ## Checkpoints
 

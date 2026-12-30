@@ -1,22 +1,22 @@
 # Experiment status and workflow
 
-Reviewed December 29, 2026. [Choose a model](current-model.md) · [Compare all six checkpoints on the same observations](comparisons/unified-stage2/README.md) · [Research checkout](../research/README.md)
+Reviewed December 30, 2026. [Choose a model](current-model.md) · [Compare all six checkpoints on the same observations](comparisons/unified-stage2/README.md) · [Research checkout](../research/README.md)
 
 ## Active and unresolved work
 
-All four [selective students](nafnet-detail.md#selective-students) have completed training, numerical evaluation and native review. Fade, Balance, FiLM and Multiscale have completed all three panels and native review. Generalbase passed 6k. Innovation is at its planned 3k pause. The original Stage 2 weights with Quality 2 corrections remain the preferred local installation.
+The selective students, Fade, Balance, FiLM, Multiscale, Generalbase and Innovation have completed training, all three numerical panels and native review. General28 is past 6k and Gentle28 is at the scheduled 3k pause. Quality 2 remains the preferred local installation.
 
 | Study | Evidence so far | Pending |
 | --- | --- | --- |
 | [Quality 2 inference](results/quality2-preview/report.md) | Stage 2 weights with the training-only sensor fit and spatially checked CA. Replayed the 37 registered cases. The model directory controls the local default. | Check general photo and measured-camera PSNR, throughput and the separate Leica, Sony and GFX50R panel before replacing the benchmark reference. |
-| [Encoder depth](results/nafnet-depth/report.md) | Restoring two encoder blocks gained 0.211 dB at initialization on 16 photos. The 28-block subset averaged 28.93 and 28.80 s on two 102 MP exports. The 36-block teacher took 30.27 and 29.92 s. | [Queued](nafnet-detail.md#operation) after the learned pair. Compare General28 against Generalbase, then Gentle28 at half the peak learning rate. Measure the trained models separately. |
-| [Generalbase and Innovation](results/nafnet-innovation/report.md) | Both reached 37.507 dB ordinary at 3k. Generalbase reached 37.519 dB at 6k, 0.023 above FiLM and 0.027 below Compact on 16 development photos. | Finish both 12k runs, full panels, export timing and native reviews. |
+| [Encoder depth](results/nafnet-depth/report.md#development-previews) | At 6k, General28 gains 0.040 dB over Generalbase and 0.012 dB over Compact across 16 development photos. Gentle28 was within 0.0011 dB of General28 at 3k. | [Finish both runs](nafnet-detail.md#operation), then compare full photo and camera panels, native crops and 102 MP timings. |
 | [Sensor architecture trials](nafnet-detail.md#sensor-architecture-trials) | The initial local fit cost 0.0734 dB. Both trunk sizes passed CPU reload and static ONNX checks. | General4 will test the smaller trunk with restored photo sampling. The original seven sensor runs, Profiles and Sustain are deferred. |
 
 ## Completed comparisons that guide the next work
 
 | Completed study | Result and limitations |
 | --- | --- |
+| [Generalbase 12k](results/native-nafnet-generalbase-012000/report.md) and [Innovation 12k](results/native-nafnet-innovation-012000/report.md) | [Paired results](results/nafnet-innovation/report.md#completed-pair) show 0.810 and 0.799 DN16 distant leakage with weak left mesh. Generalbase finishes both exports under 30 s. Innovation adds 0.001 dB on full427 and exceeds 30 s on both. |
 | [Multiscale 12k](results/native-nafnet-multiscale-012000/report.md) | Full427 gains 0.0076 dB over FiLM. Both measured panels regress. Distant leakage falls 29%, but both left mesh directions weaken. All 37 native cases reviewed. |
 | [FiLM optical graph replay](results/nafnet-innovation/report.md#full-frame-timings) | The 102 MP cab repeat and platform averaged 28.77 and 28.81 s, with identical RGB16 files against the same 384/32 engine without replay. Initial cab timings showed substantial load drift. Quality at this layout and speed on new architectures remain open. |
 | [Balance 12k](results/native-nafnet-balance-012000/report.md) and [FiLM 12k](results/native-nafnet-film-012000/report.md) | All panels and 37 native cases reviewed per model. FiLM improves seven of eight cab contrasts versus Balance. Both pilots give up 0.13 dB on ordinary photos versus Quality and increase distant response versus Fade. |

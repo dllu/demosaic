@@ -1,6 +1,21 @@
 # How much does restoring encoder depth help?
 
-December 29, 2026. **Two 28-block trials are queued.** Restoring two of the four missing blocks in the last encoder recovers more of the initial ordinary-photo loss than the other two-block variants. The untrained subset averaged under 29 seconds on both 102 MP files. The trained models still need quality and speed measurements.
+December 30, 2026. **General28 leads the matched 26-block control at 6k.** The 28-block preview is close to trained Compact on ordinary photos. Both 28-block models still need 12k results and their own 102 MP timings.
+
+## Development previews
+
+[Paired measurements](paired-dec30.json) use the same 16 development photos, one Bayer pattern per photo and five ordinary noise conditions. Values are sRGB PSNR in dB with zero lens prior. This small selection informed the architecture decision and cannot replace a full evaluation.
+
+| Model | 3k | 6k | 12k on the same 80 inputs |
+| --- | ---: | ---: | ---: |
+| General28 | [37.550](nafnet-general28-003000.json.gz) | [37.559](nafnet-general28-006000.json.gz) | Pending |
+| Gentle28 | [37.551](nafnet-gentle28-003000.json.gz) | Pending | Pending |
+| Generalbase | [37.507](../nafnet-innovation/nafnet-generalbase-003000.json.gz) | [37.519](../nafnet-innovation/nafnet-generalbase-006000.json.gz) | 37.501 |
+| Compact | [37.530](nafnet-compact-003000.json.gz) | [37.547](../nafnet-innovation/nafnet-compact-006000.json.gz) | 37.561 |
+
+Restoring two encoder blocks gained 0.040 dB over Generalbase at 6k, improving all 16 source means. Against 6k Compact the gain is 0.012 dB on average, with 13 wins. ISO 12800 and shadow scores rose to 33.787 and 40.194 dB versus Compact at 33.779 and 40.178. Small known and unseen camera previews moved in opposite directions, −0.081 and +0.066 dB.
+
+Against finished Compact, General28 at 6k wins eight sources and averages 0.003 dB lower. It trails original Stage 2 by 0.109 dB and Directional by 0.129 dB. Neither reference measures the fitted Quality 2 policy. At 3k the two 28-block rates differ by just 0.001 dB, with seven wins for Gentle28. [Generalbase and Innovation](../nafnet-innovation/report.md#completed-pair) both lost ground after 6k. Check the endpoints before choosing a rate.
 
 ## Which gap?
 
@@ -49,4 +64,4 @@ Each [trial](../../../configs/nafnet-detail.json) starts independently from Dire
 | [Gentle28](gentle28.jsonl) | General28 with peak learning rate 0.00003 instead of 0.00006 | Does a smaller update preserve more of the teacher’s photo quality without slowing recovery too much? |
 | [General4](general4.jsonl) | Generalbase with [four scales](../sensor-trials/report.md#comparisons) and quarter-resolution feature targets | Can a 10.97M parameter trunk keep useful fine detail and save export time? |
 
-Both 28-block models have 68.44M inference parameters and identical initial predictions. Compare at 3k before finishing either. Final decisions require the full photo and measured-camera panels, shadows, high ISO, false crossings, both fences, calibrated stars, leakage and export timings. No endpoint has finished in this group.
+Both 28-block models have 68.44M inference parameters and identical initial predictions. Both reached 3k before General28 resumed. Final decisions require the full photo and measured-camera panels, shadows, high ISO, false crossings, both fences, calibrated stars, leakage and export timings. No endpoint has finished in this group.

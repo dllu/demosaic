@@ -1,6 +1,6 @@
 # Documentation
 
-Reviewed December 29, 2026. [Quickstart](../README.md) · [Choose a checkpoint](current-model.md) · [Six-model gallery](comparisons/unified-stage2/README.md)
+Reviewed December 30, 2026. [Quickstart](../README.md) · [Choose a checkpoint](current-model.md) · [Six-model gallery](comparisons/unified-stage2/README.md)
 
 ## Restore photographs
 
@@ -13,7 +13,7 @@ Reviewed December 29, 2026. [Quickstart](../README.md) · [Choose a checkpoint](
 
 ## Compare reconstructions
 
-[Multiscale 12k](results/native-nafnet-multiscale-012000/report.md), [FiLM 12k](results/native-nafnet-film-012000/report.md), [Balance 12k](results/native-nafnet-balance-012000/report.md), [Fade 12k](results/native-nafnet-fade-012000/report.md), [Envelope 12k](results/native-nafnet-envelope-012000/report.md), [Locality 12k](results/native-nafnet-locality-012000/report.md), [Compact 12k](results/native-nafnet-compact-012000/report.md), [Bands 12k](results/native-nafnet-bands-012000/report.md), [Student 84k](results/native-nafnet-detail-student-084000/report.md), [Detail 72k](results/native-nafnet-detail-072000/report.md) and [Directional 24k](results/native-nafnet-directional-024000/report.md) have separate [full-panel results](performance-history.md) and [fixed crop reviews](nafnet-detail.md). The [Quality 2 review](results/quality2-preview/report.md) covers all 37 fixed cases and the 24k detail controls on the cab, plaque, bark and fur. The [native gallery](comparisons/unified-stage2/README.md) covers Unified Stage 2, bundled Unified V7, Fast, Quality, Direct CA and Spectral CA.
+[Generalbase 12k](results/native-nafnet-generalbase-012000/report.md) and [Innovation 12k](results/native-nafnet-innovation-012000/report.md) are the latest completed trials. See [the full numerical history](performance-history.md) and [NAFNet reviews](nafnet-detail.md) for earlier checkpoints and active trials. The [Quality 2 review](results/quality2-preview/report.md) covers all 37 fixed cases and the 24k detail controls on the cab, plaque, bark and fur. The [native gallery](comparisons/unified-stage2/README.md) covers Unified Stage 2, bundled Unified V7, Fast, Quality, Direct CA and Spectral CA.
 
 | Inspect | Images and measurement details |
 | --- | --- |

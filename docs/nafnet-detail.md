@@ -8,7 +8,11 @@ The [Stage 2 EMA](results/native-nafnet-corpus-v2-optics-024000/report.md) is th
 
 <a id="december-28-selective-results"></a>
 
-## December 29 selective results
+<a id="december-29-selective-results"></a>
+
+## December 30 selective results
+
+[Generalbase 12k](results/native-nafnet-generalbase-012000/report.md) and [Innovation 12k](results/native-nafnet-innovation-012000/report.md) finished training, all panels and 37 native cases each. Both halved distant leakage relative to Multiscale. Generalbase met the 30 s target on both RAWs. Innovation gained 0.001 dB over Generalbase on full427 and missed the speed target. [Cab](results/native-nafnet-innovation-012000/cab-comparison.png) · [Platform](results/native-nafnet-innovation-012000/platform-comparison.png) · [Exact targets](results/native-nafnet-innovation-012000/exact-comparison.png)
 
 [Balance 12k](results/native-nafnet-balance-012000/report.md) and [FiLM 12k](results/native-nafnet-film-012000/report.md) finished training, evaluation and native review. Ordinary photo PSNR trails Quality by 0.130 dB. FiLM recovers 0.025 and 0.037 dB on the two camera panels against Balance.
 
@@ -122,15 +126,15 @@ The [seven original experiments](results/sensor-trials/report.md) are deferred. 
 
 ## Learned reconstruction
 
-[Generalbase and Innovation](results/nafnet-innovation/report.md) restore ordinary photo sampling and broaden strand geometry. Only Innovation uses the 2,016-parameter learned sensor correction. Generalbase reached 6k and Innovation reached 3k. [FiLM optical graph replay](results/nafnet-innovation/report.md#full-frame-timings) and the [28-block depth test](results/nafnet-depth/report.md#full-frame-depth-timings) fit the 30 s target on both 102 MP scenes. The learned variants still need separate timings.
+[Generalbase and Innovation](results/nafnet-innovation/report.md#completed-pair) restored ordinary photo sampling and broadened strand geometry. Only Innovation adds the 2,016-parameter Bayer residual head. Both lost ground after the halfway preview. The [28-block comparison](results/nafnet-depth/report.md#development-previews) tests whether more encoder depth and a lower peak learning rate can help.
 
 ## Operation
 
 Use the single `demosaic-nafnet-priority` service. The [first reordering](results/nafnet-innovation/priority-handoff.json) and [current handoff](results/nafnet-depth/capacity-handoff.json) preserve both schedules. The current order has no calendar cutoff.
 
 1. FiLM optical replay and Multiscale evaluation are complete.
-2. Both learned previews are complete. Finish Generalbase, then Innovation at 12k each.
-3. Preview [General28 and Gentle28](results/nafnet-depth/report.md#matched-training-trials) at 3k each, then finish both at 12k. General28 restores two blocks in the last encoder. Gentle28 halves its peak learning rate.
+2. Generalbase and Innovation are complete at 12k, including export timings and native review.
+3. [General28 and Gentle28](results/nafnet-depth/report.md#matched-training-trials) both reached 3k. Finish General28 from its 6k preview, then Gentle28 at 12k. General28 restores two blocks in the last encoder. Gentle28 halves its peak learning rate.
 4. Run General4 for 12k to compare four scales with five. Feature distillation also moves to the quarter-resolution layers.
 
 After the learned pair, this leaves 36k updates in place of 144k. The nine deferred jobs keep their frozen sources. Revisit Profiles, Overlap or Mosaic to isolate a specific contribution to the current recipe. The old Mosaic and Four pair would use fewer ordinary photos. Reserve a long run for the best supported model, since Sustain changes block selection, sampling and schedule together. Edges, LocalFit, Precision and Combined can wait for a specific failure of the learned path. The [local fit](results/sensor-trials/report.md#local-fit-at-initialization) lost ordinary PSNR on every development photo at initialization.

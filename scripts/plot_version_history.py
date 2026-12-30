@@ -13,7 +13,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 MODEL_SELECTION = REPO / "configs/current-model.json"
-CORPUS_REGISTRY_VERSION = 69
+CORPUS_REGISTRY_VERSION = 70
 NATIVE_SENSOR_ENDPOINTS = {
     "native-nafx-warm-002000": ("Warm NAF-X at 2k", "comparisons/unified-frame/native-nafx-2000.md"),
     "native-nafx-two-002000": ("Two-block NAF-X at 2k", "comparisons/unified-frame/native-bakeoff-triage.md"),
@@ -33,6 +33,8 @@ NATIVE_SENSOR_ENDPOINTS = {
     "native-nafnet-balance-012000": ("NAFNet Balance +12k", "results/native-nafnet-balance-012000/report.md"),
     "native-nafnet-film-012000": ("NAFNet FiLM +12k", "results/native-nafnet-film-012000/report.md"),
     "native-nafnet-multiscale-012000": ("NAFNet Multiscale +12k", "results/native-nafnet-multiscale-012000/report.md"),
+    "native-nafnet-generalbase-012000": ("NAFNet Generalbase +12k", "results/native-nafnet-generalbase-012000/report.md"),
+    "native-nafnet-innovation-012000": ("NAFNet Innovation +12k", "results/native-nafnet-innovation-012000/report.md"),
     "native-nafnet-warm-080000": ("Warm NAFNet at 80k", "results/native-nafnet-warm-080000/report.md"),
     "cfa-rank4-static": ("Rank-four backbone transfer", "comparisons/unified-frame/single-decoder-comparison.md"),
     "cfa-joint-6000": ("Crossed Bayer readouts 6k", "comparisons/unified-frame/single-decoder-comparison.md"),
@@ -110,7 +112,10 @@ NATIVE_SENSOR_ENDPOINTS = {
 }
 NATIVE_CORPUS_STEPS = (1000, 5000, 18_000, 50_000, 100_000)
 COVERAGE_NOTE = (
-    "**Coverage reviewed December 29, 2026.** [Multiscale](results/native-nafnet-multiscale-012000/report.md) "
+    "**Coverage reviewed December 30, 2026.** [Generalbase](results/native-nafnet-generalbase-012000/report.md) "
+    "and [Innovation](results/native-nafnet-innovation-012000/report.md) gain 0.066 and 0.067 dB on full427 "
+    "over Multiscale. They still trail Quality by 0.087 and 0.085 dB on ordinary noise. "
+    "[Multiscale](results/native-nafnet-multiscale-012000/report.md) "
     "gains 0.0076 dB on full427 against FiLM and loses 0.096 and 0.125 dB on known and unseen cameras. "
     "[Balance](results/native-nafnet-balance-012000/report.md) "
     "and [FiLM](results/native-nafnet-film-012000/report.md) trail Quality by 0.130 dB on ordinary photos. "

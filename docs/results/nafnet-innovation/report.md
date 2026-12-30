@@ -1,6 +1,19 @@
 # Learned Bayer residual and full optical replay
 
-December 29, 2026. The [first queue change](priority-handoff.json) brought Generalbase and Innovation forward from their [original position](queue.json) behind Combined. Both reached 3k after [Multiscale](../native-nafnet-multiscale-012000/report.md). Generalbase passed 6k and is continuing to 12k. The [updated queue](../../nafnet-detail.md#operation) keeps both ahead of the depth trials. [Quality 2](../../current-model.md) remains the recommendation. Speed measurements below use the existing [FiLM 12k EMA](../native-nafnet-film-012000/report.md), SHA256 `c1e407fec66b46a5ae988674b99a1af4c33f1b04b76883217145dd5616d29b7b`.
+December 30, 2026. The [first queue change](priority-handoff.json) advanced these two runs from their [original position](queue.json). Both finished. The [current queue](../../nafnet-detail.md#operation) is testing encoder depth. [Quality 2](../../current-model.md) remains preferred.
+
+## Completed pair
+
+Both 12k EMAs have full photo and camera results, [native comparisons](../native-nafnet-innovation-012000/cab-comparison.png) and repeated 102 MP exports. Photo scores are in dB at zero lens prior. Times are GB10 means with 384 px tiles, 32 px overlap and optical CUDA Graph replay.
+
+| Endpoint | Full427 | Ordinary | Known | Unseen | Cab / platform, s | Including CLI, s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Generalbase](../native-nafnet-generalbase-012000/report.md) | 37.327 | 37.358 | 54.048 | 53.740 | 28.85 / 28.80 | 29.39 / 29.36 |
+| [Innovation](../native-nafnet-innovation-012000/report.md) | 37.328 | 37.359 | 54.079 | 53.758 | 30.58 / 30.24 | 31.15 / 30.76 |
+
+The learned head costs 1.73 and 1.44 s. Its [ordinary-photo gain](../nafnet-depth/paired-dec30.json) is 0.0015 dB with a paired 95% interval of −0.0005 to +0.0042 dB. It slightly improves calibrated sharp-target PSNR, from [35.045](../native-nafnet-generalbase-012000/optical.json) to [35.068 dB](../native-nafnet-innovation-012000/optical.json) on 128 examples. The limited gains and missed speed target favor the simpler Generalbase head for the depth comparison.
+
+From 6k to 12k, ordinary PSNR on the same 80 inputs fell 0.018 dB on Generalbase and 0.013 dB on Innovation. Both reduce synthetic wire leakage by about half versus Multiscale. Weak left crossings, colored points and overshoot away from the central star row remain. See the [plaque and fence review](../native-nafnet-innovation-012000/report.md#ochanomizu-fences).
 
 ## Matched training design
 
@@ -17,7 +30,7 @@ The consistency check is relative to the modeled sensor response and read-correc
 
 ## Paired 3k preview
 
-[Generalbase](nafnet-generalbase-003000.json.gz) and [Innovation](nafnet-innovation-003000.json.gz) score 37.50676 and 37.50673 dB on ordinary noise on the same 16 development photos. On the small known and unseen camera previews Innovation leads by 0.0171 and 0.0136 dB. The paired inputs have matching hashes. The 12k endpoints, fixed panels, trained export timings and native inspections remain pending.
+[Generalbase](nafnet-generalbase-003000.json.gz) and [Innovation](nafnet-innovation-003000.json.gz) score 37.50676 and 37.50673 dB on ordinary noise on the same 16 development photos. On the small known and unseen camera previews Innovation leads by 0.0171 and 0.0136 dB. The paired inputs have matching hashes. The [12k results](#completed-pair) retain a small camera lead for Innovation.
 
 ## Generalbase at 6k
 
@@ -26,6 +39,7 @@ The EMA gained 0.0124 dB from 3k across 80 ordinary observations, improving 13 o
 | 6k preview | Ordinary | Shadows | ISO 12800 | Known | Unseen |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | [Generalbase](nafnet-generalbase-006000.json.gz) | 37.519 | 40.155 | 33.752 | 55.254 | 52.582 |
+| [Innovation](nafnet-innovation-006000.json.gz) | 37.514 | 40.153 | 33.748 | 55.291 | 52.568 |
 | [Compact](nafnet-compact-006000.json.gz) | 37.547 | 40.178 | 33.779 | 55.286 | 52.564 |
 | [FiLM](nafnet-film-006000.json.gz) | 37.496 | 40.153 | 33.748 | 55.262 | 52.573 |
 | [Multiscale](nafnet-multiscale-006000.json.gz) | 37.489 | 40.143 | 33.730 | 55.266 | 52.619 |
@@ -42,7 +56,7 @@ The [tile probe](../../../scripts/probe_nafnet_tile.py) accepts `--graph` and th
 
 ## Full-frame timings
 
-GB10, 29 December 2026. Each block runs Quality, FiLM twice, then Quality on one 11,662 × 8,746 RAW. Both FiLM paths use the same FP16 TensorRT trunk, 850 tiles at 384 px with 32 px overlap, one tile per batch, ISO 6400 and the embedded lens prior. Graph replay captures the complete tile computation. The baseline dispatches the same operations normally. The project training process was paused.
+These earlier GB10 measurements used [FiLM 12k](../native-nafnet-film-012000/report.md) on December 29, 2026. Each block runs Quality, FiLM twice, then Quality on one 11,662 × 8,746 RAW. Both FiLM paths use the same FP16 TensorRT trunk, 850 tiles at 384 px with 32 px overlap, one tile per batch, ISO 6400 and the embedded lens prior. Graph replay captures the complete tile computation. The baseline dispatches the same operations normally. The project training process was paused.
 
 The first cab comparison coincided with other GPU use. Its Quality controls changed from 45.60 to 35.08 s without replay and from 33.46 to 30.54 s around the graph run. The full cab comparison was repeated under the same lock. Both attempts are preserved. Compare the repeat and the platform separately. The Quality controls indicate load drift and cannot correct its effect exactly.
 

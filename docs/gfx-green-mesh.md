@@ -1,6 +1,8 @@
 # Fine green fence beside the red train
 
-**Reviewed December 29, 2026.** [Multiscale 12k](results/native-nafnet-multiscale-012000/report.md#ochanomizu-fences) loses both directions on the left mesh under both profiles versus FiLM. Right contrast is mixed. A blue point persists on the left. [Native comparison](results/native-nafnet-multiscale-012000/cab-comparison.png)
+**Reviewed December 30, 2026.** [Generalbase 12k](results/native-nafnet-generalbase-012000/report.md#ochanomizu-fences) and [Innovation 12k](results/native-nafnet-innovation-012000/report.md#ochanomizu-fences) have completed the fixed replay. Both retain some right lattice. Nominal ISO 6400 left contrast falls to about 12% of the independent reference in both directions. The station fit strengthens the pattern but leaves patchy color and broken crossings. A blue point remains under both profiles. [Native comparison](results/native-nafnet-innovation-012000/cab-comparison.png)
+
+[Multiscale 12k](results/native-nafnet-multiscale-012000/report.md#ochanomizu-fences) loses both directions on the left mesh under both profiles versus FiLM. Right contrast is mixed. A blue point persists on the left. [Native comparison](results/native-nafnet-multiscale-012000/cab-comparison.png)
 
 [Balance 12k](results/native-nafnet-balance-012000/report.md#ochanomizu-fences) and [FiLM 12k](results/native-nafnet-film-012000/report.md#ochanomizu-fences) preserve more of the right mesh than Fast. FiLM increases seven of eight contrast measurements over Balance, but left crossings remain broken and there is still a blue point. [Cab controls](results/native-nafnet-film-012000/cab-comparison.png) · [JPEGs](results/native-nafnet-film-012000/cab.png)
 
