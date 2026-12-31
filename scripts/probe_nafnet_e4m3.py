@@ -29,7 +29,7 @@ def deep_layers(model):
     return layers
 
 
-def calibrate(model, layers):
+def calibrate(model, layers, *, stress=False):
     maxima = dict.fromkeys(layers, 0.0)
 
     def recorder(name):
@@ -50,6 +50,15 @@ def calibrate(model, layers):
                 general_geometry=True,
             )
             predict(model, b, optical)
+        if stress:
+            # Include out-of-distribution clipped activations without reusing
+            # the engine benchmark draws or any of the held-out photographs.
+            model.set_noise(0.00045, 4e-7)
+            colors = torch.tensor([[0, 1, 1, 2]])
+            g = torch.Generator().manual_seed(772122)
+            for std in (0.25, 0.6, 1.0):
+                raw = torch.randn(1, 4, 192, 192, generator=g) * std + 0.15
+                model(raw.clamp(-0.025, 1), None, colors)
     finally:
         for handle in handles:
             handle.remove()

@@ -6,6 +6,29 @@ from torch.nn import functional as F
 from demosaic.unified_gat import signed_gat
 
 
+def flat_highpass(z, batch):
+    """Penalize residual grain on known smooth synthetic camera RGB only."""
+    if batch["domain"] != "flat" or batch.get("mask") is not None:
+        raise ValueError("High-pass supervision needs an exact flat target")
+    pred = signed_gat(z.float(), batch["shot"], batch["read"], inverse=True)
+    err = pred - batch["target"]
+    # Match the flat-null panel's sigma=4 Gaussian. Use only valid support so
+    # a constant or slope never creates an artificial edge at the patch border.
+    t = torch.arange(-16, 17, device=z.device, dtype=err.dtype)
+    k = torch.softmax(-0.5 * (t / 4).square(), 0)
+    blur = F.conv2d(err.flatten(0, 1)[:, None], k.view(1, 1, 1, -1))
+    blur = F.conv2d(blur, k.view(1, 1, -1, 1)).unflatten(0, (-1, 3)).squeeze(2)
+    hp = err[..., 16:-16, 16:-16] - blur
+    green = hp[:, 1:2]
+    chroma = hp[:, (0, 2)] - green
+
+    # One robust cost per image and channel family, in linear DN16.
+    def cost(x):
+        return torch.log1p((x * (65535 / 4)).square().mean((1, 2, 3))).mean()
+
+    return 0.5 * (cost(green) + cost(chroma))
+
+
 def repeat_strata(target, shot, read):
     """Classify brightness and texture from clean camera RGB before adding noise."""
     level = F.avg_pool2d(target.mean(1, keepdim=True), 5, 1, 2, count_include_pad=False)
@@ -125,3 +148,25 @@ def optical_tail(z, stages, batch):
         return normal_profiles(image, target, shot, read)
 
     return 0.75 * risk(z) + 0.25 * risk(stages["proposal"])
+
+
+class WideMean(torch.nn.Module):
+    """128 sensor pixels on the unchanged 32-pixel grid for the Pairs28 replay."""
+
+    def __init__(self, stride):
+        super().__init__()
+        self.window = stride
+
+    def forward(self, x):
+        s = self.window
+        return F.avg_pool2d(x, 4 * s, s, padding=3 * s // 2, count_include_pad=False)
+
+
+def widen_pool(model):
+    from demosaic.sensor_architecture import OverlappingMean
+
+    means = [(k, m) for k, m in model.named_modules() if isinstance(m, OverlappingMean)]
+    if len(means) != 28 or any(m.window not in (2, 4, 8, 16, 32) for _, m in means):
+        raise ValueError("Expected a 28-block overlapping sensor trunk")
+    for key, layer in means:
+        model.set_submodule(key, WideMean(layer.window))

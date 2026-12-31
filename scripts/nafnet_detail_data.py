@@ -183,8 +183,38 @@ def strand_pair(rgb, g, *, fine=False, general_geometry=False, extended=False):
     return pair
 
 
+def synthesis_plan(config, choices):
+    """Compose only tested differences. Flat28 already includes Noise28."""
+    available = {"gentle28", "encoder30", "flat28", *config["refinement_trials"]}
+    if (
+        len(set(choices)) != len(choices)
+        or len(choices) < 2
+        or not set(choices) <= available
+        or {"noise28", "flat28"}.issubset(choices)
+    ):
+        raise ValueError("Expected distinct, compatible refinement factors")
+    control = stage_plan(config, "general28")
+    changes = {}
+    for name in choices:
+        trial = stage_plan(config, name)
+        delta = {k: v for k, v in trial.items() if k != "run_name" and v != control.get(k)}
+        if not delta or changes.keys() & delta.keys():
+            raise ValueError("Overlapping or empty refinement factors")
+        changes.update(delta)
+    return {**control, **changes, "run_name": config["synthesis"]["run_name"], "factors": choices}
+
+
 def stage_plan(config, stage):
-    if stage in config.get("capacity_trials", ()) or stage in config.get("refinement_trials", ()):
+    if stage == "synthesis":
+        path = ROOT / "dec26/synthesis-decision.json"
+        decision = read(path)
+        if not decision["run"] or decision["teacher"] != config["selective"]["teacher_sha256"]:
+            raise ValueError("No verified combination selected")
+        return {**synthesis_plan(config, decision["factors"]), "selection_sha256": digest(path)}
+    if any(
+        stage in config.get(k, ())
+        for k in ("capacity_trials", "refinement_trials", "conditional_trials")
+    ):
         changes = config[stage].copy()
         plan = stage_plan(config, changes.pop("base"))
         if "last_encoder" in changes:

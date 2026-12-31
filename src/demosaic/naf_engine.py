@@ -30,10 +30,13 @@ def native_trunk_sources(model=None):
 NARROW_SIZES = (384, 416, 448)
 
 
-def narrow_directory(size):
+def narrow_directory(size, *, deep_fp8=False):
     if size not in NARROW_SIZES:
         raise ValueError("Unsupported tile for 32 px overlap")
-    return "local-pass-32" if size == 384 else f"local-pass-{size}-32"
+    if deep_fp8 and size not in (384, 416):
+        raise ValueError("Deep FP8 has matched 384 and 416 px controls only")
+    name = "local-pass-32" if size == 384 else f"local-pass-{size}-32"
+    return name + "-e4m3" if deep_fp8 else name
 
 
 def trial_name(size, batch, level, replay):
@@ -88,7 +91,18 @@ class NativePatchEngines:
         return result
 
 
-def load_native_patch_engines(directory, model, state, policy, trt):
+def native_precision_ok(report, *, fp8_benchmark=False):
+    """Keep the normal 0.001 limit. Only allow the named FP8 stress trial by opt-in."""
+    if ("deep_fp8" in report) != fp8_benchmark:
+        return False
+    limits = {0.01: 0.001, 0.25: 0.003, 0.6: 0.006}
+    return sorted(r["input_std"] for r in report["rows"]) == sorted(limits) and all(
+        0 <= r["engine"]["rms"] <= (limits[r["input_std"]] if fp8_benchmark else 0.001)
+        for r in report["rows"]
+    )
+
+
+def load_native_patch_engines(directory, model, state, policy, trt, *, fp8_benchmark=False):
     from .unified_backbone import DONORS
 
     record = (directory / "benchmark.json").read_bytes()
@@ -100,6 +114,23 @@ def load_native_patch_engines(directory, model, state, policy, trt):
     batch = report.get("batch_size", 1)
     level = report.get("builder_level", 2)
     replay = report.get("trunk_replay", False)
+    if "deep_fp8" in report:
+        experiment = report["deep_fp8"]
+        if not (
+            narrow
+            and not replay
+            and batch == 1
+            and level == 2
+            and size in (384, 416)
+            and experiment["identity"]["checkpoint"] == state["loaded_sha256"]
+            and experiment["identity"]["tile"] == size
+            and experiment["format"] == "E4M3FN"
+            and len(experiment["scales"]) == 88
+            and experiment["graph_sha256"]
+            == report["patch_engines"][f"{size}x{size}"]["graph_sha256"]
+            and experiment["fp8_compute"]
+        ):
+            raise ValueError("Unverified FP8 engine")
     trial = batch != 1 or size == 512 or replay or level != 2
     inputs = ("features", "condition") if hasattr(model, "sensor_film") else ("features",)
     shapes = [(size, size)] if single else [(h, w) for h in (320, 384) for w in (320, 384)]
@@ -128,8 +159,7 @@ def load_native_patch_engines(directory, model, state, policy, trt):
         and report["torch"] == str(torch.__version__)
         and report["trunk_sources"] == native_trunk_sources(model)
         and set(report["patch_engines"]) == {f"{h}x{w}" for h, w in shapes}
-        and sorted(row["input_std"] for row in report["rows"]) == [0.01, 0.25, 0.6]
-        and all(0 <= row["engine"]["rms"] <= 0.001 for row in report["rows"])
+        and native_precision_ok(report, fp8_benchmark=fp8_benchmark)
     ):
         raise ValueError("Native TensorRT plans differ from the checked EMA, precision or runtime")
     rt = trt.Runtime(trt.Logger(trt.Logger.WARNING))
@@ -167,7 +197,7 @@ def load_native_patch_engines(directory, model, state, policy, trt):
     return hashlib.sha256(record).hexdigest()
 
 
-def load_naf_engine(directory, model, state, policy):
+def load_naf_engine(directory, model, state, policy, *, fp8_benchmark=False):
     import tensorrt as trt
 
     from .unified_backbone import NativeSensorBackbone
@@ -177,7 +207,11 @@ def load_naf_engine(directory, model, state, policy):
     if policy["device"] != "cuda":
         raise ValueError("A unified TensorRT engine requires CUDA")
     if isinstance(model, NativeSensorBackbone):
-        return load_native_patch_engines(directory, model, state, policy, trt)
+        return load_native_patch_engines(
+            directory, model, state, policy, trt, fp8_benchmark=fp8_benchmark
+        )
+    if fp8_benchmark:
+        raise ValueError("Expected an experimental native FP8 trunk")
     frame = isinstance(model, FrameUnifiedGAT) and isinstance(
         model.backbone.m_body._modules.get("nonlocal"), WindowAttention
     )

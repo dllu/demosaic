@@ -51,7 +51,7 @@ def group():
 
 def stages(cfg, name):
     if name == "refinement":
-        return cfg["refinement_trials"]
+        return cfg["refinement_trials"] + cfg["conditional_trials"]
     if name == "priority":
         planned = [stage for batch in PRIORITY_ROUNDS for stage in batch]
         expected = (
@@ -124,15 +124,45 @@ def execute(cfg):
             pending.append(f"FiLM optical replay: {error}")
             traceback.print_exc()
     if queue.REFINEMENT:
-        from run_nafnet_refinement import OUT, diagnostics, paired_curve
+        from nafnet_selection import select_combination
+        from run_nafnet_refinement import (
+            OUT,
+            diagnostics,
+            flat_decision,
+            optional,
+            paired_curve,
+            pool_replay,
+            replay_trained,
+        )
 
-        diagnostics(cfg, teacher, pending)
+        speed = diagnostics(cfg, teacher, pending)
         control = stage_plan(cfg, "general28")
         baseline = parent_endpoint(ROOT / control["run_name"], control["steps"])[0]
+        finished = {"general28": baseline}
+        gentle = stage_plan(cfg, "gentle28")
+        finished["gentle28"] = parent_endpoint(ROOT / gentle["run_name"], gentle["steps"])[0]
+        decisions = {"encoder30": speed}
         for stage in stages(cfg, prefix):
+            if stage == "flat28":
+                decisions[stage] = flat_decision(finished["noise28"])
+                queue.publish(OUT / "flat28-decision.json", decisions[stage])
+            if stage == "synthesis":
+                decisions[stage] = select_combination(finished, teacher, OUT, queue.WORK)
+            if stage in cfg["conditional_trials"] and not decisions[stage]["run"]:
+                queue.status("skipped conditional trial", stage=stage, decision=decisions[stage])
+                continue
             check_gradients(prefix, stage, teacher)
             ck = queue.run_stage(cfg, stage, teacher, pending)
+            finished[stage] = ck
             paired_curve([baseline, ck], OUT / f"{stage}-vs-general28.json")
+            if stage == "pairs28":
+                optional(pending, pool_replay, ck)
+            if stage == "flat28":
+                paired_curve([finished["noise28"], ck], OUT / "flat28-vs-noise28.json")
+            if stage == "encoder30" or (
+                stage == "synthesis" and "encoder30" in decisions[stage]["factors"]
+            ):
+                replay_trained(ck, speed, pending)
     elif queue.PRIORITY:
         for batch in PRIORITY_ROUNDS:
             for stage in batch:
@@ -147,7 +177,13 @@ def execute(cfg):
     else:
         for stage in stages(cfg, prefix):
             queue.run_stage(cfg, stage, teacher, pending)
-    queue.status(DONE, timings_pending=pending, native_inspection="pending")
+    details = {}
+    if queue.REFINEMENT:
+        details = {
+            "completed": list(finished),
+            "skipped": [s for s in decisions if not decisions[s]["run"]],
+        }
+    queue.status(DONE, timings_pending=pending, native_inspection="pending", **details)
 
 
 def supervise():
@@ -159,13 +195,21 @@ def supervise():
     planned = stages(cfg, name)
     for stage in planned:
         frozen = read(work / (stage + "-native-source") / queue.CONFIG)
-        if stage_plan(frozen, stage) != stage_plan(cfg, stage):
+        if stage == "synthesis":
+            if frozen["synthesis"] != cfg["synthesis"] or any(
+                stage_plan(frozen, key) != stage_plan(cfg, key)
+                for key in ("general28", "gentle28", *planned)
+                if key != stage
+            ):
+                raise ValueError("Frozen synthesis factors differ")
+        elif stage_plan(frozen, stage) != stage_plan(cfg, stage):
             raise ValueError(f"Frozen plan differs for {stage}")
     with (work / f"{name}.lock").open("a") as own, (work / "queue.lock").open("a") as lock:
         fcntl.flock(own, fcntl.LOCK_EX | fcntl.LOCK_NB)
         queue.status(
             f"waiting for {last} and its evaluations",
             stages=planned,
+            **({"conditional": cfg["conditional_trials"]} if queue.REFINEMENT else {}),
             deferred=DEFERRED if queue.PRIORITY else (),
         )
         status = work / f"{predecessor}-status.json"

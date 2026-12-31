@@ -19,7 +19,7 @@ from nafnet_directional_training import (
     optical_risk,
     rank_blocks,
 )
-from nafnet_refinement import optical_tail, repeat_groups
+from nafnet_refinement import flat_highpass, optical_tail, repeat_groups
 from safetensors.torch import load_file
 from sensor_supervision import attach_mosaic_head, with_mosaic_loss
 from sensor_tail_training import SensorTailCalibration, fit_read_likelihood
@@ -120,6 +120,8 @@ def supervised_extra(z, b, plan, stages=None):
         if "normal_profile_weight" in plan:
             value = value + plan["normal_profile_weight"] * optical_tail(z, stages, b)
         return value
+    if b["domain"] == "flat" and "flat_highpass_weight" in plan:
+        return plan["flat_highpass_weight"] * flat_highpass(z, b)
     if b["domain"] not in ("strand", "repeat"):
         return 0.0
     strand = b["domain"] == "strand"
@@ -276,6 +278,8 @@ def train(stage, until):
                     objective += ", balance four-read risk by brightness and texture"
                 if "normal_profile_weight" in plan:
                     objective += ", worst five percent of edge-normal profiles"
+                if "flat_highpass_weight" in plan:
+                    objective += ", exact flat high-pass green and opponent chroma residual"
     impl = freeze_sources()
     recipe = {
         **plan,
@@ -377,6 +381,7 @@ if __name__ == "__main__":
             *read(DETAIL)["learned_trials"],
             *read(DETAIL)["capacity_trials"],
             *read(DETAIL)["refinement_trials"],
+            *read(DETAIL)["conditional_trials"],
         ],
     )
     parser.add_argument("--until", type=int)

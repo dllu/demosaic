@@ -12,7 +12,7 @@ import tifffile
 from benchmark_sensor_backbones import ROOT, digest
 from fixed_qualitative import CACHE, REGISTRY, checked
 
-from demosaic.naf_engine import NARROW_SIZES, narrow_directory, trial_name
+from demosaic.naf_engine import NARROW_SIZES, narrow_directory, native_precision_ok, trial_name
 from demosaic.release_models import MODES
 
 
@@ -28,12 +28,15 @@ def main():
     parser.add_argument("--local-pass", action="store_true")
     parser.add_argument("--local-size", type=int, choices=NARROW_SIZES, default=384)
     parser.add_argument("--narrow-overlap", action="store_true")
+    parser.add_argument("--deep-fp8", action="store_true")
     parser.add_argument("--trial-size", type=int, choices=(384, 512))
     parser.add_argument("--batch-size", type=int, choices=(1, 4, 8), default=1)
     parser.add_argument("--builder-level", type=int, choices=(2, 4, 5), default=2)
     parser.add_argument("--trunk-replay", action="store_true")
     parser.add_argument("--native-optical-graph", action="store_true")
     a = parser.parse_args()
+    if a.deep_fp8 and not (a.narrow_overlap and a.local_size in (384, 416)):
+        parser.error("Deep FP8 requires a matched narrow tile")
     if a.native_optical_graph and (not a.local_pass or a.trunk_replay or a.batch_size != 1):
         parser.error("Full optical capture requires --local-pass and a batch-one engine")
     if a.local_size != 384 and not (a.local_pass and a.narrow_overlap):
@@ -56,7 +59,7 @@ def main():
     if a.single_pass:
         directory /= "local-pass" if a.local_pass else "single-pass"
         if a.narrow_overlap:
-            directory = directory.with_name(narrow_directory(a.local_size))
+            directory = directory.with_name(narrow_directory(a.local_size, deep_fp8=a.deep_fp8))
         if a.trial_size:
             directory = directory.with_name(
                 trial_name(a.trial_size, a.batch_size, a.builder_level, a.trunk_replay)
@@ -77,6 +80,8 @@ def main():
     precision_ok = True
     if not a.eager:
         validation = json.loads(evidence.read_text())
+        if bool(validation.get("deep_fp8")) != a.deep_fp8:
+            raise ValueError("Wrong quantization experiment")
         if validation.get("single_pass", False) != a.single_pass:
             raise ValueError("Engine layout mismatch")
         report["single_pass"] = a.single_pass
@@ -96,11 +101,16 @@ def main():
         ):
             raise ValueError("No matched whole-tile benchmark")
         report["benchmark_sha256"] = digest(evidence)
-        precision_ok = all(0 <= row["engine"]["rms"] <= 0.001 for row in validation["rows"])
+        precision_ok = native_precision_ok(validation, fp8_benchmark=a.deep_fp8)
+        if a.deep_fp8:
+            report["research_fp8"] = True
+            report["within_fp16_tolerance"] = all(
+                row["engine"]["rms"] <= 0.001 for row in validation["rows"]
+            )
         if a.batch_size > 1:
             precision_ok &= 0 <= validation["singleton_rms"] <= 0.001
     if not precision_ok:
-        report["status"] = "FP16 precision target missed; no whole-image time measured"
+        report["status"] = "Precision target missed. No whole-image time measured."
     else:
         with tempfile.TemporaryDirectory(dir=ROOT) as temporary:
             for i, mode in enumerate(("quality", "unified", "unified", "quality")):
@@ -115,6 +125,8 @@ def main():
                 ]
                 if mode == "unified":
                     argv.extend(["--checkpoint", str(a.checkpoint)])
+                    if a.deep_fp8:
+                        argv.append("--benchmark-deep-fp8")
                     if a.native_optical_graph:
                         argv.append("--native-optical-graph")
                     if not a.eager:

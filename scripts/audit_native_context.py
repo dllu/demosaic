@@ -14,7 +14,7 @@ from demosaic.unified_inference import load_unified
 
 
 @torch.inference_mode()
-def audit(ck, *, narrow_overlap=False, local_size=None):
+def audit(ck, *, narrow_overlap=False, local_size=None, deep_fp8=False):
     sha = digest(ck)
     root = ROOT / "trt" / sha
     g = torch.Generator(device="cuda").manual_seed(758223)
@@ -37,12 +37,12 @@ def audit(ck, *, narrow_overlap=False, local_size=None):
         ("local", root / "local-pass"),
     ]
     if local_size is not None:
-        policies = [("local32", root / narrow_directory(local_size))]
+        policies = [("local32", root / narrow_directory(local_size, deep_fp8=deep_fp8))]
     elif narrow_overlap:
         policies.append(("local32", root / "local-pass-32"))
     for key, directory in policies:
         model, state, policy = load_unified(ck, sha, device="cuda")
-        binding = load_naf_engine(directory, model, state, policy)
+        binding = load_naf_engine(directory, model, state, policy, fp8_benchmark=deep_fp8)
 
         def render(packed, model=model, policy=policy, key=key):
             before = model.neural_engine.tiles
@@ -94,5 +94,16 @@ if __name__ == "__main__":
     flags = parser.add_mutually_exclusive_group()
     flags.add_argument("--narrow-overlap", action="store_true")
     flags.add_argument("--local-size", type=int, choices=NARROW_SIZES)
+    parser.add_argument("--deep-fp8", action="store_true")
     a = parser.parse_args()
-    publish(a.output, audit(a.checkpoint, narrow_overlap=a.narrow_overlap, local_size=a.local_size))
+    if a.deep_fp8 and not a.local_size:
+        parser.error("--deep-fp8 requires --local-size")
+    publish(
+        a.output,
+        audit(
+            a.checkpoint,
+            narrow_overlap=a.narrow_overlap,
+            local_size=a.local_size,
+            deep_fp8=a.deep_fp8,
+        ),
+    )

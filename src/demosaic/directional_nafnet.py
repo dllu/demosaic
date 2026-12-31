@@ -213,13 +213,14 @@ def shrink(model, selection):
     if len(selection) != len(groups):
         raise ValueError("Incomplete student depth specification")
     # Selective students preserve the decoder and the first three encoders.
-    # The 28-block variant restores two blocks in the final encoder.
+    # The 28- and 30-block variants restore two and four final encoder blocks.
     depths = [len(g) for g in groups]
     selective = [d // 2 if i in (3, 4) else d for i, d in enumerate(depths)]
     if [len(x) for x in selection] not in (
         [d // 2 for d in depths],
         selective,
         [d + 2 if i == 3 else d for i, d in enumerate(selective)],
+        [d // 2 if i == 4 else d for i, d in enumerate(depths)],
     ):
         raise ValueError("Invalid student group depths")
     for group, indices in zip(groups, selection, strict=True):

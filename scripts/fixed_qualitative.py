@@ -222,6 +222,16 @@ def run(registry, paths, refs, args, output):
     digest = sha(path) if args.checkpoint else mode_digest(args.mode)
     model, state, policy = load_mode(args.mode, path, digest)
     naf_engine = getattr(args, "unified_engine_dir", None)
+    deep_fp8 = getattr(args, "deep_fp8", False)
+    pool128 = getattr(args, "pool128", False)
+    if pool128:
+        if naf_engine or args.mode != "unified" or not args.checkpoint:
+            raise ValueError("Pool intervention requires an eager unified checkpoint")
+        from nafnet_refinement import widen_pool
+
+        widen_pool(model)
+    if deep_fp8 and (args.mode != "unified" or not naf_engine or not args.checkpoint):
+        raise ValueError("Expected a checkpoint-bound FP8 benchmark")
     no_spectrum = getattr(args, "no_native_spectrum", False)
     gate = getattr(args, "native_color_gate", None)
     if gate:
@@ -235,7 +245,7 @@ def run(registry, paths, refs, args, output):
     if naf_engine:
         from demosaic.naf_engine import load_naf_engine
 
-        naf_digest = load_naf_engine(naf_engine, model, state, policy)
+        naf_digest = load_naf_engine(naf_engine, model, state, policy, fp8_benchmark=deep_fp8)
     if grid := getattr(args, "native_grid", None):
         if not unified or naf_engine:
             raise ValueError("The explicit eager sensor grid requires unified PyTorch inference")
@@ -360,6 +370,8 @@ def run(registry, paths, refs, args, output):
         "component_sha256": component_sha,
         "mode": args.mode,
         "checkpoint_sha256": state["loaded_sha256"],
+        **({"research_fp8": True} if deep_fp8 else {}),
+        **({"pooling": [128, 32], "pool_script_sha256": sha(Path(__file__).with_name("nafnet_refinement.py"))} if pool128 else {}),
         **({"read_likelihood": state["read_likelihood"]} if "read_likelihood" in state else {}),
         "policy": policy,
         "implementation_sha256": {k: sha(package / k) for k in files},
@@ -538,6 +550,8 @@ def main():
         "--spectral-engine-dir", type=Path, help="Cache for a Spectral CA TensorRT replay"
     )
     parser.add_argument("--unified-engine-dir", type=Path, help="Checkpoint-bound native sensor TensorRT engine")
+    parser.add_argument("--deep-fp8", action="store_true", help="Experimental FP8 benchmark")
+    parser.add_argument("--pool128", action="store_true", help="Replay the 28-block model with 128/32 pooling")
     parser.add_argument("--native-grid", type=int, nargs=2, metavar=("TILE", "OVERLAP"),
                         help="Replay unified eager inference on a specific single-image sensor tile grid")
     parser.add_argument("--native-color-gate", choices=("positive", "green-consensus"), help="Test one color-coherence gate at fixed weights")

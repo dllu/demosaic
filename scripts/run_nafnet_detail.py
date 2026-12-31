@@ -212,10 +212,10 @@ def timing(ck, *, narrow=False):
         raise ValueError("Context audit does not cover the timed policies")
 
 
-def time_optical_graph(checkpoint, sha, *, replay_dir=None, size=384, engine=None):
+def time_optical_graph(checkpoint, sha, *, replay_dir=None, size=384, engine=None, deep_fp8=False):
     """Reuse the timed local32 baseline, or keep a separate paired recheck as for FiLM."""
     out = Path("docs/results") / label(checkpoint)
-    if size != 384 and (replay_dir is None or engine is None):
+    if (size != 384 or deep_fp8) and (replay_dir is None or engine is None):
         raise ValueError("Experimental geometry requires separate evidence")
     engine_sha = digest(engine or out / "local32-engine.json")
     log = replay_dir / "export.log" if replay_dir is not None else checkpoint.parent / "timing.log"
@@ -242,6 +242,7 @@ def time_optical_graph(checkpoint, sha, *, replay_dir=None, size=384, engine=Non
                         "--narrow-overlap",
                         "--local-size",
                         size,
+                        *(["--deep-fp8"] if deep_fp8 else []),
                         *flags,
                     ],
                     log,

@@ -126,5 +126,13 @@
   "anchor28": {"run_name": "nafnet-anchor28", "base": "general28", "photo_teacher_floor": 0.5},
   "pairs28": {"run_name": "nafnet-pairs28", "base": "general28", "paired_detail_weight": 0.12},
   "noise28": {"run_name": "nafnet-noise28", "base": "general28", "balanced_repeat_fraction": 0.5},
-  "profile28": {"run_name": "nafnet-profile28", "base": "general28", "normal_profile_weight": 0.025}
+  "profile28": {"run_name": "nafnet-profile28", "base": "general28", "normal_profile_weight": 0.025},
+  "conditional_trials": ["encoder30", "flat28", "synthesis"],
+  "encoder30": {
+    "run_name": "nafnet-encoder30",
+    "base": "general28",
+    "last_encoder": [0, 1, 2, 3, 4, 5, 6, 7]
+  },
+  "flat28": {"run_name": "nafnet-flat28", "base": "noise28", "flat_highpass_weight": 0.03},
+  "synthesis": {"run_name": "nafnet-synthesis", "base": "general28"}
 }

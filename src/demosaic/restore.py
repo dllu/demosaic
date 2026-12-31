@@ -52,6 +52,8 @@ def parser():
         help="Use a compatible trained Spectral CA checkpoint and record its SHA256",
     )
     infer.add_argument("--unified-engine-dir", type=Path, help="Use a local checkpoint-bound unified TensorRT export")
+    infer.add_argument("--benchmark-deep-fp8", action="store_true",
+                       help="Research timing only. Accept a deep FP8 engine with separate stress tolerances")
     infer.add_argument("--native-optical-graph", action="store_true",
                        help="Experimental full optical replay with a local native TensorRT engine")
     infer.add_argument(
@@ -321,6 +323,9 @@ def restore(args):
     override = getattr(args, "spectral_checkpoint", None)
     engine_dir = getattr(args, "spectral_engine_dir", None)
     naf_dir = getattr(args, "unified_engine_dir", None)
+    fp8_benchmark = getattr(args, "benchmark_deep_fp8", False)
+    if fp8_benchmark and (not naf_dir or args.mode != "unified" or not standalone_path):
+        raise ValueError("FP8 benchmark requires an explicit unified checkpoint and engine")
     if naf_dir and not unified:
         raise ValueError("--unified-engine-dir requires --mode unified or quality2")
     if getattr(args, "native_optical_graph", False) and not naf_dir:
@@ -341,7 +346,7 @@ def restore(args):
         if naf_dir:
             from .naf_engine import load_naf_engine
 
-            naf_digest = load_naf_engine(naf_dir, model, state, options)
+            naf_digest = load_naf_engine(naf_dir, model, state, options, fp8_benchmark=fp8_benchmark)
             if getattr(args, "native_optical_graph", False):
                 options["native_optical_graph"] = True
         if engine_dir:

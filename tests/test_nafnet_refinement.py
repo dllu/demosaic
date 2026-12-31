@@ -7,6 +7,7 @@ import pytest
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import nafnet_selection
 import run_nafnet_detail as queue
 import run_nafnet_reconstruction as follow
 import run_nafnet_refinement as probes
@@ -165,8 +166,9 @@ def test_local_tile_sizes_are_separate_and_validate_actual_plan():
 def test_refinement_waits_for_priority_and_probes_before_optimizing(tmp_path, monkeypatch):
     cfg = read(queue.CONFIG)
     stages = ["anchor28", "pairs28", "noise28", "profile28"]
-    assert follow.stages(cfg, "refinement") == stages
-    for name in stages:
+    planned = stages + ["encoder30", "flat28", "synthesis"]
+    assert follow.stages(cfg, "refinement") == planned
+    for name in planned:
         f = tmp_path / (name + "-native-source")
         f.mkdir()
         (f / "configs").symlink_to(Path("configs").resolve())
@@ -180,7 +182,13 @@ def test_refinement_waits_for_priority_and_probes_before_optimizing(tmp_path, mo
     monkeypatch.setattr(queue, "status", lambda *a, **kw: waiting.set())
     monkeypatch.setattr(follow, "verified_teacher", lambda cfg: "teacher")
     monkeypatch.setattr(follow, "parent_endpoint", lambda *a: ("control", None, None, None))
-    monkeypatch.setattr(probes, "diagnostics", lambda *a: events.append("diagnostics"))
+    monkeypatch.setattr(probes, "OUT", tmp_path)
+    monkeypatch.setattr(
+        probes, "diagnostics", lambda *a: events.append("diagnostics") or {"run": False}
+    )
+    monkeypatch.setattr(probes, "pool_replay", lambda ck: events.append("pool " + ck))
+    monkeypatch.setattr(probes, "flat_decision", lambda ck: {"run": False})
+    monkeypatch.setattr(nafnet_selection, "select_combination", lambda *a: {"run": False})
     monkeypatch.setattr(follow, "check_gradients", lambda p, s, t: events.append("probe " + s))
     monkeypatch.setattr(queue, "run_stage", lambda c, s, t, p: events.append((s, t)) or s)
     monkeypatch.setattr(probes, "paired_curve", lambda c, p: events.append(tuple(c)))
@@ -202,7 +210,9 @@ def test_refinement_waits_for_priority_and_probes_before_optimizing(tmp_path, mo
     assert not worker.is_alive()
     assert events == [
         "diagnostics",
-        *[v for s in stages for v in ("probe " + s, (s, "teacher"), ("control", s))],
+        *[v for s in stages[:2] for v in ("probe " + s, (s, "teacher"), ("control", s))],
+        "pool pairs28",
+        *[v for s in stages[2:] for v in ("probe " + s, (s, "teacher"), ("control", s))],
     ]
 
 
@@ -245,6 +255,7 @@ def test_geometries_bind_both_graph_paths_and_all_crops(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(probes, "ROOT", tmp_path)
     monkeypatch.setattr(queue, "WORK", tmp_path)
+    monkeypatch.setattr(probes, "deployment_detail", lambda *args: None)
     ck = tmp_path / "model.safetensors"
     ck.write_bytes(b"model")
     sha = queue.digest(ck)
@@ -264,12 +275,22 @@ def test_geometries_bind_both_graph_paths_and_all_crops(tmp_path, monkeypatch):
             if "--local-size" in cmd
             else None
         )
+        fp8 = "--deep-fp8" in cmd
         if size:
-            engine = tmp_path / "trt" / sha / narrow_directory(size) / "benchmark.json"
+            engine = (
+                tmp_path / "trt" / sha / narrow_directory(size, deep_fp8=fp8) / "benchmark.json"
+            )
         if cmd[0].endswith("benchmark_native_engine.py"):
             assert "--narrow-overlap" in cmd and "--single-pass" in cmd
             engine.parent.mkdir(parents=True)
             record = {"checkpoint_sha256": sha, "size": size, "overlap": 32}
+            if fp8:
+                inspector = cmd[2].with_suffix(".inspector.json")
+                inspector.write_text("fp8 tactics")
+                record["deep_fp8"] = {
+                    "fp8_compute": ["gemm"],
+                    "inspector_sha256": queue.digest(inspector),
+                }
             for path in (engine, cmd[2]):
                 queue.publish(path, record)
         elif cmd[0].endswith("time_native_raw_export.py"):
@@ -301,6 +322,7 @@ def test_geometries_bind_both_graph_paths_and_all_crops(tmp_path, monkeypatch):
                 path,
                 {
                     "checkpoint_sha256": sha,
+                    "research_fp8": fp8,
                     "cases": list(range(37)),
                     "unified_neural_engine": {
                         "sha256": queue.digest(arg("--unified-engine-dir") / "benchmark.json")
@@ -309,7 +331,10 @@ def test_geometries_bind_both_graph_paths_and_all_crops(tmp_path, monkeypatch):
             )
             receipts[arg("--label")] = queue.digest(path)
         else:
-            assert "--compare-grids" in cmd
+            if cmd[2].endswith("-e4m3"):
+                assert "--compare-grids" not in cmd and cmd[2] == cmd[1] + "-e4m3"
+            else:
+                assert "--compare-grids" in cmd
             queue.publish(
                 cmd[3],
                 {
@@ -323,9 +348,16 @@ def test_geometries_bind_both_graph_paths_and_all_crops(tmp_path, monkeypatch):
     for size in (384, 448):
         probes.geometry(ck, size)
     assert seen.count("scripts/time_native_raw_export.py") == 8
+    probes.geometry(ck, 384, True)
+    assert seen.count("scripts/time_native_raw_export.py") == 12
     seen.clear()
     probes.geometry(ck, 448)
+    probes.geometry(ck, 384, True)
     assert not seen
+    inspector = probes.OUT / ck.stem / "tile-384-e4m3" / "engine.inspector.json"
+    inspector.write_text("changed")
+    with pytest.raises(ValueError, match="FP8"):
+        probes.geometry(ck, 384, True)
     path = probes.OUT / ck.stem / "tile-448" / "cab-graph.json"
     data = read(path)
     data["exports"][0]["tiff_sha256"] = "bad"

@@ -23,6 +23,36 @@ from demosaic.sensor_architecture import configure_sensor
 
 def batch(kind, size, device, *, chart=False, general_geometry=False, paired_detail=False):
     g = torch.Generator(device=device).manual_seed(9711)
+    if kind == "flat":
+        from naf_sensor_training import native_labels
+        from unified_training_data import native
+
+        scene = torch.zeros(4, size, size, 3, device=device)
+        shot, read = 0.0018, 8e-6
+        raw, colors, wb, target, matrix = native(
+            scene,
+            size,
+            g,
+            shot,
+            read,
+            flat=True,
+            return_matrix=True,
+            sensor_radiance=True,
+            natural_exposure=True,
+            quantize=False,
+        )
+        b = native_labels(
+            raw,
+            colors,
+            target,
+            wb,
+            matrix,
+            raw.new_full((4,), shot),
+            raw.new_full((4,), read),
+            "flat",
+        )
+        calibrate_adc(b, g)
+        return b
     if kind == "optical":
         photo = torch.randint(0, 65536, (2, 2 * size, 2 * size, 3), generator=g, device=device)
         if chart:
@@ -65,6 +95,7 @@ def main():
             *cfg["learned_trials"],
             *cfg["capacity_trials"],
             *cfg["refinement_trials"],
+            *cfg["conditional_trials"],
         ),
         default="film",
     )
@@ -126,7 +157,10 @@ def main():
         return supervised_extra(z, b, plan, stages)
 
     for size in [48] if args.cpu else [256, 320]:
-        for kind in ("repeat", "fine", "optical"):
+        kinds = ["repeat", "fine", "optical"]
+        if "flat_highpass_weight" in plan:
+            kinds.append("flat")
+        for kind in kinds:
             b = batch(
                 kind,
                 size,

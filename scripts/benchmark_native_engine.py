@@ -1,4 +1,4 @@
-"""Build an FP16 static decoder engine and check complete-RAW output against FP32."""
+"""Build a static decoder engine and check complete-RAW output against FP32."""
 
 import argparse
 import json
@@ -24,9 +24,18 @@ from demosaic.unified_backbone import DONORS
 
 
 def load_engine(
-    trt, family, height, width, checkpoint_sha, *, batch=1, level=2, inputs=("features",)
+    trt,
+    family,
+    height,
+    width,
+    checkpoint_sha,
+    *,
+    batch=1,
+    level=2,
+    inputs=("features",),
+    fp8_graph=None,
 ):
-    onnx = graph_path(family, height, width, checkpoint_sha, batched=batch > 1)
+    onnx = fp8_graph or graph_path(family, height, width, checkpoint_sha, batched=batch > 1)
     graph_hash = digest(onnx)
     folder = onnx.parent if level == 2 else onnx.parent / f"level-{level}"
     folder.mkdir(exist_ok=True)
@@ -40,6 +49,8 @@ def load_engine(
         if not importer.parse_from_file(str(onnx)):
             raise RuntimeError([str(importer.get_error(i)) for i in range(importer.num_errors)])
         config = builder.create_builder_config()
+        if fp8_graph:
+            config.profiling_verbosity = trt.ProfilingVerbosity.DETAILED
         config.builder_optimization_level = level
         if batch > 1:
             profile = builder.create_optimization_profile()
@@ -96,10 +107,13 @@ def main():
     parser.add_argument("--size", type=int, default=384)
     parser.add_argument("--single-pass", action="store_true")
     parser.add_argument("--narrow-overlap", action="store_true")
+    parser.add_argument("--deep-fp8", action="store_true")
     parser.add_argument("--batch-size", type=int, choices=(1, 4, 8), default=1)
     parser.add_argument("--builder-level", type=int, choices=(2, 4, 5), default=2)
     parser.add_argument("--trunk-replay", action="store_true")
     a = parser.parse_args()
+    if a.deep_fp8 and not (a.narrow_overlap and a.size in (384, 416)):
+        parser.error("Use --deep-fp8 with --single-pass --narrow-overlap at 384 or 416")
     trial = a.size == 512 or a.batch_size != 1 or a.builder_level != 2 or a.trunk_replay
     if trial and (not a.single_pass or a.narrow_overlap or a.size not in (384, 512)):
         parser.error("Batched trials require 384/64 or 512/64 one-pass inference")
@@ -112,7 +126,9 @@ def main():
     ):
         parser.error("Single pass requires a trained NAFNet tile")
     size = a.size
+    a.output.parent.mkdir(parents=True, exist_ok=True)
     engines, bindings = {}, {}
+    fp8 = {}
 
     plans = {}
     dispatcher = NativePatchEngines(
@@ -143,6 +159,14 @@ def main():
                     ],
                     check=True,
                 )
+            fp8_graph = None
+            if a.deep_fp8:
+                from native_fp8 import export, inspect_engine
+
+                if fp8 or h != size or w != size:
+                    raise ValueError("Expected one static FP8 graph")
+                fp8_graph, data = export(a.checkpoint, size)
+                fp8.update(data)
             engines[shape], bindings[shape] = load_engine(
                 trt,
                 a.family,
@@ -152,7 +176,16 @@ def main():
                 batch=a.batch_size,
                 level=a.builder_level,
                 inputs=inputs,
+                fp8_graph=fp8_graph,
             )
+            if a.deep_fp8:
+                if bindings[shape]["graph_sha256"] != fp8["graph_sha256"]:
+                    raise ValueError("FP8 graph changed during build")
+                fp8.update(
+                    inspect_engine(
+                        trt, engines[shape].engine, a.output.with_suffix(".inspector.json")
+                    )
+                )
             plans[h, w] = engines[shape]
         return dispatcher(x, *condition)
 
@@ -209,7 +242,6 @@ def main():
                     raise ValueError("Non-finite singleton batch")
                 singleton = max(singleton, float((one - truth[:1]).square().mean().sqrt()))
             rows.append(dict(input_std=std, **measures))
-    a.output.parent.mkdir(parents=True, exist_ok=True)
     record = (
         json.dumps(
             {
@@ -243,7 +275,10 @@ def main():
                 "patch_engines": bindings,
                 **(next(iter(bindings.values())) if len(bindings) == 1 else {}),
                 "benchmark_sha256": digest(__file__),
-                "policy": "FP32 sensor stem, registered ADC, FP16 hidden trunk, FP32 RGB skip and inverse",
+                **({"deep_fp8": fp8} if fp8 else {}),
+                "policy": "Directional deep 1x1 E4M3FN, remaining hidden trunk FP16, sensor and RGB FP32"
+                if fp8
+                else "FP32 sensor stem, registered ADC, FP16 hidden trunk, FP32 RGB skip and inverse",
                 "rows": rows,
             },
             indent=2,
@@ -256,7 +291,7 @@ def main():
         if a.single_pass:
             directory = root / ("single-pass" if size == 1024 else "local-pass")
             if a.narrow_overlap:
-                directory = root / narrow_directory(size)
+                directory = root / narrow_directory(size, deep_fp8=a.deep_fp8)
             if trial:
                 directory = root / trial_name(size, a.batch_size, a.builder_level, a.trunk_replay)
             directory.mkdir(exist_ok=True)
