@@ -12,6 +12,8 @@ The [Stage 2 EMA](results/native-nafnet-corpus-v2-optics-024000/report.md) is th
 
 ## December 30 selective results
 
+[General28 12k](results/native-nafnet-general28-012000/report.md) finished all three panels and the 37-case review. It improved ordinary PSNR on 415 of 427 photos against Generalbase. The 384/32 exports exceeded 31 s and station-fit mesh contrast fell in both directions on both crops. [Cab](results/native-nafnet-general28-012000/cab-comparison.png) · [Platform](results/native-nafnet-general28-012000/platform-comparison.png) · [Exact targets](results/native-nafnet-general28-012000/exact-comparison.png)
+
 [Generalbase 12k](results/native-nafnet-generalbase-012000/report.md) and [Innovation 12k](results/native-nafnet-innovation-012000/report.md) finished training, all panels and 37 native cases each. Both halved distant leakage relative to Multiscale. Generalbase met the 30 s target on both RAWs. Innovation gained 0.001 dB over Generalbase on full427 and missed the speed target. [Cab](results/native-nafnet-innovation-012000/cab-comparison.png) · [Platform](results/native-nafnet-innovation-012000/platform-comparison.png) · [Exact targets](results/native-nafnet-innovation-012000/exact-comparison.png)
 
 [Balance 12k](results/native-nafnet-balance-012000/report.md) and [FiLM 12k](results/native-nafnet-film-012000/report.md) finished training, evaluation and native review. Ordinary photo PSNR trails Quality by 0.130 dB. FiLM recovers 0.025 and 0.037 dB on the two camera panels against Balance.
@@ -130,30 +132,32 @@ The [seven original experiments](results/sensor-trials/report.md) are deferred. 
 
 ## Operation
 
-Use the single `demosaic-nafnet-priority` service. The [first reordering](results/nafnet-innovation/priority-handoff.json) and [current handoff](results/nafnet-depth/capacity-handoff.json) preserve both schedules. The current order has no calendar cutoff.
+Two transient local services share one queue lock. The [priority queue](results/nafnet-depth/capacity-handoff.json) finishes first. The [refinement service](results/nafnet-refinement/handoff.json) checks the terminal priority receipt and each evaluated checkpoint before it takes over.
 
 1. FiLM optical replay and Multiscale evaluation are complete.
 2. Generalbase and Innovation are complete at 12k, including export timings and native review.
-3. [General28 and Gentle28](results/nafnet-depth/report.md#matched-training-trials) both reached 3k. Finish General28 from its 6k preview, then Gentle28 at 12k. General28 restores two blocks in the last encoder. Gentle28 halves its peak learning rate.
+3. [General28](results/native-nafnet-general28-012000/report.md) finished at 12k. Gentle28 passed 9k with half the peak learning rate and continues to 12k.
 4. Run General4 for 12k to compare four scales with five. Feature distillation also moves to the quarter-resolution layers.
+5. [Compare saved EMAs](results/nafnet-refinement/report.md) at 6k and 9k against 12k. Measure star profiles at four derivative gains and test General28 at 448/32 and Directional at 416/32 against 384/32.
+6. Run Anchor28, Pairs28, Noise28 and Profile28 in order, 12k each. Each uses its own frozen trainer and starts from Directional.
 
-After the learned pair, this leaves 36k updates in place of 144k. The nine deferred jobs keep their frozen sources. Revisit Profiles, Overlap or Mosaic to isolate a specific contribution to the current recipe. The old Mosaic and Four pair would use fewer ordinary photos. Reserve a long run for the best supported model, since Sustain changes block selection, sampling and schedule together. Edges, LocalFit, Precision and Combined can wait for a specific failure of the learned path. The [local fit](results/sensor-trials/report.md#local-fit-at-initialization) lost ordinary PSNR on every development photo at initialization.
+The nine deferred jobs keep their frozen sources. Revisit Profiles, Overlap or Mosaic to isolate a specific contribution to the current recipe. The old Mosaic and Four pair would use fewer ordinary photos. Reserve a long run for the best supported model, since Sustain changes block selection, sampling and schedule together. Edges, LocalFit, Precision and Combined can wait for a specific failure of the learned path. The [local fit](results/sensor-trials/report.md#local-fit-at-initialization) lost ordinary PSNR on every development photo at initialization.
 
-The transient service survives logout and lowers CPU and I/O priority. To rearm after reboot, run `scripts/arm_nafnet_detail.sh --priority` once. It reuses verified checkpoints, previews, reports and timings. The old per-group status files stay at their last states. Use the following commands to monitor, pause or resume. Pausing saves the optimizer after the current update and releases the GPU. The current evaluation or export may finish first.
+The services survive logout with reduced CPU and I/O priority. After reboot, rearm an unfinished priority queue with `scripts/arm_nafnet_detail.sh --priority` and its successor with `scripts/arm_nafnet_detail.sh --refinement`. Verified checkpoints, previews and reports are reused. Pausing saves the optimizer after the current update and releases the GPU. An evaluation or export may finish first.
 
 ```bash
-systemctl --user status demosaic-nafnet-priority
-cat .cache/unified-v11/dec26/priority-status.json
-tail -1 .cache/unified-v11/dec26/priority-queue.log
+systemctl --user status demosaic-nafnet-{priority,refinement}
+cat .cache/unified-v11/dec26/{priority,refinement}-status.json
+tail -n 1 .cache/unified-v11/dec26/{priority,refinement}-queue.log
 scripts/arm_nafnet_detail.sh pause
 scripts/arm_nafnet_detail.sh resume
 ```
 
-Frozen trainers live under `.cache/unified-v11/dec26/`. Multiscale, Profiles and Sustain use `aca03295`, the seven original sensor trials use `f0ca5c9a`, Generalbase and Innovation use `1fa2a189` and the three new trials use `1b133f3b`. The shared cache links to the external run directories. Optimizer saves every 500 updates include raw and EMA state. Rebuilding on another host requires the same revisions and data hashes. The export-only ONNX dependencies are isolated in the job cache.
+Frozen trainers live under `.cache/unified-v11/dec26/`. Multiscale, Profiles and Sustain use `aca03295`, the seven original sensor trials use `f0ca5c9a`, Generalbase and Innovation use `1fa2a189` and the three capacity trials use `1b133f3b`. All four refinement trials use `6e7ebafd`. The shared cache links to the external run directories. Optimizer saves every 500 updates include raw and EMA state. Rebuilding on another host requires the same revisions and data hashes. The export-only ONNX dependencies are isolated in the job cache.
 
 Earlier trainers remain archived here too. Detail used `c32edf36`, Directional and the original student through 72k used `63a32636`, and [student recovery](../diary/2026-12-24-19-12-36-student-optics-recovery.md) and the four follow-ups used `a2727186`. The superseded `3ab3d00d` snapshots remain available. The old `demosaic-dec26` failure at 72,004 predates recovery. The selective runs and three pilots have since finished.
 
-The queue checks a 16-photo development panel at 100 updates, the first scheduled EMA and halfway. Full evaluations include 427 photos, measured cameras, repeat noise, PixelShift, optical response, interrupted wires, flat fields and the fixed scenes. From Generalbase onward the priority service also compares full optical graph replay with the 384/32 baseline on both RAWs. It checks matching input, checkpoint, engine and TIFF hashes. Numerical completion and native review are tracked separately.
+The queue checks a 16-photo development panel at 100 updates, the first scheduled EMA and halfway. The refinement service also checks 9k. Full evaluations include 427 photos, measured cameras, repeat noise, PixelShift, optical response, interrupted wires, flat fields and the fixed scenes. From Generalbase onward the priority service also compares full optical graph replay with the 384/32 baseline on both RAWs. It checks matching input, checkpoint, engine and TIFF hashes. Numerical completion and native review are tracked separately.
 
 ## Intermediate check at 24,000 updates
 

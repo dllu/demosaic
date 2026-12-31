@@ -1,0 +1,91 @@
+{
+  "observed_utc": "2026-12-31T04:40:57.179378+00:00",
+  "revision": "6e7ebafd0bae29d8b8ed45e1b614eb16febb6611",
+  "config_sha256": "a5582b1b2357227b57da6a1a48a7dd542906e54188632538c6ff7928df39b53f",
+  "teacher_sha256": "1865f12d5c51ecc9f28da2a3e2e8f1376f6d84a786749515e9003eb1ec723364",
+  "services": {
+    "demosaic-nafnet-priority.service": {
+      "MainPID": "702833",
+      "ActiveState": "active",
+      "InvocationID": "43482aa1897447d9a5da3b241bb5c885"
+    },
+    "demosaic-nafnet-refinement.service": {
+      "MainPID": "2474049",
+      "ActiveState": "active",
+      "InvocationID": "814ff37e88b34a3c9700fa81eca11515"
+    }
+  },
+  "priority": {
+    "state": "training",
+    "utc": "2026-12-31T01:28:11.889359+00:00",
+    "stage": "gentle28",
+    "through": 12000,
+    "revision": "1b133f3b93131707893b5b1979567bb210b46e9a"
+  },
+  "gentle28_observation": {
+    "step": 9653,
+    "examples": 231672,
+    "domain": "photo",
+    "patch": [
+      256,
+      256
+    ],
+    "lr": 1.7413504891734504e-05,
+    "grad_norm": 1.3776606321334839,
+    "loss": 0.37486883997917175,
+    "active_seconds": 27665.91232385859,
+    "max_gb": 9.039596544
+  },
+  "refinement": {
+    "state": "waiting for General4 and its evaluations",
+    "utc": "2026-12-31T04:39:45.492787+00:00",
+    "stages": [
+      "anchor28",
+      "pairs28",
+      "noise28",
+      "profile28"
+    ],
+    "deferred": []
+  },
+  "queue_lock": {
+    "owner": "priority",
+    "waiting": "refinement"
+  },
+  "trials": {
+    "anchor28": {
+      "run": "nafnet-anchor28",
+      "updates": 12000,
+      "examples": 288000,
+      "cpu_preflight_sha256": "6382dfcaa592a98df8b887f6bbbacd8a79896234357b2fdde570b0f597dd61bc"
+    },
+    "pairs28": {
+      "run": "nafnet-pairs28",
+      "updates": 12000,
+      "examples": 288000,
+      "cpu_preflight_sha256": "72e82e57f7f1a2dd5f1374737c2776eb94792e86e357f950090401e06bb9563b"
+    },
+    "noise28": {
+      "run": "nafnet-noise28",
+      "updates": 12000,
+      "examples": 288000,
+      "cpu_preflight_sha256": "86c5f3e5ebfc39e770e270dc109b10b883cb4b3f44349b56790d419eac191618"
+    },
+    "profile28": {
+      "run": "nafnet-profile28",
+      "updates": 12000,
+      "examples": 288000,
+      "cpu_preflight_sha256": "9487e81d2046d1f66ccaef33d5c37e7be5b61d94b8d6bf876e92b1b335a32cc9"
+    }
+  },
+  "deferred": [
+    "profiles",
+    "sustain",
+    "overlap",
+    "mosaic",
+    "edges",
+    "localfit",
+    "precision",
+    "four",
+    "combined"
+  ]
+}

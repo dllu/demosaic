@@ -1,6 +1,6 @@
 # How much does restoring encoder depth help?
 
-December 30, 2026. **General28 leads the matched 26-block control at 6k.** The 28-block preview is close to trained Compact on ordinary photos. Both 28-block models still need 12k results and their own 102 MP timings.
+December 30, 2026. [General28 at 12k](../native-nafnet-general28-012000/report.md) improves ordinary PSNR by 0.030 dB on 427 photos against Generalbase but takes 31.19 and 31.17 s for the two 102 MP CLI exports. Gentle28 is still training.
 
 ## Development previews
 
@@ -8,8 +8,8 @@ December 30, 2026. **General28 leads the matched 26-block control at 6k.** The 2
 
 | Model | 3k | 6k | 12k on the same 80 inputs |
 | --- | ---: | ---: | ---: |
-| General28 | [37.550](nafnet-general28-003000.json.gz) | [37.559](nafnet-general28-006000.json.gz) | Pending |
-| Gentle28 | [37.551](nafnet-gentle28-003000.json.gz) | Pending | Pending |
+| General28 | [37.550](nafnet-general28-003000.json.gz) | [37.559](nafnet-general28-006000.json.gz) | [37.539](../nafnet-refinement/report.md#compare-existing-weights-first) |
+| Gentle28 | [37.551](nafnet-gentle28-003000.json.gz) | [37.561](nafnet-gentle28-006000.json.gz) | Pending |
 | Generalbase | [37.507](../nafnet-innovation/nafnet-generalbase-003000.json.gz) | [37.519](../nafnet-innovation/nafnet-generalbase-006000.json.gz) | 37.501 |
 | Compact | [37.530](nafnet-compact-003000.json.gz) | [37.547](../nafnet-innovation/nafnet-compact-006000.json.gz) | 37.561 |
 
@@ -64,4 +64,4 @@ Each [trial](../../../configs/nafnet-detail.json) starts independently from Dire
 | [Gentle28](gentle28.jsonl) | General28 with peak learning rate 0.00003 instead of 0.00006 | Does a smaller update preserve more of the teacher’s photo quality without slowing recovery too much? |
 | [General4](general4.jsonl) | Generalbase with [four scales](../sensor-trials/report.md#comparisons) and quarter-resolution feature targets | Can a 10.97M parameter trunk keep useful fine detail and save export time? |
 
-Both 28-block models have 68.44M inference parameters and identical initial predictions. Both reached 3k before General28 resumed. Final decisions require the full photo and measured-camera panels, shadows, high ISO, false crossings, both fences, calibrated stars, leakage and export timings. No endpoint has finished in this group.
+Both 28-block models have 68.44M inference parameters and identical initial predictions. Both reached 3k before General28 resumed. Final decisions require the full photo and measured-camera panels, shadows, high ISO, false crossings, both fences, calibrated stars, leakage and export timings. General28 is complete. The [next checks](../nafnet-refinement/report.md) include earlier EMAs from both schedules.

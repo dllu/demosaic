@@ -1,6 +1,8 @@
 # GFX100S qualitative comparisons
 
-**Reviewed December 30, 2026.** [Generalbase 12k](results/native-nafnet-generalbase-012000/report.md#ochanomizu-fences) and [Innovation 12k](results/native-nafnet-innovation-012000/report.md#ochanomizu-fences) have completed the fixed replay. Both keep a smooth sky. Main beams survive but foliage and diagonal braces soften. The lower links merge near the rail and a green point remains. [Native comparison](results/native-nafnet-innovation-012000/platform-comparison.png)
+**Reviewed December 30, 2026.** [General28 12k](results/native-nafnet-general28-012000/report.md#ochanomizu-fences) completed the fixed replay. The main beam stays clear against smooth sky. Leaves and braces soften, lower links merge and a green point remains near the rail. [Native comparison](results/native-nafnet-general28-012000/platform-comparison.png)
+
+[Generalbase 12k](results/native-nafnet-generalbase-012000/report.md#ochanomizu-fences) and [Innovation 12k](results/native-nafnet-innovation-012000/report.md#ochanomizu-fences) have completed the fixed replay. Both keep a smooth sky. Main beams survive but foliage and diagonal braces soften. The lower links merge near the rail and a green point remains. [Native comparison](results/native-nafnet-innovation-012000/platform-comparison.png)
 
 [Multiscale 12k](results/native-nafnet-multiscale-012000/report.md#ochanomizu-fences) keeps the sky smooth and main girders visible, but fine braces and foliage soften. Chain links merge at the lower rail. [Native comparison](results/native-nafnet-multiscale-012000/platform-comparison.png)
 

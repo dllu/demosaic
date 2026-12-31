@@ -1,6 +1,8 @@
 # Fine green fence beside the red train
 
-**Reviewed December 30, 2026.** [Generalbase 12k](results/native-nafnet-generalbase-012000/report.md#ochanomizu-fences) and [Innovation 12k](results/native-nafnet-innovation-012000/report.md#ochanomizu-fences) have completed the fixed replay. Both retain some right lattice. Nominal ISO 6400 left contrast falls to about 12% of the independent reference in both directions. The station fit strengthens the pattern but leaves patchy color and broken crossings. A blue point remains under both profiles. [Native comparison](results/native-nafnet-innovation-012000/cab-comparison.png)
+**Reviewed December 30, 2026.** [General28 12k](results/native-nafnet-general28-012000/report.md#ochanomizu-fences) completed the fixed replay. At nominal ISO 6400, left contrast rises to 14.68% and 16.15% of the independent reference. The station-fit readings fall against Generalbase. Gaps, patches of color and a blue point persist. [Native comparison](results/native-nafnet-general28-012000/cab-comparison.png)
+
+[Generalbase 12k](results/native-nafnet-generalbase-012000/report.md#ochanomizu-fences) and [Innovation 12k](results/native-nafnet-innovation-012000/report.md#ochanomizu-fences) have completed the fixed replay. Both retain some right lattice. Nominal ISO 6400 left contrast falls to about 12% of the independent reference in both directions. The station fit strengthens the pattern but leaves patchy color and broken crossings. A blue point remains under both profiles. [Native comparison](results/native-nafnet-innovation-012000/cab-comparison.png)
 
 [Multiscale 12k](results/native-nafnet-multiscale-012000/report.md#ochanomizu-fences) loses both directions on the left mesh under both profiles versus FiLM. Right contrast is mixed. A blue point persists on the left. [Native comparison](results/native-nafnet-multiscale-012000/cab-comparison.png)
 

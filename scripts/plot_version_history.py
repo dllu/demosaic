@@ -13,7 +13,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 MODEL_SELECTION = REPO / "configs/current-model.json"
-CORPUS_REGISTRY_VERSION = 70
+CORPUS_REGISTRY_VERSION = 71
 NATIVE_SENSOR_ENDPOINTS = {
     "native-nafx-warm-002000": ("Warm NAF-X at 2k", "comparisons/unified-frame/native-nafx-2000.md"),
     "native-nafx-two-002000": ("Two-block NAF-X at 2k", "comparisons/unified-frame/native-bakeoff-triage.md"),
@@ -35,6 +35,7 @@ NATIVE_SENSOR_ENDPOINTS = {
     "native-nafnet-multiscale-012000": ("NAFNet Multiscale +12k", "results/native-nafnet-multiscale-012000/report.md"),
     "native-nafnet-generalbase-012000": ("NAFNet Generalbase +12k", "results/native-nafnet-generalbase-012000/report.md"),
     "native-nafnet-innovation-012000": ("NAFNet Innovation +12k", "results/native-nafnet-innovation-012000/report.md"),
+    "native-nafnet-general28-012000": ("NAFNet General28 +12k", "results/native-nafnet-general28-012000/report.md"),
     "native-nafnet-warm-080000": ("Warm NAFNet at 80k", "results/native-nafnet-warm-080000/report.md"),
     "cfa-rank4-static": ("Rank-four backbone transfer", "comparisons/unified-frame/single-decoder-comparison.md"),
     "cfa-joint-6000": ("Crossed Bayer readouts 6k", "comparisons/unified-frame/single-decoder-comparison.md"),
@@ -112,7 +113,10 @@ NATIVE_SENSOR_ENDPOINTS = {
 }
 NATIVE_CORPUS_STEPS = (1000, 5000, 18_000, 50_000, 100_000)
 COVERAGE_NOTE = (
-    "**Coverage reviewed December 30, 2026.** [Generalbase](results/native-nafnet-generalbase-012000/report.md) "
+    "**Coverage reviewed December 30, 2026.** [General28](results/native-nafnet-general28-012000/report.md) "
+    "gains 0.037 dB on full427 over Generalbase and 0.030 dB on ordinary noise. "
+    "It loses 0.044 dB on known cameras and gains 0.011 dB on unseen cameras. "
+    "[Generalbase](results/native-nafnet-generalbase-012000/report.md) "
     "and [Innovation](results/native-nafnet-innovation-012000/report.md) gain 0.066 and 0.067 dB on full427 "
     "over Multiscale. They still trail Quality by 0.087 and 0.085 dB on ordinary noise. "
     "[Multiscale](results/native-nafnet-multiscale-012000/report.md) "
