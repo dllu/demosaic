@@ -4,13 +4,13 @@ Reviewed December 30, 2026. [Choose a model](current-model.md) · [Compare all s
 
 ## Active and unresolved work
 
-[General28 12k](results/native-nafnet-general28-012000/report.md) has completed training, all three numerical panels and native review. Gentle28 is past 9k. General4 follows, then the [refinement trials](results/nafnet-refinement/report.md). Quality 2 remains the preferred local installation.
+[General28 12k](results/native-nafnet-general28-012000/report.md) has completed training, all three numerical panels and native review. Gentle28 is past 10.7k. General4 follows, then the [refinement trials](results/nafnet-refinement/report.md). Quality 2 remains the preferred local installation.
 
 | Study | Evidence so far | Pending |
 | --- | --- | --- |
 | [Quality 2 inference](results/quality2-preview/report.md) | Stage 2 weights with the training-only sensor fit and spatially checked CA. Replayed the 37 registered cases. The model directory controls the local default. | Check general photo and measured-camera PSNR, throughput and the separate Leica, Sony and GFX50R panel before replacing the benchmark reference. |
-| [Encoder depth](results/nafnet-depth/report.md#development-previews) | General28 fell 0.020 dB from 6k to 12k on the 16-photo preview. Gentle28 reached 37.561 dB at 6k. | Finish Gentle28 and compare both schedules at 6k, 9k and 12k on all panels. |
-| [Refinement trials](results/nafnet-refinement/report.md) | Four 28-block recipes passed CPU gradient checks. Real Directional and General28 weights passed 416 and 448 px static ONNX checks respectively. | After General4, compare earlier EMAs, derivative gains and tile layouts. Train Anchor28, Pairs28, Noise28 and Profile28. GPU timings, evaluations and visual inspection are pending. |
+| [Encoder depth](results/nafnet-depth/report.md#development-previews) | General28 fell 0.020 dB from 6k to 12k on the 16-photo preview. Gentle28 reached 37.561 dB at 6k and 37.552 at 9k. | Finish Gentle28 and compare both schedules at 6k, 9k and 12k on all panels. |
+| [Refinement trials](results/nafnet-refinement/report.md) | Five new static exports and the conditional recipes passed CPU checks. Simulated Directional FP8 lost 0.0058 dB on 16 photos and exceeded the normal FP16 error limit on extreme noise. | After General4, time matched FP16, FP8 and 30-block layouts, then compare EMAs and stars. Train Anchor28, Pairs28, Noise28 and Profile28. Encoder30, Flat28 and Synthesis are [conditional](results/nafnet-refinement/report.md#conditional-training). GPU timings, evaluations and visual reviews remain open. |
 | [Sensor architecture trials](nafnet-detail.md#sensor-architecture-trials) | The initial local fit cost 0.0734 dB. Both trunk sizes passed CPU reload and static ONNX checks. | General4 will test the smaller trunk with restored photo sampling. The original seven sensor runs, Profiles and Sustain are deferred. |
 
 ## Completed comparisons that guide the next work

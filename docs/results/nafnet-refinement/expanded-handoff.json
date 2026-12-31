@@ -1,0 +1,122 @@
+{
+  "observed_utc": "2026-12-31T05:39:47.098897+00:00",
+  "revision": "5dbfe2715c4c9e36f4d921279be76a8873a8ac96",
+  "config_sha256": "68efb1bf360a70d7972065774bf4d7c022ce4ecc96dde66a0be4f64c4d45af99",
+  "teacher": "1865f12d5c51ecc9f28da2a3e2e8f1376f6d84a786749515e9003eb1ec723364",
+  "services": {
+    "priority": {
+      "MainPID": "702833",
+      "ActiveState": "active",
+      "InvocationID": "43482aa1897447d9a5da3b241bb5c885"
+    },
+    "refinement": {
+      "MainPID": "2581611",
+      "ActiveState": "active",
+      "InvocationID": "0213c9a844574837a12065818acc66d2"
+    }
+  },
+  "locks": [
+    [
+      "702833",
+      "WRITE",
+      "priority.lock"
+    ],
+    [
+      "2581611",
+      "WRITE*",
+      "queue.lock"
+    ],
+    [
+      "702833",
+      "WRITE",
+      "queue.lock"
+    ],
+    [
+      "2277715",
+      "WRITE",
+      "training.lock"
+    ],
+    [
+      "2581611",
+      "WRITE",
+      "refinement.lock"
+    ]
+  ],
+  "priority": {
+    "state": "training",
+    "utc": "2026-12-31T01:28:11.889359+00:00",
+    "stage": "gentle28",
+    "through": 12000,
+    "revision": "1b133f3b93131707893b5b1979567bb210b46e9a"
+  },
+  "gentle28_observation": {
+    "step": 10774,
+    "examples": 258576,
+    "domain": "strand",
+    "patch": [
+      320,
+      320
+    ],
+    "lr": 7.650318236616427e-06,
+    "grad_norm": 2.9047670364379883,
+    "loss": 0.6755523681640625,
+    "active_seconds": 31194.870715616737,
+    "max_gb": 12.886971904
+  },
+  "refinement": {
+    "state": "waiting for General4 and its evaluations",
+    "utc": "2026-12-31T05:38:47.515041+00:00",
+    "stages": [
+      "anchor28",
+      "pairs28",
+      "noise28",
+      "profile28",
+      "encoder30",
+      "flat28",
+      "synthesis"
+    ],
+    "conditional": [
+      "encoder30",
+      "flat28",
+      "synthesis"
+    ],
+    "deferred": []
+  },
+  "trainers": {
+    "anchor28": "6e7ebafd0bae29d8b8ed45e1b614eb16febb6611",
+    "pairs28": "6e7ebafd0bae29d8b8ed45e1b614eb16febb6611",
+    "noise28": "6e7ebafd0bae29d8b8ed45e1b614eb16febb6611",
+    "profile28": "6e7ebafd0bae29d8b8ed45e1b614eb16febb6611",
+    "encoder30": "5dbfe2715c4c9e36f4d921279be76a8873a8ac96",
+    "flat28": "5dbfe2715c4c9e36f4d921279be76a8873a8ac96",
+    "synthesis": "5dbfe2715c4c9e36f4d921279be76a8873a8ac96"
+  },
+  "paired_9k": {
+    "gentle28": "93198e0621de549eae2d09183d93f9cb2062df9a24be66899eb4d8258e7c14c4",
+    "general28": "6b88aa6ee0b51f186be4905e6ce9045e8e9ff41fddb7836548176e10ddc7d8d7",
+    "ordinary_db": [
+      37.55165376663208,
+      37.54407453536987
+    ],
+    "paired_sources": 16
+  },
+  "evidence": {
+    "anchor28-cpu.jsonl": "6382dfcaa592a98df8b887f6bbbacd8a79896234357b2fdde570b0f597dd61bc",
+    "encoder30-bypass.jsonl.gz": "85dc46a63eb7b9146378af033a2827b0a1e53cdb963201e427406aa99068276b",
+    "encoder30-camera.jsonl.gz": "f767e66caead47cc92365bf61c866811d5d60b5376a5f629d05e2724fb4b895c",
+    "encoder30-cpu.jsonl": "9bc68238db38b10eecd1e8874ecde4f3e80c892d47997c2b0a16b113e84d1be1",
+    "flat28-cpu.jsonl": "374bfb271a19e87e2d47661cc0bf3306c731d639ef8375b28c36cd8c8754526c",
+    "fp8-384-scales.json": "e0c6f6e9efdf6e39021efd037f828a214a8b15e0c44d9801f58dbbd8fb07f453",
+    "fp8-416-scales.json": "e0f6fcd9877fdadcf59e144173c9c3be1c8cf6f18eab877e635a424f613780b2",
+    "fp8-cpu.jsonl.gz": "14f9e2b1e89859d451fb647b98ef865de6728fe493cebbd5a1575c7ff6c01edf",
+    "general28-009000.json.gz": "5b624809ac2e155aa042b27e873f8666daaf3832e05a46eec44466429e4f4e20",
+    "gentle28-009000.json.gz": "67dc30f7ee43b438afc4dd285ec183c72a17202d302bc5789ed1e166f963452b",
+    "handoff.json": "7b3cf084ac7077d34c99550e453e75966e6f7ff63169d5a7f9b418a4d8fac439",
+    "noise28-cpu.jsonl": "86c5f3e5ebfc39e770e270dc109b10b883cb4b3f44349b56790d419eac191618",
+    "pairs28-cpu.jsonl": "72e82e57f7f1a2dd5f1374737c2776eb94792e86e357f950090401e06bb9563b",
+    "pooling-cpu.jsonl.gz": "0e0a4772a4d16489aedb0b03356c02ab08e7a480dce110108fe77af3bca7aac9",
+    "preflight.json": "4e5e35621e4ee628dbab6b0d892ef49464eb9f7f446a0881f615e5f3645755aa",
+    "profile28-cpu.jsonl": "9487e81d2046d1f66ccaef33d5c37e7be5b61d94b8d6bf876e92b1b335a32cc9",
+    "synthesis-all-cpu.jsonl": "2ef7361873c755e4683030ce29daadbdd97f8ddaa491d5e89ce9c1002693f894"
+  }
+}

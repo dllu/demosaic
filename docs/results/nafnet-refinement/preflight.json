@@ -1,0 +1,148 @@
+{
+  "method": "Static CPU export, ONNX full checker, no TensorRT runtime or GPU timing. Synthetic E4M3 simulation with exported FP16 scales, CPU IEEE FP32 accumulation. Ordinary preview uses 16 development photos, 5 conditions, zero lens prior, 80 matched input digests. Stress uses 384 px synthetic noise with std 0.01, 0.25 and 0.6, seed 318568.",
+  "encoder30": {
+    "checkpoint": "da93973a706c86df909f43e29ce1e63999a82773467d743c87e28480867a56a1",
+    "graphs": [
+      {
+        "tile": 384,
+        "graph": "4b429bfa480de0b356921b02e58d92b3f6a798d25707bb0a5b9772b1adcbac5b",
+        "inputs": [
+          "features",
+          "condition"
+        ],
+        "quantize": 0,
+        "dequantize": 0
+      },
+      {
+        "tile": 416,
+        "graph": "7bda58bcbb069e2d10fe65e781e6c6d37ea6f3c466eb68f07704431b40345bed",
+        "inputs": [
+          "features",
+          "condition"
+        ],
+        "quantize": 0,
+        "dequantize": 0
+      },
+      {
+        "tile": 448,
+        "graph": "bc7160b6f27cd9c590d0367c015ae8cfbb1391cc74f2e37db358092a6235b4ad",
+        "inputs": [
+          "features",
+          "condition"
+        ],
+        "quantize": 0,
+        "dequantize": 0
+      }
+    ]
+  },
+  "deep_fp8": {
+    "checkpoint": "1865f12d5c51ecc9f28da2a3e2e8f1376f6d84a786749515e9003eb1ec723364",
+    "graphs": [
+      {
+        "tile": 384,
+        "graph": "9bd18138daf73463aeb958dd8259e0167744c3ed04eb1b2b65d24d420ea65cec",
+        "inputs": [
+          "features"
+        ],
+        "quantize": 176,
+        "dequantize": 176,
+        "scales": "e0c6f6e9efdf6e39021efd037f828a214a8b15e0c44d9801f58dbbd8fb07f453"
+      },
+      {
+        "tile": 416,
+        "graph": "3f0649bb4c91298e8788ad0e882b8e050969308795d309b46e4c3e0174131879",
+        "inputs": [
+          "features"
+        ],
+        "quantize": 176,
+        "dequantize": 176,
+        "scales": "e0f6fcd9877fdadcf59e144173c9c3be1c8cf6f18eab877e635a424f613780b2"
+      }
+    ],
+    "stress_rms": [
+      0.00012160352343926206,
+      0.0014633687678724527,
+      0.004421757534146309
+    ],
+    "simulated_photo": {
+      "ordinary": {
+        "n": 80,
+        "control": 37.68750989437103,
+        "test": 37.68167927265167,
+        "delta": -0.005830621719360352,
+        "wins": 2,
+        "units": 16,
+        "worst": -0.013472747802734376,
+        "paired95": [
+          -0.007817394733428955,
+          -0.0037224155664443976
+        ]
+      },
+      "shadows": {
+        "n": 16,
+        "control": 40.2860894203186,
+        "test": 40.27991223335266,
+        "delta": -0.006177186965942383,
+        "wins": 2,
+        "units": 16,
+        "worst": -0.011142730712890625,
+        "paired95": [
+          -0.007865446805953979,
+          -0.004318863153457643
+        ]
+      },
+      "iso12800-prior": {
+        "n": 16,
+        "control": 33.90418994426727,
+        "test": 33.89783561229706,
+        "delta": -0.006354331970214844,
+        "wins": 2,
+        "units": 16,
+        "worst": -0.0139923095703125,
+        "paired95": [
+          -0.008453160524368286,
+          -0.004307261109352114
+        ]
+      },
+      "iso100-prior": {
+        "n": 16,
+        "control": 40.07399654388428,
+        "test": 40.067684173583984,
+        "delta": -0.006312370300292969,
+        "wins": 3,
+        "units": 16,
+        "worst": -0.02806854248046875,
+        "paired95": [
+          -0.011159902811050415,
+          -0.0011680841445922876
+        ]
+      },
+      "iso1600-prior": {
+        "n": 16,
+        "control": 37.96783685684204,
+        "test": 37.961190938949585,
+        "delta": -0.006645917892456055,
+        "wins": 2,
+        "units": 16,
+        "worst": -0.01682281494140625,
+        "paired95": [
+          -0.009209448099136352,
+          -0.004111289978027344
+        ]
+      },
+      "legacy-noise": {
+        "n": 16,
+        "control": 36.20543670654297,
+        "test": 36.20177340507507,
+        "delta": -0.003663301467895508,
+        "wins": 3,
+        "units": 16,
+        "worst": -0.011932373046875,
+        "paired95": [
+          -0.005908972024917603,
+          -0.001329660415649414
+        ]
+      }
+    }
+  }
+}

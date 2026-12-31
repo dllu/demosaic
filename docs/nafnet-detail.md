@@ -132,14 +132,16 @@ The [seven original experiments](results/sensor-trials/report.md) are deferred. 
 
 ## Operation
 
-Two transient local services share one queue lock. The [priority queue](results/nafnet-depth/capacity-handoff.json) finishes first. The [refinement service](results/nafnet-refinement/handoff.json) checks the terminal priority receipt and each evaluated checkpoint before it takes over.
+Two transient local services share one queue lock. The [priority queue](results/nafnet-depth/capacity-handoff.json) finishes first. The [refinement service](results/nafnet-refinement/expanded-handoff.json) checks the terminal priority receipt and each evaluated checkpoint before it takes over.
 
 1. FiLM optical replay and Multiscale evaluation are complete.
 2. Generalbase and Innovation are complete at 12k, including export timings and native review.
-3. [General28](results/native-nafnet-general28-012000/report.md) finished at 12k. Gentle28 passed 9k with half the peak learning rate and continues to 12k.
+3. [General28](results/native-nafnet-general28-012000/report.md) finished at 12k. Gentle28 passed 10.7k with half the peak learning rate and continues to 12k.
 4. Run General4 for 12k to compare four scales with five. Feature distillation also moves to the quarter-resolution layers.
-5. [Compare saved EMAs](results/nafnet-refinement/report.md) at 6k and 9k against 12k. Measure star profiles at four derivative gains and test General28 at 448/32 and Directional at 416/32 against 384/32.
-6. Run Anchor28, Pairs28, Noise28 and Profile28 in order, 12k each. Each uses its own frozen trainer and starts from Directional.
+5. [Time the export layouts](results/nafnet-refinement/report.md#deployment-tests-first) for General28 and Directional, benchmark full-depth TensorRT FP8, then measure the 30-block initialization on both 102 MP files.
+6. Compare 6k and 9k EMAs with their 12k controls. Measure star profiles at four derivative gains.
+7. Run Anchor28, Pairs28, Noise28 and Profile28 in order, 12k each. Check 128/32 pooling on the Pairs28 crops.
+8. [Conditional trials](results/nafnet-refinement/report.md#conditional-training) test Encoder30 if the export budget holds, Flat28 if residual grain warrants it, and Synthesis if multiple changes qualify. The decisions appear under `docs/results/nafnet-refinement/`. A skipped trial has no training result. Synthesis also binds its selection in `.cache/unified-v11/dec26/synthesis-decision.json`.
 
 The nine deferred jobs keep their frozen sources. Revisit Profiles, Overlap or Mosaic to isolate a specific contribution to the current recipe. The old Mosaic and Four pair would use fewer ordinary photos. Reserve a long run for the best supported model, since Sustain changes block selection, sampling and schedule together. Edges, LocalFit, Precision and Combined can wait for a specific failure of the learned path. The [local fit](results/sensor-trials/report.md#local-fit-at-initialization) lost ordinary PSNR on every development photo at initialization.
 
@@ -153,7 +155,7 @@ scripts/arm_nafnet_detail.sh pause
 scripts/arm_nafnet_detail.sh resume
 ```
 
-Frozen trainers live under `.cache/unified-v11/dec26/`. Multiscale, Profiles and Sustain use `aca03295`, the seven original sensor trials use `f0ca5c9a`, Generalbase and Innovation use `1fa2a189` and the three capacity trials use `1b133f3b`. All four refinement trials use `6e7ebafd`. The shared cache links to the external run directories. Optimizer saves every 500 updates include raw and EMA state. Rebuilding on another host requires the same revisions and data hashes. The export-only ONNX dependencies are isolated in the job cache.
+Frozen trainers live under `.cache/unified-v11/dec26/`. Multiscale, Profiles and Sustain use `aca03295`, the seven original sensor trials use `f0ca5c9a`, Generalbase and Innovation use `1fa2a189` and the three capacity trials use `1b133f3b`. The original four refinement trials use `6e7ebafd` and the three conditional trainers use `5dbfe271`. The shared cache links to the external run directories. Optimizer saves every 500 updates include raw and EMA state. Rebuilding on another host requires the same revisions and data hashes. The export-only ONNX dependencies are isolated in the job cache.
 
 Earlier trainers remain archived here too. Detail used `c32edf36`, Directional and the original student through 72k used `63a32636`, and [student recovery](../diary/2026-12-24-19-12-36-student-optics-recovery.md) and the four follow-ups used `a2727186`. The superseded `3ab3d00d` snapshots remain available. The old `demosaic-dec26` failure at 72,004 predates recovery. The selective runs and three pilots have since finished.
 
