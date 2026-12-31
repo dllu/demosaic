@@ -9,12 +9,12 @@ from bind_native_backbone_endpoint import publish
 
 from demosaic.cfa import unpack
 from demosaic.inference import restore_tiled
-from demosaic.naf_engine import load_naf_engine
+from demosaic.naf_engine import NARROW_SIZES, load_naf_engine, narrow_directory
 from demosaic.unified_inference import load_unified
 
 
 @torch.inference_mode()
-def audit(ck, *, narrow_overlap=False):
+def audit(ck, *, narrow_overlap=False, local_size=None):
     sha = digest(ck)
     root = ROOT / "trt" / sha
     g = torch.Generator(device="cuda").manual_seed(758223)
@@ -36,7 +36,9 @@ def audit(ck, *, narrow_overlap=False):
         ("single", root / "single-pass"),
         ("local", root / "local-pass"),
     ]
-    if narrow_overlap:
+    if local_size is not None:
+        policies = [("local32", root / narrow_directory(local_size))]
+    elif narrow_overlap:
         policies.append(("local32", root / "local-pass-32"))
     for key, directory in policies:
         model, state, policy = load_unified(ck, sha, device="cuda")
@@ -89,6 +91,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--narrow-overlap", action="store_true")
+    flags = parser.add_mutually_exclusive_group()
+    flags.add_argument("--narrow-overlap", action="store_true")
+    flags.add_argument("--local-size", type=int, choices=NARROW_SIZES)
     a = parser.parse_args()
-    publish(a.output, audit(a.checkpoint, narrow_overlap=a.narrow_overlap))
+    publish(a.output, audit(a.checkpoint, narrow_overlap=a.narrow_overlap, local_size=a.local_size))

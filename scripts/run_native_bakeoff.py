@@ -112,7 +112,7 @@ def verified_endpoint(family, step):
     return path
 
 
-def evaluate_panel(family, step, ck, *, matched_parent=None):
+def evaluate_panel(family, step, ck, *, matched_parent=None, repeat_bins=False):
     label = f"native-{family}-{step:06d}"
     out = Path("docs/results") / label
     out.mkdir(parents=True, exist_ok=True)
@@ -174,6 +174,7 @@ def evaluate_panel(family, step, ck, *, matched_parent=None):
                 out / "confirm-snr.json",
                 "--target-domains",
                 out / "target-domains.json",
+                *(["--repeat-bins", out / "repeat-bins.json"] if repeat_bins else []),
             ],
             log,
         )

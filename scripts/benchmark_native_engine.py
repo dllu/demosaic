@@ -11,7 +11,13 @@ import torch
 from benchmark_sensor_backbones import WEIGHTS, digest
 from export_native_trunk import graph_path, model_for_export
 
-from demosaic.naf_engine import NativePatchEngines, native_trunk_sources, trial_name
+from demosaic.naf_engine import (
+    NARROW_SIZES,
+    NativePatchEngines,
+    narrow_directory,
+    native_trunk_sources,
+    trial_name,
+)
 from demosaic.precision import ieee_fp32
 from demosaic.trt_inference import Engine
 from demosaic.unified_backbone import DONORS
@@ -97,10 +103,12 @@ def main():
     trial = a.size == 512 or a.batch_size != 1 or a.builder_level != 2 or a.trunk_replay
     if trial and (not a.single_pass or a.narrow_overlap or a.size not in (384, 512)):
         parser.error("Batched trials require 384/64 or 512/64 one-pass inference")
-    if a.narrow_overlap and not (a.single_pass and a.size == 384):
-        parser.error("The 32-pixel overlap trial requires one pass per 384-pixel tile")
+    if a.narrow_overlap and not (a.single_pass and a.size in NARROW_SIZES):
+        parser.error("The 32-pixel overlap trial requires one pass per local tile")
+    if a.size in (416, 448) and not a.narrow_overlap:
+        parser.error("416 and 448 px trials require --narrow-overlap")
     if a.single_pass and (
-        a.size not in (384, 512, 1024) or a.family != "nafnet" or not a.checkpoint
+        a.size not in (*NARROW_SIZES, 512, 1024) or a.family != "nafnet" or not a.checkpoint
     ):
         parser.error("Single pass requires a trained NAFNet tile")
     size = a.size
@@ -159,7 +167,7 @@ def main():
     rows = []
     singleton = 0.0
     optics = {}
-    if trial:
+    if trial or size in (416, 448):
         # Exercise both heads and the per-tile field. Cover the full batch
         # with different shifts so accidental reuse of item zero is visible.
         model.optical_sigma = [0.48, 0.44, 0.41]
@@ -222,7 +230,7 @@ def main():
                         "sigma_rgb": model.optical_sigma,
                         "offsets": optics["lens_offsets"][:, :, 0, 0].tolist(),
                     }
-                    if trial
+                    if optics
                     else {}
                 ),
                 **({"profile": [1, 4, 8], "singleton_rms": singleton} if a.batch_size > 1 else {}),
@@ -248,7 +256,7 @@ def main():
         if a.single_pass:
             directory = root / ("single-pass" if size == 1024 else "local-pass")
             if a.narrow_overlap:
-                directory = root / "local-pass-32"
+                directory = root / narrow_directory(size)
             if trial:
                 directory = root / trial_name(size, a.batch_size, a.builder_level, a.trunk_replay)
             directory.mkdir(exist_ok=True)

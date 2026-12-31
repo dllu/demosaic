@@ -120,7 +120,7 @@ def test_explicit_context_policy_is_bound_to_tile_size(tmp_path, monkeypatch):
     monkeypatch.setattr(torch.cuda, "Stream", lambda **kwargs: object())
     monkeypatch.setattr("demosaic.naf_engine.Engine", lambda *a, **kw: SimpleNamespace(tiles=0))
     state = {"loaded_sha256": "1" * 64}
-    for tile, overlap in ((384, 64), (1024, 128)):
+    for tile, overlap in ((384, 64), (416, 32), (448, 32), (1024, 128)):
         model = SimpleNamespace(family="nafnet", patch_residual=object())
         policy = {}
         blob = str(tile).encode()
@@ -130,6 +130,7 @@ def test_explicit_context_policy_is_bound_to_tile_size(tmp_path, monkeypatch):
             "size": tile,
             "single_pass": True,
             "overlap": overlap,
+            "narrow_overlap": overlap == 32,
             "checkpoint_sha256": state["loaded_sha256"],
             "family": "nafnet",
             "donor": DONORS["nafnet"],
@@ -150,11 +151,11 @@ def test_explicit_context_policy_is_bound_to_tile_size(tmp_path, monkeypatch):
             "feather_overlap": True,
         }
         assert model.neural_engine.tile == tile and model.sensor_residual is model.patch_residual
-        path.write_text(json.dumps({**report, "overlap": 32}))
+        path.write_text(json.dumps({**report, "overlap": 32, "narrow_overlap": False}))
         with pytest.raises(ValueError, match="precision"):
             load_native_patch_engines(tmp_path, model, state, {}, trt)
         path.write_text(json.dumps({**report, "overlap": 32, "narrow_overlap": True}))
-        if tile == 384:
+        if tile in (384, 416, 448):
             load_native_patch_engines(tmp_path, model, state, policy, trt)
             assert policy["overlap"] == model.native_tile_alignment == 32
         else:

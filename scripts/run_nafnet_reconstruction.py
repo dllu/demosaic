@@ -38,6 +38,8 @@ DEFERRED = (
 
 def group():
     # Current group, predecessor, predecessor's final stage, gradient probes.
+    if queue.REFINEMENT:
+        return "refinement", "priority", "General4", ()
     if queue.PRIORITY:
         return "priority", "pilot", "FiLM", ()
     if queue.LEARNED:
@@ -48,6 +50,8 @@ def group():
 
 
 def stages(cfg, name):
+    if name == "refinement":
+        return cfg["refinement_trials"]
     if name == "priority":
         planned = [stage for batch in PRIORITY_ROUNDS for stage in batch]
         expected = (
@@ -119,7 +123,17 @@ def execute(cfg):
             # The experiment is optional and does not affect the training path.
             pending.append(f"FiLM optical replay: {error}")
             traceback.print_exc()
-    if queue.PRIORITY:
+    if queue.REFINEMENT:
+        from run_nafnet_refinement import OUT, diagnostics, paired_curve
+
+        diagnostics(cfg, teacher, pending)
+        control = stage_plan(cfg, "general28")
+        baseline = parent_endpoint(ROOT / control["run_name"], control["steps"])[0]
+        for stage in stages(cfg, prefix):
+            check_gradients(prefix, stage, teacher)
+            ck = queue.run_stage(cfg, stage, teacher, pending)
+            paired_curve([baseline, ck], OUT / f"{stage}-vs-general28.json")
+    elif queue.PRIORITY:
         for batch in PRIORITY_ROUNDS:
             for stage in batch:
                 # Only probe the imminent architectures. Multiscale has finished.
@@ -137,7 +151,7 @@ def execute(cfg):
 
 
 def supervise():
-    queue.RECONSTRUCTION = not (queue.SENSOR or queue.LEARNED or queue.PRIORITY)
+    queue.RECONSTRUCTION = not (queue.SENSOR or queue.LEARNED or queue.PRIORITY or queue.REFINEMENT)
     queue.FOLLOWUPS = True
     cfg = read(queue.CONFIG)
     work = queue.WORK
@@ -180,7 +194,9 @@ if __name__ == "__main__":
     flags.add_argument("--sensor", action="store_true")
     flags.add_argument("--learned", action="store_true")
     flags.add_argument("--priority", action="store_true")
+    flags.add_argument("--refinement", action="store_true")
     args = parser.parse_args()
     queue.SENSOR, queue.LEARNED = args.sensor, args.learned
     queue.PRIORITY = args.priority
+    queue.REFINEMENT = args.refinement
     supervise()

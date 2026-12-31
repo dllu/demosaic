@@ -121,5 +121,10 @@
     "last_encoder": [0, 1, 2, 3, 6, 7]
   },
   "gentle28": {"run_name": "nafnet-gentle28", "base": "general28", "lr_peak": 0.00003},
-  "general4": {"run_name": "nafnet-general4", "base": "generalbase", "scales": 4}
+  "general4": {"run_name": "nafnet-general4", "base": "generalbase", "scales": 4},
+  "refinement_trials": ["anchor28", "pairs28", "noise28", "profile28"],
+  "anchor28": {"run_name": "nafnet-anchor28", "base": "general28", "photo_teacher_floor": 0.5},
+  "pairs28": {"run_name": "nafnet-pairs28", "base": "general28", "paired_detail_weight": 0.12},
+  "noise28": {"run_name": "nafnet-noise28", "base": "general28", "balanced_repeat_fraction": 0.5},
+  "profile28": {"run_name": "nafnet-profile28", "base": "general28", "normal_profile_weight": 0.025}
 }

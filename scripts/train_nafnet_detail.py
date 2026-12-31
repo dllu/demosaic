@@ -19,6 +19,7 @@ from nafnet_directional_training import (
     optical_risk,
     rank_blocks,
 )
+from nafnet_refinement import optical_tail, repeat_groups
 from safetensors.torch import load_file
 from sensor_supervision import attach_mosaic_head, with_mosaic_loss
 from sensor_tail_training import SensorTailCalibration, fit_read_likelihood
@@ -100,13 +101,37 @@ def feature_risk(student, teacher):
     return torch.stack(costs).mean()
 
 
-def teacher_weight(plan, step, optical):
+def teacher_weight(plan, step, optical, domain=None):
     if "teacher_fade" not in plan:
         return 1.0
     start, end = plan["teacher_fade"]
     if not 0 < start < end < plan["steps"]:
         raise ValueError("Expected a supervised phase after teacher fade")
-    return 0.0 if optical else min(1.0, max(0.0, (end - step) / (end - start)))
+    floor = plan.get("photo_teacher_floor", 0.0) if domain == "photo" else 0.0
+    return 0.0 if optical else min(1.0, max(floor, (end - step) / (end - start)))
+
+
+def supervised_extra(z, b, plan, stages=None):
+    """Shared path for training and preflight, before optional teacher terms."""
+    if b.get("optical_pair"):
+        value = optical_risk(z, b, stages=stages, edge_weight=plan.get("edge_weight", 0.04))
+        if "profile_weight" in plan:
+            value = value + plan["profile_weight"] * optical_profile_stages(z, stages, b)
+        if "normal_profile_weight" in plan:
+            value = value + plan["normal_profile_weight"] * optical_tail(z, stages, b)
+        return value
+    if b["domain"] not in ("strand", "repeat"):
+        return 0.0
+    strand = b["domain"] == "strand"
+    weight = plan.get("strand_weight", 0.065) if strand else plan.get("repeat_weight", 0.10)
+    risk = detail_risk(
+        z, b, ring_loss=plan.get("ring_loss", False), multiscale=plan.get("shadow_curriculum", False)
+    )
+    if b.get("paired_detail"):
+        return weight * risk + plan["paired_detail_weight"] * repeat_groups(z, b)
+    if not strand and "balanced_repeat_fraction" in plan:
+        risk = torch.lerp(risk, repeat_groups(z, b), plan["balanced_repeat_fraction"])
+    return weight * risk
 
 
 def train(stage, until):
@@ -243,6 +268,14 @@ def train(stage, until):
                     )
                 if "profile_weight" in plan:
                     objective += ", optical charts and linear base/final profile excursions"
+                if "photo_teacher_floor" in plan:
+                    objective += ", retain ordinary photo teacher floor"
+                if "paired_detail_weight" in plan:
+                    objective += ", two states x two independent reads on strands and natural texture"
+                if "balanced_repeat_fraction" in plan:
+                    objective += ", balance four-read risk by brightness and texture"
+                if "normal_profile_weight" in plan:
+                    objective += ", worst five percent of edge-normal profiles"
     impl = freeze_sources()
     recipe = {
         **plan,
@@ -283,28 +316,13 @@ def train(stage, until):
                 curriculum=plan.get("shadow_curriculum", False),
                 restore_photo_share=plan.get("restore_photo_share", False),
                 general_geometry=plan.get("general_geometry", False),
+                paired_detail="paired_detail_weight" in plan,
             )
-        b["teacher_weight"] = teacher_weight(plan, step, b.get("optical_pair", False))
+        b["teacher_weight"] = teacher_weight(plan, step, b.get("optical_pair", False), b["domain"])
         return b
 
     def extra(z, b, stages=None):
-        value = 0.0
-        if b.get("optical_pair"):
-            value = optical_risk(z, b, stages=stages, edge_weight=plan.get("edge_weight", 0.04))
-            if "profile_weight" in plan:
-                value = value + plan["profile_weight"] * optical_profile_stages(z, stages, b)
-        elif b["domain"] in ("strand", "repeat"):
-            weight = (
-                plan.get("strand_weight", 0.065)
-                if b["domain"] == "strand"
-                else plan.get("repeat_weight", 0.10)
-            )
-            value = weight * detail_risk(
-                z,
-                b,
-                ring_loss=plan.get("ring_loss", False),
-                multiscale=plan.get("shadow_curriculum", False),
-            )
+        value = supervised_extra(z, b, plan, stages)
         factor = b["teacher_weight"]
         if student and factor:
             with torch.no_grad():
@@ -358,6 +376,7 @@ if __name__ == "__main__":
             *read(DETAIL)["sensor_trials"],
             *read(DETAIL)["learned_trials"],
             *read(DETAIL)["capacity_trials"],
+            *read(DETAIL)["refinement_trials"],
         ],
     )
     parser.add_argument("--until", type=int)

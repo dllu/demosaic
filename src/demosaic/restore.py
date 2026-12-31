@@ -53,7 +53,7 @@ def parser():
     )
     infer.add_argument("--unified-engine-dir", type=Path, help="Use a local checkpoint-bound unified TensorRT export")
     infer.add_argument("--native-optical-graph", action="store_true",
-                       help="Experimental full optical replay with a 384 px native TensorRT engine")
+                       help="Experimental full optical replay with a local native TensorRT engine")
     infer.add_argument(
         "--spectral-engine-dir",
         type=Path,

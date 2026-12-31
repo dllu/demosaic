@@ -7,11 +7,12 @@ from functools import partial
 from pathlib import Path
 
 import torch
-from nafnet_detail_data import acquire, detail_risk, stage_plan
-from nafnet_directional_training import edge_chart, optical_profile_stages, optical_risk
+from nafnet_detail_data import acquire, stage_plan
+from nafnet_directional_training import edge_chart
 from paired_optical_training import optical_pair
 from sensor_supervision import attach_mosaic_head, with_mosaic_loss
 from train_nafnet_continuation import loss, predict
+from train_nafnet_detail import supervised_extra
 from unified_frame_training import calibrate_adc
 
 from demosaic.backbones.native_nafnet import NAFBlock
@@ -20,7 +21,7 @@ from demosaic.read_likelihood import ReadLikelihood
 from demosaic.sensor_architecture import configure_sensor
 
 
-def batch(kind, size, device, *, chart=False, general_geometry=False):
+def batch(kind, size, device, *, chart=False, general_geometry=False, paired_detail=False):
     g = torch.Generator(device=device).manual_seed(9711)
     if kind == "optical":
         photo = torch.randint(0, 65536, (2, 2 * size, 2 * size, 3), generator=g, device=device)
@@ -32,7 +33,7 @@ def batch(kind, size, device, *, chart=False, general_geometry=False):
         calibrate_adc(b, g, states=2)
         b["domain"] = "field"
         return b
-    n = 1 if kind == "repeat" else 2
+    n = 1 if kind == "repeat" or paired_detail else 2
     return acquire(
         torch.rand(n, 3, size, size, device=device, generator=g) * 0.05,
         torch.tensor([[0, 1, 1, 2]], device=device).expand(n, -1),
@@ -41,9 +42,10 @@ def batch(kind, size, device, *, chart=False, general_geometry=False):
         (0.0018, 8e-6),
         g,
         None,
-        repeat=n == 1,
+        repeat=kind == "repeat",
         offsets=g,
-        fine=n == 2,
+        fine=kind == "fine",
+        paired_detail=paired_detail and kind == "fine",
         general_geometry=general_geometry,
         pedestal=True,
     )
@@ -62,6 +64,7 @@ def main():
             *cfg["sensor_trials"],
             *cfg["learned_trials"],
             *cfg["capacity_trials"],
+            *cfg["refinement_trials"],
         ),
         default="film",
     )
@@ -120,12 +123,7 @@ def main():
     )
 
     def extra(z, b, stages=None):
-        if stages is not None:
-            value = optical_risk(z, b, stages=stages, edge_weight=plan["edge_weight"])
-            if "profile_weight" in plan:
-                value = value + plan["profile_weight"] * optical_profile_stages(z, stages, b)
-            return value
-        return plan[b["domain"] + "_weight"] * detail_risk(z, b, ring_loss=True, multiscale=True)
+        return supervised_extra(z, b, plan, stages)
 
     for size in [48] if args.cpu else [256, 320]:
         for kind in ("repeat", "fine", "optical"):
@@ -135,6 +133,7 @@ def main():
                 device,
                 chart="profile_weight" in plan,
                 general_geometry=plan.get("general_geometry", False),
+                paired_detail="paired_detail_weight" in plan,
             )
             b["benchmark_fp32"] = fp32
             times = []

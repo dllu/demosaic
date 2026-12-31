@@ -60,7 +60,7 @@ class CameraBank:
         }
 
 
-def strand_pair(rgb, g, *, fine=False, general_geometry=False):
+def strand_pair(rgb, g, *, fine=False, general_geometry=False, extended=False):
     """Render a finite change to one family of crossing strands at 2x, then integrate."""
     n, _, h, w = rgb.shape
 
@@ -105,12 +105,21 @@ def strand_pair(rgb, g, *, fine=False, general_geometry=False):
         width = 0.35 + 0.85 * draw()
         # Include longer pitch too. The measured cab peaks span several frequencies.
         period = 2.5 + 3.5 * draw() + 3.5 * (draw() < 0.25)
+        if extended:
+            period = torch.where(draw() < 0.5, 6 + 6 * draw(), period)
     else:
         width = 0.45 + 2.1 * draw()
         period = 4.5 + 18 * draw()
     phase = v + draw() * period
     fixed = strand(cross + draw() * period, period * (0.8 + 0.6 * draw()), width) * (draw() > 0.15)
-    wire = strand(phase, period, width)
+    wire_period = period
+    if extended:
+        # A single filament with no repeated neighbors or crossing family.
+        single = draw() < 0.15
+        phase = torch.where(single, v + draw() - 0.5, phase)
+        wire_period = torch.where(single, 4 * max(h, w), period)
+        fixed = torch.where(single, 0.0, fixed)
+    wire = strand(phase, wire_period, width)
     # Some pairs remove a segment, others move it or change just its color.
     gate = ((u - (draw() - 0.5) * w * 0.6).abs() < 4 + draw() * w * 0.24) & (
         phase.abs() < period * (0.5 + 3 * draw())
@@ -121,7 +130,11 @@ def strand_pair(rgb, g, *, fine=False, general_geometry=False):
         torch.where(
             mode < 0.45,
             0.0,
-            torch.where(mode < 0.78, strand(phase + width * (0.6 + draw()), period, width), wire),
+            torch.where(
+                mode < 0.78,
+                strand(phase + width * (0.6 + draw()), wire_period, width),
+                wire,
+            ),
         ),
         wire,
     )
@@ -139,24 +152,39 @@ def strand_pair(rgb, g, *, fine=False, general_geometry=False):
         opacity = 0.08 + 0.25 * draw()
         wire, changed, fixed = (m * opacity for m in (wire, changed, fixed))
 
+    # Match the point spread across changed and unchanged states. Draw one
+    # additional, finite blur for both families, including single-strand nulls.
+    blur = 0.4
+    if extended:
+        blur = 0.1 + 0.8 * draw()
+
     def render(mask, color):
         # Finite support, including the attenuated edge on a neighboring pixel.
         a = F.avg_pool2d(mask, 2)
         value = F.avg_pool2d(mask * color, 2)
         composite = rgb * (1 - a) + value
         return torch.lerp(
-            composite, F.avg_pool2d(F.pad(composite, (1, 1, 1, 1), mode="replicate"), 3, 1), 0.4
+            composite, F.avg_pool2d(F.pad(composite, (1, 1, 1, 1), mode="replicate"), 3, 1), blur
         )
 
+    natural = rgb
     back = F.avg_pool2d(fixed, 2)
     rgb = torch.lerp(rgb, level * torch.exp2(2 * draw(3) - 1), back)
-    return torch.cat(
+    pair = torch.cat(
         (render(wire, tint), render(changed, torch.where(gate & (mode >= 0.78), other, tint)))
     )
+    if extended:
+        # Also change natural fine structure locally on the same background.
+        # This covers irregular detail that cannot be represented by a lattice.
+        smooth = F.avg_pool2d(natural, 3, 1, 1, count_include_pad=False)
+        patch = F.avg_pool2d(gate.float(), 2)
+        texture = torch.cat((natural, torch.lerp(natural, smooth, patch)))
+        pair = torch.where((draw() < 0.25).repeat(2, 1, 1, 1), texture, pair)
+    return pair
 
 
 def stage_plan(config, stage):
-    if stage in config.get("capacity_trials", ()):
+    if stage in config.get("capacity_trials", ()) or stage in config.get("refinement_trials", ()):
         changes = config[stage].copy()
         plan = stage_plan(config, changes.pop("base"))
         if "last_encoder" in changes:
@@ -234,6 +262,7 @@ def acquire(
     fine=False,
     pedestal=False,
     general_geometry=False,
+    paired_detail=False,
 ):
     shot, read = profile
     k = 4 if repeat else 2
@@ -241,9 +270,20 @@ def acquire(
     def shared(x):
         return torch.cat([x] * k)
 
-    target = (
-        shared(rgb) if repeat else strand_pair(rgb, g, fine=fine, general_geometry=general_geometry)
-    )
+    if paired_detail:
+        if repeat or len(rgb) != 1:
+            raise ValueError("Paired detail needs one background and two states")
+        # A0, A1, B0, B1. Coupled Poisson, read and tail draws pair A0/B0
+        # and A1/B1. The two reads of each state are independent.
+        target = strand_pair(rgb, g, fine=fine, general_geometry=True, extended=True)
+        target = target.repeat_interleave(2, 0)
+        colors, wb, matrix = (t.repeat_interleave(2, 0) for t in (colors, wb, matrix))
+    else:
+        target = (
+            shared(rgb)
+            if repeat
+            else strand_pair(rgb, g, fine=fine, general_geometry=general_geometry)
+        )
     colors = shared(colors)
     mean = mosaic(target, colors).clamp_min(0)
     a, v = (rgb.new_full((len(target),), s) for s in (shot, read))
@@ -261,7 +301,11 @@ def acquire(
         b.update(detector_expectation=mean, optical_pair=True)
     if tails is not None:
         tails.apply(b, g, negative_only=True)
-    if repeat:
+    if paired_detail:
+        calibrate_adc(b, g, repeats_per_scene=4)
+        del b["optical_pair"]
+        b["paired_detail"] = True
+    elif repeat:
         if len(rgb) != 1:
             raise ValueError("One scene per group of four independent reads")
         if offsets is not None:
@@ -312,6 +356,7 @@ class DetailBatches(ContinuationBatches):
         curriculum=False,
         restore_photo_share=False,
         general_geometry=False,
+        paired_detail=False,
     ):
         absolute = step + 320000
         seed = self.sampler.seed + 8192 * absolute
@@ -327,7 +372,9 @@ class DetailBatches(ContinuationBatches):
         repeat, fine = domain == "repeat", domain == "fine"
         rng = np.random.default_rng(seed + offset + 1)
         g = torch.Generator(device="cuda").manual_seed(seed + offset)
-        img = self.photos(absolute * effective + offset, 1 if repeat else 2, size, None)
+        img = self.photos(
+            absolute * effective + offset, 1 if repeat or paired_detail else 2, size, None
+        )
         dark = fine or (curriculum and repeat and rng.random() < 0.5)
         profile = PROFILES[int(rng.integers(5 if dark else 4 if repeat else 0, len(PROFILES)))]
         _, colors, wb, rgb, matrix = native(
@@ -359,6 +406,7 @@ class DetailBatches(ContinuationBatches):
             fine=fine,
             pedestal=curriculum,
             general_geometry=general_geometry,
+            paired_detail=paired_detail and not repeat,
         )
 
 

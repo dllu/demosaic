@@ -49,6 +49,11 @@ def report(ck, out):
         f"| Panel | PSNR (dB) | Δ vs Quality (dB, paired 95% interval) | Wins vs Quality | Δ vs {comparator} (dB) |",
         "| --- | ---: | ---: | ---: | ---: |",
     ]
+    if not training["full_schedule_complete"]:
+        lines[2:2] = [
+            f"Intermediate EMA from a {training['planned_optimizer_updates']:,}-update schedule.",
+            "",
+        ]
     for key, title in (
         ("photo", "427 photos"),
         ("known", "Known cameras"),

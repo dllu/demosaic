@@ -12,7 +12,7 @@ import tifffile
 from benchmark_sensor_backbones import ROOT, digest
 from fixed_qualitative import CACHE, REGISTRY, checked
 
-from demosaic.naf_engine import trial_name
+from demosaic.naf_engine import NARROW_SIZES, narrow_directory, trial_name
 from demosaic.release_models import MODES
 
 
@@ -26,6 +26,7 @@ def main():
     parser.add_argument("--scene", choices=("cab", "platform"), default="cab")
     parser.add_argument("--single-pass", action="store_true")
     parser.add_argument("--local-pass", action="store_true")
+    parser.add_argument("--local-size", type=int, choices=NARROW_SIZES, default=384)
     parser.add_argument("--narrow-overlap", action="store_true")
     parser.add_argument("--trial-size", type=int, choices=(384, 512))
     parser.add_argument("--batch-size", type=int, choices=(1, 4, 8), default=1)
@@ -35,6 +36,8 @@ def main():
     a = parser.parse_args()
     if a.native_optical_graph and (not a.local_pass or a.trunk_replay or a.batch_size != 1):
         parser.error("Full optical capture requires --local-pass and a batch-one engine")
+    if a.local_size != 384 and not (a.local_pass and a.narrow_overlap):
+        parser.error("Larger local tiles require --local-pass --narrow-overlap")
     if a.trial_size and (a.single_pass or a.local_pass or a.narrow_overlap):
         parser.error("Use the trial geometry alone")
     if not a.trial_size and (a.batch_size != 1 or a.builder_level != 2 or a.trunk_replay):
@@ -53,7 +56,7 @@ def main():
     if a.single_pass:
         directory /= "local-pass" if a.local_pass else "single-pass"
         if a.narrow_overlap:
-            directory = directory.with_name("local-pass-32")
+            directory = directory.with_name(narrow_directory(a.local_size))
         if a.trial_size:
             directory = directory.with_name(
                 trial_name(a.trial_size, a.batch_size, a.builder_level, a.trunk_replay)
@@ -89,7 +92,7 @@ def main():
         ):
             raise ValueError("Wrong batch or TensorRT policy")
         if validation["checkpoint_sha256"] != binding or validation["size"] != (
-            a.trial_size or (384 if a.local_pass else 1024)
+            a.trial_size or (a.local_size if a.local_pass else 1024)
         ):
             raise ValueError("No matched whole-tile benchmark")
         report["benchmark_sha256"] = digest(evidence)

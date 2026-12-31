@@ -119,7 +119,21 @@ def quality_rows(reference, plan_path):
     return rows
 
 
-def evaluate(plan_path, archive, weight, output, quality_reference=None, target_domains=None):
+def evaluate(
+    plan_path,
+    archive,
+    weight,
+    output,
+    quality_reference=None,
+    target_domains=None,
+    repeat_bins=None,
+):
+    if repeat_bins is not None:
+        import nafnet_refinement as refinement
+
+        if repeat_bins.resolve() in {p.resolve() for p in (output, target_domains) if p}:
+            raise ValueError("The repeat bins need a separate output")
+        bins = {noise: {} for noise in PROFILES}
     if target_domains is not None and target_domains.resolve() == output.resolve():
         raise ValueError("The target-domain report needs its own output path")
     plan = json.loads(plan_path.read_text())
@@ -182,7 +196,13 @@ def evaluate(plan_path, archive, weight, output, quality_reference=None, target_
                     scores["Quality"] = row["scores"]["Quality"]
                 for name, model in (("Quality", quality), (weight.stem, candidate)):
                     # Replay each noise level on the first photograph to check the numerical policy.
-                    if cached and name == "Quality" and i and target_domains is None:
+                    if (
+                        cached
+                        and name == "Quality"
+                        and i
+                        and target_domains is None
+                        and repeat_bins is None
+                    ):
                         continue
                     model.set_noise(shot, read)
                     result = model(
@@ -201,6 +221,9 @@ def evaluate(plan_path, archive, weight, output, quality_reference=None, target_
                             "Quality numerical replay differs from the bound reference"
                         )
                     scores[name] = observed
+                    if repeat_bins is not None:
+                        power = refinement.repeat_powers(result, clean, shot, read).double()
+                        bins[noise][name] = bins[noise].get(name, 0) + power
                     if target_domains is not None:
                         from repeat_radiance_targets import score_domains
 
@@ -209,8 +232,14 @@ def evaluate(plan_path, archive, weight, output, quality_reference=None, target_
                             result[region], clean[region], gt[region], wb, matrix, inv
                         )
                 if target_domains is not None:
-                    domain_rows.append(dict(id=src["id"], noise=noise,
-                                            observation_sha256=observation_hash, scores=domain_scores))
+                    domain_rows.append(
+                        {
+                            "id": src["id"],
+                            "noise": noise,
+                            "observation_sha256": observation_hash,
+                            "scores": domain_scores,
+                        }
+                    )
                 rows.append(
                     {
                         "id": src["id"],
@@ -264,22 +293,45 @@ def evaluate(plan_path, archive, weight, output, quality_reference=None, target_
         + "\n"
     )
 
+    if repeat_bins is not None:
+        from bind_native_backbone_endpoint import publish
+
+        publish(
+            repeat_bins,
+            {
+                "checkpoint_sha256": sha(weight),
+                "canonical_sha256": sha(output),
+                "grouping_sha256": sha(Path(refinement.__file__)),
+                "bins": [
+                    f"{level}-{kind}"
+                    for level in ("dark", "dim", "bright")
+                    for kind in ("flat", "textured")
+                ],
+                "columns": ["pixels", "variance", "bias_squared_estimate", "mse"],
+                "units": "Sums across pixels in physical camera RGB squared, averaged over channels",
+                "sums": {
+                    noise: {k: v.tolist() for k, v in row.items()} for noise, row in bins.items()
+                },
+            },
+        )
+
     if target_domains is not None:
         from repeat_radiance_targets import paired_summary, provenance
 
         target_domains.write_text(
             json.dumps(
-                dict(
-                    canonical_sha256=sha(output),
-                    plan_sha256=sha(plan_path),
-                    checkpoint_sha256=sha(weight),
-                    quality_sha256=MODES["quality"].sha256,
-                    definitions=provenance(),
-                    summary=paired_summary(domain_rows, weight.stem, PROFILES, draws),
-                    rows=domain_rows,
-                ),
+                {
+                    "canonical_sha256": sha(output),
+                    "plan_sha256": sha(plan_path),
+                    "checkpoint_sha256": sha(weight),
+                    "quality_sha256": MODES["quality"].sha256,
+                    "definitions": provenance(),
+                    "summary": paired_summary(domain_rows, weight.stem, PROFILES, draws),
+                    "rows": domain_rows,
+                },
                 allow_nan=False,
-            ) + "\n"
+            )
+            + "\n"
         )
 
 
@@ -297,11 +349,23 @@ if __name__ == "__main__":
                 "--quality-reference", type=Path, help="Reuse checksum-matched Quality observations"
             )
             p.add_argument(
-                "--target-domains", type=Path,
+                "--repeat-bins", type=Path, help="Sum repeat powers by brightness and texture"
+            )
+            p.add_argument(
+                "--target-domains",
+                type=Path,
                 help="Also evaluate physical radiance and a common bounded rendering on all exposures",
             )
     args = parser.parse_args()
     if args.command == "prepare":
         prepare(args.plan, args.archive)
     else:
-        evaluate(args.plan, args.archive, args.weight, args.output, args.quality_reference, args.target_domains)
+        evaluate(
+            args.plan,
+            args.archive,
+            args.weight,
+            args.output,
+            args.quality_reference,
+            args.target_domains,
+            args.repeat_bins,
+        )

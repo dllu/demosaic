@@ -24,6 +24,7 @@ class DirectionalNAFNet(DetailNAFNet):
     def __init__(self, likelihood):
         super().__init__(likelihood)
         self.joint_bound = False
+        self.directional_gain = 1.0
         # RGB, Hessian, widths, offsets, evidence from the detector and noise.
         self.directional_head = nn.Sequential(
             nn.Conv2d(23, 24, 1),
@@ -138,10 +139,11 @@ class DirectionalNAFNet(DetailNAFNet):
                 )
             wx, wy, wxy, wg = self.directional_head(features).float().tanh().chunk(4, 1)
             # Preserve the blind path exactly. Suppress extrapolation beyond the local range.
-            change = (
-                widths.clamp_max(1) * (wx * bands[0] + wy * bands[1] + wxy * bands[2])
-                + wg * amplitude * guide
-            )
+            detail = widths.clamp_max(1) * (wx * bands[0] + wy * bands[1] + wxy * bands[2])
+            # Plaque diagnostic. Keep the measured Bayer correction and joint bounds intact.
+            if self.directional_gain != 1.0:
+                detail = detail * self.directional_gain
+            change = detail + wg * amplitude * guide
             reference = base if self.joint_bound else z
             if return_stages:
                 proposal = z + change

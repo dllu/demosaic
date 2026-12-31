@@ -53,7 +53,7 @@ class NativeOpticalReplay:
 
     def __init__(self, model):
         from .directional_nafnet import DirectionalNAFNet
-        from .naf_engine import NativePatchEngines
+        from .naf_engine import NARROW_SIZES, NativePatchEngines
 
         engine = getattr(model, "neural_engine", None)
         if (
@@ -61,18 +61,20 @@ class NativeOpticalReplay:
             or not isinstance(engine, NativePatchEngines)
             or engine.replay
             or engine.batch_size != 1
-            or set(engine.plans) != {(384, 384)}
+            or not any(set(engine.plans) == {(s, s)} for s in NARROW_SIZES)
             or model.shot == model.read == 0
         ):
-            raise ValueError("Expected noisy Directional NAFNet with one 384 px TensorRT patch")
+            raise ValueError("Expected noisy Directional NAFNet with one local TensorRT patch")
         self.model = model
-        self.plan = engine.plans[384, 384]
+        self.size = next(iter(engine.plans))[0]
+        self.plan = engine.plans[self.size, self.size]
         self.scalars = FrameScalars()
         self.graph = None
 
     def __call__(self, samples, variance, colors, wb, matrix, *, lens_offsets):
-        if samples.shape != (1, 4, 192, 192) or lens_offsets.shape != (1, 4, 384, 384):
-            raise ValueError("Expected a 384 px optical tile")
+        s = self.size
+        if samples.shape != (1, 4, s // 2, s // 2) or lens_offsets.shape != (1, 4, s, s):
+            raise ValueError(f"Expected a {s} px optical tile")
         args = (samples, variance, colors, wb, matrix, lens_offsets)
         if self.graph is None:
             model = self.model

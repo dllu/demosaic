@@ -95,8 +95,11 @@ def main():
     )
     args = p.parse_args()
     width = args.size if args.width is None else args.width
-    if any(v % 64 or v <= 0 for v in (args.size, width)):
-        p.error("Use a positive multiple of 64")
+    partial = (
+        args.size == width == 416 and args.family == "nafnet" and args.checkpoint and not args.batched
+    )
+    if not partial and any(v % 64 or v <= 0 for v in (args.size, width)):
+        p.error("Use a positive multiple of 64 or the static 416 px NAFNet trial")
     torch.set_num_threads(2)
     model, checkpoint_sha = model_for_export(args.family, args.checkpoint, "cpu")
     # FP32 measurement embed / RGB projection sit outside this engine.

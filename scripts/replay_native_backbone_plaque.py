@@ -14,6 +14,7 @@ from report_unified_plaque import registered_detail
 from review_ca_plaque import edge_metrics
 from safetensors import safe_open
 
+from demosaic.directional_nafnet import DirectionalNAFNet
 from demosaic.inference import restore_tiled
 from demosaic.lateral_ca import RadialCA
 from demosaic.unified_inference import detector_cutoffs, load_unified
@@ -26,7 +27,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("checkpoint", type=Path)
     ap.add_argument("output", type=Path)
+    ap.add_argument("--directional-gain", type=float)
     a = ap.parse_args()
+    if a.directional_gain is not None and not 0 <= a.directional_gain <= 1:
+        ap.error("Directional gain must be between zero and one")
     a.output.mkdir(exist_ok=True, parents=True)
     refdir = Path("docs/results/circular-pupil-576")
     refpath = refdir / "calibrated-plaque-camera.json"
@@ -52,6 +56,11 @@ def main():
         recipe = json.loads(checked(recipe_path, attributes["recipe"]).read_text())
         name = recipe.get("run_name", name)
     label = f"{name} · {state['step']:,} updates · {binding[:8]}"
+    if a.directional_gain is not None:
+        if not isinstance(model, DirectionalNAFNet):
+            raise ValueError("Gain sweep requires a directional head")
+        model.directional_gain = a.directional_gain
+        label += f" · gain {a.directional_gain:g}"
     prior = case["joint_ca"]
     model.optical_sigma = prior["blur"]["sigma_rgb_px"]
     model.saturation_cutoff = detector_cutoffs(metadata)
@@ -136,6 +145,7 @@ def main():
     record = {
         "checkpoint": binding,
         "learner": label,
+        **({"directional_gain": a.directional_gain} if a.directional_gain is not None else {}),
         "step": state["step"],
         "reference": sha(refpath),
         "fixed_prior_receipt": sha(fixed),

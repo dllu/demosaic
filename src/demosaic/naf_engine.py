@@ -27,6 +27,15 @@ def native_trunk_sources(model=None):
     return {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in names}
 
 
+NARROW_SIZES = (384, 416, 448)
+
+
+def narrow_directory(size):
+    if size not in NARROW_SIZES:
+        raise ValueError("Unsupported tile for 32 px overlap")
+    return "local-pass-32" if size == 384 else f"local-pass-{size}-32"
+
+
 def trial_name(size, batch, level, replay):
     return f"trial-{size}-b{batch}-l{level}" + ("-graph" if replay else "")
 
@@ -95,7 +104,7 @@ def load_native_patch_engines(directory, model, state, policy, trt):
     inputs = ("features", "condition") if hasattr(model, "sensor_film") else ("features",)
     shapes = [(size, size)] if single else [(h, w) for h in (320, 384) for w in (320, 384)]
     if not (
-        (size == 1024 or (single and size in (384, 512)))
+        (size == 1024 or (single and size in (384, 512)) or (narrow and model.family == "nafnet"))
         and batch in (1, 4, 8)
         and level in (2, 4, 5)
         and isinstance(replay, bool)
@@ -109,7 +118,7 @@ def load_native_patch_engines(directory, model, state, policy, trt):
                 report.get("profile") == [1, 4, 8] and 0 <= report.get("singleton_rms", -1) <= 0.001
             )
         )
-        and (not narrow or (single and size == 384))
+        and (not narrow or (single and size in NARROW_SIZES))
         and (not single or report["overlap"] == (32 if narrow else 128 if size == 1024 else 64))
         and report["checkpoint_sha256"] == state["loaded_sha256"]
         and report["family"] == model.family

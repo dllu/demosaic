@@ -624,14 +624,16 @@ def restore_tiled(
     )
     frame_predictor = model
     if native_optical_graph:
+        from .naf_engine import NARROW_SIZES
         from .tile_graph import NativeOpticalReplay
 
         if (
             lens_profile is None or frame_geometry or cuda_graph or guard_highlights
             or skip_clipped_context or self_ensemble != "none" or not amp
-            or device.type != "cuda" or precision != "float16" or tile != 384 or batch_size != 1
+            or device.type != "cuda" or precision != "float16" or tile not in NARROW_SIZES
+            or batch_size != 1
         ):
-            raise ValueError("Native optical capture requires single-view 384 px CUDA FP16 lens tiles")
+            raise ValueError("Native optical capture requires single-view local CUDA FP16 lens tiles")
         frame_predictor = NativeOpticalReplay(model)
     if packed_guide_size is not None and (
         getattr(config, "restoration_backbone", None) != "packed-unfolded"

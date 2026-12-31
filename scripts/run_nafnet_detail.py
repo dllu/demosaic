@@ -26,6 +26,7 @@ RECONSTRUCTION = False
 SENSOR = False
 LEARNED = False
 PRIORITY = False
+REFINEMENT = False
 
 
 def status(state, **details):
@@ -43,6 +44,8 @@ def status(state, **details):
         prefix = "learned-"
     if PRIORITY:
         prefix = "priority-"
+    if REFINEMENT:
+        prefix = "refinement-"
     publish(WORK / (prefix + "status.json"), data)
     print(json.dumps(data), flush=True)
 
@@ -103,7 +106,13 @@ def review(ck, parent, step):
     out = Path("docs/results") / name
     log = ck.parent / "detail-review.log"
     status("evaluating", endpoint=name)
-    evaluate_panel(ck.parent.name, step, ck, matched_parent=label(parent))
+    evaluate_panel(ck.parent.name, step, ck, matched_parent=label(parent), repeat_bins=REFINEMENT)
+    if REFINEMENT:
+        bins = read(out / "repeat-bins.json")
+        if bins["checkpoint_sha256"] != digest(ck) or bins["canonical_sha256"] != digest(
+            out / "confirm-snr.json"
+        ):
+            raise ValueError("Repeat stratification does not match the evaluated EMA")
     if read(out / "training.json")["parent_ema_sha256"] != digest(parent):
         raise ValueError("Wrong comparison parent")
     speck_check(ck)
@@ -203,10 +212,12 @@ def timing(ck, *, narrow=False):
         raise ValueError("Context audit does not cover the timed policies")
 
 
-def time_optical_graph(checkpoint, sha, *, replay_dir=None):
+def time_optical_graph(checkpoint, sha, *, replay_dir=None, size=384, engine=None):
     """Reuse the timed local32 baseline, or keep a separate paired recheck as for FiLM."""
     out = Path("docs/results") / label(checkpoint)
-    engine_sha = digest(out / "local32-engine.json")
+    if size != 384 and (replay_dir is None or engine is None):
+        raise ValueError("Experimental geometry requires separate evidence")
+    engine_sha = digest(engine or out / "local32-engine.json")
     log = replay_dir / "export.log" if replay_dir is not None else checkpoint.parent / "timing.log"
     for scene in ("cab", "platform"):
         hashes = set()
@@ -229,6 +240,8 @@ def time_optical_graph(checkpoint, sha, *, replay_dir=None):
                         scene,
                         "--local-pass",
                         "--narrow-overlap",
+                        "--local-size",
+                        size,
                         *flags,
                     ],
                     log,
@@ -255,7 +268,10 @@ def time_optical_graph(checkpoint, sha, *, replay_dir=None):
 def run_stage(cfg, stage, parent, pending, *, through_first_snapshot=False):
     plan = stage_plan(cfg, stage)
     selective = "teacher_sha256" in plan
-    for boundary in (100, plan["snapshot_every"], plan["steps"] // 2, plan["steps"]):
+    boundaries = [100, plan["snapshot_every"], plan["steps"] // 2]
+    if REFINEMENT:
+        boundaries.append(3 * plan["snapshot_every"])
+    for boundary in (*boundaries, plan["steps"]):
         while True:
             try:
                 ck = train(stage, plan, boundary)
@@ -287,7 +303,7 @@ def run_stage(cfg, stage, parent, pending, *, through_first_snapshot=False):
     try:
         status("timing", checkpoint=ck.name)
         timing(ck, narrow=selective)
-        if PRIORITY and "sensor_architecture" in plan:
+        if (PRIORITY or REFINEMENT) and "sensor_architecture" in plan:
             time_optical_graph(ck, sha)
     except (OSError, ValueError, KeyError, RuntimeError, subprocess.CalledProcessError):
         traceback.print_exc()
@@ -301,6 +317,8 @@ def run_stage(cfg, stage, parent, pending, *, through_first_snapshot=False):
             filename = "sensor-timings-pending.json"
         if PRIORITY:
             filename = "priority-timings-pending.json"
+        if REFINEMENT:
+            filename = "refinement-timings-pending.json"
         publish(WORK / filename, {"checkpoints": pending})
     return ck
 
