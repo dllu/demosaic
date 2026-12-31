@@ -1,0 +1,39 @@
+2026-12-31T18:28:16.687606+00:00 ['scripts/benchmark_native_engine.py', 'nafnet', PosixPath('docs/results/nafnet-refinement/encoder30-init/tile-384/engine.json'), '--checkpoint', PosixPath('.cache/unified-v11/dec26/depth-replay/encoder30-init.safetensors'), '--size', 384, '--export-missing', '--single-pass', '--narrow-overlap']
+[12/31/2026-10:28:36] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+2026-12-31T18:28:38.794784+00:00 ['scripts/time_native_raw_export.py', PosixPath('.cache/unified-v11/dec26/depth-replay/encoder30-init.safetensors'), PosixPath('docs/results/nafnet-refinement/encoder30-init/tile-384/cab-eager.json'), '--scene', 'cab', '--local-pass', '--narrow-overlap', '--local-size', 384]
+Wrote /home/dllu/proj/demosaic/.cache/unified-v11/tmpwph1qi2d/quality-0.tiff (quality, nominal ISO 6400 (insufficient_intensity_span), 30.17 s)
+Wrote /home/dllu/proj/demosaic/.cache/unified-v11/tmpwph1qi2d/unified-1.tiff (unified, nominal ISO 6400 (insufficient_intensity_span), 31.09 s)
+Wrote /home/dllu/proj/demosaic/.cache/unified-v11/tmpwph1qi2d/unified-2.tiff (unified, nominal ISO 6400 (insufficient_intensity_span), 31.06 s)
+Wrote /home/dllu/proj/demosaic/.cache/unified-v11/tmpwph1qi2d/quality-3.tiff (quality, nominal ISO 6400 (insufficient_intensity_span), 30.38 s)
+2026-12-31T18:30:46.235974+00:00 ['scripts/time_native_raw_export.py', PosixPath('.cache/unified-v11/dec26/depth-replay/encoder30-init.safetensors'), PosixPath('docs/results/nafnet-refinement/encoder30-init/tile-384/cab-graph.json'), '--scene', 'cab', '--local-pass', '--narrow-overlap', '--local-size', 384, '--native-optical-graph']
+Wrote /home/dllu/proj/demosaic/.cache/unified-v11/tmpkp5otr3x/quality-0.tiff (quality, nominal ISO 6400 (insufficient_intensity_span), 30.42 s)
+Wrote /home/dllu/proj/demosaic/.cache/unified-v11/tmpkp5otr3x/unified-1.tiff (unified, nominal ISO 6400 (insufficient_intensity_span), 29.17 s)
+Wrote /home/dllu/proj/demosaic/.cache/unified-v11/tmpkp5otr3x/unified-2.tiff (unified, nominal ISO 6400 (insufficient_intensity_span), 29.08 s)
+Wrote /home/dllu/proj/demosaic/.cache/unified-v11/tmpkp5otr3x/quality-3.tiff (quality, nominal ISO 6400 (insufficient_intensity_span), 30.26 s)
+2026-12-31T18:32:49.942521+00:00 ['scripts/time_native_raw_export.py', PosixPath('.cache/unified-v11/dec26/depth-replay/encoder30-init.safetensors'), PosixPath('docs/results/nafnet-refinement/encoder30-init/tile-384/platform-eager.json'), '--scene', 'platform', '--local-pass', '--narrow-overlap', '--local-size', 384]
+Wrote /home/dllu/proj/demosaic/.cache/unified-v11/tmp7jwzwdxw/quality-0.tiff (quality, nominal ISO 6400 (insufficient_intensity_span), 29.91 s)
+Wrote /home/dllu/proj/demosaic/.cache/unified-v11/tmp7jwzwdxw/unified-1.tiff (unified, nominal ISO 6400 (insufficient_intensity_span), 31.33 s)
+Wrote /home/dllu/proj/demosaic/.cache/unified-v11/tmp7jwzwdxw/unified-2.tiff (unified, nominal ISO 6400 (insufficient_intensity_span), 31.63 s)
+Wrote /home/dllu/proj/demosaic/.cache/unified-v11/tmp7jwzwdxw/quality-3.tiff (quality, nominal ISO 6400 (insufficient_intensity_span), 30.34 s)
+2026-12-31T18:34:57.843109+00:00 ['scripts/time_native_raw_export.py', PosixPath('.cache/unified-v11/dec26/depth-replay/encoder30-init.safetensors'), PosixPath('docs/results/nafnet-refinement/encoder30-init/tile-384/platform-graph.json'), '--scene', 'platform', '--local-pass', '--narrow-overlap', '--local-size', 384, '--native-optical-graph']
+Wrote /home/dllu/proj/demosaic/.cache/unified-v11/tmpvioex143/quality-0.tiff (quality, nominal ISO 6400 (insufficient_intensity_span), 30.40 s)
+Wrote /home/dllu/proj/demosaic/.cache/unified-v11/tmpvioex143/unified-1.tiff (unified, nominal ISO 6400 (insufficient_intensity_span), 28.80 s)
+Wrote /home/dllu/proj/demosaic/.cache/unified-v11/tmpvioex143/unified-2.tiff (unified, nominal ISO 6400 (insufficient_intensity_span), 28.81 s)
+Wrote /home/dllu/proj/demosaic/.cache/unified-v11/tmpvioex143/quality-3.tiff (quality, nominal ISO 6400 (insufficient_intensity_span), 30.69 s)
+2026-12-31T18:37:01.226498+00:00 ['scripts/audit_native_context.py', PosixPath('.cache/unified-v11/dec26/depth-replay/encoder30-init.safetensors'), PosixPath('docs/results/nafnet-refinement/encoder30-init/tile-384/context.json'), '--local-size', 384]
+2026-12-31T18:37:04.732134+00:00 ['scripts/fixed_qualitative.py', 'render', '--mode', 'unified', '--ca-prior', 'auto', '--checkpoint', PosixPath('.cache/unified-v11/dec26/depth-replay/encoder30-init.safetensors'), '--label', 'native-encoder30-init-trt384x32', '--unified-engine-dir', PosixPath('.cache/unified-v11/trt/da93973a706c86df909f43e29ce1e63999a82773467d743c87e28480867a56a1/local-pass-32')]
+Verified 14 inputs. Reference crops: /home/dllu/proj/demosaic/.cache/fixed-qualitative/references/69d2e41327c982bf58735439b22141e0acf32b9082f735837440d18c5212eccc
+Rendered platform
+Rendered cab
+Rendered bark
+Rendered fur
+Rendered commons-sheet
+Rendered plaque
+Rendered ifc
+/home/dllu/proj/demosaic/.cache/fixed-qualitative/runs/native-encoder30-init-trt384x32
+2026-12-31T18:37:21.150115+00:00 ['scripts/score_cab_contrast.py', '--run', 'native-encoder30-init-trt384x32', '--spatial-checks', '--output', PosixPath('docs/results/nafnet-refinement/encoder30-init/tile-384/cab-contrast.json')]
+cab/iso6400/fine-green-mesh-left {'native-encoder30-init-trt384x32': [14.0, 19.1]}
+cab/station-fit/fine-green-mesh-left {'native-encoder30-init-trt384x32': [15.3, 22.3]}
+cab/iso6400/fine-green-mesh-right {'native-encoder30-init-trt384x32': [38.7, 42.7]}
+cab/station-fit/fine-green-mesh-right {'native-encoder30-init-trt384x32': [31.4, 37.3]}
+2026-12-31T18:37:22.239257+00:00 ['scripts/report_unified_plaque.py', 'native-encoder30-init-trt384x32', PosixPath('docs/results/nafnet-refinement/encoder30-init/tile-384'), '--display-profiles', '--candidate-label', 'native-encoder30-init-trt384x32']

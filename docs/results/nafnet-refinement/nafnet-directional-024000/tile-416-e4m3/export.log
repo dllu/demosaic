@@ -1,0 +1,40 @@
+2026-12-31T18:18:50.594702+00:00 ['scripts/benchmark_native_engine.py', 'nafnet', PosixPath('docs/results/nafnet-refinement/nafnet-directional-024000/tile-416-e4m3/engine.json'), '--checkpoint', PosixPath('.cache/unified-v11/nafnet-directional/nafnet-directional-024000.safetensors'), '--size', 416, '--export-missing', '--single-pass', '--narrow-overlap', '--deep-fp8']
+[12/31/2026-10:19:13] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+2026-12-31T18:19:16.026219+00:00 ['scripts/time_native_raw_export.py', PosixPath('.cache/unified-v11/nafnet-directional/nafnet-directional-024000.safetensors'), PosixPath('docs/results/nafnet-refinement/nafnet-directional-024000/tile-416-e4m3/cab-eager.json'), '--scene', 'cab', '--local-pass', '--narrow-overlap', '--local-size', 416, '--deep-fp8']
+Wrote /home/dllu/proj/demosaic/.cache/unified-v11/tmp7m77q03y/quality-0.tiff (quality, nominal ISO 6400 (insufficient_intensity_span), 30.79 s)
+Wrote /home/dllu/proj/demosaic/.cache/unified-v11/tmp7m77q03y/unified-1.tiff (unified, nominal ISO 6400 (insufficient_intensity_span), 32.64 s)
+Wrote /home/dllu/proj/demosaic/.cache/unified-v11/tmp7m77q03y/unified-2.tiff (unified, nominal ISO 6400 (insufficient_intensity_span), 32.56 s)
+Wrote /home/dllu/proj/demosaic/.cache/unified-v11/tmp7m77q03y/quality-3.tiff (quality, nominal ISO 6400 (insufficient_intensity_span), 30.60 s)
+2026-12-31T18:21:28.078066+00:00 ['scripts/time_native_raw_export.py', PosixPath('.cache/unified-v11/nafnet-directional/nafnet-directional-024000.safetensors'), PosixPath('docs/results/nafnet-refinement/nafnet-directional-024000/tile-416-e4m3/cab-graph.json'), '--scene', 'cab', '--local-pass', '--narrow-overlap', '--local-size', 416, '--deep-fp8', '--native-optical-graph']
+Wrote /home/dllu/proj/demosaic/.cache/unified-v11/tmp3onz5gqu/quality-0.tiff (quality, nominal ISO 6400 (insufficient_intensity_span), 31.24 s)
+Wrote /home/dllu/proj/demosaic/.cache/unified-v11/tmp3onz5gqu/unified-1.tiff (unified, nominal ISO 6400 (insufficient_intensity_span), 29.86 s)
+Wrote /home/dllu/proj/demosaic/.cache/unified-v11/tmp3onz5gqu/unified-2.tiff (unified, nominal ISO 6400 (insufficient_intensity_span), 30.38 s)
+Wrote /home/dllu/proj/demosaic/.cache/unified-v11/tmp3onz5gqu/quality-3.tiff (quality, nominal ISO 6400 (insufficient_intensity_span), 30.38 s)
+2026-12-31T18:23:35.017276+00:00 ['scripts/time_native_raw_export.py', PosixPath('.cache/unified-v11/nafnet-directional/nafnet-directional-024000.safetensors'), PosixPath('docs/results/nafnet-refinement/nafnet-directional-024000/tile-416-e4m3/platform-eager.json'), '--scene', 'platform', '--local-pass', '--narrow-overlap', '--local-size', 416, '--deep-fp8']
+Wrote /home/dllu/proj/demosaic/.cache/unified-v11/tmpapdgki6p/quality-0.tiff (quality, nominal ISO 6400 (insufficient_intensity_span), 30.39 s)
+Wrote /home/dllu/proj/demosaic/.cache/unified-v11/tmpapdgki6p/unified-1.tiff (unified, nominal ISO 6400 (insufficient_intensity_span), 31.74 s)
+Wrote /home/dllu/proj/demosaic/.cache/unified-v11/tmpapdgki6p/unified-2.tiff (unified, nominal ISO 6400 (insufficient_intensity_span), 31.74 s)
+Wrote /home/dllu/proj/demosaic/.cache/unified-v11/tmpapdgki6p/quality-3.tiff (quality, nominal ISO 6400 (insufficient_intensity_span), 29.97 s)
+2026-12-31T18:25:43.655618+00:00 ['scripts/time_native_raw_export.py', PosixPath('.cache/unified-v11/nafnet-directional/nafnet-directional-024000.safetensors'), PosixPath('docs/results/nafnet-refinement/nafnet-directional-024000/tile-416-e4m3/platform-graph.json'), '--scene', 'platform', '--local-pass', '--narrow-overlap', '--local-size', 416, '--deep-fp8', '--native-optical-graph']
+Wrote /home/dllu/proj/demosaic/.cache/unified-v11/tmp_w02ej4t/quality-0.tiff (quality, nominal ISO 6400 (insufficient_intensity_span), 30.12 s)
+Wrote /home/dllu/proj/demosaic/.cache/unified-v11/tmp_w02ej4t/unified-1.tiff (unified, nominal ISO 6400 (insufficient_intensity_span), 29.89 s)
+Wrote /home/dllu/proj/demosaic/.cache/unified-v11/tmp_w02ej4t/unified-2.tiff (unified, nominal ISO 6400 (insufficient_intensity_span), 29.90 s)
+Wrote /home/dllu/proj/demosaic/.cache/unified-v11/tmp_w02ej4t/quality-3.tiff (quality, nominal ISO 6400 (insufficient_intensity_span), 30.23 s)
+2026-12-31T18:27:48.664361+00:00 ['scripts/audit_native_context.py', PosixPath('.cache/unified-v11/nafnet-directional/nafnet-directional-024000.safetensors'), PosixPath('docs/results/nafnet-refinement/nafnet-directional-024000/tile-416-e4m3/context.json'), '--local-size', 416, '--deep-fp8']
+2026-12-31T18:27:52.353412+00:00 ['scripts/fixed_qualitative.py', 'render', '--mode', 'unified', '--ca-prior', 'auto', '--checkpoint', PosixPath('.cache/unified-v11/nafnet-directional/nafnet-directional-024000.safetensors'), '--label', 'native-nafnet-directional-024000-trt416x32-e4m3', '--unified-engine-dir', PosixPath('.cache/unified-v11/trt/1865f12d5c51ecc9f28da2a3e2e8f1376f6d84a786749515e9003eb1ec723364/local-pass-416-32-e4m3'), '--deep-fp8']
+Verified 14 inputs. Reference crops: /home/dllu/proj/demosaic/.cache/fixed-qualitative/references/69d2e41327c982bf58735439b22141e0acf32b9082f735837440d18c5212eccc
+Rendered platform
+Rendered cab
+Rendered bark
+Rendered fur
+Rendered commons-sheet
+Rendered plaque
+Rendered ifc
+/home/dllu/proj/demosaic/.cache/fixed-qualitative/runs/native-nafnet-directional-024000-trt416x32-e4m3
+2026-12-31T18:28:10.227591+00:00 ['scripts/score_cab_contrast.py', '--run', 'native-nafnet-directional-024000-trt416x32-e4m3', '--spatial-checks', '--output', PosixPath('docs/results/nafnet-refinement/nafnet-directional-024000/tile-416-e4m3/cab-contrast.json')]
+cab/iso6400/fine-green-mesh-left {'native-nafnet-directional-024000-trt416x32-e4m3': [19.9, 25.0]}
+cab/station-fit/fine-green-mesh-left {'native-nafnet-directional-024000-trt416x32-e4m3': [24.6, 27.4]}
+cab/iso6400/fine-green-mesh-right {'native-nafnet-directional-024000-trt416x32-e4m3': [32.7, 35.7]}
+cab/station-fit/fine-green-mesh-right {'native-nafnet-directional-024000-trt416x32-e4m3': [33.0, 37.1]}
+2026-12-31T18:28:11.318382+00:00 ['scripts/report_unified_plaque.py', 'native-nafnet-directional-024000-trt416x32-e4m3', PosixPath('docs/results/nafnet-refinement/nafnet-directional-024000/tile-416-e4m3'), '--display-profiles', '--candidate-label', 'native-nafnet-directional-024000-trt416x32-e4m3']
+2026-12-31T18:28:13.839174+00:00 ['scripts/compare_spectral_engines.py', 'native-nafnet-directional-024000-trt416x32', 'native-nafnet-directional-024000-trt416x32-e4m3', PosixPath('docs/results/nafnet-refinement/nafnet-directional-024000/tile-416-e4m3/vs-fp16.json')]

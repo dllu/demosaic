@@ -27,6 +27,11 @@ Keep [the original Stage 2 policy](results/native-nafnet-corpus-v2-optics-024000
 
 | Checkpoint | All seven photo conditions (dB) | Known cameras (dB) | Unseen cameras (dB) |
 | --- | ---: | ---: | ---: |
+| [General28 6k](results/native-nafnet-general28-006000/report.md), zero lens prior | 37.380 | 54.180 | 53.902 |
+| [General28 9k](results/native-nafnet-general28-009000/report.md), zero lens prior | 37.369 | 54.105 | 53.816 |
+| [Gentle28 6k](results/native-nafnet-gentle28-006000/report.md), zero lens prior | 37.386 | 54.165 | 53.934 |
+| [Gentle28 9k](results/native-nafnet-gentle28-009000/report.md), zero lens prior | 37.381 | 54.086 | 53.863 |
+| [General4 12k](results/native-nafnet-general4-012000/report.md), zero lens prior | 37.044 | 54.034 | 53.712 |
 | [Gentle28 12k](results/native-nafnet-gentle28-012000/report.md), zero lens prior | 37.379 | 54.045 | 53.826 |
 | [General28 12k](results/native-nafnet-general28-012000/report.md), zero lens prior | 37.365 | 54.004 | 53.751 |
 | [Generalbase 12k](results/native-nafnet-generalbase-012000/report.md), zero lens prior | 37.327 | 54.048 | 53.740 |
@@ -58,6 +63,8 @@ The [Compact and Bands models](nafnet-detail.md#december-27-selective-results) i
 
 [Locality’s extra penalty](results/native-nafnet-locality-012000/report.md#wire-leakage) reduces the distant response to a crossing from 2.23 to 2.19 DN16 RMS versus Bands. Quality reaches 1.34. The response to intact wires weakens slightly. Locality’s [native mesh](results/native-nafnet-locality-012000/cab-comparison.png) looks close to Bands and both still trail Quality in shadows.
 
+[General28 and Gentle28 at 6k and 9k](results/nafnet-refinement/report.md#compare-saved-weights) beat their own 12k weights on both camera means. General28 at 6k leads this group on ordinary photos. At 9k it has the strongest nominal left cab mesh, though crossings still break up. [General4 12k](results/native-nafnet-general4-012000/report.md) drops 0.283 dB against Generalbase and weakens the right mesh.
+
 [Gentle28 12k](results/native-nafnet-gentle28-012000/report.md) gains 0.007 dB on ordinary photos over [General28 12k](results/native-nafnet-general28-012000/report.md) but still trails Quality by 0.197 dB at ISO 12800 and 0.221 dB in shadows. [Calibrated star width](results/native-nafnet-gentle28-012000/report.md#union-pacific-plaque) grows from 2.44 to 2.47 px and worst overshoot rises from 6.86% to 7.20%. Right cab mesh improves under both profiles. Gaps persist on the left.
 
 [Generalbase and Innovation](results/nafnet-innovation/report.md#completed-pair) cut distant crossing response to 0.810 and 0.799 DN16 RMS. Both retain sharp calibrated stars but miss left cab crossings and trail original Stage 2 by about 0.165 dB on ordinary noise.
@@ -84,7 +91,7 @@ At 384 px with 32 px overlap, [Compact](results/native-nafnet-compact-012000/rep
 
 [FiLM with full optical CUDA Graph replay](results/nafnet-innovation/report.md#full-frame-timings) averaged **28.77 s on the cab repeat and 28.81 s on the platform** at 384/32. The same TensorRT engine without graph replay averaged 31.79 and 31.29 s. Both files matched byte for byte. The initial cab measurements varied with GPU load. This experimental layout still needs its own quality evaluation and the result does not establish Quality 2 speed.
 
-The [Directional depth test](results/nafnet-depth/report.md#full-frame-depth-timings) averaged 28.93 and 28.80 s on a 28-block subset before retraining. The full teacher took 30.27 and 29.92 s. Neither timing includes the new learned models’ pooling and conditioning. The trained [General28](results/native-nafnet-general28-012000/report.md#102-mp-export) took 31.19 and 31.17 s including the CLI at 384/32 with optical graph replay. The same layout took [29.39 and 29.41 s on Gentle28](results/native-nafnet-gentle28-012000/report.md#102-mp-export). The Quality control also ran about 1.4 s faster in that session. Matched timings with larger tiles remain pending.
+The [Directional depth test](results/nafnet-depth/report.md#full-frame-depth-timings) averaged 28.93 and 28.80 s on a 28-block subset before retraining. The full teacher took 30.27 and 29.92 s. Neither timing includes the new learned models’ pooling and conditioning. The trained [General28](results/native-nafnet-general28-012000/report.md#102-mp-export) took 31.19 and 31.17 s including the CLI at 384/32 with optical graph replay. The same layout took [29.39 and 29.41 s on Gentle28](results/native-nafnet-gentle28-012000/report.md#102-mp-export). The Quality control also ran about 1.4 s faster in that session. The [GB10 benchmarks](results/nafnet-refinement/report.md#deployment-tests-first) put full-depth Directional at 29.43 and 29.35 s with native FP8 at 384/32. Its 37.545 dB photo score uses FP32. FP8 exceeds the usual error tolerance under synthetic stress and lacks broad PSNR validation. Encoder30 initialization reached 27.74 and 27.87 s at 448/32. Its trained weights are pending.
 
 At 384/32 with optical graph replay, [Generalbase](results/native-nafnet-generalbase-012000/report.md#102-mp-export) took 29.39 and 29.36 s including the CLI. [Innovation](results/native-nafnet-innovation-012000/report.md#102-mp-export) took 31.15 and 30.76 s. Both reproduced their corresponding TIFFs without graph replay. The native quality review used larger tiles.
 

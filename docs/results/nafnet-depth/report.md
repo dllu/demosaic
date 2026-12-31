@@ -1,6 +1,6 @@
 # How much does restoring encoder depth help?
 
-December 31, 2026. [Gentle28](../native-nafnet-gentle28-012000/report.md) gains 0.0067 dB on ordinary photos over [General28](../native-nafnet-general28-012000/report.md) at 12k. General4 is still training.
+December 31, 2026. [Gentle28](../native-nafnet-gentle28-012000/report.md) gains 0.0067 dB on ordinary photos over [General28](../native-nafnet-general28-012000/report.md) at 12k. [General4](../native-nafnet-general4-012000/report.md) finished 0.244 dB below Generalbase on ordinary photos.
 
 ## Development previews
 
@@ -10,11 +10,11 @@ December 31, 2026. [Gentle28](../native-nafnet-gentle28-012000/report.md) gains 
 | --- | ---: | ---: | ---: |
 | General28 | [37.550](nafnet-general28-003000.json.gz) | [37.559](nafnet-general28-006000.json.gz) | [37.539](../nafnet-refinement/report.md#compare-saved-weights) |
 | Gentle28 | [37.551](nafnet-gentle28-003000.json.gz) | [37.561](nafnet-gentle28-006000.json.gz) | [37.548](../nafnet-refinement/report.md#compare-saved-weights) |
-| General4 | [37.154](nafnet-general4-003000.json.gz) | [37.249](nafnet-general4-006000.json.gz) | Pending |
+| General4 | [37.154](nafnet-general4-003000.json.gz) | [37.249](nafnet-general4-006000.json.gz) | [37.270](../native-nafnet-general4-012000/primary-rows.jsonl.gz) |
 | Generalbase | [37.507](../nafnet-innovation/nafnet-generalbase-003000.json.gz) | [37.519](../nafnet-innovation/nafnet-generalbase-006000.json.gz) | 37.501 |
 | Compact | [37.530](nafnet-compact-003000.json.gz) | [37.547](../nafnet-innovation/nafnet-compact-006000.json.gz) | 37.561 |
 
-[General4 at 9k](nafnet-general4-009000.json.gz) reaches 37.262 dB on those 80 observations. This is 0.282 below [General28](../nafnet-refinement/general28-009000.json.gz) and 0.289 below [Gentle28](../nafnet-refinement/gentle28-009000.json.gz). All 148 observation hashes match across the three 9k CPU IEEE FP32 checks. General4 also trails Gentle28 by 0.061 and 0.062 dB on the known and unseen camera previews. The 3k and 6k checks used CUDA IEEE FP32. The smaller model still needs its 12k panels, export benchmark and visual review.
+[General4 at 9k](nafnet-general4-009000.json.gz) reaches 37.262 dB on those 80 observations. This is 0.282 below [General28](../nafnet-refinement/general28-009000.json.gz) and 0.289 below [Gentle28](../nafnet-refinement/gentle28-009000.json.gz). All 148 observation hashes match across the three 9k CPU IEEE FP32 checks. General4 also trails Gentle28 by 0.061 and 0.062 dB on the known and unseen camera previews. The 3k and 6k checks used CUDA IEEE FP32. At 12k the same 80 inputs reached 37.270 dB. The full 427-photo result was 37.044 dB across seven conditions. CLI times were 29.30 and 31.35 s.
 
 Restoring two encoder blocks gained 0.040 dB over Generalbase at 6k, improving all 16 source means. Against 6k Compact the gain is 0.012 dB on average, with 13 wins. ISO 12800 and shadow scores rose to 33.787 and 40.194 dB versus Compact at 33.779 and 40.178. Small known and unseen camera previews moved in opposite directions, −0.081 and +0.066 dB.
 
@@ -67,4 +67,4 @@ Each [trial](../../../configs/nafnet-detail.json) starts independently from Dire
 | [Gentle28](gentle28.jsonl) | General28 with peak learning rate 0.00003 instead of 0.00006 | Does a smaller update preserve more of the teacher’s photo quality without slowing recovery too much? |
 | [General4](general4.jsonl) | Generalbase with [four scales](../sensor-trials/report.md#comparisons) and quarter-resolution feature targets | Can a 10.97M parameter trunk keep useful fine detail and save export time? |
 
-Both 28-block models have 68.44M inference parameters and identical initial predictions. Both reached 3k before General28 resumed. Final decisions require the full photo and measured-camera panels, shadows, high ISO, false crossings, both fences, calibrated stars, leakage and export timings. Both 28-block models are complete. The [next checks](../nafnet-refinement/report.md) include earlier EMAs from both schedules.
+Both 28-block models have 68.44M inference parameters and identical initial predictions. Both reached 3k before General28 resumed. Final decisions require the full photo and measured-camera panels, shadows, high ISO, false crossings, both fences, calibrated stars, leakage and export timings. All three trials are complete. The [full 6k and 9k evaluations](../nafnet-refinement/report.md#compare-saved-weights) show both 28-block schedules beat their own final camera means at 6k.

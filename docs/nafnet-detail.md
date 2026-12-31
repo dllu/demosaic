@@ -14,7 +14,11 @@ The [Stage 2 EMA](results/native-nafnet-corpus-v2-optics-024000/report.md) is th
 
 ## December 31 selective results
 
-[Gentle28 12k](results/native-nafnet-gentle28-012000/report.md) gains 0.015 dB on 427 photos over General28 and finishes both CLI exports in 29.4 s. Both camera means improve. Shadow PSNR barely moves, nominal left mesh weakens and the calibrated star peak rises to 7.20%. The four-scale [General4 preview](results/nafnet-depth/report.md#development-previews) trails Gentle28 by 0.289 dB on 16 photos at 9k. [Cab](results/native-nafnet-gentle28-012000/cab-comparison.png) · [Platform](results/native-nafnet-gentle28-012000/platform-comparison.png) · [Exact targets](results/native-nafnet-gentle28-012000/exact-comparison.png)
+[General4 12k](results/native-nafnet-general4-012000/report.md) finished at 37.044 dB. [General28 and Gentle28 at 6k and 9k](results/nafnet-refinement/report.md#compare-saved-weights) beat their 12k camera scores. Both peak at 6k on the combined photo mean. General28 at 9k has the strongest nominal left mesh among the six snapshots. [Cab](results/nafnet-refinement/cab-comparison.png) · [Platform](results/nafnet-refinement/platform-comparison.png) · [Exact targets](results/nafnet-refinement/exact-comparison.png)
+
+The [GB10 benchmarks](results/nafnet-refinement/report.md#deployment-tests-first) put full-depth Directional at 29.43 and 29.35 s with native FP8 at 384/32. The 37-case replay looks close to FP16, but the synthetic stress errors exceed the normal threshold. FP8 has no measured full-panel score. Encoder30 qualified at all three layouts.
+
+[Gentle28 12k](results/native-nafnet-gentle28-012000/report.md) gains 0.015 dB on 427 photos over General28 and finishes both CLI exports in 29.4 s. Both camera means improve. Shadow PSNR barely moves, nominal left mesh weakens and the calibrated star peak rises to 7.20%. [Cab](results/native-nafnet-gentle28-012000/cab-comparison.png) · [Platform](results/native-nafnet-gentle28-012000/platform-comparison.png) · [Exact targets](results/native-nafnet-gentle28-012000/exact-comparison.png)
 
 [General28 12k](results/native-nafnet-general28-012000/report.md) finished all three panels and the 37-case review. It improved ordinary PSNR on 415 of 427 photos against Generalbase. The 384/32 exports exceeded 31 s and station-fit mesh contrast fell in both directions on both crops. [Cab](results/native-nafnet-general28-012000/cab-comparison.png) · [Platform](results/native-nafnet-general28-012000/platform-comparison.png) · [Exact targets](results/native-nafnet-general28-012000/exact-comparison.png)
 
@@ -128,7 +132,7 @@ Sustain uses 15,836 ordinary photo updates, 5,840 repeats and 4,724 strand updat
 
 ## Sensor architecture trials
 
-The [seven original experiments](results/sensor-trials/report.md) are deferred. Their recipes cover overlapping channel means, Bayer supervision, edge profiles, local periodic detail, noise modulation and a four-scale trunk. The [preliminary tests](results/sensor-trials/colab-t4.jsonl) measure synthetic forward and backward execution. General4 now tests the four-scale design with the same photo sampling as Generalbase.
+The [seven original experiments](results/sensor-trials/report.md) are deferred. Their recipes cover overlapping channel means, Bayer supervision, edge profiles, local periodic detail, noise modulation and a four-scale trunk. The [preliminary tests](results/sensor-trials/colab-t4.jsonl) measure synthetic forward and backward execution. General4 tested the four-scale design with the same photo sampling as Generalbase. It lost 0.244 dB on ordinary noise.
 
 ## Learned reconstruction
 
@@ -136,23 +140,23 @@ The [seven original experiments](results/sensor-trials/report.md) are deferred. 
 
 ## Operation
 
-Two transient local services share one queue lock. The [priority queue](results/nafnet-depth/capacity-handoff.json) finishes first. The [refinement service](results/nafnet-refinement/expanded-handoff.json) checks the terminal priority receipt and each evaluated checkpoint before it takes over.
+The [priority queue](results/nafnet-depth/capacity-handoff.json) completed. The [refinement service](results/nafnet-refinement/expanded-handoff.json) verified the handoff and took the queue lock.
 
 1. FiLM optical replay and Multiscale evaluation are complete.
 2. Generalbase and Innovation are complete at 12k, including export timings and native review.
 3. [General28 12k](results/native-nafnet-general28-012000/report.md) and [Gentle28 12k](results/native-nafnet-gentle28-012000/report.md) completed training, numerical panels and native review.
-4. General4 is past 10k of 12k. It tests four scales and quarter-resolution feature distillation. Full evaluation and native review follow training.
-5. [Time the export layouts](results/nafnet-refinement/report.md#deployment-tests-first) for General28 and Directional, benchmark full-depth TensorRT FP8, then measure the 30-block initialization on both 102 MP files.
-6. Compare 6k and 9k EMAs with their 12k controls. Measure star profiles at four derivative gains.
-7. Run Anchor28, Pairs28, Noise28 and Profile28 in order, 12k each. Check 128/32 pooling on the Pairs28 crops.
-8. [Conditional trials](results/nafnet-refinement/report.md#conditional-training) test Encoder30 if the export budget holds, Flat28 if residual grain warrants it, and Synthesis if multiple changes qualify. The decisions appear under `docs/results/nafnet-refinement/`. A skipped trial has no training result. Synthesis also binds its selection in `.cache/unified-v11/dec26/synthesis-decision.json`.
+4. [General4 12k](results/native-nafnet-general4-012000/report.md) completed training, evaluation, export timings and native review.
+5. The [GB10 benchmarks](results/nafnet-refinement/report.md#deployment-tests-first) are complete. Encoder30 passed the export budget on both files.
+6. The [earlier EMAs](results/nafnet-refinement/report.md#compare-saved-weights) and [four star gains](results/nafnet-refinement/report.md#inference-diagnostics) are evaluated.
+7. Anchor28 is training. Pairs28, Noise28, Profile28 and Encoder30 follow, 12k each. Check 128/32 pooling on the Pairs28 crops.
+8. [Conditional trials](results/nafnet-refinement/report.md#conditional-training) test Flat28 if residual grain warrants it and Synthesis if multiple changes qualify. The decisions appear under `docs/results/nafnet-refinement/`. A skipped trial has no training result. Synthesis also binds its selection in `.cache/unified-v11/dec26/synthesis-decision.json`.
 
 The nine deferred jobs keep their frozen sources. Revisit Profiles, Overlap or Mosaic to isolate a specific contribution to the current recipe. The old Mosaic and Four pair would use fewer ordinary photos. Reserve a long run for the best supported model, since Sustain changes block selection, sampling and schedule together. Edges, LocalFit, Precision and Combined can wait for a specific failure of the learned path. The [local fit](results/sensor-trials/report.md#local-fit-at-initialization) lost ordinary PSNR on every development photo at initialization.
 
-The services survive logout with reduced CPU and I/O priority. After reboot, rearm an unfinished priority queue with `scripts/arm_nafnet_detail.sh --priority` and its successor with `scripts/arm_nafnet_detail.sh --refinement`. Verified checkpoints, previews and reports are reused. Pausing saves the optimizer after the current update and releases the GPU. An evaluation or export may finish first.
+The service survives logout with reduced CPU and I/O priority. After reboot, rearm the unfinished refinement queue with `scripts/arm_nafnet_detail.sh --refinement`. Verified checkpoints, previews and reports are reused. Pausing saves the optimizer after the current update and releases the GPU. An evaluation or export may finish first.
 
 ```bash
-systemctl --user status demosaic-nafnet-{priority,refinement}
+systemctl --user status demosaic-nafnet-refinement
 cat .cache/unified-v11/dec26/{priority,refinement}-status.json
 tail -n 1 .cache/unified-v11/dec26/{priority,refinement}-queue.log
 scripts/arm_nafnet_detail.sh pause

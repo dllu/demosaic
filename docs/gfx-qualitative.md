@@ -1,6 +1,6 @@
 # GFX100S qualitative comparisons
 
-**Reviewed December 31, 2026.** [Gentle28 12k](results/native-nafnet-gentle28-012000/report.md#ochanomizu-fences) completed the fixed replay. The sky stays smooth. Fine braces, leaves and lower chain links soften much as in General28. A green point remains near the rail. [Native comparison](results/native-nafnet-gentle28-012000/platform-comparison.png) · [General28](results/native-nafnet-general28-012000/platform-comparison.png)
+**Reviewed December 31, 2026.** [General4 12k](results/native-nafnet-general4-012000/report.md) and [General28 and Gentle28 at 6k and 9k](results/nafnet-refinement/report.md#compare-saved-weights) completed the fixed review. The beam and sky hold up. Lower chain links, thin braces and shaded foliage soften. A green speck persists. [Native comparison](results/nafnet-refinement/platform-comparison.png) [Gentle28 12k](results/native-nafnet-gentle28-012000/report.md#ochanomizu-fences) · [General28 12k](results/native-nafnet-general28-012000/report.md#ochanomizu-fences)
 
 [Generalbase 12k](results/native-nafnet-generalbase-012000/report.md#ochanomizu-fences) and [Innovation 12k](results/native-nafnet-innovation-012000/report.md#ochanomizu-fences) have completed the fixed replay. Both keep a smooth sky. Main beams survive but foliage and diagonal braces soften. The lower links merge near the rail and a green point remains. [Native comparison](results/native-nafnet-innovation-012000/platform-comparison.png)
 

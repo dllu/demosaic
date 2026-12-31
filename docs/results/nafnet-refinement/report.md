@@ -1,18 +1,82 @@
 # Matched trials after General4
 
-December 31, 2026. The [expanded queue](expanded-handoff.json) is waiting for General4 and its evaluations. General4 has passed 10k of 12k updates. The [first handoff](handoff.json) records the original four trials. Their 48,000 updates remain scheduled. Three conditional trials add up to 36,000 more. The maximum after General4 is 2,016,000 examples. **GPU timings, training of the new recipes, numerical evaluation and native inspection are pending.** [Operation and restart](../../nafnet-detail.md#operation)
+December 31, 2026. The [refinement queue](expanded-handoff.json) took over after [General4](../native-nafnet-general4-012000/report.md) completed. Anchor28 is training. Pairs28, Noise28, Profile28 and now Encoder30 follow. Flat28 and Synthesis remain conditional. The [original handoff](handoff.json) records the first four recipes. [Operation and restart](../../nafnet-detail.md#operation)
 
 ## Deployment tests first
+
+**Full-depth Directional reached the time target with native FP8 at 384/32.** All times are mean CLI seconds over two optical CUDA Graph exports of each cached 102 MP RAW on GB10. Tile size and overlap are in sensor pixels. Each model and layout produced byte-identical RGB16 TIFFs across eager and graph replays for each scene. The table links the engines and export receipts.
+
+| Model | Tile / overlap | Cab | Platform | Quality control, cab / platform |
+| --- | ---: | ---: | ---: | ---: |
+| [General28 FP16](nafnet-general28-012000/tile-384/engine.json) | 384/32 | [32.92](nafnet-general28-012000/tile-384/cab-graph.json) | [32.86](nafnet-general28-012000/tile-384/platform-graph.json) | 37.80 / 34.58 |
+| [General28 FP16](nafnet-general28-012000/tile-448/engine.json) | 448/32 | [41.94](nafnet-general28-012000/tile-448/cab-graph.json) | [48.60](nafnet-general28-012000/tile-448/platform-graph.json) | 40.13 / 45.26 |
+| [Directional FP16](nafnet-directional-024000/tile-384/engine.json) | 384/32 | [32.55](nafnet-directional-024000/tile-384/cab-graph.json) | [31.27](nafnet-directional-024000/tile-384/platform-graph.json) | 34.40 / 33.19 |
+| [Directional deep FP8](nafnet-directional-024000/tile-384-e4m3/engine.json) | 384/32 | [29.43](nafnet-directional-024000/tile-384-e4m3/cab-graph.json) | [29.35](nafnet-directional-024000/tile-384-e4m3/platform-graph.json) | 31.13 / 31.08 |
+| [Directional FP16](nafnet-directional-024000/tile-416/engine.json) | 416/32 | [46.73](nafnet-directional-024000/tile-416/cab-graph.json) | [44.48](nafnet-directional-024000/tile-416/platform-graph.json) | 32.20 / 31.62 |
+| [Directional deep FP8](nafnet-directional-024000/tile-416-e4m3/engine.json) | 416/32 | [30.70](nafnet-directional-024000/tile-416-e4m3/cab-graph.json) | [30.45](nafnet-directional-024000/tile-416-e4m3/platform-graph.json) | 31.63 / 30.90 |
+| [Encoder30 init FP16](encoder30-init/tile-384/engine.json) | 384/32 | [29.70](encoder30-init/tile-384/cab-graph.json) | [29.33](encoder30-init/tile-384/platform-graph.json) | 31.07 / 31.25 |
+| [Encoder30 init FP16](encoder30-init/tile-416/engine.json) | 416/32 | [29.57](encoder30-init/tile-416/cab-graph.json) | [29.85](encoder30-init/tile-416/platform-graph.json) | 30.95 / 31.02 |
+| [Encoder30 init FP16](encoder30-init/tile-448/engine.json) | 448/32 | [27.74](encoder30-init/tile-448/cab-graph.json) | [27.87](encoder30-init/tile-448/platform-graph.json) | 30.85 / 31.08 |
+
+Control times varied substantially, especially during General28. These timings establish which configurations met the budget during this session. They do not isolate a causal speedup. All three [Encoder30 layouts passed](encoder30-decision.json). These are initialization weights only. Retest the trained checkpoint.
+
+### Native FP8 at full depth
+
+The [384](nafnet-directional-024000/tile-384-e4m3/engine.json) and [416](nafnet-directional-024000/tile-416-e4m3/engine.json) TensorRT inspectors each identify 88 actual E4M3 compute layers. The other hidden layers use FP16 and the sensor and RGB path uses FP32. With synthetic input deviations 0.01, 0.25 and 0.6, RMS error measured 0.000112, 0.001525 and 0.004368 at 384, and 0.000154, 0.001962 and 0.005498 at 416. All four individual 384/32 FP8 CLI runs were below 30 s, from 29.28 to 29.53 s.
+
+Across [37 matched 384/32 crops](nafnet-directional-024000/tile-384-e4m3/vs-fp16.json), median change against FP16 was 2.26 DN16 RMS in linear space and 0.25 display codes RMS. The largest crop RMS was 27.12 DN16 at the ISO 2500 helipad. Individual pixels differed by up to 1,223 DN16 near tower lights. The [416 comparison](nafnet-directional-024000/tile-416-e4m3/vs-fp16.json) peaked at 30.61 DN16 RMS. The FP8 engine has no measured 427-photo or camera score. The 37.545 dB teacher score uses FP32. Keep FP8 experimental.
+
+![Native noisy, Directional FP16, Directional deep FP8 and reference](directional-384-comparison.png)
+
+Both [FP16](nafnet-directional-024000/tile-384/fixed-run.json) and [FP8](nafnet-directional-024000/tile-384-e4m3/fixed-run.json) use Directional 24k EMA `1865f12d5c51ecc9f28da2a3e2e8f1376f6d84a786749515e9003eb1ec723364`. The [registry](../../../configs/fixed-qualitative.json) specifies all sources and ROIs. Bark and fur use ISO 12800, shot 0.00256, read variance 0.0000262144, ROI (48, 48, 160, 160) and +0 EV. Almaty and Handorf use ISO 6400. All four have exact targets. The cab uses DSCF3842 at nominal ISO 6400 and +4 EV with independent DSCF3835 as a qualitative reference.
+
+I inspected both [384/32 replays](dec31-review.json) across the fixed cases. The upper left mesh remains broken. [Left contrast](nafnet-directional-024000/tile-384-e4m3/cab-contrast.json) moved from 16.86 / 22.23% to 16.98 / 22.35%. [Embedded star width](nafnet-directional-024000/tile-384-e4m3/plaque-profiles.json) changed from 2.697 to 2.706 px and the worst bright excursion from 4.43% to 4.58%. The blue tower lights, faint helipad arcs and fine sky texture at ISO 700 look similar. I saw no new conspicuous bands or grid seams. Other timed layouts have numerical receipts only in this review.
+
+### Test setup
 
 1. Time General28 at 384/32 and 448/32, then Directional at 384/32 and 416/32. Each number pair specifies tile size and overlap in sensor pixels.
 2. Repeat both Directional layouts with [explicit E4M3FN quantization](../../../scripts/native_fp8.py). Compare each against FP16 on the same grid. The [384](fp8-384-scales.json) and [416](fp8-416-scales.json) exports use the same synthetic calibration. They quantize inputs and weights of 88 deep pointwise convolutions, leaving other layers unchanged. The [TensorRT experiment](../../../scripts/benchmark_native_engine.py) records the inspector output, requires evidence of FP8 compute and reports the selected tactics. Count actual compute layers separately from conversions.
 3. Test [Encoder30 at initialization](../../../scripts/prepare_encoder30.py) at 384/32, 416/32 and 448/32. Keep all eight final encoder blocks and bottleneck indices 0, 1, 2, 9, 10 and 11. Include 96/32 overlapping channel means, zero-initialized stage modulation and the bounded optical head. Its timing checkpoint is separate from the training directory.
 
-The [CPU preflight](preflight.json) checked all five new graphs. The [FP8 simulation](fp8-cpu.jsonl.gz) used the exported scales with FP32 accumulation. The 16-photo ordinary mean fell 0.00583 dB against the [intact teacher](../nafnet-depth/probe.jsonl.gz). On clipped synthetic noise, adding independent stress draws to calibration reduced the worst observed RMS from 0.0127 to 0.00442. This still exceeds the FP16 limit of 0.001. The research-only CLI option `--benchmark-deep-fp8` permits timing at respective RMS limits 0.001, 0.003 and 0.006 for synthetic input deviations 0.01, 0.25 and 0.6. The normal path rejects these experimental engines. The GPU must still pass the stress checks, time real exports, and reproduce the 37 fixed cases with matched star and mesh measurements.
+The [CPU preflight](preflight.json) checked all five new graphs. The [FP8 simulation](fp8-cpu.jsonl.gz) used the exported scales with FP32 accumulation. The 16-photo ordinary mean fell 0.00583 dB against the [intact teacher](../nafnet-depth/probe.jsonl.gz). On clipped synthetic noise, adding independent stress draws to calibration reduced the worst observed RMS from 0.0127 to 0.00442. This still exceeds the FP16 limit of 0.001. The research-only CLI option `--benchmark-deep-fp8` permits timing at respective RMS limits 0.001, 0.003 and 0.006 for synthetic input deviations 0.01, 0.25 and 0.6. The normal path rejects these experimental engines. Both GPU engines passed the research limits. The normal FP16 threshold is still exceeded.
 
 The [frozen 30-block bypass](encoder30-bypass.jsonl.gz) scored 37.564 dB on those 16 photos, 0.047 above the older split-depth variant and 0.123 below Directional. It gained 0.521 dB on 7D-1 and 0.346 on the bedroom tapestry across [both acquisitions](encoder30-camera.jsonl.gz) compared with [Directional](../native-nafnet-directional-024000/primary-rows.jsonl.gz). That bypass kept the original teacher pooling. The timing probe uses the planned student pooling. Neither is a trained endpoint or a full427 result.
 
 ## Compare saved weights
+
+The [General28](general28-curve.json) and [Gentle28](gentle28-curve.json) comparisons cover identical Bayer inputs at 6k, 9k and 12k. The first two are intermediate EMAs. [General4](../native-nafnet-general4-012000/report.md) is the completed four-scale experiment. All scores use CUDA IEEE FP32 with zero lens prior.
+
+| Checkpoint | All seven | Ordinary | Known | Unseen | Shadows | ISO 12800 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [General28 6k](../native-nafnet-general28-006000/report.md) | 37.3799 | 37.3992 | 54.1797 | 53.9017 | 40.0023 | 33.7362 |
+| [General28 9k](../native-nafnet-general28-009000/report.md) | 37.3686 | 37.3935 | 54.1053 | 53.8162 | 39.9994 | 33.7320 |
+| [General28 12k](../native-nafnet-general28-012000/report.md) | 37.3648 | 37.3877 | 54.0039 | 53.7506 | 39.9959 | 33.7301 |
+| [Gentle28 6k](../native-nafnet-gentle28-006000/report.md) | 37.3861 | 37.3961 | 54.1651 | 53.9340 | 39.9980 | 33.7310 |
+| [Gentle28 9k](../native-nafnet-gentle28-009000/report.md) | 37.3812 | 37.3973 | 54.0864 | 53.8634 | 39.9985 | 33.7310 |
+| [Gentle28 12k](../native-nafnet-gentle28-012000/report.md) | 37.3793 | 37.3945 | 54.0453 | 53.8260 | 39.9950 | 33.7304 |
+| [General4 12k](../native-nafnet-general4-012000/report.md) | 37.0439 | 37.1136 | 54.0338 | 53.7123 | 39.7488 | 33.4920 |
+
+General28 at 6k beats its final weights by 0.0152 dB on the full photo panel, 0.0115 on ordinary noise and 0.176 / 0.151 on known / unseen cameras. All nine camera scenes improved. Gentle28 at 6k has the highest seven-condition score among the six snapshots, though its paired interval against its final score includes zero. Its ordinary mean peaks at 9k. These results support testing the teacher fade after 6k. They cannot isolate its effect from the other schedule changes.
+
+### Native comparisons
+
+All five newly evaluated EMAs have [37-case reviews](dec31-review.json). [Platform](platform-comparison.png) · [Fine cab mesh](cab-comparison.png) · [Bark, fur, rooftop and façade](exact-comparison.png). The boards retain original pixel coordinates and transforms. The platform uses +2 EV. The cab uses +4 EV under both profiles. The independent ISO 100 photographs and camera JPEGs are qualitative references. Each linked report includes both JPEGs, the calibrated plaque and two exact-target triplets.
+
+| EMA | Nominal left mesh, % | Nominal right mesh, % | Distant leakage, DN16 RMS | Calibrated width, px | Worst peak | High-noise repeat SNR vs Quality, dB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [General28 6k](../native-nafnet-general28-006000/report.md#ochanomizu-fences) | 14.15 / 15.88 | 34.71 / 34.56 | 0.816 | 2.433 | 6.82% | -1.272 |
+| [General28 9k](../native-nafnet-general28-009000/report.md#ochanomizu-fences) | 16.43 / 18.39 | 36.53 / 35.91 | 0.909 | 2.463 | 6.72% | -1.275 |
+| [General28 12k](../native-nafnet-general28-012000/report.md#ochanomizu-fences) | 14.68 / 16.15 | 33.70 / 31.59 | 1.022 | 2.436 | 6.86% | -1.309 |
+| [Gentle28 6k](../native-nafnet-gentle28-006000/report.md#ochanomizu-fences) | 14.04 / 16.21 | 34.49 / 35.54 | 0.785 | 2.513 | 6.68% | -1.241 |
+| [Gentle28 9k](../native-nafnet-gentle28-009000/report.md#ochanomizu-fences) | 15.29 / 17.32 | 35.66 / 36.48 | 0.905 | 2.506 | 6.74% | -1.281 |
+| [Gentle28 12k](../native-nafnet-gentle28-012000/report.md#ochanomizu-fences) | 14.38 / 15.64 | 34.87 / 33.85 | 0.961 | 2.470 | 7.20% | -1.279 |
+| [General4 12k](../native-nafnet-general4-012000/report.md#ochanomizu-fences) | 12.09 / 13.37 | 26.33 / 28.26 | 0.526 | 2.612 | 7.26% | -1.700 |
+
+General28 at 9k has the strongest nominal left mesh and both 9k EMAs recover more right lattice than at 12k. Gaps remain near the post. General4 leaves smeared diagonals where the other students resolve individual crossings. It also shows more mottling around the dim helipad. Its small distant response comes with weak detail. None closes the high-noise gap. The 28-block students still leave around 10–11 DN16 of green and chroma RMS on flat targets versus Quality’s 3.91 and 3.75.
+
+On the grouped high-noise test, [General28](nafnet-general28-012000/repeat-bins.json) and [Gentle28](nafnet-gentle28-012000/repeat-bins.json) at 12k show 18% and 16% more random variance than Quality on dark flat pixels. On dim flat pixels the excess is 30% and 29%. Total MSE rises about 4% and 5% in those respective groups because bias partly offsets the extra variance. These are pooled per-pixel ratios, separate from the mean per-source SNR.
+
+### Development previews
 
 [General28 at 12k](../native-nafnet-general28-012000/report.md) beat Generalbase on 415 of 427 ordinary photo means. Yet on the same 80 development observations, its mean fell from [37.55867 dB at 6k](../nafnet-depth/nafnet-general28-006000.json.gz) to [37.54408 at 9k](general28-009000.json.gz) and [37.53884 at 12k](../native-nafnet-general28-012000/primary-rows.jsonl.gz). Only three of 16 source means improved from 6k to 9k and none from 6k to 12k. The 9k check used CPU IEEE FP32, the others CUDA IEEE FP32. Inputs matched by photograph, noise condition and Bayer tensor digest. The subset helped select the experiments.
 
@@ -25,6 +89,8 @@ The [diagnostics](../../../scripts/run_nafnet_refinement.py) compare the saved G
 The [six-read evaluation](../../../scripts/confirm_spectral_snr.py) also records sums in six brightness and texture groups at each noise level on the frozen 512 sources. Divide each error sum by that group’s pixel count. Variance uses the sample correction. The squared bias estimate subtracts variance divided by six from squared mean error and can be negative. The sum of those two components equals mean squared error. The previous 12k panels stay intact, with separate replays bound to the earlier observation hashes.
 
 ## Inference diagnostics
+
+The [General28](nafnet-general28-012000/gain/summary.json) and [Directional](nafnet-directional-024000/gain/summary.json) unity replays matched their original calibrated linear outputs. Cutting gain from 1 to 0 reduced worst overshoot only from 6.86% to 6.44% and 5.44% to 5.31%, respectively. Width grew from 2.436 to 2.614 px and 2.680 to 2.934 px. Reducing gain alone leaves most ringing intact. Keep gain 1 and test Profile28.
 
 - **Stars.** On General28 and Directional, test gains 1, 0.75, 0.5 and 0 on the learned directional second differences. Keep Bayer guidance, bounds, calibrated lens offsets, blur, detector thresholds and 512/128 layout fixed. Compare width, RGB midpoint spread and the largest bright excursion across five registered DSCF3689 rows. Check the unity replay against the original linear output. The default remains 1.
 - **Throughput.** Compare 448/32 for General28 and 416/32 for Directional with matched 384/32 controls. These use 588, 713 and 850 tiles respectively on the padded 11,680 × 8,768 frame. Directional’s 384 px stride preserves 128 px pool alignment away from the final boundary. The static export accounts for partial trailing windows. The GPU trial compares FP16 TensorRT against FP32, times graph replay on and off twice per scene, and checks identical RGB16 hashes within each layout. It also captures lamp transfer, origin shifts and fixed native outputs against 384/32. Different layouts can change pixels.
@@ -51,7 +117,7 @@ Each trial starts independently from Directional and runs 12k updates if selecte
 
 | Trial and CPU check | When it runs | What changes |
 | --- | --- | --- |
-| [Encoder30](encoder30-cpu.jsonl) | One tested layout averages at most 30 seconds of CLI wall time on each of the two 102 MP files, two graph exports apiece | Restore both remaining encoder blocks in General28. Retest the trained weights at 384 and all qualifying layouts. |
+| [Encoder30](encoder30-cpu.jsonl) | [Qualified at all three layouts](encoder30-decision.json). One tested layout must average at most 30 seconds of CLI wall time on each of the two 102 MP files, two graph exports apiece | Restore both remaining encoder blocks in General28. Retest the trained weights at 384 and all qualifying layouts. |
 | [Flat28](flat28-cpu.jsonl) | Noise28 exceeds Quality on mean high-pass green or opponent chroma RMS over 96 paired surfaces | Add 0.03 times a robust log-power cost to Noise28. Subtract the clean constant or slope in linear RGB, then a Gaussian of sigma 4 px. Give equal weight to green and the R−G/B−G pair with a 4 DN16 scale. Retain all 240 exact-flat updates and all photo slots. |
 | [Synthesis](synthesis-all-cpu.jsonl) | At least two distinct changes qualify | Combine selected changes and test their interaction. The linked synthetic check exercises every option together. The final choice remains open. |
 

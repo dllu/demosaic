@@ -13,7 +13,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 MODEL_SELECTION = REPO / "configs/current-model.json"
-CORPUS_REGISTRY_VERSION = 72
+CORPUS_REGISTRY_VERSION = 73
 NATIVE_SENSOR_ENDPOINTS = {
     "native-nafx-warm-002000": ("Warm NAF-X at 2k", "comparisons/unified-frame/native-nafx-2000.md"),
     "native-nafx-two-002000": ("Two-block NAF-X at 2k", "comparisons/unified-frame/native-bakeoff-triage.md"),
@@ -37,6 +37,11 @@ NATIVE_SENSOR_ENDPOINTS = {
     "native-nafnet-innovation-012000": ("NAFNet Innovation +12k", "results/native-nafnet-innovation-012000/report.md"),
     "native-nafnet-general28-012000": ("NAFNet General28 +12k", "results/native-nafnet-general28-012000/report.md"),
     "native-nafnet-gentle28-012000": ("NAFNet Gentle28 +12k", "results/native-nafnet-gentle28-012000/report.md"),
+    "native-nafnet-general4-012000": ("NAFNet General4 +12k", "results/native-nafnet-general4-012000/report.md"),
+    "native-nafnet-general28-006000": ("NAFNet General28 +6k", "results/native-nafnet-general28-006000/report.md"),
+    "native-nafnet-general28-009000": ("NAFNet General28 +9k", "results/native-nafnet-general28-009000/report.md"),
+    "native-nafnet-gentle28-006000": ("NAFNet Gentle28 +6k", "results/native-nafnet-gentle28-006000/report.md"),
+    "native-nafnet-gentle28-009000": ("NAFNet Gentle28 +9k", "results/native-nafnet-gentle28-009000/report.md"),
     "native-nafnet-warm-080000": ("Warm NAFNet at 80k", "results/native-nafnet-warm-080000/report.md"),
     "cfa-rank4-static": ("Rank-four backbone transfer", "comparisons/unified-frame/single-decoder-comparison.md"),
     "cfa-joint-6000": ("Crossed Bayer readouts 6k", "comparisons/unified-frame/single-decoder-comparison.md"),
@@ -114,7 +119,10 @@ NATIVE_SENSOR_ENDPOINTS = {
 }
 NATIVE_CORPUS_STEPS = (1000, 5000, 18_000, 50_000, 100_000)
 COVERAGE_NOTE = (
-    "**Coverage reviewed December 31, 2026.** [Gentle28](results/native-nafnet-gentle28-012000/report.md) "
+    "**Coverage reviewed December 31, 2026.** [General4](results/native-nafnet-general4-012000/report.md) "
+    "trails Quality by 0.204 dB over 427 photos. [General28 and Gentle28 at 6k and 9k](results/nafnet-refinement/report.md#compare-saved-weights) "
+    "are intermediate EMAs from their 12k schedules. Both score best at 6k on all seven conditions combined and on both camera panels. "
+    "[Gentle28 at 12k](results/native-nafnet-gentle28-012000/report.md) "
     "gains 0.015 dB on full427, 0.007 on ordinary noise and 0.041 / 0.075 on known / unseen cameras over General28. "
     "Shadow and ISO 12800 scores move less than 0.001 dB. "
     "[General28](results/native-nafnet-general28-012000/report.md) "

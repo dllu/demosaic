@@ -1,0 +1,485 @@
+{
+  "eager_receipt_sha256": "ddcec8e9e55ee16368c064434a472ba667ec49e8618fb3b4af6093ee39c613d0",
+  "compiled_receipt_sha256": "b507fed3848f7dcf23a0e8e5465cf57f6b0fdfc4e5483db0e2088210b39d9952",
+  "evaluator_sha256": "0ea7c0710a7f70439a529e02cafb0a223545713d2b16a511a48458a8a5e9a160",
+  "policies": [
+    {
+      "tile": 384,
+      "overlap": 32,
+      "batch_size": 1,
+      "device": "cuda",
+      "precision": "float16",
+      "feather_overlap": true
+    },
+    {
+      "tile": 416,
+      "overlap": 32,
+      "batch_size": 1,
+      "device": "cuda",
+      "precision": "float16",
+      "feather_overlap": true
+    }
+  ],
+  "units": "DN16 for linear and shifted arrays, display codes for 8-bit PNGs",
+  "cases": {
+    "platform/station-fit/overcast-sky": {
+      "linear.npy": {
+        "rms": 4.563755167949383,
+        "absolute_p99": 13.787587466463437,
+        "maximum": 37.3898103274405
+      },
+      "restored.png": {
+        "rms": 0.4099669702142682,
+        "absolute_p99": 1.0,
+        "maximum": 2.0
+      }
+    },
+    "platform/station-fit/building-detail": {
+      "linear.npy": {
+        "rms": 9.8086175151092,
+        "absolute_p99": 37.8175943272188,
+        "maximum": 138.43685243278742
+      },
+      "restored.png": {
+        "rms": 0.488820327421027,
+        "absolute_p99": 1.0,
+        "maximum": 3.0
+      }
+    },
+    "platform/station-fit/foliage": {
+      "linear.npy": {
+        "rms": 3.3611702126564245,
+        "absolute_p99": 14.184117060340936,
+        "maximum": 59.61188334971666
+      },
+      "restored.png": {
+        "rms": 0.35491342841130524,
+        "absolute_p99": 1.0,
+        "maximum": 2.0
+      }
+    },
+    "platform/station-fit/chain-link-fence": {
+      "linear.npy": {
+        "rms": 7.094002467594741,
+        "absolute_p99": 20.350286398362364,
+        "maximum": 849.2507131397724
+      },
+      "restored.png": {
+        "rms": 0.48999096505275824,
+        "absolute_p99": 1.0,
+        "maximum": 13.0
+      }
+    },
+    "cab/iso6400/fine-green-mesh-left": {
+      "linear.npy": {
+        "rms": 4.095611282840792,
+        "absolute_p99": 13.879980160645207,
+        "maximum": 110.76247002929449
+      },
+      "restored.png": {
+        "rms": 0.8871698329519552,
+        "absolute_p99": 3.0,
+        "maximum": 12.0
+      }
+    },
+    "cab/iso6400/fine-green-mesh-right": {
+      "linear.npy": {
+        "rms": 7.649951378472359,
+        "absolute_p99": 25.611808590707362,
+        "maximum": 273.145490270108
+      },
+      "restored.png": {
+        "rms": 1.2563121875155077,
+        "absolute_p99": 4.0,
+        "maximum": 23.0
+      }
+    },
+    "cab/station-fit/fine-green-mesh-left": {
+      "linear.npy": {
+        "rms": 2.5115775798284288,
+        "absolute_p99": 8.898065060412033,
+        "maximum": 52.88298211991787
+      },
+      "restored.png": {
+        "rms": 0.6480338854308983,
+        "absolute_p99": 2.0,
+        "maximum": 6.0
+      }
+    },
+    "cab/station-fit/fine-green-mesh-right": {
+      "linear.npy": {
+        "rms": 3.9372395494288135,
+        "absolute_p99": 12.742456624587032,
+        "maximum": 89.31467718444765
+      },
+      "restored.png": {
+        "rms": 0.7884336396721455,
+        "absolute_p99": 2.0,
+        "maximum": 9.0
+      }
+    },
+    "bark/iso12800/bark": {
+      "linear.npy": {
+        "rms": 4.308820639951318,
+        "absolute_p99": 14.33965423777698,
+        "maximum": 44.23760622739792
+      },
+      "restored.png": {
+        "rms": 0.13525631531774526,
+        "absolute_p99": 1.0,
+        "maximum": 1.0
+      }
+    },
+    "fur/iso12800/fur": {
+      "linear.npy": {
+        "rms": 1.4841848194650291,
+        "absolute_p99": 5.5038222670555115,
+        "maximum": 17.597387731075287
+      },
+      "restored.png": {
+        "rms": 0.11063265039459795,
+        "absolute_p99": 1.0,
+        "maximum": 1.0
+      }
+    },
+    "commons-sheet/iso6400/almaty-rooftops": {
+      "linear.npy": {
+        "rms": 13.30571841734357,
+        "absolute_p99": 50.78149319048969,
+        "maximum": 198.14321676269174
+      },
+      "restored.png": {
+        "rms": 0.7359535339725374,
+        "absolute_p99": 2.0,
+        "maximum": 7.0
+      }
+    },
+    "commons-sheet/iso6400/handorf-facade": {
+      "linear.npy": {
+        "rms": 12.734241480159442,
+        "absolute_p99": 45.49482337161852,
+        "maximum": 332.68144704401493
+      },
+      "restored.png": {
+        "rms": 1.3920206012005234,
+        "absolute_p99": 5.0,
+        "maximum": 14.0
+      }
+    },
+    "plaque/plaque-fit/celebration": {
+      "linear.npy": {
+        "rms": 7.872870369040513,
+        "absolute_p99": 30.714480057545103,
+        "maximum": 351.77197605371475
+      },
+      "restored.png": {
+        "rms": 0.3608660850233831,
+        "absolute_p99": 1.0,
+        "maximum": 7.0
+      }
+    },
+    "ifc/iso700/helipad": {
+      "linear.npy": {
+        "rms": 15.993605126907932,
+        "absolute_p99": 47.50654072165484,
+        "maximum": 625.123273730278
+      },
+      "restored.png": {
+        "rms": 0.39173669932948907,
+        "absolute_p99": 1.0,
+        "maximum": 3.0
+      }
+    },
+    "ifc/iso700/tower-sky": {
+      "linear.npy": {
+        "rms": 15.191955242493004,
+        "absolute_p99": 3.103738498140594,
+        "maximum": 2650.1822170615196
+      },
+      "restored.png": {
+        "rms": 0.4083959230186702,
+        "absolute_p99": 1.0,
+        "maximum": 54.0
+      }
+    },
+    "ifc/iso700/halo": {
+      "linear.npy": {
+        "rms": 0.8870856803472936,
+        "absolute_p99": 2.318352227972354,
+        "maximum": 8.421593906823546
+      },
+      "restored.png": {
+        "rms": 0.39965262694272663,
+        "absolute_p99": 1.0,
+        "maximum": 1.0
+      }
+    },
+    "ifc/iso700/grid-shift": {
+      "linear.npy": {
+        "rms": 12.25870352654566,
+        "absolute_p99": 3.014934616384558,
+        "maximum": 2650.1822170615196
+      },
+      "restored.png": {
+        "rms": 0.398905294559721,
+        "absolute_p99": 1.0,
+        "maximum": 54.0
+      },
+      "shifted.npy": {
+        "rms": 17.22958182846326,
+        "absolute_p99": 2.937901032320218,
+        "maximum": 4071.0238176584244
+      }
+    },
+    "ifc/iso700/open-sky-west": {
+      "linear.npy": {
+        "rms": 0.6536125605586153,
+        "absolute_p99": 1.867008559615346,
+        "maximum": 26.98124722810462
+      },
+      "restored.png": {
+        "rms": 0.3702550143276464,
+        "absolute_p99": 1.0,
+        "maximum": 4.0
+      }
+    },
+    "ifc/iso700/open-sky-midwest": {
+      "linear.npy": {
+        "rms": 0.6203830391737561,
+        "absolute_p99": 1.8061974147800322,
+        "maximum": 13.847383917309344
+      },
+      "restored.png": {
+        "rms": 0.34605788941378124,
+        "absolute_p99": 1.0,
+        "maximum": 2.0
+      }
+    },
+    "ifc/iso700/open-sky-east": {
+      "linear.npy": {
+        "rms": 0.7388844536394861,
+        "absolute_p99": 2.131765567045652,
+        "maximum": 8.768878646660596
+      },
+      "restored.png": {
+        "rms": 0.3642983912551547,
+        "absolute_p99": 1.0,
+        "maximum": 2.0
+      }
+    },
+    "ifc/iso700/open-sky-far-east": {
+      "linear.npy": {
+        "rms": 0.7413451661252384,
+        "absolute_p99": 2.066374719142914,
+        "maximum": 9.25156781449914
+      },
+      "restored.png": {
+        "rms": 0.3537475499583884,
+        "absolute_p99": 1.0,
+        "maximum": 2.0
+      }
+    },
+    "ifc/iso1600/helipad": {
+      "linear.npy": {
+        "rms": 19.333586318765395,
+        "absolute_p99": 62.27584660649294,
+        "maximum": 798.2534444332123
+      },
+      "restored.png": {
+        "rms": 0.5185464114805685,
+        "absolute_p99": 2.0,
+        "maximum": 4.0
+      }
+    },
+    "ifc/iso1600/tower-sky": {
+      "linear.npy": {
+        "rms": 13.675015813933614,
+        "absolute_p99": 5.5191938891890455,
+        "maximum": 2209.5678466558456
+      },
+      "restored.png": {
+        "rms": 0.4719106406702203,
+        "absolute_p99": 1.0,
+        "maximum": 20.0
+      }
+    },
+    "ifc/iso1600/halo": {
+      "linear.npy": {
+        "rms": 1.1224734128814218,
+        "absolute_p99": 3.4942597303306613,
+        "maximum": 5.953766573220491
+      },
+      "restored.png": {
+        "rms": 0.3970194218124553,
+        "absolute_p99": 1.0,
+        "maximum": 2.0
+      }
+    },
+    "ifc/iso1600/grid-shift": {
+      "linear.npy": {
+        "rms": 13.763517469229287,
+        "absolute_p99": 5.536124935769464,
+        "maximum": 2892.4753949046135
+      },
+      "restored.png": {
+        "rms": 0.47985360955935596,
+        "absolute_p99": 1.0,
+        "maximum": 29.0
+      },
+      "shifted.npy": {
+        "rms": 20.16314983239121,
+        "absolute_p99": 5.749491888738701,
+        "maximum": 4549.652256444097
+      }
+    },
+    "ifc/iso1600/open-sky-west": {
+      "linear.npy": {
+        "rms": 0.7471816640528088,
+        "absolute_p99": 2.0226153160678173,
+        "maximum": 4.831698123598471
+      },
+      "restored.png": {
+        "rms": 0.40431260033829974,
+        "absolute_p99": 1.0,
+        "maximum": 1.0
+      }
+    },
+    "ifc/iso1600/open-sky-midwest": {
+      "linear.npy": {
+        "rms": 0.6963478411740696,
+        "absolute_p99": 1.9962122155353392,
+        "maximum": 16.455925656482577
+      },
+      "restored.png": {
+        "rms": 0.37206048693828697,
+        "absolute_p99": 1.0,
+        "maximum": 3.0
+      }
+    },
+    "ifc/iso1600/open-sky-east": {
+      "linear.npy": {
+        "rms": 0.8761047637385778,
+        "absolute_p99": 2.443745669815686,
+        "maximum": 5.389489905210212
+      },
+      "restored.png": {
+        "rms": 0.4002365684312659,
+        "absolute_p99": 1.0,
+        "maximum": 2.0
+      }
+    },
+    "ifc/iso1600/open-sky-far-east": {
+      "linear.npy": {
+        "rms": 0.9169908602442602,
+        "absolute_p99": 2.5637941919965654,
+        "maximum": 5.4749225615523756
+      },
+      "restored.png": {
+        "rms": 0.40072711978102354,
+        "absolute_p99": 1.0,
+        "maximum": 2.0
+      }
+    },
+    "ifc/iso2500/helipad": {
+      "linear.npy": {
+        "rms": 20.463530658016502,
+        "absolute_p99": 66.72096432521893,
+        "maximum": 973.4617084264755
+      },
+      "restored.png": {
+        "rms": 0.6252806986853484,
+        "absolute_p99": 2.0,
+        "maximum": 7.0
+      }
+    },
+    "ifc/iso2500/tower-sky": {
+      "linear.npy": {
+        "rms": 11.742216096199842,
+        "absolute_p99": 7.246551717189146,
+        "maximum": 1576.3704773783684
+      },
+      "restored.png": {
+        "rms": 0.5578165795490064,
+        "absolute_p99": 2.0,
+        "maximum": 22.0
+      }
+    },
+    "ifc/iso2500/halo": {
+      "linear.npy": {
+        "rms": 1.3336456551120692,
+        "absolute_p99": 4.143320718628812,
+        "maximum": 7.166425071191043
+      },
+      "restored.png": {
+        "rms": 0.4285206167519615,
+        "absolute_p99": 1.0,
+        "maximum": 2.0
+      }
+    },
+    "ifc/iso2500/grid-shift": {
+      "linear.npy": {
+        "rms": 13.26127366704489,
+        "absolute_p99": 7.766652576124742,
+        "maximum": 3012.1688809990883
+      },
+      "restored.png": {
+        "rms": 0.5809924153319735,
+        "absolute_p99": 2.0,
+        "maximum": 57.0
+      },
+      "shifted.npy": {
+        "rms": 17.96153113968886,
+        "absolute_p99": 7.615743929136057,
+        "maximum": 4155.266672819853
+      }
+    },
+    "ifc/iso2500/open-sky-west": {
+      "linear.npy": {
+        "rms": 0.9278788582375684,
+        "absolute_p99": 2.4672533067176103,
+        "maximum": 4.978500693105161
+      },
+      "restored.png": {
+        "rms": 0.4598741928775082,
+        "absolute_p99": 1.0,
+        "maximum": 2.0
+      }
+    },
+    "ifc/iso2500/open-sky-midwest": {
+      "linear.npy": {
+        "rms": 0.848153160852508,
+        "absolute_p99": 2.3778428973513646,
+        "maximum": 5.237255289684981
+      },
+      "restored.png": {
+        "rms": 0.41963562190998666,
+        "absolute_p99": 1.0,
+        "maximum": 2.0
+      }
+    },
+    "ifc/iso2500/open-sky-east": {
+      "linear.npy": {
+        "rms": 1.0675008352707378,
+        "absolute_p99": 2.9041562774567855,
+        "maximum": 6.1981628683861345
+      },
+      "restored.png": {
+        "rms": 0.44801838037841824,
+        "absolute_p99": 1.0,
+        "maximum": 2.0
+      }
+    },
+    "ifc/iso2500/open-sky-far-east": {
+      "linear.npy": {
+        "rms": 1.1645988255411608,
+        "absolute_p99": 3.1918385026976397,
+        "maximum": 6.352747301571071
+      },
+      "restored.png": {
+        "rms": 0.4565830913463456,
+        "absolute_p99": 1.0,
+        "maximum": 2.0
+      }
+    }
+  }
+}

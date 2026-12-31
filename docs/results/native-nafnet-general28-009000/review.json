@@ -1,0 +1,266 @@
+{
+  "experiment": "native-nafnet-general28-009000",
+  "review_date_pacific": "2026-12-31",
+  "checkpoint_sha256": "6b88aa6ee0b51f186be4905e6ce9045e8e9ff41fddb7836548176e10ddc7d8d7",
+  "training": "intermediate EMA from a completed 12000-update schedule",
+  "panels": {
+    "photo": 11956,
+    "known": 72,
+    "unseen": 90
+  },
+  "native_inspection": "complete",
+  "cases_inspected": [
+    "platform/station-fit/overcast-sky",
+    "platform/station-fit/building-detail",
+    "platform/station-fit/foliage",
+    "platform/station-fit/chain-link-fence",
+    "cab/iso6400/fine-green-mesh-left",
+    "cab/iso6400/fine-green-mesh-right",
+    "cab/station-fit/fine-green-mesh-left",
+    "cab/station-fit/fine-green-mesh-right",
+    "bark/iso12800/bark",
+    "fur/iso12800/fur",
+    "commons-sheet/iso6400/almaty-rooftops",
+    "commons-sheet/iso6400/handorf-facade",
+    "plaque/plaque-fit/celebration",
+    "ifc/iso700/helipad",
+    "ifc/iso700/tower-sky",
+    "ifc/iso700/halo",
+    "ifc/iso700/grid-shift",
+    "ifc/iso700/open-sky-west",
+    "ifc/iso700/open-sky-midwest",
+    "ifc/iso700/open-sky-east",
+    "ifc/iso700/open-sky-far-east",
+    "ifc/iso1600/helipad",
+    "ifc/iso1600/tower-sky",
+    "ifc/iso1600/halo",
+    "ifc/iso1600/grid-shift",
+    "ifc/iso1600/open-sky-west",
+    "ifc/iso1600/open-sky-midwest",
+    "ifc/iso1600/open-sky-east",
+    "ifc/iso1600/open-sky-far-east",
+    "ifc/iso2500/helipad",
+    "ifc/iso2500/tower-sky",
+    "ifc/iso2500/halo",
+    "ifc/iso2500/grid-shift",
+    "ifc/iso2500/open-sky-west",
+    "ifc/iso2500/open-sky-midwest",
+    "ifc/iso2500/open-sky-east",
+    "ifc/iso2500/open-sky-far-east"
+  ],
+  "fixed_runs": {
+    "plaque-v1-fast": {
+      "receipt_sha256": "698af0627308f7b6d704df110df150a08c27fe49e5e950669b23fb406de4010a",
+      "checkpoint_sha256": "8bc0a42fb0a27f6d7c629ab1d420404ac0ce41721a24418c80828c0c72507e8d",
+      "references_sha256": "d594e5cc51a48a31b8a69f99ff0fc0cc9b9644303df2a91ba4fb238691dbc5dc",
+      "registry_sha256": "69d2e41327c982bf58735439b22141e0acf32b9082f735837440d18c5212eccc",
+      "policy": {
+        "tile": 1472,
+        "overlap": 16,
+        "batch_size": 1,
+        "device": "cuda",
+        "precision": "float16",
+        "refinement_precision": "float32",
+        "fused_vst": true,
+        "smooth_regions": true,
+        "clipped_lights": true,
+        "feather_overlap": true,
+        "residual_grain": true,
+        "trt_preview_limit": 16
+      }
+    },
+    "fringe-q2-cpu": {
+      "receipt_sha256": "f734641a2c8a6852b1f6dd94db3b23865bc9cfd29bc613079373b666621d7afc",
+      "checkpoint_sha256": "36fd164291490f62a4ec40cfef9bd8be32599b8e46761066fdec4fdca1ef8853",
+      "references_sha256": "d594e5cc51a48a31b8a69f99ff0fc0cc9b9644303df2a91ba4fb238691dbc5dc",
+      "registry_sha256": "69d2e41327c982bf58735439b22141e0acf32b9082f735837440d18c5212eccc",
+      "policy": {
+        "tile": 512,
+        "overlap": 128,
+        "batch_size": 2,
+        "device": "cpu",
+        "precision": "float32"
+      }
+    },
+    "native-nafnet-directional-024000": {
+      "receipt_sha256": "2630a9c7e01654df8e7e8252a24470e01aa72c69db6abf9a161c64eee275e660",
+      "checkpoint_sha256": "1865f12d5c51ecc9f28da2a3e2e8f1376f6d84a786749515e9003eb1ec723364",
+      "references_sha256": "d594e5cc51a48a31b8a69f99ff0fc0cc9b9644303df2a91ba4fb238691dbc5dc",
+      "registry_sha256": "69d2e41327c982bf58735439b22141e0acf32b9082f735837440d18c5212eccc",
+      "policy": {
+        "tile": 512,
+        "overlap": 128,
+        "batch_size": 2,
+        "device": "cuda",
+        "precision": "float16"
+      }
+    },
+    "native-nafnet-generalbase-012000": {
+      "receipt_sha256": "4f4470ccdffd347f0713d41711e22e941b53d43a89b2d323d8e80be5f338a392",
+      "checkpoint_sha256": "0ed00548144aaa55bb1fcd440f5e77ceb7b9ccfc5f6b0dda71b384d0d62a5b1d",
+      "references_sha256": "d594e5cc51a48a31b8a69f99ff0fc0cc9b9644303df2a91ba4fb238691dbc5dc",
+      "registry_sha256": "69d2e41327c982bf58735439b22141e0acf32b9082f735837440d18c5212eccc",
+      "policy": {
+        "tile": 512,
+        "overlap": 128,
+        "batch_size": 2,
+        "device": "cuda",
+        "precision": "float16"
+      }
+    },
+    "native-nafnet-general28-012000": {
+      "receipt_sha256": "0beb9b9b61fd490547f30f12b93bfdb34fcf9af19ace1ce09996682f63f2ed57",
+      "checkpoint_sha256": "9af483392aa28c4c84e7777f1bdac6431239da2ebd23eb4d0fc2fdf74a7faa43",
+      "references_sha256": "d594e5cc51a48a31b8a69f99ff0fc0cc9b9644303df2a91ba4fb238691dbc5dc",
+      "registry_sha256": "69d2e41327c982bf58735439b22141e0acf32b9082f735837440d18c5212eccc",
+      "policy": {
+        "tile": 512,
+        "overlap": 128,
+        "batch_size": 2,
+        "device": "cuda",
+        "precision": "float16"
+      }
+    },
+    "native-nafnet-gentle28-012000": {
+      "receipt_sha256": "2322b30eb3ca361a20fe437e725ac339ce5df1256fc5eddb91aa6cce1ef0608e",
+      "checkpoint_sha256": "f39e8da319c8544eed86f9baf58c87e8c49b2e0ef7c3530566eeb7ad0480b0ca",
+      "references_sha256": "d594e5cc51a48a31b8a69f99ff0fc0cc9b9644303df2a91ba4fb238691dbc5dc",
+      "registry_sha256": "69d2e41327c982bf58735439b22141e0acf32b9082f735837440d18c5212eccc",
+      "policy": {
+        "tile": 512,
+        "overlap": 128,
+        "batch_size": 2,
+        "device": "cuda",
+        "precision": "float16"
+      }
+    },
+    "native-nafnet-general28-006000": {
+      "receipt_sha256": "46de06e64d81366044c3c4198f38b4d436e71f3a98de7893d111d65a7f0ff799",
+      "checkpoint_sha256": "5de3974fc6af2b13bc1848de8fc7d4d4012fe2a50e2afa5f6f6fc29e21f45a00",
+      "references_sha256": "d594e5cc51a48a31b8a69f99ff0fc0cc9b9644303df2a91ba4fb238691dbc5dc",
+      "registry_sha256": "69d2e41327c982bf58735439b22141e0acf32b9082f735837440d18c5212eccc",
+      "policy": {
+        "tile": 512,
+        "overlap": 128,
+        "batch_size": 2,
+        "device": "cuda",
+        "precision": "float16"
+      }
+    },
+    "native-nafnet-general28-009000": {
+      "receipt_sha256": "32b35615886a7d5fcf8181a345044881f2dbd19421789665ebcdf1892b52a24f",
+      "checkpoint_sha256": "6b88aa6ee0b51f186be4905e6ce9045e8e9ff41fddb7836548176e10ddc7d8d7",
+      "references_sha256": "d594e5cc51a48a31b8a69f99ff0fc0cc9b9644303df2a91ba4fb238691dbc5dc",
+      "registry_sha256": "69d2e41327c982bf58735439b22141e0acf32b9082f735837440d18c5212eccc",
+      "policy": {
+        "tile": 512,
+        "overlap": 128,
+        "batch_size": 2,
+        "device": "cuda",
+        "precision": "float16"
+      }
+    },
+    "native-nafnet-gentle28-006000": {
+      "receipt_sha256": "99bcc61c76e8223d996d28487937f17c6ecf3ec9c1fc53ffb6d0294fff513171",
+      "checkpoint_sha256": "3e133a3a838bcfeb3119b0b050cbea4d26f1790d14a54d409af9644756776999",
+      "references_sha256": "d594e5cc51a48a31b8a69f99ff0fc0cc9b9644303df2a91ba4fb238691dbc5dc",
+      "registry_sha256": "69d2e41327c982bf58735439b22141e0acf32b9082f735837440d18c5212eccc",
+      "policy": {
+        "tile": 512,
+        "overlap": 128,
+        "batch_size": 2,
+        "device": "cuda",
+        "precision": "float16"
+      }
+    },
+    "native-nafnet-gentle28-009000": {
+      "receipt_sha256": "40f4d3e0e9004e9f5e1e7c31c83088d5f5cd375560dcf51a59d2dfc1676fab22",
+      "checkpoint_sha256": "93198e0621de549eae2d09183d93f9cb2062df9a24be66899eb4d8258e7c14c4",
+      "references_sha256": "d594e5cc51a48a31b8a69f99ff0fc0cc9b9644303df2a91ba4fb238691dbc5dc",
+      "registry_sha256": "69d2e41327c982bf58735439b22141e0acf32b9082f735837440d18c5212eccc",
+      "policy": {
+        "tile": 512,
+        "overlap": 128,
+        "batch_size": 2,
+        "device": "cuda",
+        "precision": "float16"
+      }
+    },
+    "native-nafnet-general4-012000": {
+      "receipt_sha256": "4ae3c7e831b1c2bb9d77ba9d9713afa0e8686805f6367f54f3c6b2e8bc6eebd5",
+      "checkpoint_sha256": "1b3411bff0c0805031cea0371bf3a34868c099ca0fd745f1b7a7fa95bc16378a",
+      "references_sha256": "d594e5cc51a48a31b8a69f99ff0fc0cc9b9644303df2a91ba4fb238691dbc5dc",
+      "registry_sha256": "69d2e41327c982bf58735439b22141e0acf32b9082f735837440d18c5212eccc",
+      "policy": {
+        "tile": 512,
+        "overlap": 128,
+        "batch_size": 2,
+        "device": "cuda",
+        "precision": "float16"
+      }
+    }
+  },
+  "shared_boards_sha256": {
+    "exact-comparison.png": "f7abd9f89f063cdd648820c952e3697a21cb4e94e168a77d32fedab06288a8f2",
+    "platform-comparison.png": "fee815ec78edd8a6f28c03a5d159c5c57ee80c0268383b0520588372037a8c32",
+    "directional-384-comparison.png": "0f6f9bbf828d616dbf7c7edf266d358d7cd979c9e798f12b1d3093e658f789a8",
+    "cab-comparison.png": "f5482660b17f7cbd4dc5c32bea266f8c7f253a07f20004b50f4f9b32f5c72b37"
+  },
+  "review_files_sha256": {
+    "boundary-leakage.json": "516b6712fe070f9cc0cb1abbfb29b741d7efb500c1597a7e1caabf31f200386e",
+    "boundary-leakage.png": "d12645d5c60a6ccce028b9cc67a5a95a1298bcaeab56c427b5a34624e3f0c1c4",
+    "cab-color.json": "26da81d427cf58b270b4902a39b9d4f802487242bbaf0870fdafe348f724df8c",
+    "cab-contrast.json": "53a72da78989d914fcaf50e95420796b9348445cf56bc00d94ae8214d3631a3b",
+    "cab-native.png": "ded7924a6d661d26b355dac563f6f747b556cd00f91078aaead5561488ace6b5",
+    "cab.png": "3e17866cb3a11d36975a89a23372150a8d6461e9474430fe748824bfc392a030",
+    "calibrated-plaque-detail.json": "2bba72bdf15734af19586763c0d052d1c1620710971248d9af72b8e2675b34da",
+    "calibrated-plaque-linear.npy": "0a402d5a8182f32972ef5b73b339a5f3c85e1b1d4fb589c0589b4c7d5f226df9",
+    "calibrated-plaque.json": "12bf8849e60bd0bcfd2243a9ed9984e6d3aca719613974b335f127ea4396d0fa",
+    "calibrated-plaque.png": "0b9a07cf6a413a0567e67c0dc372e1d8fdcda144fc2615bd8b98a13970cac18b",
+    "calibrated-star-row.png": "aa8df258db171a8e441075fce675ba0c3e81053f7e6ab409510a2036b531baa4",
+    "checkpoint.json": "10550ccfbfdda40a0d337a4192dc370709dd7ae9193565adad06e2c6c77775d5",
+    "confirm-snr.json": "6059c2229be92de5d6bf787629393c126ee3efb14a61157bdb95fc859583a92e",
+    "crossing-leakage.json": "3f77831dff22e21cd1881b6527e1a51f38c68b2bc3493401b8f80d4766f85450",
+    "crossing-leakage.png": "243b36b39516b8d74c40df4f1b2d508e181a69fecc2d81b110470d9ce12b6b59",
+    "embedded-plaque/plaque-profiles.json": "1ed1b3aca6c9a63cdc3cc6216a543bdf26db81c09b8685ca067806205807b1b4",
+    "embedded-plaque/plaque.png": "8dd57f9dd7bbc96d7aff088952d105a8b075d9b612ef48d638a868fbd7ba2495",
+    "embedded-plaque/star-profiles-display.png": "6c4eea2b490b99aa32fc71601074ed9a725db3e30e7a6ef465da19b251385b1c",
+    "embedded-plaque/star-profiles.png": "f09c33340ead45fb3ec8046e1bdcbc47a8687d762fe0eaabe9aeee29ad7dc31c",
+    "exact-targets.png": "3f7165c5d054e1f9a5e660fed85ca3ee05beebd90a34d40ad2c73890d0ea66af",
+    "fixed-run.json": "32b35615886a7d5fcf8181a345044881f2dbd19421789665ebcdf1892b52a24f",
+    "fixed.json": "4005584cb0a8f8d23285080e0242f7e04a9fa01b43fb4b80ae64b2cc86be1d85",
+    "flat-nulls.json": "071dea0c716cc21f26d7f8a8a73732f0fc80b443d43d41b7a895308f20bd229b",
+    "flat-nulls.png": "1c2859747a765f84ae5689cab2769a242cccf55c619765968ba38fc9f4218222",
+    "grid.json": "0731ea2671bd5900d48181a17b91ed7fd2def35e2b4c133b9e5ea364d4c22b03",
+    "ifc-iso1600.png": "825668a8df22857e26d5398cfa3208854c0e8633eb3e991e62eafe41f938b298",
+    "ifc-iso2500.png": "1370f00875a3fccce68e6f043a649fd0033df83b2656665fbef80777bca4b5bf",
+    "ifc-iso700.png": "646f1d2b7e2bb2062ddd395f6e6969cef011b639e1b536c00443bc03aae4fe2d",
+    "native-checks.json": "eaba9cfdee38594014c64b606f6030bcb388eb73f4a79bdc141d42eb79a995b8",
+    "open-sky-grid.json": "dc13a8cdd3b32668fad84e52006a4b07a02b5531dc707928ae7440941dc11bbd",
+    "optical.json": "106d4f531fb808e1ed692a460a0e9c824018f3acf212a042053123a1b1f709df",
+    "paired-primary.json": "89f7885b91626a396ff25ccceaddd79d4743ec9e9a60358cd7108ed7db110f88",
+    "pixelshift.json": "e7137420f38210a23b63967224e68d3a2e881ccf93f2ee8501cd9e630b7c32c3",
+    "plaque.png": "f8eeacd01627b59af49370aaef8ac1259a19dea4c128c95b1dce9b50d394fa06",
+    "platform.png": "590b6ae817b8c00591b5832ff7a44380552018bb373184bb6ba377eabf439596",
+    "primary-rows.jsonl.gz": "fd247372852d636fa7ba910fe3fbb94ec1157b74831986bef1a35ea68077bfa7",
+    "primary.json": "0e78e501add6e6017eba67cd0fc5265e2f0798eeb54af863ecb0a7e980ce4d4f",
+    "real-sky-transfer.json": "7bd16a9eaacc07cc73b477c969c084e13bb358ab57d8cfcc3056c95c84f53044",
+    "repeat-bins.json": "18f942527af38f4ff3babdc1f11c4baab56c1ec4aea1f0f4eaee8f6f55e0c531",
+    "shadow-specks/cab-specks.json": "d3ab93d26916dec4b4ea1bd7394bca5c91d106ea9f17ee8a1ef781d85ca2cbfe",
+    "shadow-specks/cab-specks.png": "6c85cbebcb1e56715ada1278d6cb4687741beb26f2332f73b99b89fd66d9de1b",
+    "shadow-specks/vs-80k.json": "d5efc6d13eb2b8ff2e13be3c55c79db2d569eae045c4f94c8f6f42d681b59f64",
+    "stars.png": "e84f072d4c8b9642a00e5d436ff6a808f3b6b35f46538c577078fea04aa42464",
+    "target-1.png": "aea29ffc3ab09cfd55200bb6d5c3b7dca4f0461d0883396ed040751008e1497c",
+    "target-2.png": "333649052cc651c2d897b97930b6fe80d845bfffc6ee4740746e030840fda072",
+    "target-domains.json": "a3e09106e43c880a24eff604c7208d7d1fc5543d418d5c293fa33ce006cce4dd",
+    "training-source.tar.xz": "8e9f83dc33f6f550c530d52d37766e35e2ecd05cd04edb2c227219da2094a688",
+    "training.json": "4f13921d866befd4b19735d23dfb6ebf560f7aeca75b1de6c4a58286ac737879",
+    "triplets.json": "b316d2cb569a33e24fc86e57f6f1a9160e4ee802612e4b6030b1f55b92c12949",
+    "updates.jsonl.gz": "b7986cf5e518f8e9e8cad3ecf3585e777e852374d50dbdc8bf886096e3cb8e66",
+    "wire-crossings.json": "b8e82fc96f2408a23cc9f07645b12ba75ddd54ade7c36130fa47785428f40718",
+    "wire-crossings.png": "6d6fb6033d27261f3a957083dbd4d023e69cae199ef2eaaad700b55380ac90cd",
+    "wire-profiles.json": "c11f6de1206f8db7e66b9fcc4655a6595534b96846dde004ed2ecf1a7393f8e1",
+    "wire-profiles.png": "4c33912365e9906c2bc8197949e4c5a1e06a2154ea8503b18b243e836c34566b"
+  },
+  "pending": []
+}
