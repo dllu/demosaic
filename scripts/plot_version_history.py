@@ -13,7 +13,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 MODEL_SELECTION = REPO / "configs/current-model.json"
-CORPUS_REGISTRY_VERSION = 71
+CORPUS_REGISTRY_VERSION = 72
 NATIVE_SENSOR_ENDPOINTS = {
     "native-nafx-warm-002000": ("Warm NAF-X at 2k", "comparisons/unified-frame/native-nafx-2000.md"),
     "native-nafx-two-002000": ("Two-block NAF-X at 2k", "comparisons/unified-frame/native-bakeoff-triage.md"),
@@ -36,6 +36,7 @@ NATIVE_SENSOR_ENDPOINTS = {
     "native-nafnet-generalbase-012000": ("NAFNet Generalbase +12k", "results/native-nafnet-generalbase-012000/report.md"),
     "native-nafnet-innovation-012000": ("NAFNet Innovation +12k", "results/native-nafnet-innovation-012000/report.md"),
     "native-nafnet-general28-012000": ("NAFNet General28 +12k", "results/native-nafnet-general28-012000/report.md"),
+    "native-nafnet-gentle28-012000": ("NAFNet Gentle28 +12k", "results/native-nafnet-gentle28-012000/report.md"),
     "native-nafnet-warm-080000": ("Warm NAFNet at 80k", "results/native-nafnet-warm-080000/report.md"),
     "cfa-rank4-static": ("Rank-four backbone transfer", "comparisons/unified-frame/single-decoder-comparison.md"),
     "cfa-joint-6000": ("Crossed Bayer readouts 6k", "comparisons/unified-frame/single-decoder-comparison.md"),
@@ -113,7 +114,10 @@ NATIVE_SENSOR_ENDPOINTS = {
 }
 NATIVE_CORPUS_STEPS = (1000, 5000, 18_000, 50_000, 100_000)
 COVERAGE_NOTE = (
-    "**Coverage reviewed December 30, 2026.** [General28](results/native-nafnet-general28-012000/report.md) "
+    "**Coverage reviewed December 31, 2026.** [Gentle28](results/native-nafnet-gentle28-012000/report.md) "
+    "gains 0.015 dB on full427, 0.007 on ordinary noise and 0.041 / 0.075 on known / unseen cameras over General28. "
+    "Shadow and ISO 12800 scores move less than 0.001 dB. "
+    "[General28](results/native-nafnet-general28-012000/report.md) "
     "gains 0.037 dB on full427 over Generalbase and 0.030 dB on ordinary noise. "
     "It loses 0.044 dB on known cameras and gains 0.011 dB on unseen cameras. "
     "[Generalbase](results/native-nafnet-generalbase-012000/report.md) "

@@ -1,23 +1,23 @@
 # Experiment status and workflow
 
-Reviewed December 30, 2026. [Choose a model](current-model.md) · [Compare all six checkpoints on the same observations](comparisons/unified-stage2/README.md) · [Research checkout](../research/README.md)
+Reviewed December 31, 2026. [Choose a model](current-model.md) · [Compare all six checkpoints on the same observations](comparisons/unified-stage2/README.md) · [Research checkout](../research/README.md)
 
 ## Active and unresolved work
 
-[General28 12k](results/native-nafnet-general28-012000/report.md) has completed training, all three numerical panels and native review. Gentle28 is past 10.7k. General4 follows, then the [refinement trials](results/nafnet-refinement/report.md). Quality 2 remains the preferred local installation.
+[Gentle28 12k](results/native-nafnet-gentle28-012000/report.md) completed training, all three numerical panels and the 37-case review. General4 is past 10k of 12k. The [refinement trials](results/nafnet-refinement/report.md) follow its evaluation. Quality 2 remains the preferred local installation.
 
 | Study | Evidence so far | Pending |
 | --- | --- | --- |
 | [Quality 2 inference](results/quality2-preview/report.md) | Stage 2 weights with the training-only sensor fit and spatially checked CA. Replayed the 37 registered cases. The model directory controls the local default. | Check general photo and measured-camera PSNR, throughput and the separate Leica, Sony and GFX50R panel before replacing the benchmark reference. |
-| [Encoder depth](results/nafnet-depth/report.md#development-previews) | General28 fell 0.020 dB from 6k to 12k on the 16-photo preview. Gentle28 reached 37.561 dB at 6k and 37.552 at 9k. | Finish Gentle28 and compare both schedules at 6k, 9k and 12k on all panels. |
+| [Encoder depth](results/nafnet-depth/report.md#development-previews) | General4 reaches 37.262 dB on 16 photos at 9k, 0.289 below Gentle28. The two 28-block schedules peak at 6k on this subset. | Finish General4 and run its broad panels, export timings and native review. Compare both 28-block schedules at 6k, 9k and 12k on all panels. |
 | [Refinement trials](results/nafnet-refinement/report.md) | Five new static exports and the conditional recipes passed CPU checks. Simulated Directional FP8 lost 0.0058 dB on 16 photos and exceeded the normal FP16 error limit on extreme noise. | After General4, time matched FP16, FP8 and 30-block layouts, then compare EMAs and stars. Train Anchor28, Pairs28, Noise28 and Profile28. Encoder30, Flat28 and Synthesis are [conditional](results/nafnet-refinement/report.md#conditional-training). GPU timings, evaluations and visual reviews remain open. |
-| [Sensor architecture trials](nafnet-detail.md#sensor-architecture-trials) | The initial local fit cost 0.0734 dB. Both trunk sizes passed CPU reload and static ONNX checks. | General4 will test the smaller trunk with restored photo sampling. The original seven sensor runs, Profiles and Sustain are deferred. |
+| [Sensor architecture trials](nafnet-detail.md#sensor-architecture-trials) | The initial local fit cost 0.0734 dB. Both trunk sizes passed CPU reload and static ONNX checks. | General4 is testing the smaller trunk with restored photo sampling. The original seven sensor runs, Profiles and Sustain are deferred. |
 
 ## Completed comparisons that guide the next work
 
 | Completed study | Result and limitations |
 | --- | --- |
-| [General28 12k](results/native-nafnet-general28-012000/report.md) | Gains 0.030 dB over Generalbase on ordinary photos. Left mesh remains broken and high-noise repeat SNR trails Quality by 1.31 dB. Full CLI exports took 31.19 and 31.17 s. |
+| [Gentle28 12k](results/native-nafnet-gentle28-012000/report.md) | Gains 0.015 dB on full427 over [General28 12k](results/native-nafnet-general28-012000/report.md). Both CLI exports averaged 29.4 s. The left mesh still breaks up, the calibrated star peak reaches 7.20% and high-noise repeat SNR trails Quality by 1.28 dB. |
 | [Generalbase 12k](results/native-nafnet-generalbase-012000/report.md) and [Innovation 12k](results/native-nafnet-innovation-012000/report.md) | [Paired results](results/nafnet-innovation/report.md#completed-pair) show 0.810 and 0.799 DN16 distant leakage with weak left mesh. Generalbase finishes both exports under 30 s. Innovation adds 0.001 dB on full427 and exceeds 30 s on both. |
 | [Multiscale 12k](results/native-nafnet-multiscale-012000/report.md) | Full427 gains 0.0076 dB over FiLM. Both measured panels regress. Distant leakage falls 29%, but both left mesh directions weaken. All 37 native cases reviewed. |
 | [FiLM optical graph replay](results/nafnet-innovation/report.md#full-frame-timings) | The 102 MP cab repeat and platform averaged 28.77 and 28.81 s, with identical RGB16 files against the same 384/32 engine without replay. Initial cab timings showed substantial load drift. Quality at this layout and speed on new architectures remain open. |

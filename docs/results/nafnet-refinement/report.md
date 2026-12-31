@@ -1,6 +1,6 @@
 # Matched trials after General4
 
-December 30, 2026. The [expanded queue](expanded-handoff.json) is waiting for General4 and its evaluations. The priority service was still training Gentle28 at update 10,774. The [first handoff](handoff.json) records the original four trials. Their 48,000 updates remain scheduled. Three conditional trials add up to 36,000 more. The maximum after General4 is 2,016,000 examples. **GPU timings, training of the new recipes, numerical evaluation and native inspection are pending.** [Operation and restart](../../nafnet-detail.md#operation)
+December 31, 2026. The [expanded queue](expanded-handoff.json) is waiting for General4 and its evaluations. General4 has passed 10k of 12k updates. The [first handoff](handoff.json) records the original four trials. Their 48,000 updates remain scheduled. Three conditional trials add up to 36,000 more. The maximum after General4 is 2,016,000 examples. **GPU timings, training of the new recipes, numerical evaluation and native inspection are pending.** [Operation and restart](../../nafnet-detail.md#operation)
 
 ## Deployment tests first
 
@@ -16,7 +16,9 @@ The [frozen 30-block bypass](encoder30-bypass.jsonl.gz) scored 37.564 dB on thos
 
 [General28 at 12k](../native-nafnet-general28-012000/report.md) beat Generalbase on 415 of 427 ordinary photo means. Yet on the same 80 development observations, its mean fell from [37.55867 dB at 6k](../nafnet-depth/nafnet-general28-006000.json.gz) to [37.54408 at 9k](general28-009000.json.gz) and [37.53884 at 12k](../native-nafnet-general28-012000/primary-rows.jsonl.gz). Only three of 16 source means improved from 6k to 9k and none from 6k to 12k. The 9k check used CPU IEEE FP32, the others CUDA IEEE FP32. Inputs matched by photograph, noise condition and Bayer tensor digest. The subset helped select the experiments.
 
-At [9k](gentle28-009000.json.gz), Gentle28 reached 37.55165 dB on the same inputs, 0.00758 above General28. Both fell from 6k. The original four trials retain the matched peak rate of 0.00006.
+At [9k](gentle28-009000.json.gz), Gentle28 reached 37.55165 dB on the same inputs, 0.00758 above General28. At [12k](../native-nafnet-gentle28-012000/primary-rows.jsonl.gz) it reached 37.54764 dB on the same 80 observations with CUDA IEEE FP32. Both schedules had their best preview means at 6k.
+
+On the [matched 12k panels](../native-nafnet-gentle28-012000/paired-general28.json), the lower peak rate improved both photo means, both camera means and ISO 12800. Shadows fell by 0.00085 dB. That change is very small, but it excludes the lower rate under the [existing selection rule](#conditional-training). The four matched trials retain the original peak rate of 0.00006.
 
 The [diagnostics](../../../scripts/run_nafnet_refinement.py) compare the saved General28 and Gentle28 6k and 9k EMAs with their own 12k controls. They use the full 427 photographs, measured camera panels and the same optical, repeat, PixelShift, wire, sky, flat and native evaluations as the control. They record paired differences by source and scene, separating ordinary noise from the full seven conditions. These are intermediate checkpoints. Choosing a checkpoint on these results makes the comparison exploratory.
 

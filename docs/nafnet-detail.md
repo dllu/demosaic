@@ -10,7 +10,11 @@ The [Stage 2 EMA](results/native-nafnet-corpus-v2-optics-024000/report.md) is th
 
 <a id="december-29-selective-results"></a>
 
-## December 30 selective results
+<a id="december-30-selective-results"></a>
+
+## December 31 selective results
+
+[Gentle28 12k](results/native-nafnet-gentle28-012000/report.md) gains 0.015 dB on 427 photos over General28 and finishes both CLI exports in 29.4 s. Both camera means improve. Shadow PSNR barely moves, nominal left mesh weakens and the calibrated star peak rises to 7.20%. The four-scale [General4 preview](results/nafnet-depth/report.md#development-previews) trails Gentle28 by 0.289 dB on 16 photos at 9k. [Cab](results/native-nafnet-gentle28-012000/cab-comparison.png) · [Platform](results/native-nafnet-gentle28-012000/platform-comparison.png) · [Exact targets](results/native-nafnet-gentle28-012000/exact-comparison.png)
 
 [General28 12k](results/native-nafnet-general28-012000/report.md) finished all three panels and the 37-case review. It improved ordinary PSNR on 415 of 427 photos against Generalbase. The 384/32 exports exceeded 31 s and station-fit mesh contrast fell in both directions on both crops. [Cab](results/native-nafnet-general28-012000/cab-comparison.png) · [Platform](results/native-nafnet-general28-012000/platform-comparison.png) · [Exact targets](results/native-nafnet-general28-012000/exact-comparison.png)
 
@@ -136,8 +140,8 @@ Two transient local services share one queue lock. The [priority queue](results/
 
 1. FiLM optical replay and Multiscale evaluation are complete.
 2. Generalbase and Innovation are complete at 12k, including export timings and native review.
-3. [General28](results/native-nafnet-general28-012000/report.md) finished at 12k. Gentle28 passed 10.7k with half the peak learning rate and continues to 12k.
-4. Run General4 for 12k to compare four scales with five. Feature distillation also moves to the quarter-resolution layers.
+3. [General28 12k](results/native-nafnet-general28-012000/report.md) and [Gentle28 12k](results/native-nafnet-gentle28-012000/report.md) completed training, numerical panels and native review.
+4. General4 is past 10k of 12k. It tests four scales and quarter-resolution feature distillation. Full evaluation and native review follow training.
 5. [Time the export layouts](results/nafnet-refinement/report.md#deployment-tests-first) for General28 and Directional, benchmark full-depth TensorRT FP8, then measure the 30-block initialization on both 102 MP files.
 6. Compare 6k and 9k EMAs with their 12k controls. Measure star profiles at four derivative gains.
 7. Run Anchor28, Pairs28, Noise28 and Profile28 in order, 12k each. Check 128/32 pooling on the Pairs28 crops.
