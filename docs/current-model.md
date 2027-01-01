@@ -1,6 +1,6 @@
 # Choosing a restoration mode
 
-Reviewed December 31, 2026. [Run the CLI](usage.md) · [Compare all six checkpoints at native resolution](comparisons/unified-stage2/README.md)
+Reviewed January 1, 2027. [Run the CLI](usage.md) · [Compare all six checkpoints at native resolution](comparisons/unified-stage2/README.md)
 
 **Quality 2** is the preferred local installation. It runs the completed Stage 2 NAFNet with a correction for extreme negative sensor readings and a lens fit checked on unseen parts of the frame. [Install or select it](usage.md#standalone-joint-restoration) · [Native review and inference controls](results/quality2-preview/report.md)
 
@@ -27,6 +27,7 @@ Keep [the original Stage 2 policy](results/native-nafnet-corpus-v2-optics-024000
 
 | Checkpoint | All seven photo conditions (dB) | Known cameras (dB) | Unseen cameras (dB) |
 | --- | ---: | ---: | ---: |
+| [Anchor28 12k](results/native-nafnet-anchor28-012000/report.md), zero lens prior | 37.377 | 54.037 | 53.746 |
 | [General28 6k](results/native-nafnet-general28-006000/report.md), zero lens prior | 37.380 | 54.180 | 53.902 |
 | [General28 9k](results/native-nafnet-general28-009000/report.md), zero lens prior | 37.369 | 54.105 | 53.816 |
 | [Gentle28 6k](results/native-nafnet-gentle28-006000/report.md), zero lens prior | 37.386 | 54.165 | 53.934 |
@@ -62,6 +63,8 @@ The [Detail and Directional models](results/native-nafnet-directional-024000/cab
 The [Compact and Bands models](nafnet-detail.md#december-27-selective-results) improve both camera panels over Directional. On ordinary photos they trail Quality by about 0.036 dB. The [right cab mesh](results/native-nafnet-compact-012000/cab-comparison.png) recovers much of the contrast lost in the 18-block student. Calibrated stars narrow to 2.59 px but worst bright overshoot reaches 5.85%. Both models pass the dark-speck check.
 
 [Locality’s extra penalty](results/native-nafnet-locality-012000/report.md#wire-leakage) reduces the distant response to a crossing from 2.23 to 2.19 DN16 RMS versus Bands. Quality reaches 1.34. The response to intact wires weakens slightly. Locality’s [native mesh](results/native-nafnet-locality-012000/cab-comparison.png) looks close to Bands and both still trail Quality in shadows.
+
+[Anchor28 12k](results/native-nafnet-anchor28-012000/report.md) recovers about 82% of General28’s photo PSNR loss from 6k to 12k, while both camera means still trail General28 at 6k. The 384/32 CLI averages [29.29 and 29.53 s](results/native-nafnet-anchor28-012000/report.md#102-mp-export). Repeat noise, gaps in the dim mesh and 7.05% worst calibrated star overshoot limit the benefit.
 
 [General28 and Gentle28 at 6k and 9k](results/nafnet-refinement/report.md#compare-saved-weights) beat their own 12k weights on both camera means. General28 at 6k leads this group on ordinary photos. At 9k it has the strongest nominal left cab mesh, though crossings still break up. [General4 12k](results/native-nafnet-general4-012000/report.md) drops 0.283 dB against Generalbase and weakens the right mesh.
 

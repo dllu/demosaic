@@ -13,7 +13,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 MODEL_SELECTION = REPO / "configs/current-model.json"
-CORPUS_REGISTRY_VERSION = 73
+CORPUS_REGISTRY_VERSION = 74
 NATIVE_SENSOR_ENDPOINTS = {
     "native-nafx-warm-002000": ("Warm NAF-X at 2k", "comparisons/unified-frame/native-nafx-2000.md"),
     "native-nafx-two-002000": ("Two-block NAF-X at 2k", "comparisons/unified-frame/native-bakeoff-triage.md"),
@@ -42,6 +42,7 @@ NATIVE_SENSOR_ENDPOINTS = {
     "native-nafnet-general28-009000": ("NAFNet General28 +9k", "results/native-nafnet-general28-009000/report.md"),
     "native-nafnet-gentle28-006000": ("NAFNet Gentle28 +6k", "results/native-nafnet-gentle28-006000/report.md"),
     "native-nafnet-gentle28-009000": ("NAFNet Gentle28 +9k", "results/native-nafnet-gentle28-009000/report.md"),
+    "native-nafnet-anchor28-012000": ("NAFNet Anchor28 +12k", "results/native-nafnet-anchor28-012000/report.md"),
     "native-nafnet-warm-080000": ("Warm NAFNet at 80k", "results/native-nafnet-warm-080000/report.md"),
     "cfa-rank4-static": ("Rank-four backbone transfer", "comparisons/unified-frame/single-decoder-comparison.md"),
     "cfa-joint-6000": ("Crossed Bayer readouts 6k", "comparisons/unified-frame/single-decoder-comparison.md"),
@@ -119,7 +120,10 @@ NATIVE_SENSOR_ENDPOINTS = {
 }
 NATIVE_CORPUS_STEPS = (1000, 5000, 18_000, 50_000, 100_000)
 COVERAGE_NOTE = (
-    "**Coverage reviewed December 31, 2026.** [General4](results/native-nafnet-general4-012000/report.md) "
+    "**Coverage reviewed January 1, 2027.** [Anchor28](results/native-nafnet-anchor28-012000/report.md) "
+    "gains 0.012 dB on full427 and 0.009 dB on ordinary noise over General28 at 12k. "
+    "The changes on the known and unseen camera panels are +0.033 and −0.005 dB. "
+    "[General4](results/native-nafnet-general4-012000/report.md) "
     "trails Quality by 0.204 dB over 427 photos. [General28 and Gentle28 at 6k and 9k](results/nafnet-refinement/report.md#compare-saved-weights) "
     "are intermediate EMAs from their 12k schedules. Both score best at 6k on all seven conditions combined and on both camera panels. "
     "[Gentle28 at 12k](results/native-nafnet-gentle28-012000/report.md) "

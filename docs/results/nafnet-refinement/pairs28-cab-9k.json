@@ -1,0 +1,416 @@
+{
+  "scope": "Interim cab preview at nominal ISO 6400 only. Full sensor grid, embedded optics, CPU FP32. The registered 160 px crops are extracted from the union ROI. Contrast uses score_cab_contrast.measure with the fixed input-only registration and frequencies in General28 9k cab-contrast.json.",
+  "display_ev": 4,
+  "registry_sha256": "69d2e41327c982bf58735439b22141e0acf32b9082f735837440d18c5212eccc",
+  "reference_sha256": "53a72da78989d914fcaf50e95420796b9348445cf56bc00d94ae8214d3631a3b",
+  "score_program_sha256": "c5d7c6be1901b34c51f0b3191e40b9b6a786d90bb57456938e71f9d1f5710cad",
+  "pool_program_sha256": "3b9a7506960a420808cda2cbf77908f146132901f4fd4153af4d4b752487c905",
+  "board_sha256": "2c04d8db3c940667eb05f2c4dd8d8285addc6d595ec73a00d12ee87a47e2d469",
+  "rows": [
+    {
+      "model": "general28",
+      "step": 9000,
+      "checkpoint": "6b88aa6ee0b51f186be4905e6ce9045e8e9ff41fddb7836548176e10ddc7d8d7",
+      "sensor": "6b62382150df3d336e2847cfda2a83593e6223295d03f4e481c5326aee72ae7e",
+      "policy": {
+        "tile": 512,
+        "overlap": 128,
+        "batch_size": 2,
+        "device": "cpu",
+        "precision": "float32"
+      },
+      "roi": [
+        806,
+        6449,
+        380,
+        200
+      ],
+      "prior": "iso6400",
+      "width": 96,
+      "noise": {
+        "shot": 0.0012799999999999999,
+        "read": 6.5535999999999985e-06
+      },
+      "field": {
+        "method": "unified-gat",
+        "prior": "embedded",
+        "source": "Fuji nine-knot table with central extension",
+        "profile": {
+          "radii": [
+            0.0,
+            0.3535648995,
+            0.5001828154,
+            0.6124314442,
+            0.7071297989,
+            0.7904936015,
+            0.866179159,
+            0.9352833638,
+            1.0,
+            1.060694698
+          ],
+          "red": [
+            9.155273438e-05,
+            9.155273438e-05,
+            0.0001220703125,
+            0.0001525878906,
+            0.0001525878906,
+            0.0001220703125,
+            0.0001220703125,
+            9.155273438e-05,
+            0.0,
+            -3.051757812e-05
+          ],
+          "blue": [
+            -6.103515625e-05,
+            -6.103515625e-05,
+            -9.155273438e-05,
+            -6.103515625e-05,
+            -6.103515625e-05,
+            -3.051757812e-05,
+            0.0,
+            3.051757812e-05,
+            0.0001525878906,
+            0.000244140625
+          ]
+        },
+        "blur": {
+          "source": "aperture and pixel pitch",
+          "pitch_um": 3.760302197802198,
+          "f_number": 1.7,
+          "sigma_rgb_px": [
+            0.12248962337899542,
+            0.10668451068493151,
+            0.09087939799086757
+          ]
+        },
+        "saturation_cutoffs_per_phase": [
+          0.999991861581783,
+          0.9999918617142485,
+          0.9999918607868992,
+          0.9999918607868992
+        ]
+      },
+      "tiles": 8,
+      "metrics": {
+        "left": {
+          "sha": "f35b2744dc3ddd46a3c35cb9fee3baf37f249b7a8d097aafa07ec12b5b4efa44",
+          "roi": [
+            806,
+            6489,
+            160,
+            160
+          ],
+          "scores": [
+            {
+              "coherent_relative_contrast": 0.1642005454013295,
+              "absolute_linear_amplitude_ratio": 0.10464790883969101,
+              "phase_correlation": 0.7542582537043934,
+              "band_rms_ratio": 0.21769804253936978
+            },
+            {
+              "coherent_relative_contrast": 0.18420043541916128,
+              "absolute_linear_amplitude_ratio": 0.11739419212562315,
+              "phase_correlation": 0.7530723514452038,
+              "band_rms_ratio": 0.24459859011455065
+            }
+          ],
+          "display_sha256": "dbc1e34febaf37dfb009e0b870e0d8196a236caf94d0b81cce9003aa6ef48fca"
+        },
+        "right": {
+          "sha": "c9ab15cc0dbe4e82619ad64ceed2f64154ac2a162916fe90e1eee91b844bcaa3",
+          "roi": [
+            1026,
+            6449,
+            160,
+            160
+          ],
+          "scores": [
+            {
+              "coherent_relative_contrast": 0.36538382435130806,
+              "absolute_linear_amplitude_ratio": 0.23268290176910514,
+              "phase_correlation": 0.9281651627371351,
+              "band_rms_ratio": 0.393662506437443
+            },
+            {
+              "coherent_relative_contrast": 0.359499621378657,
+              "absolute_linear_amplitude_ratio": 0.22893573692209637,
+              "phase_correlation": 0.887290458844208,
+              "band_rms_ratio": 0.40516565662868415
+            }
+          ],
+          "display_sha256": "5b5ca33981339bf1a7fbd6976e25337f19df57b19716aafeeacdb176285be7fb"
+        }
+      }
+    },
+    {
+      "model": "pairs28",
+      "step": 9000,
+      "checkpoint": "199d119c8d298994e082a960254a3d67aaaa36a9139cab28042e168f2bfb7333",
+      "sensor": "6b62382150df3d336e2847cfda2a83593e6223295d03f4e481c5326aee72ae7e",
+      "policy": {
+        "tile": 512,
+        "overlap": 128,
+        "batch_size": 2,
+        "device": "cpu",
+        "precision": "float32"
+      },
+      "roi": [
+        806,
+        6449,
+        380,
+        200
+      ],
+      "prior": "iso6400",
+      "width": 96,
+      "noise": {
+        "shot": 0.0012799999999999999,
+        "read": 6.5535999999999985e-06
+      },
+      "field": {
+        "method": "unified-gat",
+        "prior": "embedded",
+        "source": "Fuji nine-knot table with central extension",
+        "profile": {
+          "radii": [
+            0.0,
+            0.3535648995,
+            0.5001828154,
+            0.6124314442,
+            0.7071297989,
+            0.7904936015,
+            0.866179159,
+            0.9352833638,
+            1.0,
+            1.060694698
+          ],
+          "red": [
+            9.155273438e-05,
+            9.155273438e-05,
+            0.0001220703125,
+            0.0001525878906,
+            0.0001525878906,
+            0.0001220703125,
+            0.0001220703125,
+            9.155273438e-05,
+            0.0,
+            -3.051757812e-05
+          ],
+          "blue": [
+            -6.103515625e-05,
+            -6.103515625e-05,
+            -9.155273438e-05,
+            -6.103515625e-05,
+            -6.103515625e-05,
+            -3.051757812e-05,
+            0.0,
+            3.051757812e-05,
+            0.0001525878906,
+            0.000244140625
+          ]
+        },
+        "blur": {
+          "source": "aperture and pixel pitch",
+          "pitch_um": 3.760302197802198,
+          "f_number": 1.7,
+          "sigma_rgb_px": [
+            0.12248962337899542,
+            0.10668451068493151,
+            0.09087939799086757
+          ]
+        },
+        "saturation_cutoffs_per_phase": [
+          0.999991861581783,
+          0.9999918617142485,
+          0.9999918607868992,
+          0.9999918607868992
+        ]
+      },
+      "tiles": 8,
+      "metrics": {
+        "left": {
+          "sha": "4a831b4d3122c92879e51835216e13485c481ec0dfb1c1313ea55b83f48f8722",
+          "roi": [
+            806,
+            6489,
+            160,
+            160
+          ],
+          "scores": [
+            {
+              "coherent_relative_contrast": 0.16114563941508206,
+              "absolute_linear_amplitude_ratio": 0.10241336867643124,
+              "phase_correlation": 0.74974585672828,
+              "band_rms_ratio": 0.21493368448552344
+            },
+            {
+              "coherent_relative_contrast": 0.18120953043937293,
+              "absolute_linear_amplitude_ratio": 0.11516463315999333,
+              "phase_correlation": 0.7557937077053275,
+              "band_rms_ratio": 0.23976057036531925
+            }
+          ],
+          "display_sha256": "c1bd735390b13189d916628c79ad4f98e25827641fe5dc9c143fd3eacadcb1e4"
+        },
+        "right": {
+          "sha": "497f66446c57d88f1b7b8c09988d7c4c810891a09e1f33f364a02e6627a062b7",
+          "roi": [
+            1026,
+            6449,
+            160,
+            160
+          ],
+          "scores": [
+            {
+              "coherent_relative_contrast": 0.35514431284634,
+              "absolute_linear_amplitude_ratio": 0.22577342037339201,
+              "phase_correlation": 0.9271395177209497,
+              "band_rms_ratio": 0.38305379725270305
+            },
+            {
+              "coherent_relative_contrast": 0.3500944054593939,
+              "absolute_linear_amplitude_ratio": 0.222563077923637,
+              "phase_correlation": 0.8881065270773278,
+              "band_rms_ratio": 0.3942031668327467
+            }
+          ],
+          "display_sha256": "01e022c60a8577a7cae001a46201fc3599b15cb91a229e7b553c82800e13e417"
+        }
+      }
+    },
+    {
+      "model": "pairs28",
+      "step": 9000,
+      "checkpoint": "199d119c8d298994e082a960254a3d67aaaa36a9139cab28042e168f2bfb7333",
+      "sensor": "6b62382150df3d336e2847cfda2a83593e6223295d03f4e481c5326aee72ae7e",
+      "policy": {
+        "tile": 512,
+        "overlap": 128,
+        "batch_size": 2,
+        "device": "cpu",
+        "precision": "float32"
+      },
+      "roi": [
+        806,
+        6449,
+        380,
+        200
+      ],
+      "prior": "iso6400",
+      "width": 128,
+      "noise": {
+        "shot": 0.0012799999999999999,
+        "read": 6.5535999999999985e-06
+      },
+      "field": {
+        "method": "unified-gat",
+        "prior": "embedded",
+        "source": "Fuji nine-knot table with central extension",
+        "profile": {
+          "radii": [
+            0.0,
+            0.3535648995,
+            0.5001828154,
+            0.6124314442,
+            0.7071297989,
+            0.7904936015,
+            0.866179159,
+            0.9352833638,
+            1.0,
+            1.060694698
+          ],
+          "red": [
+            9.155273438e-05,
+            9.155273438e-05,
+            0.0001220703125,
+            0.0001525878906,
+            0.0001525878906,
+            0.0001220703125,
+            0.0001220703125,
+            9.155273438e-05,
+            0.0,
+            -3.051757812e-05
+          ],
+          "blue": [
+            -6.103515625e-05,
+            -6.103515625e-05,
+            -9.155273438e-05,
+            -6.103515625e-05,
+            -6.103515625e-05,
+            -3.051757812e-05,
+            0.0,
+            3.051757812e-05,
+            0.0001525878906,
+            0.000244140625
+          ]
+        },
+        "blur": {
+          "source": "aperture and pixel pitch",
+          "pitch_um": 3.760302197802198,
+          "f_number": 1.7,
+          "sigma_rgb_px": [
+            0.12248962337899542,
+            0.10668451068493151,
+            0.09087939799086757
+          ]
+        },
+        "saturation_cutoffs_per_phase": [
+          0.999991861581783,
+          0.9999918617142485,
+          0.9999918607868992,
+          0.9999918607868992
+        ]
+      },
+      "tiles": 8,
+      "metrics": {
+        "left": {
+          "sha": "533df63d64b911907e2309cb9f7c12705412a36bb4dceb5d8a5a846cf310baff",
+          "roi": [
+            806,
+            6489,
+            160,
+            160
+          ],
+          "scores": [
+            {
+              "coherent_relative_contrast": 0.16897651547780126,
+              "absolute_linear_amplitude_ratio": 0.10750013157587567,
+              "phase_correlation": 0.7574867539490737,
+              "band_rms_ratio": 0.22307520837313222
+            },
+            {
+              "coherent_relative_contrast": 0.19204230295604785,
+              "absolute_linear_amplitude_ratio": 0.12217421324812106,
+              "phase_correlation": 0.7601105769908306,
+              "band_rms_ratio": 0.25265048108511406
+            }
+          ],
+          "display_sha256": "620c5956c00e57fe8f1de3683ce5ac8bdca0314d028f107325e290712b8edc6e"
+        },
+        "right": {
+          "sha": "7ae069dbf8ffd4c89488f5600e0b6c0e609dd06bf41b6e7e917d0afe657a5cec",
+          "roi": [
+            1026,
+            6449,
+            160,
+            160
+          ],
+          "scores": [
+            {
+              "coherent_relative_contrast": 0.35010469891612106,
+              "absolute_linear_amplitude_ratio": 0.22235091248927086,
+              "phase_correlation": 0.927384279612129,
+              "band_rms_ratio": 0.3775184749328064
+            },
+            {
+              "coherent_relative_contrast": 0.33923249220990165,
+              "absolute_linear_amplitude_ratio": 0.21544599207722284,
+              "phase_correlation": 0.8849448575206373,
+              "band_rms_ratio": 0.3833374354642357
+            }
+          ],
+          "display_sha256": "758d90966c1b7aacfc051647fd6ea9d6fb16f867ba63e83a25036e778b8235f9"
+        }
+      }
+    }
+  ]
+}

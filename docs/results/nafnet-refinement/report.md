@@ -1,6 +1,30 @@
 # Matched trials after General4
 
-December 31, 2026. The [refinement queue](expanded-handoff.json) took over after [General4](../native-nafnet-general4-012000/report.md) completed. Anchor28 is training. Pairs28, Noise28, Profile28 and now Encoder30 follow. Flat28 and Synthesis remain conditional. The [original handoff](handoff.json) records the first four recipes. [Operation and restart](../../nafnet-detail.md#operation)
+January 1, 2027. [Anchor28](../native-nafnet-anchor28-012000/report.md) completed training, evaluation, timing and visual review. Pairs28 is training. Noise28, Profile28 and Encoder30 follow. Flat28 and Synthesis remain conditional. [Expanded queue](expanded-handoff.json) · [Original handoff](handoff.json) · [Operation and restart](../../nafnet-detail.md#operation)
+
+## Anchor28 at 12k
+
+The [paired 427-photo test](anchor28-vs-general28.json) found a gain of 0.0124 dB over General28 12k across seven conditions and 0.0095 dB on the five ordinary conditions. This recovers about 82% of the drop after 6k. Both camera means remain below General28 at 6k. Anchor28 clears the [combination criterion](#conditional-training). Synthesis needs one more qualifying change. The [native review](../native-nafnet-anchor28-012000/report.md#native-comparisons) shows little change in calibrated star width, left mesh gaps and residual grain.
+
+## Pairs28 at 9k
+
+These previews use 80 ordinary observations on 16 development photos. The inputs match by hash. The 3k, 6k and current 9k runs used CUDA IEEE FP32. General28 at 9k used CPU IEEE FP32. The 12k column uses those same observations from the larger panels.
+
+| Model | 3k | 6k | 9k | 12k |
+| --- | ---: | ---: | ---: | ---: |
+| [General28](../nafnet-depth/report.md#development-previews) | 37.550 | 37.559 | [37.544](general28-009000.json.gz) | 37.539 |
+| Anchor28 | [37.551](nafnet-anchor28-003000.json.gz) | [37.559](nafnet-anchor28-006000.json.gz) | [37.552](nafnet-anchor28-009000.json.gz) | [37.547](../native-nafnet-anchor28-012000/primary-rows.jsonl.gz) |
+| Pairs28 | [37.552](nafnet-pairs28-003000.json.gz) | [37.553](nafnet-pairs28-006000.json.gz) | [37.546](nafnet-pairs28-009000.json.gz) | Pending |
+
+[Nominal mesh comparison](pairs28-cab-9k.png) · [CPU measurements, checkpoint hashes and profiles](pairs28-cab-9k.json). The CPU FP32 check uses the original 512/128 sensor grid, embedded lens correction and registered 160 px ROIs on DSCF3842 at +4 EV with nominal ISO 6400. Values give coherent contrast in two wire directions as percentages of the independent DSCF3835 ISO 100 reference. Aperture, exposure time and moving subjects differ. Neither that photo nor the JPEGs provide exact GT.
+
+| Checkpoint and channel pooling | Left | Right |
+| --- | ---: | ---: |
+| General28 9k, 96/32 | 16.42 / 18.42 | 36.54 / 35.95 |
+| Pairs28 9k, 96/32 | 16.11 / 18.12 | 35.51 / 35.01 |
+| Pairs28 9k, 128/32 | 16.90 / 19.20 | 35.01 / 33.92 |
+
+Wider pooling helps both nominal left directions and weakens both on the right. The upper left still has missing intersections, patches of color and a blue point. These are interim diagnostics. Both profiles, leakage tests, broad panels and the full native review at 12k are still pending.
 
 ## Deployment tests first
 
