@@ -27,6 +27,7 @@ Keep [the original Stage 2 policy](results/native-nafnet-corpus-v2-optics-024000
 
 | Checkpoint | All seven photo conditions (dB) | Known cameras (dB) | Unseen cameras (dB) |
 | --- | ---: | ---: | ---: |
+| [Pairs28 12k](results/native-nafnet-pairs28-012000/report.md), zero lens prior | 37.363 | 54.036 | 53.764 |
 | [Anchor28 12k](results/native-nafnet-anchor28-012000/report.md), zero lens prior | 37.377 | 54.037 | 53.746 |
 | [General28 6k](results/native-nafnet-general28-006000/report.md), zero lens prior | 37.380 | 54.180 | 53.902 |
 | [General28 9k](results/native-nafnet-general28-009000/report.md), zero lens prior | 37.369 | 54.105 | 53.816 |
@@ -63,6 +64,8 @@ The [Detail and Directional models](results/native-nafnet-directional-024000/cab
 The [Compact and Bands models](nafnet-detail.md#december-27-selective-results) improve both camera panels over Directional. On ordinary photos they trail Quality by about 0.036 dB. The [right cab mesh](results/native-nafnet-compact-012000/cab-comparison.png) recovers much of the contrast lost in the 18-block student. Calibrated stars narrow to 2.59 px but worst bright overshoot reaches 5.85%. Both models pass the dark-speck check.
 
 [Locality’s extra penalty](results/native-nafnet-locality-012000/report.md#wire-leakage) reduces the distant response to a crossing from 2.23 to 2.19 DN16 RMS versus Bands. Quality reaches 1.34. The response to intact wires weakens slightly. Locality’s [native mesh](results/native-nafnet-locality-012000/cab-comparison.png) looks close to Bands and both still trail Quality in shadows.
+
+[Pairs28 12k](results/native-nafnet-pairs28-012000/report.md) reduces the distant response to a wire edit by 12% versus General28, with weaker mesh contrast in every direction and profile. Both [384/32 CLI times](results/native-nafnet-pairs28-012000/report.md#102-mp-export) exceed 30 s. Wider channel pooling helps left contrast at the expense of the right. [Native cab crops](results/native-nafnet-pairs28-012000/cab-comparison.png)
 
 [Anchor28 12k](results/native-nafnet-anchor28-012000/report.md) recovers about 82% of General28’s photo PSNR loss from 6k to 12k, while both camera means still trail General28 at 6k. The 384/32 CLI averages [29.29 and 29.53 s](results/native-nafnet-anchor28-012000/report.md#102-mp-export). Repeat noise, gaps in the dim mesh and 7.05% worst calibrated star overshoot limit the benefit.
 

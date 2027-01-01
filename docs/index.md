@@ -13,7 +13,7 @@ Reviewed January 1, 2027. [Quickstart](../README.md) · [Choose a checkpoint](cu
 
 ## Compare reconstructions
 
-[Anchor28 12k](results/native-nafnet-anchor28-012000/report.md) is the latest completed trial. The [refinement report](results/nafnet-refinement/report.md) covers the earlier 28-block weights, native FP8 timing and the ongoing Pairs28 run. See [the full numerical history](performance-history.md) and [NAFNet reviews](nafnet-detail.md) for earlier checkpoints and active trials. The [Quality 2 review](results/quality2-preview/report.md) covers all 37 fixed cases and the 24k detail controls on the cab, plaque, bark and fur. The [native gallery](comparisons/unified-stage2/README.md) covers Unified Stage 2, bundled Unified V7, Fast, Quality, Direct CA and Spectral CA.
+[Pairs28 12k](results/native-nafnet-pairs28-012000/report.md) is the latest completed trial. The [refinement report](results/nafnet-refinement/report.md) covers the earlier 28-block weights, native FP8 timing and the ongoing Noise28 run. See [the full numerical history](performance-history.md) and [NAFNet reviews](nafnet-detail.md) for earlier checkpoints and active trials. The [Quality 2 review](results/quality2-preview/report.md) covers all 37 fixed cases and the 24k detail controls on the cab, plaque, bark and fur. The [native gallery](comparisons/unified-stage2/README.md) covers Unified Stage 2, bundled Unified V7, Fast, Quality, Direct CA and Spectral CA.
 
 | Inspect | Images and measurement details |
 | --- | --- |

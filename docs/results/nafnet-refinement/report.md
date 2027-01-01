@@ -1,20 +1,54 @@
 # Matched trials after General4
 
-January 1, 2027. [Anchor28](../native-nafnet-anchor28-012000/report.md) completed training, evaluation, timing and visual review. Pairs28 is training. Noise28, Profile28 and Encoder30 follow. Flat28 and Synthesis remain conditional. [Expanded queue](expanded-handoff.json) · [Original handoff](handoff.json) · [Operation and restart](../../nafnet-detail.md#operation)
+January 1, 2027. [Anchor28](../native-nafnet-anchor28-012000/report.md) completed training, evaluation, timing and visual review. [Pairs28](../native-nafnet-pairs28-012000/report.md) also finished. Noise28 is training, followed by Profile28 and Encoder30. See the [photo analysis and follow-up tests](#remaining-reconstruction-gaps). Flat28 and Synthesis remain conditional. [Expanded queue](expanded-handoff.json) · [Original handoff](handoff.json) · [Operation and restart](../../nafnet-detail.md#operation)
 
 ## Anchor28 at 12k
 
 The [paired 427-photo test](anchor28-vs-general28.json) found a gain of 0.0124 dB over General28 12k across seven conditions and 0.0095 dB on the five ordinary conditions. This recovers about 82% of the drop after 6k. Both camera means remain below General28 at 6k. Anchor28 clears the [combination criterion](#conditional-training). Synthesis needs one more qualifying change. The [native review](../native-nafnet-anchor28-012000/report.md#native-comparisons) shows little change in calibrated star width, left mesh gaps and residual grain.
 
+## Pairs28 at 12k
+
+[Pairs28](../native-nafnet-pairs28-012000/report.md) finished at 37.363 dB. The [matched change](pairs28-vs-general28.json) against General28 is −0.0016 dB with a paired 95% interval of [−0.0074, +0.0025]. Distant response to a changed strand fell 12.3%, but [all eight mesh readings weakened](../native-nafnet-pairs28-012000/report.md#ochanomizu-fences). The 128/32 pooling replay strengthens the left and weakens the right. Keep the training change out of Synthesis. [Cab crops](../native-nafnet-pairs28-012000/cab-comparison.png) · [Platform crops](../native-nafnet-pairs28-012000/platform-comparison.png)
+
+## Remaining reconstruction gaps
+
+I matched all 11,956 photo observations per model to Quality using the 427 source IDs, condition, Bayer pattern and input hashes. The [CPU analysis](photo-gaps.py) verifies the archived [Quality](../full-corpus-long100k-primary-v1/primary.json) records and each EMA’s scored rows. Four Bayer phases count as one source. For each condition, I sorted sources by the mean absolute adjacent difference in square-root clean green, averaged over horizontal and vertical directions and phases. This measures structure over a crop. It can vary with brightness and subject matter. It is only available for analysis. [Results and source hashes](photo-gaps.json)
+
+The next table shows sRGB PSNR changes against Quality in dB. Low and high are the least and most structured quarters, 107 and 106 photos. The last column is an arithmetic scenario in which only the ISO 12800 and shadow means equal Quality, while the five other conditions remain unchanged. No such model was evaluated.
+
+| EMA | ISO 12800 low / high | Shadows low / high | Actual full427 | Scenario |
+| --- | ---: | ---: | ---: | ---: |
+| Stage 2 | −0.129 / −0.051 | −0.148 / −0.110 | 37.542 | 37.576 |
+| Directional | −0.105 / −0.036 | −0.119 / −0.090 | 37.545 | 37.573 |
+| General28 12k | −0.265 / −0.132 | −0.247 / −0.176 | 37.365 | 37.424 |
+| Gentle28 12k | −0.262 / −0.132 | −0.248 / −0.177 | 37.379 | 37.439 |
+| Anchor28 12k | −0.259 / −0.126 | −0.242 / −0.171 | 37.377 | 37.435 |
+| Pairs28 12k | −0.266 / −0.129 | −0.244 / −0.174 | 37.363 | 37.422 |
+
+Anchor28 beats Quality on two of the 107 least structured ISO 12800 photos and 27 of the most structured 106. Directional wins 18 and 44 respectively. The gap extends beyond smooth regions. About 82% of the 0.168 dB difference between Directional and Anchor28 comes from the **other five** conditions. Matching Quality in the two hardest noise conditions alone would add 0.028 dB to Directional. The [Directional camera scores](../native-nafnet-directional-024000/paired-primary.json) trail Quality by 0.612 and 0.339 dB, with large losses on 7D-1 and the bedroom tapestry. All photo scores use the original zero-prior policy. The [fitted Quality 2 mode](../quality2-preview/report.md) needs a separate comparison.
+
+At 3k the [Noise28 preview](nafnet-noise28-003000.json.gz) gains 0.00345 dB on 80 ordinary observations versus [General28](../nafnet-depth/nafnet-general28-003000.json.gz). ISO 12800 gains 0.00093 dB (11/16 wins), shadows 0.00045 dB (8/16). These 16 development sources are separate from full427. The repeat and flat panels remain pending.
+
+### Follow-up tests
+
+These are proposals. The running queue and its selection policy are unchanged.
+
+1. Compare the trained 30-block engine and full-depth Directional FP8 with matched FP16 controls. Separate changes from precision, tile layout and lens policy. On the cropped panels compare the common sensor correction and zero lens field, keeping full-frame lens validation separate wherever the necessary context is absent. Compare the actual public modes on both RAWs. Repeat the CLI measurements with interleaved controls, including startup, lens estimation and TIFF output. Target headroom below 30 s on each scene. Use the [384/32 replay](#native-fp8-at-full-depth) path at the selected 448/32 layout too. Shift the grid across sky, tower lights and wires. Retain the normal precision checks.
+2. Compare the strongest backbone with and without training-only guidance from Quality on high-noise, low-structure areas. On paired clean training images, use the error across independent reads to decide which teacher is more accurate locally in each frequency band. Keep the clean target primary. Penalize excess low-frequency color variation on weak-signal areas and retain Directional guidance on fine structure only where it helps. Compare with identical sampling and clean-target training alone. No second network is needed at export.
+3. Test intact, interrupted and absent strands against identical backgrounds. On repeated draws, penalize error in the **mean signed response** at the true orientation and phase. Penalize random variation separately in blanks and gaps. Keep independent training backgrounds and vary contrast, pitch, defocus and CFA phase. Require both stronger intact transfer and low false continuation. Verify on held-out natural textures and both cab profiles. Keep the registered scenes out of training.
+4. Check star alignment, width and all five rows before including Profile28. Try a short optical-head-only pass with the trunk frozen if a joint update harms ordinary PSNR. Compare peak rates of 0.00003 and 0.00006 with the same anchoring before extending training. Check the 6k, 9k and 12k EMAs. Lengthen only if the trend supports it.
+
+The existing selector excludes Gentle28 because of −0.00085 dB in shadows. The paired 95% source interval is [−0.00205, +0.00037] dB. This leaves the sign uncertain. Its higher worst star overshoot and weaker nominal left contrast also warrant review. Use a matched follow-up for close calls, with practical tolerances chosen from repeated measurements before the next comparison. The current automatic Synthesis remains an exploratory control.
+
 ## Pairs28 at 9k
 
-These previews use 80 ordinary observations on 16 development photos. The inputs match by hash. The 3k, 6k and current 9k runs used CUDA IEEE FP32. General28 at 9k used CPU IEEE FP32. The 12k column uses those same observations from the larger panels.
+These previews use 80 ordinary observations on 16 development photos. The inputs match by hash. All previews through 6k used CUDA IEEE FP32. At 9k General28 used CPU IEEE FP32, while Pairs28 and Anchor28 used CUDA IEEE FP32. The 12k column uses those same observations from the larger panels.
 
 | Model | 3k | 6k | 9k | 12k |
 | --- | ---: | ---: | ---: | ---: |
 | [General28](../nafnet-depth/report.md#development-previews) | 37.550 | 37.559 | [37.544](general28-009000.json.gz) | 37.539 |
 | Anchor28 | [37.551](nafnet-anchor28-003000.json.gz) | [37.559](nafnet-anchor28-006000.json.gz) | [37.552](nafnet-anchor28-009000.json.gz) | [37.547](../native-nafnet-anchor28-012000/primary-rows.jsonl.gz) |
-| Pairs28 | [37.552](nafnet-pairs28-003000.json.gz) | [37.553](nafnet-pairs28-006000.json.gz) | [37.546](nafnet-pairs28-009000.json.gz) | Pending |
+| Pairs28 | [37.552](nafnet-pairs28-003000.json.gz) | [37.553](nafnet-pairs28-006000.json.gz) | [37.546](nafnet-pairs28-009000.json.gz) | [37.547](../native-nafnet-pairs28-012000/primary-rows.jsonl.gz) |
 
 [Nominal mesh comparison](pairs28-cab-9k.png) · [CPU measurements, checkpoint hashes and profiles](pairs28-cab-9k.json). The CPU FP32 check uses the original 512/128 sensor grid, embedded lens correction and registered 160 px ROIs on DSCF3842 at +4 EV with nominal ISO 6400. Values give coherent contrast in two wire directions as percentages of the independent DSCF3835 ISO 100 reference. Aperture, exposure time and moving subjects differ. Neither that photo nor the JPEGs provide exact GT.
 
@@ -24,7 +58,7 @@ These previews use 80 ordinary observations on 16 development photos. The inputs
 | Pairs28 9k, 96/32 | 16.11 / 18.12 | 35.51 / 35.01 |
 | Pairs28 9k, 128/32 | 16.90 / 19.20 | 35.01 / 33.92 |
 
-Wider pooling helps both nominal left directions and weakens both on the right. The upper left still has missing intersections, patches of color and a blue point. These are interim diagnostics. Both profiles, leakage tests, broad panels and the full native review at 12k are still pending.
+Wider pooling helps both nominal left directions and weakens both on the right. The upper left still has missing intersections, patches of color and a blue point. These are interim diagnostics. The [12k evaluation](#pairs28-at-12k) covers both profiles, leakage, broad panels and both fixed replays.
 
 ## Deployment tests first
 
@@ -133,7 +167,7 @@ Each [recipe](../../../configs/nafnet-detail.json) starts from the Directional 2
 
 Brightness breaks are 0.005 and 0.04 in linear camera RGB. A local high-pass energy above 0.04 in units of sensor variance defines texture. The groups use clean targets. The new controls are hypotheses. A real-camera noise fit or a longer combined run would need further evidence.
 
-After Pairs28, replay all fixed cases with 128/32 channel pooling at the original 512/128 tile layout. In the [General28 CPU diagnostic](pooling-cpu.jsonl.gz), wider pooling raised nominal left mesh contrast from 14.64/16.12% to 15.60/17.17% and reduced right contrast from 33.66/31.57% to 32.87/30.48%. The missing left crossings and bright point persisted. Both noise profiles use DSCF3842 at +4 EV. The independent ISO 100 exposure supplies a qualitative reference only.
+The [Pairs28 replay](nafnet-pairs28-012000/pool128/vs-96.json) compared 128/32 and 96/32 channel pooling across all fixed cases at the original 512/128 tile layout. In the [General28 CPU diagnostic](pooling-cpu.jsonl.gz), wider pooling raised nominal left mesh contrast from 14.64/16.12% to 15.60/17.17% and reduced right contrast from 33.66/31.57% to 32.87/30.48%. The missing left crossings and bright point persisted. Both noise profiles use DSCF3842 at +4 EV. The independent ISO 100 exposure supplies a qualitative reference only.
 
 ## Conditional training
 

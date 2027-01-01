@@ -16,7 +16,7 @@ The [Stage 2 EMA](results/native-nafnet-corpus-v2-optics-024000/report.md) is th
 
 [Anchor28 12k](results/native-nafnet-anchor28-012000/report.md) improves 374 of 427 seven-condition photo means against General28 at 12k and qualifies for the combination trial. It stays below 30 s on both exports. High-noise repeat SNR is essentially unchanged. [Cab](results/native-nafnet-anchor28-012000/cab-comparison.png) · [Platform](results/native-nafnet-anchor28-012000/platform-comparison.png) · [Exact targets](results/native-nafnet-anchor28-012000/exact-comparison.png)
 
-The [Pairs28 preview](results/nafnet-refinement/report.md#pairs28-at-9k) at 9k gives up a little nominal cab contrast versus General28 at the same step. Wider pooling trades right contrast for left. The 12k evaluation is pending.
+[Pairs28 12k](results/native-nafnet-pairs28-012000/report.md) shows less distant response to a wire edit but weaker contrast on all eight mesh readings against General28. The 128/32 pool helps the left and hurts the right. Both timed exports miss 30 s. [Cab](results/native-nafnet-pairs28-012000/cab-comparison.png) · [Platform](results/native-nafnet-pairs28-012000/platform-comparison.png) · [Exact targets](results/native-nafnet-pairs28-012000/exact-comparison.png) · [Remaining reconstruction gaps](results/nafnet-refinement/report.md#remaining-reconstruction-gaps)
 
 ## December 31 selective results
 
@@ -154,7 +154,7 @@ The [priority queue](results/nafnet-depth/capacity-handoff.json) completed. The 
 4. [General4 12k](results/native-nafnet-general4-012000/report.md) completed training, evaluation, export timings and native review.
 5. The [GB10 benchmarks](results/nafnet-refinement/report.md#deployment-tests-first) are complete. Encoder30 passed the export budget on both files.
 6. The [earlier EMAs](results/nafnet-refinement/report.md#compare-saved-weights) and [four star gains](results/nafnet-refinement/report.md#inference-diagnostics) are evaluated.
-7. Anchor28 is complete. Pairs28 is training. Its 12k evaluation includes a 128/32 pooling replay. Noise28, Profile28 and Encoder30 follow, 12k each.
+7. Anchor28 and Pairs28 are complete, including the Pairs28 128/32 pooling replay. Noise28 is training. Profile28 and Encoder30 follow, 12k each.
 8. [Conditional trials](results/nafnet-refinement/report.md#conditional-training) test Flat28 if residual grain warrants it and Synthesis if multiple changes qualify. The decisions appear under `docs/results/nafnet-refinement/`. A skipped trial has no training result. Synthesis also binds its selection in `.cache/unified-v11/dec26/synthesis-decision.json`.
 
 The nine deferred jobs keep their frozen sources. Revisit Profiles, Overlap or Mosaic to isolate a specific contribution to the current recipe. The old Mosaic and Four pair would use fewer ordinary photos. Reserve a long run for the best supported model, since Sustain changes block selection, sampling and schedule together. Edges, LocalFit, Precision and Combined can wait for a specific failure of the learned path. The [local fit](results/sensor-trials/report.md#local-fit-at-initialization) lost ordinary PSNR on every development photo at initialization.

@@ -13,7 +13,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 MODEL_SELECTION = REPO / "configs/current-model.json"
-CORPUS_REGISTRY_VERSION = 74
+CORPUS_REGISTRY_VERSION = 75
 NATIVE_SENSOR_ENDPOINTS = {
     "native-nafx-warm-002000": ("Warm NAF-X at 2k", "comparisons/unified-frame/native-nafx-2000.md"),
     "native-nafx-two-002000": ("Two-block NAF-X at 2k", "comparisons/unified-frame/native-bakeoff-triage.md"),
@@ -43,6 +43,7 @@ NATIVE_SENSOR_ENDPOINTS = {
     "native-nafnet-gentle28-006000": ("NAFNet Gentle28 +6k", "results/native-nafnet-gentle28-006000/report.md"),
     "native-nafnet-gentle28-009000": ("NAFNet Gentle28 +9k", "results/native-nafnet-gentle28-009000/report.md"),
     "native-nafnet-anchor28-012000": ("NAFNet Anchor28 +12k", "results/native-nafnet-anchor28-012000/report.md"),
+    "native-nafnet-pairs28-012000": ("NAFNet Pairs28 +12k", "results/native-nafnet-pairs28-012000/report.md"),
     "native-nafnet-warm-080000": ("Warm NAFNet at 80k", "results/native-nafnet-warm-080000/report.md"),
     "cfa-rank4-static": ("Rank-four backbone transfer", "comparisons/unified-frame/single-decoder-comparison.md"),
     "cfa-joint-6000": ("Crossed Bayer readouts 6k", "comparisons/unified-frame/single-decoder-comparison.md"),
@@ -120,7 +121,9 @@ NATIVE_SENSOR_ENDPOINTS = {
 }
 NATIVE_CORPUS_STEPS = (1000, 5000, 18_000, 50_000, 100_000)
 COVERAGE_NOTE = (
-    "**Coverage reviewed January 1, 2027.** [Anchor28](results/native-nafnet-anchor28-012000/report.md) "
+    "**Coverage reviewed January 1, 2027.** [Pairs28](results/native-nafnet-pairs28-012000/report.md) "
+    "changes full427 by −0.002 dB and known/unseen cameras by +0.033/+0.014 dB versus General28 at 12k. "
+    "[Anchor28](results/native-nafnet-anchor28-012000/report.md) "
     "gains 0.012 dB on full427 and 0.009 dB on ordinary noise over General28 at 12k. "
     "The changes on the known and unseen camera panels are +0.033 and −0.005 dB. "
     "[General4](results/native-nafnet-general4-012000/report.md) "

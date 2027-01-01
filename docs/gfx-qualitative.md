@@ -1,6 +1,8 @@
 # GFX100S qualitative comparisons
 
-**Reviewed January 1, 2027.** [Anchor28 12k](results/native-nafnet-anchor28-012000/report.md#ochanomizu-fences) completed the full replay. Sky remains smooth and the beam and cables stay distinct. Thin braces and shaded leaves soften. A green speck remains beside the merged lower chain links. [Native comparison](results/native-nafnet-anchor28-012000/platform-comparison.png)
+**Reviewed January 1, 2027.** [Pairs28](results/native-nafnet-pairs28-012000/report.md#ochanomizu-fences) completed all 37 cases at both pooling widths. Sky and the main beam hold up at both pooling widths. Small truss openings and shaded leaf edges soften. The green point near the lower chain links persists. Quality shows cleaner lower diamonds. [Native comparison](results/native-nafnet-pairs28-012000/platform-comparison.png)
+
+[Anchor28 12k](results/native-nafnet-anchor28-012000/report.md#ochanomizu-fences) completed the full replay. Sky remains smooth and the beam and cables stay distinct. Thin braces and shaded leaves soften. A green speck remains beside the merged lower chain links. [Native comparison](results/native-nafnet-anchor28-012000/platform-comparison.png)
 
 [General4 12k](results/native-nafnet-general4-012000/report.md) and [General28 and Gentle28 at 6k and 9k](results/nafnet-refinement/report.md#compare-saved-weights) completed the fixed review. The beam and sky hold up. Lower chain links, thin braces and shaded foliage soften. A green speck persists. [Native comparison](results/nafnet-refinement/platform-comparison.png) [Gentle28 12k](results/native-nafnet-gentle28-012000/report.md#ochanomizu-fences) · [General28 12k](results/native-nafnet-general28-012000/report.md#ochanomizu-fences)
 
