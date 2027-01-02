@@ -1,6 +1,6 @@
 # Matched trials after General4
 
-January 1, 2027. [Anchor28](../native-nafnet-anchor28-012000/report.md) completed training, evaluation, timing and visual review. [Pairs28](../native-nafnet-pairs28-012000/report.md) also finished. Noise28 is training, followed by Profile28 and Encoder30. See the [photo analysis and follow-up tests](#remaining-reconstruction-gaps). Flat28 and Synthesis remain conditional. [Expanded queue](expanded-handoff.json) · [Original handoff](handoff.json) · [Operation and restart](../../nafnet-detail.md#operation)
+January 1, 2027. [Anchor28](../native-nafnet-anchor28-012000/report.md) completed training, evaluation, timing and visual review. [Pairs28](../native-nafnet-pairs28-012000/report.md) also finished. [Noise28](../native-nafnet-noise28-012000/report.md) finished training and review. Export timings are running. Profile28 and Encoder30 are next. See the [photo analysis and follow-up tests](#remaining-reconstruction-gaps). Flat28 qualifies. Synthesis remains conditional. [Expanded queue](expanded-handoff.json) · [Original handoff](handoff.json) · [Operation and restart](../../nafnet-detail.md#operation)
 
 ## Anchor28 at 12k
 
@@ -9,6 +9,10 @@ The [paired 427-photo test](anchor28-vs-general28.json) found a gain of 0.0124 d
 ## Pairs28 at 12k
 
 [Pairs28](../native-nafnet-pairs28-012000/report.md) finished at 37.363 dB. The [matched change](pairs28-vs-general28.json) against General28 is −0.0016 dB with a paired 95% interval of [−0.0074, +0.0025]. Distant response to a changed strand fell 12.3%, but [all eight mesh readings weakened](../native-nafnet-pairs28-012000/report.md#ochanomizu-fences). The 128/32 pooling replay strengthens the left and weakens the right. Keep the training change out of Synthesis. [Cab crops](../native-nafnet-pairs28-012000/cab-comparison.png) · [Platform crops](../native-nafnet-pairs28-012000/platform-comparison.png)
+
+## Noise28 at 12k
+
+The [matched panels](noise28-vs-general28.json) put Noise28 at 37.36348 dB. Full427 changes by −0.00130 dB versus General28 and ordinary PSNR by +0.00062 dB. Both intervals include zero. [High-noise repeat SNR](../native-nafnet-noise28-012000/confirm-snr.json) gains 0.016 dB, leaving a 1.29 dB deficit to Quality. [Flat high-pass RMS](../native-nafnet-noise28-012000/flat-nulls.json) remains 10.35 and 10.67 DN16, so Flat28 meets its trigger. [Native review](../native-nafnet-noise28-012000/report.md#native-comparisons) · [Next experiments](../nafnet-recovery/report.md)
 
 ## Remaining reconstruction gaps
 
@@ -27,11 +31,11 @@ The next table shows sRGB PSNR changes against Quality in dB. Low and high are t
 
 Anchor28 beats Quality on two of the 107 least structured ISO 12800 photos and 27 of the most structured 106. Directional wins 18 and 44 respectively. The gap extends beyond smooth regions. About 82% of the 0.168 dB difference between Directional and Anchor28 comes from the **other five** conditions. Matching Quality in the two hardest noise conditions alone would add 0.028 dB to Directional. The [Directional camera scores](../native-nafnet-directional-024000/paired-primary.json) trail Quality by 0.612 and 0.339 dB, with large losses on 7D-1 and the bedroom tapestry. All photo scores use the original zero-prior policy. The [fitted Quality 2 mode](../quality2-preview/report.md) needs a separate comparison.
 
-At 3k the [Noise28 preview](nafnet-noise28-003000.json.gz) gains 0.00345 dB on 80 ordinary observations versus [General28](../nafnet-depth/nafnet-general28-003000.json.gz). ISO 12800 gains 0.00093 dB (11/16 wins), shadows 0.00045 dB (8/16). These 16 development sources are separate from full427. The repeat and flat panels remain pending.
+At 3k the [Noise28 preview](nafnet-noise28-003000.json.gz) gains 0.00345 dB on 80 ordinary observations versus [General28](../nafnet-depth/nafnet-general28-003000.json.gz). ISO 12800 gains 0.00093 dB (11/16 wins), shadows 0.00045 dB (8/16). These 16 development sources are separate from full427. The [12k results](#noise28-at-12k) now cover both repeat and flat panels.
 
 ### Follow-up tests
 
-These are proposals. The running queue and its selection policy are unchanged.
+The [recovery service](../nafnet-recovery/report.md) now schedules these follow-ups separately. The existing refinement queue and its selection policy are unchanged.
 
 1. Compare the trained 30-block engine and full-depth Directional FP8 with matched FP16 controls. Separate changes from precision, tile layout and lens policy. On the cropped panels compare the common sensor correction and zero lens field, keeping full-frame lens validation separate wherever the necessary context is absent. Compare the actual public modes on both RAWs. Repeat the CLI measurements with interleaved controls, including startup, lens estimation and TIFF output. Target headroom below 30 s on each scene. Use the [384/32 replay](#native-fp8-at-full-depth) path at the selected 448/32 layout too. Shift the grid across sky, tower lights and wires. Retain the normal precision checks.
 2. Compare the strongest backbone with and without training-only guidance from Quality on high-noise, low-structure areas. On paired clean training images, use the error across independent reads to decide which teacher is more accurate locally in each frequency band. Keep the clean target primary. Penalize excess low-frequency color variation on weak-signal areas and retain Directional guidance on fine structure only where it helps. Compare with identical sampling and clean-target training alone. No second network is needed at export.

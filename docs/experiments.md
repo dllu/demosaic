@@ -4,19 +4,21 @@ Reviewed January 1, 2027. [Choose a model](current-model.md) · [Compare all six
 
 ## Active and unresolved work
 
-[Pairs28 12k](results/native-nafnet-pairs28-012000/report.md) completed training, all three numerical panels and two 37-case reviews. Noise28 is training. Quality 2 remains the preferred local installation.
+[Noise28 12k](results/native-nafnet-noise28-012000/report.md) completed training, all three numerical panels and the 37-case visual review. Full-frame timings are in progress. The [recovery queue](results/nafnet-recovery/report.md) is waiting behind refinement. Quality 2 remains the preferred local installation.
 
 | Study | Evidence so far | Pending |
 | --- | --- | --- |
 | [Quality 2 inference](results/quality2-preview/report.md) | Stage 2 weights with the training-only sensor fit and spatially checked CA. Replayed the 37 registered cases. The model directory controls the local default. | Check general photo and measured-camera PSNR, throughput and the separate Leica, Sony and GFX50R panel before replacing the benchmark reference. |
 | [Full-depth FP8](results/nafnet-refinement/report.md#native-fp8-at-full-depth) | Directional 384/32 took 29.43 and 29.35 s on two 102 MP RAWs. All 88 targeted layers used FP8. The 37-case review shows similar mesh and star detail to FP16. | Check broad panels and extreme noise before deployment. The FP32 teacher score does not measure FP8. |
-| [Refinement trials](results/nafnet-refinement/report.md) | Anchor28 qualifies for combination. Pairs28 loses mesh contrast. The [noise analysis](results/nafnet-refinement/report.md#remaining-reconstruction-gaps) includes the 3k Noise28 preview. Encoder30 qualified at initialization. | Finish Noise28, Profile28 and Encoder30. Flat28 and Synthesis remain conditional. Retest the trained engines and their deployment layouts. |
+| [Refinement trials](results/nafnet-refinement/report.md) | Anchor28 improves ordinary photo PSNR. Pairs28 loses mesh contrast. Noise28 exceeds the flat residual thresholds. Encoder30 qualified at initialization. | Finish the Noise28 single-pass and local timings. Pairs28 is the last completed 384/32 timing. Profile28, Encoder30 and Flat28 follow. Synthesis depends on their measurements. |
+| [Reconstruction and deployment](results/nafnet-recovery/report.md) | Verified nine frozen trainers and CPU preflights. The successor service waits for refinement. | Compare corrected Quality 2 and actual FP16/FP8 engines, then test depth, learning rate, guidance, texture and optical heads. Attention, quantization training and 36k depend on the preceding results. |
 | [Sensor architecture trials](nafnet-detail.md#sensor-architecture-trials) | The initial local fit cost 0.0734 dB. Both trunk sizes passed CPU reload and static ONNX checks. | The original seven sensor runs, Profiles and Sustain are deferred. |
 
 ## Completed comparisons that guide the next work
 
 | Completed study | Result and limitations |
 | --- | --- |
+| [Noise28 12k](results/native-nafnet-noise28-012000/report.md) | 37.36348 dB, −0.00130 versus General28. High-noise repeat SNR gains 0.016 dB and still trails Quality by 1.292 dB. Left mesh crossings are incomplete. |
 | [Pairs28 12k](results/native-nafnet-pairs28-012000/report.md) | 37.363 dB. Lower distant leakage, weaker contrast in all eight cab measurements. Wider pooling trades right contrast for left. CLI means were 32.43 and 31.16 s. |
 | [Anchor28 12k](results/native-nafnet-anchor28-012000/report.md) | Beats General28 12k by 0.0124 dB overall and 0.0095 on ordinary noise. CLI averages were 29.29 and 29.53 s. Repeat SNR still trails Quality by 1.31 dB. |
 | [General4 12k](results/native-nafnet-general4-012000/report.md) | 37.044 dB overall. The platform export took 31.35 s and right cab diagonals smear. |

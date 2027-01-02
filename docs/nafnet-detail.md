@@ -16,6 +16,8 @@ The [Stage 2 EMA](results/native-nafnet-corpus-v2-optics-024000/report.md) is th
 
 [Anchor28 12k](results/native-nafnet-anchor28-012000/report.md) improves 374 of 427 seven-condition photo means against General28 at 12k and qualifies for the combination trial. It stays below 30 s on both exports. High-noise repeat SNR is essentially unchanged. [Cab](results/native-nafnet-anchor28-012000/cab-comparison.png) · [Platform](results/native-nafnet-anchor28-012000/platform-comparison.png) · [Exact targets](results/native-nafnet-anchor28-012000/exact-comparison.png)
 
+[Noise28 12k](results/native-nafnet-noise28-012000/report.md) leaves the repeat-noise gap to Quality at 1.29 dB. Flat28 now qualifies. [Cab](results/native-nafnet-noise28-012000/cab-comparison.png) · [Platform](results/native-nafnet-noise28-012000/platform-comparison.png) · [Exact targets](results/native-nafnet-noise28-012000/exact-comparison.png)
+
 [Pairs28 12k](results/native-nafnet-pairs28-012000/report.md) shows less distant response to a wire edit but weaker contrast on all eight mesh readings against General28. The 128/32 pool helps the left and hurts the right. Both timed exports miss 30 s. [Cab](results/native-nafnet-pairs28-012000/cab-comparison.png) · [Platform](results/native-nafnet-pairs28-012000/platform-comparison.png) · [Exact targets](results/native-nafnet-pairs28-012000/exact-comparison.png) · [Remaining reconstruction gaps](results/nafnet-refinement/report.md#remaining-reconstruction-gaps)
 
 ## December 31 selective results
@@ -154,17 +156,18 @@ The [priority queue](results/nafnet-depth/capacity-handoff.json) completed. The 
 4. [General4 12k](results/native-nafnet-general4-012000/report.md) completed training, evaluation, export timings and native review.
 5. The [GB10 benchmarks](results/nafnet-refinement/report.md#deployment-tests-first) are complete. Encoder30 passed the export budget on both files.
 6. The [earlier EMAs](results/nafnet-refinement/report.md#compare-saved-weights) and [four star gains](results/nafnet-refinement/report.md#inference-diagnostics) are evaluated.
-7. Anchor28 and Pairs28 are complete, including the Pairs28 128/32 pooling replay. Noise28 is training. Profile28 and Encoder30 follow, 12k each.
-8. [Conditional trials](results/nafnet-refinement/report.md#conditional-training) test Flat28 if residual grain warrants it and Synthesis if multiple changes qualify. The decisions appear under `docs/results/nafnet-refinement/`. A skipped trial has no training result. Synthesis also binds its selection in `.cache/unified-v11/dec26/synthesis-decision.json`.
+7. Anchor28 and Pairs28 are complete, including the Pairs28 128/32 pooling replay. Noise28 completed training, numerical panels and native review. Its full-frame timings are in progress. Profile28 and Encoder30 follow, 12k each.
+8. [Conditional trials](results/nafnet-refinement/report.md#conditional-training) include Flat28 because Noise28 exceeded both flat thresholds. Synthesis runs if multiple changes qualify. The decisions appear under `docs/results/nafnet-refinement/`. A skipped trial has no training result. Synthesis also binds its selection in `.cache/unified-v11/dec26/synthesis-decision.json`.
+9. The [recovery queue](results/nafnet-recovery/report.md) follows the refinement service under the same lock. Its [nine frozen trainers](results/nafnet-recovery/initial-handoff.json) use `f2d2d7a8`. The [supervisor](results/nafnet-recovery/handoff.json) uses `3d48a8d1`. It checks both public CLI controls and the 6k, 9k and 12k learning curve of the selected candidate.
 
 The nine deferred jobs keep their frozen sources. Revisit Profiles, Overlap or Mosaic to isolate a specific contribution to the current recipe. The old Mosaic and Four pair would use fewer ordinary photos. Reserve a long run for the best supported model, since Sustain changes block selection, sampling and schedule together. Edges, LocalFit, Precision and Combined can wait for a specific failure of the learned path. The [local fit](results/sensor-trials/report.md#local-fit-at-initialization) lost ordinary PSNR on every development photo at initialization.
 
-The service survives logout with reduced CPU and I/O priority. After reboot, rearm the unfinished refinement queue with `scripts/arm_nafnet_detail.sh --refinement`. Verified checkpoints, previews and reports are reused. Pausing saves the optimizer after the current update and releases the GPU. An evaluation or export may finish first.
+The service survives logout with reduced CPU and I/O priority. After reboot, rearm the unfinished refinement queue with `scripts/arm_nafnet_detail.sh --refinement`. Rearm the unfinished successor with `scripts/arm_nafnet_detail.sh --recovery`. It waits for the refinement completion marker and queue lock. Verified checkpoints, decisions, previews and reports are reused. Pausing saves the optimizer after the current update and releases the GPU. An evaluation or export may finish first.
 
 ```bash
-systemctl --user status demosaic-nafnet-refinement
-cat .cache/unified-v11/dec26/{priority,refinement}-status.json
-tail -n 1 .cache/unified-v11/dec26/{priority,refinement}-queue.log
+systemctl --user status demosaic-nafnet-{refinement,recovery}
+cat .cache/unified-v11/dec26/{priority,refinement,recovery}-status.json
+tail -n 1 .cache/unified-v11/dec26/{priority,refinement,recovery}-queue.log
 scripts/arm_nafnet_detail.sh pause
 scripts/arm_nafnet_detail.sh resume
 ```

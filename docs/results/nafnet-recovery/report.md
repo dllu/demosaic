@@ -1,0 +1,34 @@
+# Reconstruction trials after refinement
+
+On January 1, 2027, the [recovery service](handoff.json) began waiting for the [refinement queue](../nafnet-refinement/report.md). No recovery training results are available yet. Keep [Quality 2](../../current-model.md) for local use. The goal is a single model that improves on both Quality modes across photos, cameras, noise and detail while exporting each 102 MP RAW in under 30 seconds.
+
+## Why these comparisons
+
+[Noise28](../native-nafnet-noise28-012000/report.md) gained just 0.016 dB in high-noise repeat SNR over General28. The remaining deficit against Quality is 1.29 dB. Directional retains about 0.18 dB more full427 PSNR than Noise28, but the [29.43 and 29.35 s](../nafnet-refinement/report.md#native-fp8-at-full-depth) measurements used a different precision and context from that score. The [27.74 and 27.87 s](../nafnet-refinement/encoder30-decision.json) figures at 448/32 cover an untrained 30-block initialization. No measured candidate has established the joint win.
+
+First score the read-corrected Quality 2 EMA, Directional at 384/32 in FP16 and native E4M3, and trained Encoder30 at its fastest qualifying layout. [The evaluator](../../../scripts/evaluate_nafnet_deployment.py) checks engine use on every tile, uses the CLI Bayer padding and feathering, and keeps evidence separate from the standard FP32 registry. It pairs the same 427 photos, four known and five unseen camera scenes with Quality, the corrected control and, for E4M3, the same FP16 layout. Sensor crops support zero lens field only. The public lens fit requires a full frame. The original Stage 2 score of 37.5425 dB belongs to the earlier policy.
+
+## Order and budget
+
+Each 12k trial starts independently from the same Directional 24k EMA, with 24 examples per update. Keep the full last encoder, 96/32 channel pooling, sensor conditioning, the clean mosaic auxiliary and half the photo guidance after teacher fade. The original Synthesis control keeps its own selection rules. [Recovery selection](../../../scripts/nafnet_recovery.py) allows small paired fluctuations on secondary metrics but requires a material gain for each added objective. These are exploratory thresholds. Repeated use of the same panels and a single seed limit statistical conclusions.
+
+| Trial | Updates | Question |
+| --- | ---: | --- |
+| [Blend30](blend30-cpu.jsonl) and [Blend36](blend36-cpu.jsonl) | 12k each | Compare six versus twelve middle blocks at peak LR 0.00003. Both use the same selection from Noise28, Flat28 and Profile28. |
+| RateCheck | 12k | Repeat the selected depth with peak LR 0.00006, holding the photo anchor and other objectives fixed. |
+| [DualGuide](dualguide-cpu.jsonl) | 12k | Can Quality suppress noise where Directional struggles? For each band and neighborhood, estimate each teacher’s clean-target error on the other two reads. Scale the added loss by confidence and retain direct supervision. Both teachers are absent from the exported graph. |
+| [PhaseGuide](phaseguide-cpu.jsonl) | 12k | On alternating strand microbatches, match the mean signed change and the response along the target’s two spatial derivatives. Penalize variation separately in quiet, unchanged areas. Preserve independent backgrounds on the other microbatches. |
+| [Attend](attend-cpu.jsonl) | 12k conditional | If high-noise repeat SNR or flat residuals still trail Quality, time one zero-initialized 32-channel attention head on the 1/16 grid of a 30-block trunk. Train only after a qualifying timing on both scenes. |
+| [StarFit](starfit-cpu.jsonl) | 3k | Freeze reconstruction and fit only the optical and directional heads from the selected EMA. Compare all five plaque rows, color alignment, transition width, ringing and general PSNR. |
+| [FP8Fit](fp8fit-cpu.jsonl) | 3k conditional | Require a qualifying trained 36-block E4M3 engine and both precision panels. Fine-tune its EMA with straight-through E4M3 on 88 deep pointwise convolutions using the measured activation ranges. |
+| LongFit | 36k conditional | Refit the selected 12k recipe from Directional with a longer schedule only if it qualifies on time and still improves at 12k. |
+
+The minimum schedule is 63k updates. All options together use 114k. At 24 examples per update that is 1.512 to 2.736 million examples. These budgets exclude evaluations and existing jobs. The exact additional duration is unknown. The [initial handoff](initial-handoff.json) binds all nine frozen trainers at `f2d2d7a8`. The [second handoff](handoff.json) verifies those same sources after adding interleaved public timing and the 9k comparison to the supervisor. [Operation and restart](../../nafnet-detail.md#operation)
+
+## How to interpret the results
+
+- A noise factor requires at least a 5% reduction in both flat residuals, a 0.05 dB repeat gain or a 0.01 dB combined shadow and ISO 12800 gain. Guard against losses beyond 0.005 dB per dark condition, 0.03 dB on repeats or 3% in either flat channel. Profile28 must cut worst overshoot by 0.3 percentage points with at most 0.01 px extra RGB spread and 0.15 px extra width, capped at 3 px.
+- Compare the actual deployment photo and camera scores where available. Timing eligibility requires both two-export CLI means below 30 s on the same grid plus the context and fixed-case receipts. A missing engine panel cannot qualify. If neither depth qualifies the queue continues exploratory comparisons. Recheck the two RAWs with both public modes interleaved around the candidate, including startup, fitting and RGB16 output. Keep the CLI times distinct from inner processing times.
+- For PhaseGuide, require at least half a percentage point more contrast on the weakest nominal left diagonal with no loss of average mesh contrast or intact transfer and at most 3% more distant leakage. For guidance and attention look for repeat, shadow or flat improvement. Each change faces additional regression limits in the selection code. The automatic selector uses the standard detail and noise panels. Inspect the separate 37-case deployment renders and grid comparisons before recommending anything.
+- Compare 6k, 9k and 12k with the same FP32 policy before LongFit. Full427 must rise by more than 0.005 dB over 6k, ordinary PSNR must rise, and known, unseen and repeat scores may lose at most 0.03 dB. Neither photo score may fall more than 0.005 dB from 9k. The short head and quantization trials are separate diagnostics.
+- The linked CPU checks exercise 48 px synthetic batches with optional losses enabled. They verify finite gradients. Performance measurements are pending. Both initial trunks reloaded and exported at a static 64 px test size. All 88 E4M3 layer names matched the 36-block export. The service runs 256 and 320 px GPU checks before each optimizer. Each trained endpoint needs its own numerical and native review. Protected captures remain evaluation-only.

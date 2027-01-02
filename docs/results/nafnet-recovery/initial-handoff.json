@@ -1,0 +1,72 @@
+{
+  "revision": "f2d2d7a8c776d71d8f97fa0333c989a615569e2d",
+  "service": {
+    "MainPID": "1497012",
+    "ActiveState": "active",
+    "InvocationID": "d5e87da07bf84fa5aba5c92aa2346bbf"
+  },
+  "predecessor": {
+    "MainPID": "2581611",
+    "ActiveState": "active",
+    "InvocationID": "0213c9a844574837a12065818acc66d2"
+  },
+  "waiting_on_queue_lock": true,
+  "status": {
+    "state": "waiting for refinement and its evaluations",
+    "utc": "2027-01-02T05:05:37.070710+00:00",
+    "stages": [
+      "blend30",
+      "blend36",
+      "ratecheck",
+      "dualguide",
+      "phaseguide",
+      "attend",
+      "starfit",
+      "fp8fit",
+      "longfit"
+    ],
+    "conditional": [
+      "attend",
+      "fp8fit",
+      "longfit"
+    ]
+  },
+  "predecessor_status": {
+    "state": "timing",
+    "utc": "2027-01-02T05:01:27.851256+00:00",
+    "checkpoint": "nafnet-noise28-012000.safetensors"
+  },
+  "snapshot_files_sha256": {
+    "configs/nafnet-detail.json": "9556e29f99bbac02d2d5e9fcff7a6ecb25013ab4c5eedf1b66883220b2135b7d",
+    "scripts/arm_nafnet_detail.sh": "e4ae2e3b342a865ad4476663a3cc304374f9578e0a0dc24e47155bf2dbea8e8d",
+    "scripts/benchmark_nafnet_pilot.py": "95f658ebf202bf05c874ac54b4bc4a21842a8cc1776e6c16e7f6536227bb10d7",
+    "scripts/evaluate_nafnet_deployment.py": "42aff1927188f2ecc6a4e5dd8b38c4aee84cf01ed5b4857e238461e9d9487633",
+    "scripts/nafnet_detail_data.py": "fc15d45d344abf41e88f5244334ca73a59b599a2918dc4812c533ec0741def88",
+    "scripts/nafnet_guidance.py": "0c7dc53bc8bab065e780752bd5f26a51d65601c9502fea1576f51176fd0bd6b7",
+    "scripts/nafnet_recovery.py": "563e00a6f79bf94f0677e37dcf3fdce858a26ddec1b5af7f92f0e2f15ebae08f",
+    "scripts/native_fp8.py": "e7130e2357fec44241b84f84bc0a53b0a6b314a14a4e748497970ccd35a763c4",
+    "scripts/prepare_encoder30.py": "b9f254aad7bd2033f313459fe5ae480ee37a4600a4a72b47a744c9abdd12e941",
+    "scripts/run_nafnet_detail.py": "7488245cb85ab367170ea601afe945f07da32f30b1d0550eb1cdec9849c718b2",
+    "scripts/run_nafnet_recovery.py": "ba5c485d2862e465460ce2e5a3fa0131e639470b276c941bc03a91167f35be0d",
+    "scripts/run_nafnet_refinement.py": "8e323b515b9a2ae752632b594f8860ce695105e0637bdaafeaa5741ad3dcba07",
+    "scripts/train_nafnet_detail.py": "6b0611dcef349fc13d91ef83e298c83617265d108c0dad397f05d47ec5ae3362",
+    "src/demosaic/directional_nafnet.py": "fd23a3bd008c775c91c2c0a9dbeae5166d2fe0c8ac004a665d0408056112e112",
+    "src/demosaic/naf_context.py": "917bf745a65ee2509576f4e9d72f60569908d43984256164f52d4f0050f65038",
+    "src/demosaic/naf_engine.py": "b473131cd75856a903ade87af8388f388bd57a91327ba28b5860ec63e3128ca6",
+    "src/demosaic/unified_inference.py": "eb87da41af2448314b834fd7d1b91c1db9fe6f243582e37b29b0957513bf8de2"
+  },
+  "empty_run_slots": {
+    "blend30": "nafnet-blend30",
+    "blend36": "nafnet-blend36",
+    "ratecheck": "nafnet-ratecheck",
+    "dualguide": "nafnet-dualguide",
+    "phaseguide": "nafnet-phaseguide",
+    "attend": "nafnet-attend",
+    "starfit": "nafnet-starfit",
+    "fp8fit": "nafnet-fp8fit",
+    "longfit": "nafnet-longfit"
+  },
+  "teacher": "1865f12d5c51ecc9f28da2a3e2e8f1376f6d84a786749515e9003eb1ec723364",
+  "quality2": "36fd164291490f62a4ec40cfef9bd8be32599b8e46761066fdec4fdca1ef8853",
+  "quality": "9da928ef223df245d283932d8d56688784b9dd327a7d722fe7f7559648ba1d09"
+}
