@@ -12,7 +12,7 @@ program=scripts/run_nafnet_detail.py
 case "${1:-}" in
     pause) touch "$work/selective.pause"; exit 0 ;;
     resume) rm -f "$work/selective.pause"; exit 0 ;;
-    --followups|--pilots|--reconstruction|--sensor|--learned|--priority|--refinement)
+    --followups|--pilots|--reconstruction|--sensor|--learned|--priority|--refinement|--recovery)
         unit=demosaic-selective
         log=selective-queue.log
         args=(--followups)
@@ -26,6 +26,13 @@ case "${1:-}" in
             log=pilot-queue.log
             args=()
             names=$(.venv/bin/python -c 'import json; print(" ".join(json.load(open("configs/nafnet-detail.json"))["pilots"]))')
+            read -ra stages <<< "$names"
+        elif [[ "$1" == --recovery ]]; then
+            program=scripts/run_nafnet_recovery.py
+            unit=demosaic-nafnet-recovery
+            log=recovery-queue.log
+            args=()
+            names=$(.venv/bin/python -c 'import json; print(" ".join(json.load(open("configs/nafnet-detail.json"))["recovery_trials"]))')
             read -ra stages <<< "$names"
         elif [[ "$1" == --refinement ]]; then
             program=scripts/run_nafnet_reconstruction.py
@@ -69,7 +76,7 @@ case "${1:-}" in
         log=queue.log
         stages=(detail directional student)
         ;;
-    *) echo "Usage: $0 [--followups|--pilots|--reconstruction|--sensor|--learned|--priority|--refinement|pause|resume]" >&2; exit 2 ;;
+    *) echo "Usage: $0 [--followups|--pilots|--reconstruction|--sensor|--learned|--priority|--refinement|--recovery|pause|resume]" >&2; exit 2 ;;
 esac
 for stage in "${stages[@]}"; do
     scripts/freeze_nafnet_detail.sh "$stage"

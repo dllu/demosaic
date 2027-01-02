@@ -396,12 +396,16 @@ def pool_replay(ck):
         raise ValueError("Incomplete cab replay")
 
 
-def speed_decision(probe, sha):
+def speed_decision(probe, sha, *, include_fp8=False):
     """Require a single layout to meet both CLI budgets, including startup and I/O."""
     registry = read(Path("configs/fixed-qualitative.json"))
     layouts = {}
-    for size in (384, 416, 448):
-        out = OUT / probe.stem / f"tile-{size}"
+    keys = ["384", "416", "448"]
+    if include_fp8:
+        keys.append("384-e4m3")
+    for key in keys:
+        size = int(key.split("-")[0])
+        out = OUT / probe.stem / f"tile-{key}"
         engine = out / "engine.json"
         paths = {s: out / f"{s}-graph.json" for s in ("cab", "platform")}
         if not all(p.is_file() for p in (engine, *paths.values())):
@@ -409,6 +413,8 @@ def speed_decision(probe, sha):
         binding = read(engine)
         if (binding["checkpoint_sha256"], binding["size"], binding["overlap"]) != (sha, size, 32):
             raise ValueError("Unmatched Encoder30 benchmark")
+        if ("deep_fp8" in binding) != key.endswith("-e4m3"):
+            raise ValueError("Unexpected timing precision")
         times = {}
         for scene, path in paths.items():
             r = read(path)
@@ -431,7 +437,7 @@ def speed_decision(probe, sha):
             ):
                 raise ValueError("Invalid full-frame Encoder30 timing")
             times[scene] = statistics.mean(e["wall_seconds"] for e in rows)
-        layouts[str(size)] = {
+        layouts[key] = {
             "seconds": times,
             "receipts": {s: digest(p) for s, p in paths.items()},
         }

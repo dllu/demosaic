@@ -205,6 +205,10 @@ def synthesis_plan(config, choices):
 
 
 def stage_plan(config, stage):
+    if stage in config.get("recovery_trials", ()):
+        from nafnet_recovery import resolved_plan
+
+        return resolved_plan(config, stage, ROOT / "dec26/recovery")
     if stage == "synthesis":
         path = ROOT / "dec26/synthesis-decision.json"
         decision = read(path)

@@ -134,5 +134,18 @@
     "last_encoder": [0, 1, 2, 3, 4, 5, 6, 7]
   },
   "flat28": {"run_name": "nafnet-flat28", "base": "noise28", "flat_highpass_weight": 0.03},
-  "synthesis": {"run_name": "nafnet-synthesis", "base": "general28"}
+  "synthesis": {"run_name": "nafnet-synthesis", "base": "general28"},
+  "recovery_trials": ["blend30", "blend36", "ratecheck", "dualguide", "phaseguide", "attend", "starfit", "fp8fit", "longfit"],
+  "blend30": {"run_name": "nafnet-blend30"},
+  "blend36": {"run_name": "nafnet-blend36"},
+  "ratecheck": {"run_name": "nafnet-ratecheck"},
+  "dualguide": {"run_name": "nafnet-dualguide", "dual_weight": 0.12},
+  "phaseguide": {"run_name": "nafnet-phaseguide", "phase_weight": 0.08},
+  "attend": {"run_name": "nafnet-attend", "tile_context": "attention32-v1"},
+  "starfit": {"run_name": "nafnet-starfit", "head_only": true, "normal_profile_weight": 0.04},
+  "fp8fit": {"run_name": "nafnet-fp8fit", "quant_aware": true},
+  "longfit": {
+    "run_name": "nafnet-longfit", "steps": 36000, "patch_schedule": [[30000, 256], [36000, 320]],
+    "decay_start": 22500, "teacher_fade": [12000, 24000], "snapshot_every": 9000
+  }
 }

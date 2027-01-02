@@ -18,8 +18,9 @@ PROBE = ROOT / "dec26/depth-replay/encoder30-init.safetensors"
 
 
 @torch.no_grad()
-def prepare(cfg, path=PROBE):
-    plan = stage_plan(cfg, "encoder30")
+def prepare(cfg, path=PROBE, *, plan=None):
+    if plan is None:
+        plan = stage_plan(cfg, "encoder30")
     teacher = cfg["directional"]
     ck, sha, _, meta = parent_endpoint(ROOT / teacher["run_name"], teacher["steps"])
     if sha != plan["teacher_sha256"] or not (plan["joint_bound"] and plan["stage_film"]):
@@ -41,6 +42,11 @@ def prepare(cfg, path=PROBE):
         native_stage_film="sensor-v1",
         native_optical_readout="directional-bounded-v3",
     )
+    if "tile_context" in plan:
+        from demosaic.naf_context import attach_context
+
+        attach_context(model, plan["tile_context"])
+        meta.update(native_tile_context=plan["tile_context"], experiment="Attention timing only")
     path.parent.mkdir(parents=True, exist_ok=True)
     if not path.exists():
         tmp = path.with_suffix(".tmp")

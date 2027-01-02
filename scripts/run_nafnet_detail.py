@@ -27,6 +27,7 @@ SENSOR = False
 LEARNED = False
 PRIORITY = False
 REFINEMENT = False
+RECOVERY = False
 
 
 def status(state, **details):
@@ -46,6 +47,8 @@ def status(state, **details):
         prefix = "priority-"
     if REFINEMENT:
         prefix = "refinement-"
+    if RECOVERY:
+        prefix = "recovery-"
     publish(WORK / (prefix + "status.json"), data)
     print(json.dumps(data), flush=True)
 
@@ -266,7 +269,7 @@ def time_optical_graph(checkpoint, sha, *, replay_dir=None, size=384, engine=Non
             raise ValueError(f"{scene} optical replay changed the RGB16 file")
 
 
-def run_stage(cfg, stage, parent, pending, *, through_first_snapshot=False):
+def run_stage(cfg, stage, parent, pending, *, through_first_snapshot=False, benchmark=True):
     plan = stage_plan(cfg, stage)
     selective = "teacher_sha256" in plan
     boundaries = [100, plan["snapshot_every"], plan["steps"] // 2]
@@ -300,6 +303,8 @@ def run_stage(cfg, stage, parent, pending, *, through_first_snapshot=False):
     else:
         wait_if_paused()
         review(ck, parent, plan["steps"])
+    if not benchmark:
+        return ck
     # An unavailable engine must not strand the following optimizer.
     try:
         status("timing", checkpoint=ck.name)

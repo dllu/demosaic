@@ -96,6 +96,7 @@ def main():
             *cfg["capacity_trials"],
             *cfg["refinement_trials"],
             *cfg["conditional_trials"],
+            *cfg["recovery_trials"],
         ),
         default="film",
     )
@@ -130,6 +131,28 @@ def main():
         after = predict(model, optical, True)
         if not torch.equal(before, after):
             raise ValueError("FiLM initialization changed the forward pass")
+    quality = None
+    if "tile_context" in plan:
+        from demosaic.naf_context import attach_context
+
+        attach_context(model, plan["tile_context"])
+        model.to(device=device, memory_format=torch.channels_last)
+        with torch.no_grad():
+            if not torch.equal(after, predict(model, optical, True)):
+                raise ValueError("Attention initialization changed the forward pass")
+    if plan.get("quant_aware"):
+        from nafnet_guidance import install_quantization
+
+        install_quantization(model, plan["input_peaks"])
+        model.to(device=device)
+    if "dual_weight" in plan and not plan.get("head_only"):
+        from nafnet_guidance import dual_risk, quality_prediction, quality_teacher
+
+        quality = quality_teacher(plan["quality_sha256"], device)
+    if plan.get("head_only"):
+        model.requires_grad_(False)
+        model.optical_head.requires_grad_(True)
+        model.directional_head.requires_grad_(True)
     if args.recompute:
         from torch.utils.checkpoint import checkpoint
 
@@ -154,12 +177,19 @@ def main():
     )
 
     def extra(z, b, stages=None):
-        return supervised_extra(z, b, plan, stages)
+        value = supervised_extra(z, b, plan, stages)
+        if quality is not None and b["domain"] == "repeat":
+            value = value + plan["dual_weight"] * dual_risk(
+                z, b, quality_prediction(quality, b), z.detach()
+            )
+        return value
 
     for size in [48] if args.cpu else [256, 320]:
         kinds = ["repeat", "fine", "optical"]
         if "flat_highpass_weight" in plan:
             kinds.append("flat")
+        if plan.get("head_only"):
+            kinds = ["optical"]
         for kind in kinds:
             b = batch(
                 kind,
@@ -167,7 +197,7 @@ def main():
                 device,
                 chart="profile_weight" in plan,
                 general_geometry=plan.get("general_geometry", False),
-                paired_detail="paired_detail_weight" in plan,
+                paired_detail="paired_detail_weight" in plan or "phase_weight" in plan,
             )
             b["benchmark_fp32"] = fp32
             times = []
@@ -187,11 +217,18 @@ def main():
                     torch.cuda.synchronize()
                 times.append(time.monotonic() - t)
             norm = torch.nn.utils.clip_grad_norm_(model.parameters(), 10, error_if_nonfinite=True)
-            grad = model.backbone.encoders[0][0].film.weight.grad.abs().sum().item()
+            probe = (
+                model.directional_head[-1]
+                if plan.get("head_only")
+                else model.backbone.encoders[0][0].film
+            )
+            grad = probe.weight.grad.abs().sum().item()
             modules = {}
             if hasattr(model, "innovation"):
                 modules["innovation"] = model.innovation
-            if hasattr(model, "training_mosaic"):
+            if hasattr(model, "tile_context") and not plan.get("head_only"):
+                modules["attention"] = model.backbone.middle_blks.context
+            if hasattr(model, "training_mosaic") and not plan.get("head_only"):
                 modules["mosaic"] = model.training_mosaic
             if hasattr(model, "sensor_decoder"):
                 head = model.sensor_decoder
@@ -216,7 +253,7 @@ def main():
                         "seconds": times,
                         "loss": cost.item(),
                         "grad_norm": norm.item(),
-                        "film_gradient": grad,
+                        ("head_gradient" if plan.get("head_only") else "film_gradient"): grad,
                         "sensor_gradients": gradients,
                         "peak_gb": 0 if args.cpu else torch.cuda.max_memory_allocated() / 1e9,
                     },

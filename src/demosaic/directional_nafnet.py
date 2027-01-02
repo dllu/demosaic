@@ -219,6 +219,7 @@ def shrink(model, selection):
     if [len(x) for x in selection] not in (
         [d // 2 for d in depths],
         selective,
+        depths,  # Intact 36-block control with the same conditioning as the student.
         [d + 2 if i == 3 else d for i, d in enumerate(selective)],
         [d // 2 if i == 4 else d for i, d in enumerate(depths)],
     ):

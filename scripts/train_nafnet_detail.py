@@ -19,6 +19,7 @@ from nafnet_directional_training import (
     optical_risk,
     rank_blocks,
 )
+from nafnet_guidance import phase_risk
 from nafnet_refinement import flat_highpass, optical_tail, repeat_groups
 from safetensors.torch import load_file
 from sensor_supervision import attach_mosaic_head, with_mosaic_loss
@@ -127,8 +128,13 @@ def supervised_extra(z, b, plan, stages=None):
     strand = b["domain"] == "strand"
     weight = plan.get("strand_weight", 0.065) if strand else plan.get("repeat_weight", 0.10)
     risk = detail_risk(
-        z, b, ring_loss=plan.get("ring_loss", False), multiscale=plan.get("shadow_curriculum", False)
+        z,
+        b,
+        ring_loss=plan.get("ring_loss", False),
+        multiscale=plan.get("shadow_curriculum", False),
     )
+    if b.get("paired_detail") and "phase_weight" in plan:
+        return weight * risk + plan["phase_weight"] * phase_risk(z, b)
     if b.get("paired_detail"):
         return weight * risk + plan["paired_detail_weight"] * repeat_groups(z, b)
     if not strand and "balanced_repeat_fraction" in plan:
@@ -273,13 +279,69 @@ def train(stage, until):
                 if "photo_teacher_floor" in plan:
                     objective += ", retain ordinary photo teacher floor"
                 if "paired_detail_weight" in plan:
-                    objective += ", two states x two independent reads on strands and natural texture"
+                    objective += (
+                        ", two states x two independent reads on strands and natural texture"
+                    )
                 if "balanced_repeat_fraction" in plan:
                     objective += ", balance four-read risk by brightness and texture"
                 if "normal_profile_weight" in plan:
                     objective += ", worst five percent of edge-normal profiles"
                 if "flat_highpass_weight" in plan:
                     objective += ", exact flat high-pass green and opponent chroma residual"
+    quality = None
+    if "tile_context" in plan:
+        from demosaic.naf_context import attach_context
+
+        attach_context(model, plan["tile_context"])
+        meta["native_tile_context"] = plan["tile_context"]
+        objective += ", global bottleneck attention"
+    if "warm_parent" in plan:
+        # Restore the selected EMA after reconstructing its architecture. The
+        # independent distillation teacher remains the frozen Directional model.
+        warm = plan["warm_parent"]
+        parent = ROOT / warm["run_name"]
+        step = warm["step"]
+        ck, sha, previous, upstream_meta = parent_endpoint(parent, step)
+        if (
+            sha != warm["sha256"]
+            or any(
+                previous[k] != plan[k]
+                for k in ("teacher_sha256", "student_blocks", "sensor_architecture")
+            )
+            or previous.get("tile_context") != plan.get("tile_context")
+        ):
+            raise ValueError("The selected recovery parent changed")
+        missing, unexpected = model.load_state_dict(load_file(ck), strict=False)
+        auxiliary = (
+            {"training_mosaic.weight", "training_mosaic.bias"} if plan["mosaic_weight"] else set()
+        )
+        if unexpected or set(missing) != auxiliary:
+            raise ValueError("Incomplete recovery warm start")
+        meta["recipe"] = upstream_meta["recipe"]
+    if plan.get("head_only"):
+        model.requires_grad_(False)
+        model.optical_head.requires_grad_(True)
+        model.directional_head.requires_grad_(True)
+        objective = (
+            "optical pairs and edge charts with frozen reconstruction and edge-normal tail risk"
+        )
+        trainable = "optical and directional heads only"
+    else:
+        if "phase_weight" in plan:
+            objective += ", mean signed contrast and phase plus blank repeat variation"
+        if "dual_weight" in plan:
+            from nafnet_guidance import dual_risk, quality_prediction, quality_teacher
+
+            quality = quality_teacher(plan["quality_sha256"], "cuda")
+            objective += (
+                ", cross-fitted Quality and Directional guidance on independent repeat reads"
+            )
+        if plan.get("quant_aware"):
+            from nafnet_guidance import install_quantization
+
+            install_quantization(model, plan["input_peaks"])
+            meta["native_qat_peaks"] = json.dumps(plan["input_peaks"], sort_keys=True)
+            objective += ", E4M3 straight-through deep pointwise operands"
     impl = freeze_sources()
     recipe = {
         **plan,
@@ -310,7 +372,9 @@ def train(stage, until):
         recipe = bind_student_sampling(ROOT / plan["run_name"], recipe, impl)
 
     def make_batch(step, *args):
-        if stage == "directional" or (student and step % 4 == 0):
+        if plan.get("head_only"):
+            b = optical(4 * step, *args)
+        elif stage == "directional" or (student and step % 4 == 0):
             b = optical(step, *args)
         else:
             b = src.detail(
@@ -320,7 +384,9 @@ def train(stage, until):
                 curriculum=plan.get("shadow_curriculum", False),
                 restore_photo_share=plan.get("restore_photo_share", False),
                 general_geometry=plan.get("general_geometry", False),
-                paired_detail="paired_detail_weight" in plan,
+                # Preserve independent backgrounds on alternating microbatches.
+                paired_detail="paired_detail_weight" in plan
+                or ("phase_weight" in plan and (args[0] // plan["micro"]) % 2 == 0),
             )
         b["teacher_weight"] = teacher_weight(plan, step, b.get("optical_pair", False), b["domain"])
         return b
@@ -328,9 +394,14 @@ def train(stage, until):
     def extra(z, b, stages=None):
         value = supervised_extra(z, b, plan, stages)
         factor = b["teacher_weight"]
-        if student and factor:
+        dual = quality is not None and b["domain"] == "repeat"
+        if student and (factor or dual):
             with torch.no_grad():
                 target = predict(teacher, b, b.get("optical_pair", False))
+            if dual:
+                value = value + plan["dual_weight"] * dual_risk(
+                    z, b, quality_prediction(quality, b), target
+                )
             scale = 0.004 + 0.35 * b["shot"][:, None, None, None].sqrt()
             error = ((z - target) / scale)[..., 8:-8, 8:-8]
             value = value + factor * 0.12 * torch.log1p(error.square().mean((1, 2, 3))).mean()
@@ -382,6 +453,7 @@ if __name__ == "__main__":
             *read(DETAIL)["capacity_trials"],
             *read(DETAIL)["refinement_trials"],
             *read(DETAIL)["conditional_trials"],
+            *read(DETAIL)["recovery_trials"],
         ],
     )
     parser.add_argument("--until", type=int)

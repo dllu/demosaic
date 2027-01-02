@@ -73,8 +73,23 @@ def export(checkpoint, size):
     import onnx
 
     sha = digest(checkpoint)
-    if sha != read(Path("configs/nafnet-detail.json"))["selective"]["teacher_sha256"]:
-        raise ValueError("Deep FP8 calibration is for Directional 24k")
+    from safetensors import safe_open
+
+    cfg = read(Path("configs/nafnet-detail.json"))
+    with safe_open(checkpoint, framework="np") as handle:
+        metadata = handle.metadata()
+    if sha != cfg["selective"]["teacher_sha256"]:
+        # Only source-bound full-depth research EMAs can use this path.
+        recipe_file = checkpoint.parent / "recipe.json"
+        recipe = read(recipe_file)
+        if (
+            digest(recipe_file) != metadata.get("recipe")
+            or recipe["stage"] not in cfg["recovery_trials"]
+            or recipe["teacher_sha256"] != cfg["selective"]["teacher_sha256"]
+            or metadata.get("weights") != "EMA"
+            or sum(map(len, recipe["student_blocks"])) != 36
+        ):
+            raise ValueError("Unverified full-depth FP8 experiment")
     original = graph_path("nafnet", size, size, sha)
     identity = {
         "checkpoint": sha,
@@ -100,7 +115,12 @@ def export(checkpoint, size):
         if len(layers) != 88:
             raise ValueError("Unexpected Directional depth")
         model.sensor_residual = model.patch_residual
-        maxima = calibrate(model, layers, stress=True)
+        qat = "native_qat_peaks" in metadata
+        maxima = (
+            json.loads(metadata["native_qat_peaks"])
+            if qat
+            else calibrate(model, layers, stress=True)
+        )
     del layers, model
     graph, scales = insert_qdq(onnx.load(original), maxima)
     tmp = path.with_suffix(".tmp")
@@ -109,7 +129,9 @@ def export(checkpoint, size):
     data = {
         "identity": identity,
         "graph_sha256": digest(path),
-        "calibration": "Synthetic fine, repeat, chart and optical 128 px and clipped noise 384 px (seed 772122), CPU FP32",
+        "calibration": "Frozen training activation peaks"
+        if qat
+        else "Synthetic fine, repeat, chart and optical 128 px and clipped noise 384 px (seed 772122), CPU FP32",
         "format": "E4M3FN",
         "scales": scales,
     }

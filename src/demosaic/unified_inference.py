@@ -297,6 +297,10 @@ def load_unified(path, expected_sha256, device=None, *, quality2=False):
         if "native_student" not in metadata or metadata["native_stage_film"] != "sensor-v1":
             raise ValueError("Unknown stage conditioning policy")
         model.enable_stage_film()
+    if "native_tile_context" in metadata:
+        from .naf_context import attach_context
+
+        attach_context(model, metadata["native_tile_context"])
     if "native_pool_windows" in metadata:
         if "native_student" not in metadata:
             raise ValueError("Pooling metadata requires a directional student")
