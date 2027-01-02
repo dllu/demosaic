@@ -21,7 +21,7 @@ from run_nafnet_pilots import DONE
 from run_nafnet_reconstruction import check_gradients
 from run_native_bakeoff import run
 
-from demosaic.release_models import cached_checkpoint
+from demosaic.release_models import MODES, QUALITY2_SHA256, cached_checkpoint
 
 RESULTS = Path("docs/results")
 PRIOR = RESULTS / "nafnet-refinement"
@@ -198,6 +198,65 @@ def next_trial(stage, common, choices, leader):
     return choice
 
 
+def compare_public(ck, layout):
+    """Time both public modes with the deployed model on each full sensor."""
+    if not layout:
+        raise ValueError("No timed layout to compare")
+    out = OUT / "public" / ck.stem / layout
+    out.mkdir(parents=True, exist_ok=True)
+    engine = probes.OUT / ck.stem / ("tile-" + layout) / "engine.json"
+    expected = {
+        "quality": MODES["quality"].sha256,
+        "quality2": QUALITY2_SHA256,
+        "unified": digest(ck),
+    }
+    for scene in ("cab", "platform"):
+        queue.wait_if_paused()
+        queue.status("comparing both public modes", scene=scene, checkpoint=ck.name, layout=layout)
+        path = out / f"{scene}.json"
+        if not path.exists():
+            run(
+                [
+                    "scripts/time_native_raw_export.py",
+                    ck,
+                    path,
+                    "--scene",
+                    scene,
+                    "--both-controls",
+                    "--native-optical-graph",
+                    "--local-pass",
+                    "--narrow-overlap",
+                    "--local-size",
+                    layout.split("-")[0],
+                    *(["--deep-fp8"] if layout.endswith("-e4m3") else []),
+                ],
+                WORK / "public.log",
+            )
+        r = read(path)
+        previous = read(engine.parent / f"{scene}-graph.json")
+        if (
+            r["scene"] != scene
+            or r["source_sha256"] != previous["source_sha256"]
+            or r["benchmark_sha256"] != digest(engine)
+            or r["checkpoint"] != expected["unified"]
+            or r["status"] != "completed paired full-frame exports"
+            or len(r["exports"]) != 6
+        ):
+            raise ValueError("Public comparison is not matched")
+        for mode, sha in expected.items():
+            rows = [v for v in r["exports"] if v["mode"] == mode]
+            if (
+                len(rows) != 2
+                or any(v["checkpoint"] != sha for v in rows)
+                or len({v["tiff_sha256"] for v in rows}) != 1
+            ):
+                raise ValueError(f"Unmatched {mode} controls")
+            if mode == "unified" and {v["tiff_sha256"] for v in rows} != {
+                v["tiff_sha256"] for v in previous["exports"] if v["mode"] == mode
+            }:
+                raise ValueError("Repeat measurement changed the candidate output")
+
+
 def execute(cfg, predecessor):
     pending = []
     teacher = checkpoint(cfg, "directional")
@@ -230,6 +289,9 @@ def execute(cfg, predecessor):
         controls["encoder30"] = evaluate_layouts(
             checkpoint(cfg, "encoder30"), 30, pending, build=False
         )
+    for name in ("directional", "encoder30"):
+        if name in controls and controls[name].get("layout"):
+            optional(pending, compare_public, checkpoint(cfg, name), controls[name]["layout"])
     publish(OUT / "controls.json", controls)
     probes.OUT = OUT
     leader = None
@@ -291,17 +353,28 @@ def execute(cfg, predecessor):
                 choice["input_peaks"] = {k: v["input"] * 448 for k, v in calibration.items()}
                 evidence["calibration"] = digest(engine)
         if stage == "longfit":
-            # Check the same inference policy at both ages, without a deployment-policy delta.
+            # Check the same inference policy at all three ages.
+            if rows[selected]["deployment"].get("layout"):
+                optional(
+                    pending,
+                    compare_public,
+                    finished[selected],
+                    rows[selected]["deployment"]["layout"],
+                )
             run_trial = rows[selected]["fast"]
             if run_trial and not (WORK / "longfit.json").exists():
                 early = probes.intermediate(cfg, selected, 6000, teacher)
+                middle = probes.intermediate(cfg, selected, 9000, teacher)
                 curve = OUT / f"{selected}-learning.json"
-                probes.paired_curve([early, finished[selected]], curve)
+                probes.paired_curve([early, middle, finished[selected]], curve)
                 end = metrics(finished[selected], curve)
                 end["fast"] = True
                 first = metrics(early, curve)
-                evidence.update(early=first, final=end)
-                run_trial = recipes.extendable(end, first)
+                mid = metrics(middle, curve)
+                evidence.update(early=first, middle=mid, final=end)
+                run_trial = recipes.extendable(end, first) and all(
+                    end[k] >= mid[k] - 0.005 for k in ("photo", "ordinary")
+                )
         decision = record(cfg, stage, choice, run_trial, evidence)
         if not decision["run"]:
             skipped.append(stage)

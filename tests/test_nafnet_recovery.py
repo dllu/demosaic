@@ -243,3 +243,53 @@ def test_queue_selection_and_resume(monkeypatch, tmp_path, qualifies):
         )
         assert read(tmp_path / "starfit.json")["choice"]["warm_parent"]["run_name"] == "blend30"
         assert read(tmp_path / "longfit.json")["run"] is qualifies
+
+
+def test_full_frame_public_control_bindings(monkeypatch, tmp_path):
+    monkeypatch.setattr(runner, "OUT", tmp_path)
+    monkeypatch.setattr(runner.probes, "OUT", tmp_path)
+    monkeypatch.setattr(runner.queue, "status", lambda *a, **kw: None)
+    monkeypatch.setattr(runner.queue, "wait_if_paused", lambda: None)
+    ck = tmp_path / "model.safetensors"
+    ck.write_bytes(b"weights")
+    folder = tmp_path / ck.stem / "tile-384-e4m3"
+    folder.mkdir(parents=True)
+    engine = folder / "engine.json"
+    runner.publish(engine, {})
+    for scene in ("cab", "platform"):
+        runner.publish(
+            folder / (scene + "-graph.json"),
+            {"source_sha256": scene, "exports": [{"mode": "unified", "tiff_sha256": "unified"}]},
+        )
+
+    def timer(args, log):
+        assert "--both-controls" in args and "--deep-fp8" in args
+        scene = args[args.index("--scene") + 1]
+        exports = [
+            {"mode": k, "checkpoint": v, "tiff_sha256": k}
+            for k, v in [
+                ("quality", runner.MODES["quality"].sha256),
+                ("quality2", runner.QUALITY2_SHA256),
+                ("unified", rules.digest(ck)),
+            ]
+        ]
+        runner.publish(
+            args[2],
+            {
+                "scene": scene,
+                "source_sha256": scene,
+                "checkpoint": rules.digest(ck),
+                "benchmark_sha256": rules.digest(engine),
+                "exports": exports + exports[::-1],
+                "status": "completed paired full-frame exports",
+            },
+        )
+
+    monkeypatch.setattr(runner, "run", timer)
+    runner.compare_public(ck, "384-e4m3")
+    path = tmp_path / "public/model/384-e4m3/cab.json"
+    data = read(path)
+    data["exports"][1]["checkpoint"] = "wrong quality2"
+    runner.publish(path, data)
+    with pytest.raises(ValueError, match="quality2"):
+        runner.compare_public(ck, "384-e4m3")

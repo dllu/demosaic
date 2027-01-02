@@ -13,7 +13,7 @@ from benchmark_sensor_backbones import ROOT, digest
 from fixed_qualitative import CACHE, REGISTRY, checked
 
 from demosaic.naf_engine import NARROW_SIZES, narrow_directory, native_precision_ok, trial_name
-from demosaic.release_models import MODES
+from demosaic.release_models import MODES, QUALITY2_SHA256
 
 
 def main():
@@ -34,6 +34,11 @@ def main():
     parser.add_argument("--builder-level", type=int, choices=(2, 4, 5), default=2)
     parser.add_argument("--trunk-replay", action="store_true")
     parser.add_argument("--native-optical-graph", action="store_true")
+    parser.add_argument(
+        "--both-controls",
+        action="store_true",
+        help="Interleave both public quality modes with the research engine",
+    )
     a = parser.parse_args()
     if a.deep_fp8 and not (a.narrow_overlap and a.local_size in (384, 416)):
         parser.error("Deep FP8 requires a matched narrow tile")
@@ -113,7 +118,8 @@ def main():
         report["status"] = "Precision target missed. No whole-image time measured."
     else:
         with tempfile.TemporaryDirectory(dir=ROOT) as temporary:
-            for i, mode in enumerate(("quality", "unified", "unified", "quality")):
+            controls = ["quality", "quality2"] if a.both_controls else ["quality"]
+            for i, mode in enumerate([*controls, "unified", "unified", *reversed(controls)]):
                 image = Path(temporary) / f"{mode}-{i}.tiff"
                 argv = [
                     str(Path(sys.executable).parent / "demosaic"),
@@ -135,7 +141,11 @@ def main():
                 subprocess.run(argv, check=True)
                 elapsed = monotonic() - start
                 meta = json.loads(image.with_suffix(".json").read_text())
-                expected = binding if mode == "unified" else MODES["quality"].sha256
+                expected = {
+                    "unified": binding,
+                    "quality": MODES["quality"].sha256,
+                    "quality2": QUALITY2_SHA256,
+                }[mode]
                 if meta["checkpoint_sha256"] != expected:
                     raise ValueError("The CLI restored the wrong model")
                 if mode == "unified" and not a.eager:
@@ -166,7 +176,7 @@ def main():
                     }
                 )
                 image.unlink()
-        for mode in ("quality", "unified"):
+        for mode in (*controls, "unified"):
             if len({r["tiff_sha256"] for r in report["exports"] if r["mode"] == mode}) != 1:
                 raise ValueError(f"Repeated full-frame TIFFs differ for {mode}")
         report["status"] = "completed paired full-frame exports"
